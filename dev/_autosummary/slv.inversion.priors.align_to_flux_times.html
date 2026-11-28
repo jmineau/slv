@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=47f22cb0"></script>
+    <script src="../_static/documentation_options.js?v=0dc54927"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev14+ga444d2cca" />
+  <meta name="docsearch:version" content="2026.11.3.dev15+g233fafe3b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -709,8 +709,12 @@
 monthly one at the 1st), as do <code class="docutils literal notranslate"><span class="pre">flux_times</span></code>, so each flux time takes the latest
 inventory time at or before it – a forward fill. Nearest-neighbour matching would
 hand Aug-Dec of an annual inventory the <em>next</em> year’s field. Flux times before the
-inventory starts hold its first period; times after it ends hold the last (e.g. EPA
-2020 for 2021-2023).</p>
+inventory starts hold its first period.</p>
+<p>A flux time after the inventory’s last year first moves back, by whole years, into
+that year, so it takes that year’s period: an annual inventory repeats its last
+year (EPA 2020 for 2021-2023), a monthly one repeats the same calendar month of its
+last year (March 2021 takes March 2020). A month the last year lacks (the inventory
+ends in June) holds the last period.</p>
 </dd></dl>
 
 </section>
