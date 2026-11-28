@@ -520,3 +520,13 @@ def test_project_jacobian_with_no_footprint_is_none():
     J = _stilt_jacobian([], [], missing=["r0"])
     project = SimpleNamespace(jacobian=lambda *a, **k: J)
     assert pl.project_jacobian(project, sel, None, None) is None
+
+
+def test_prior_components_cache_keys_have_a_revision():
+    # a prior cached when a monthly inventory's later years held its last month (and the
+    # prior error and MDM built from it) must not be read as the new one; the Jacobian
+    # holds no prior values and keeps its key
+    from slv.inversion.cache import DEFAULT_COMPONENT_REVISIONS
+
+    for component in ("prior", "prior_error", "modeldata_mismatch"):
+        assert DEFAULT_COMPONENT_REVISIONS[component] == 2
