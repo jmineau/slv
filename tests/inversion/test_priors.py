@@ -29,6 +29,17 @@ def annual(years):
     return inventory([f"{y}-01-01" for y in years])
 
 
+#: January 2019 to December 2020, each month's value its month number
+MONTHLY_2019_2020 = inventory(
+    pd.date_range("2019-01-01", "2020-12-01", freq="MS"),
+    values=list(range(1, 13)) * 2,
+)
+
+
+def flux_times_2021():
+    return pd.date_range("2021-01-01", "2021-12-01", freq="MS")
+
+
 class TestAlignToFluxTimes:
     def test_months_take_their_own_year(self):
         # Nearest-neighbour matching gave Aug-Dec the next year's field.
@@ -61,6 +72,68 @@ class TestAlignToFluxTimes:
         flux_times = pd.DatetimeIndex(["2020-01-01", "2020-01-20", "2020-02-28"])
         out = priors.align_to_flux_times(monthly, flux_times)
         assert out.values.ravel().tolist() == [1.0, 1.0, 2.0]
+
+    def test_annual_inventory_repeats_its_last_year_every_month(self):
+        # a monthly flux grid past the end of an annual inventory is unchanged: all 2020
+        flux_times = pd.date_range("2021-01-01", "2023-12-01", freq="MS")
+        out = priors.align_to_flux_times(annual([2019, 2020]), flux_times)
+        assert (out.values.ravel() == 2020).all()
+
+    def test_monthly_inventory_repeats_the_months_of_its_last_year(self):
+        # the months of 2021 took December 2020's field: [12] * 12
+        out = priors.align_to_flux_times(MONTHLY_2019_2020, flux_times_2021())
+        assert out.values.ravel().astype(int).tolist() == list(range(1, 13))
+
+    def test_monthly_inventory_repeats_for_every_later_year(self):
+        flux_times = pd.date_range("2021-01-01", "2024-12-01", freq="MS")
+        out = priors.align_to_flux_times(MONTHLY_2019_2020, flux_times)
+        assert out.values.ravel().astype(int).tolist() == list(range(1, 13)) * 4
+
+    def test_monthly_inventory_inside_its_years_is_unchanged(self):
+        flux_times = pd.date_range("2019-01-01", "2020-12-01", freq="MS")
+        out = priors.align_to_flux_times(MONTHLY_2019_2020, flux_times)
+        assert out.values.ravel().astype(int).tolist() == list(range(1, 13)) * 2
+
+    def test_times_inside_a_month_take_that_month_of_the_last_year(self):
+        flux_times = pd.DatetimeIndex(
+            ["2021-03-15 12:00", "2022-11-30 23:00", "2021-12-31"]
+        )
+        out = priors.align_to_flux_times(MONTHLY_2019_2020, flux_times)
+        assert out.values.ravel().astype(int).tolist() == [3, 11, 12]
+
+    def test_leap_day_takes_february_of_a_year_without_one(self):
+        # 2021 and 2023 have no Feb 29, 2024 has one that 2020 has too
+        flux_times = pd.DatetimeIndex(["2021-02-28", "2023-02-28", "2024-02-29"])
+        out = priors.align_to_flux_times(MONTHLY_2019_2020, flux_times)
+        assert out.values.ravel().astype(int).tolist() == [2, 2, 2]
+        monthly_2021 = inventory(
+            pd.date_range("2021-01-01", "2021-12-01", freq="MS"), values=range(1, 13)
+        )
+        out = priors.align_to_flux_times(
+            monthly_2021, pd.DatetimeIndex(["2024-02-29", "2024-03-01"])
+        )
+        assert out.values.ravel().astype(int).tolist() == [2, 3]
+
+    def test_partial_last_year_holds_its_last_month_for_the_months_it_lacks(self):
+        partial = inventory(
+            pd.date_range("2019-01-01", "2020-06-01", freq="MS"),
+            values=list(range(1, 13)) + list(range(1, 7)),
+        )
+        out = priors.align_to_flux_times(partial, flux_times_2021())
+        assert out.values.ravel().astype(int).tolist() == [1, 2, 3, 4, 5, 6] + [6] * 6
+
+    def test_monthly_inventory_before_it_starts_holds_its_first_month(self):
+        flux_times = pd.date_range("2018-06-01", "2018-12-01", freq="MS")
+        out = priors.align_to_flux_times(MONTHLY_2019_2020, flux_times)
+        assert (out.values.ravel() == 1).all()
+
+    def test_flux_times_keep_their_order_and_repeats(self):
+        flux_times = pd.DatetimeIndex(["2022-05-01", "2021-02-01", "2022-05-01"])
+        out = priors.align_to_flux_times(MONTHLY_2019_2020, flux_times)
+        assert out.values.ravel().astype(int).tolist() == [5, 2, 5]
+        pd.testing.assert_index_equal(
+            out.indexes["time"], flux_times, check_names=False
+        )
 
 
 class _FakeInventory:
@@ -112,6 +185,41 @@ class TestLoadersAlignByPeriod:
             out_grid=None, flux_times=self.flux_times, flux_freq="MS"
         )
         assert monthly_values(prior) == self.expected
+
+    def test_epa_scaled_by_month_keeps_its_seasonal_cycle_after_2020(
+        self, monkeypatch, identity_regrid
+    ):
+        # the default config: monthly EPA through December 2020, fluxes through 2022
+        monkeypatch.setattr(
+            priors.inventories,
+            "EPAv2",
+            lambda **kwargs: _FakeInventory(MONTHLY_2019_2020),
+        )
+        flux_times = pd.date_range("2020-11-01", "2022-02-01", freq="MS")
+        prior = priors.load_epa_prior(
+            out_grid=None, flux_times=flux_times, flux_freq="MS", express=False
+        )
+        assert monthly_values(prior) == [11.0, 12.0] + [
+            float(m) for m in range(1, 13)
+        ] + [
+            1.0,
+            2.0,
+        ]
+
+    def test_epa_express_holds_2020_for_every_later_month(
+        self, monkeypatch, identity_regrid
+    ):
+        # paper 1's setup: annual rates, so 2021 and 2022 are 2020 in every month
+        monkeypatch.setattr(
+            priors.inventories,
+            "EPAv2",
+            lambda **kwargs: _FakeInventory(annual(range(2012, 2021))),
+        )
+        flux_times = pd.date_range("2020-11-01", "2022-12-01", freq="MS")
+        prior = priors.load_epa_prior(
+            out_grid=None, flux_times=flux_times, flux_freq="MS", express=True
+        )
+        assert monthly_values(prior) == [2020.0] * len(flux_times)
 
 
 class TestGetSlvPrior:

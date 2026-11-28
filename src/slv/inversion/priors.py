@@ -98,13 +98,26 @@ def align_to_flux_times(inventory: xr.DataArray | xr.Dataset, flux_times):
     monthly one at the 1st), as do ``flux_times``, so each flux time takes the latest
     inventory time at or before it -- a forward fill. Nearest-neighbour matching would
     hand Aug-Dec of an annual inventory the *next* year's field. Flux times before the
-    inventory starts hold its first period; times after it ends hold the last (e.g. EPA
-    2020 for 2021-2023).
+    inventory starts hold its first period.
+
+    A flux time after the inventory's last year first moves back, by whole years, into
+    that year, so it takes that year's period: an annual inventory repeats its last
+    year (EPA 2020 for 2021-2023), a monthly one repeats the same calendar month of its
+    last year (March 2021 takes March 2020). A month the last year lacks (the inventory
+    ends in June) holds the last period.
     """
     times = inventory.indexes["time"]
-    pos = times.get_indexer(pd.DatetimeIndex(flux_times), method="ffill")
+    flux_times = pd.DatetimeIndex(flux_times)
+    last_year = times[-1].year
+    source = pd.DatetimeIndex(
+        [
+            t - pd.DateOffset(years=t.year - last_year) if t.year > last_year else t
+            for t in flux_times
+        ]
+    )
+    pos = times.get_indexer(source, method="ffill")
     pos[pos == -1] = 0
-    return inventory.isel(time=pos).assign_coords(time=pd.DatetimeIndex(flux_times))
+    return inventory.isel(time=pos).assign_coords(time=flux_times)
 
 
 def build_constant_prior(out_grid, flux_times, value=0.0, units=None):
@@ -188,8 +201,8 @@ def load_epa_prior(
     summed and regridded conservatively (needs ``xesmf``). With ``express=False`` it is
     scaled by month: sectors with monthly scale factors vary by month, the rest hold their
     annual rate. ``express=True`` keeps the annual rates (paper 1). A flux time after the
-    inventory ends takes its last year (EPA 2020 for 2021-2023), see
-    :func:`align_to_flux_times`.
+    inventory ends takes its last year (EPA 2020 for 2021-2023): the same month of 2020
+    when scaled by month, see :func:`align_to_flux_times`.
 
     Parameters
     ----------
