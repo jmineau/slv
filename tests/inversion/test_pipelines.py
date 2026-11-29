@@ -578,6 +578,42 @@ def test_filter_state_space_keeps_only_the_time_range():
     assert len(prior) == 2
 
 
+def test_filter_state_space_drops_obs_within_the_footprint_length_of_tstart(
+    monkeypatch, capsys
+):
+    # a 24-h footprint released at 2020-01-01 20:00 reaches back to 2019-12-31 20:00,
+    # hours the flux intervals do not hold, so the Jacobian leaves them out
+    monkeypatch.setattr(pipelines, "footprint_hours", lambda config: 24)
+    cfg = config(tstart="2020-01-01", tend="2020-03-01", min_obs_per_interval=1)
+    times = pd.to_datetime(["2020-01-01 20:00", "2020-01-02 00:00", "2020-01-05 20:00"])
+    obs = pd.Series(
+        [1.0, 2.0, 3.0], index=obs_space(["wbb"] * 3, times).select("concentration")
+    )
+    obs, _ = pipelines.filter_state_space(cfg, obs, prior_series())
+    assert obs.tolist() == [2.0, 3.0]
+    assert "Dropping 1 obs before 2020-01-02" in capsys.readouterr().out
+
+
+def test_footprint_hours_is_the_longest_backward_run(monkeypatch):
+    import stilt
+
+    hours = {"a": -24, "b": -72, "c": 6}
+
+    def fake_project(path):
+        variant = SimpleNamespace(
+            footprint=object(), transport=SimpleNamespace(n_hours=hours[str(path)])
+        )
+        return SimpleNamespace(variants={"hrrr": variant})
+
+    monkeypatch.undo()  # the autouse fixture's stub: this test wants the real function
+    monkeypatch.setattr(stilt, "Project", fake_project)
+    for names, expected in [(["a"], 24), (["a", "b"], 72), (["c"], 0)]:
+        cfg = InversionConfig(
+            tstart="2020-01-01", tend="2020-03-01", stilt_project=names
+        )
+        assert pipelines.footprint_hours(cfg) == expected
+
+
 def test_filter_state_space_leaves_the_count_to_build_problem():
     cfg = config(tstart="2020-01-01", tend="2020-03-01", min_obs_per_interval=2)
     times = pd.to_datetime(["2020-01-05 20:00", "2020-01-06 20:00", "2020-02-05 20:00"])
