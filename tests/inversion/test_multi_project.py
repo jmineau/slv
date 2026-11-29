@@ -622,3 +622,11 @@ def test_mdm_cache_key_has_a_revision_for_the_count_after_the_drops():
     from slv.inversion.cache import DEFAULT_COMPONENT_REVISIONS
 
     assert DEFAULT_COMPONENT_REVISIONS["modeldata_mismatch"] >= 3
+
+
+def test_mdm_cache_key_has_a_revision_for_the_prior_scale_labels():
+    # an MDM cached when scale_on="prior" gave a zero error for labels that differ in the
+    # last digit must not be read as the new one
+    from slv.inversion.cache import DEFAULT_COMPONENT_REVISIONS
+
+    assert DEFAULT_COMPONENT_REVISIONS["modeldata_mismatch"] >= 4

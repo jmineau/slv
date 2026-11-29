@@ -114,7 +114,8 @@ What each CI workflow does, the pixi job and the monthly `pixi update` are in
   They stay out of the cache keys and `config_id`.
 - **Labels are matched exactly.** fips 0.2 joins labels exactly and never rounds them;
   `build_problem` rounds the float labels of the prior and the Jacobian's columns to
-  `LABEL_DECIMALS` (6) so the regridded prior's cells meet the Jacobian's.
+  `LABEL_DECIMALS` (6) so the regridded prior's cells meet the Jacobian's; so does `multiplicative_scale` for
+  `scale_on="prior"`, which gets the unrounded prior and Jacobian.
 - **A receptor with an empty footprint is a row of zeros; one with no footprint drops
   its obs** (`project_jacobian`, `build_problem`): an empty footprint saw no emissions,
   a missing one was never run.

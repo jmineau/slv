@@ -32,8 +32,10 @@ def multiplicative_scale(
 
     ``scale_on="obs"`` gives ``|obs - background|``, the observed enhancement: the actual
     signal, so extreme shallow-PBL days the prior under-predicts still get a large error.
-    ``scale_on="prior"`` gives ``|H x_prior|``, the prior-modeled enhancement; it
-    under-scales where the EPA prior is low, exactly the over-leveraged days. Obs
+    ``scale_on="prior"`` gives ``|H x_prior|``, the prior-modeled enhancement (the
+    prior's cells are matched to the Jacobian's columns by labels rounded to
+    :data:`~slv.inversion.pipelines.LABEL_DECIMALS`, and the function raises when none
+    match); it under-scales where the EPA prior is low, exactly the over-leveraged days. Obs
     lacking the needed term get 0 (floor-only error). ``scale_on="footprint"`` gives
     ``|H| * mean(x_prior)``, the footprint strength in enhancement units. It
     down-weights extreme shallow-PBL days by how much air they integrate, independent of
@@ -68,9 +70,22 @@ def multiplicative_scale(
         return np.abs(np.nan_to_num(obs.to_numpy() - bg, nan=0.0))
     # Match the prior to the Jacobian columns by label, not position: their level
     # orders differ (the EPA prior is (time, lat, lon), the Jacobian (lon, lat, time)).
-    cells = jacobian.cols.select("flux")
-    x = prior.reorder_levels(cells.names).reindex(cells, fill_value=0.0)
-    e = pd.Series(jacobian.sparse() @ x.to_numpy(dtype=float), index=receptors)
+    # The labels are rounded as build_problem rounds them: a regrid moves the last digits.
+    # imported here: pipelines imports this module
+    from slv.inversion.pipelines import _rounded
+
+    cells = _rounded(jacobian.cols.select("flux"))
+    x = prior.reorder_levels(cells.names)
+    x = x.set_axis(_rounded(x.index)).reindex(cells)
+    if x.isna().all():
+        raise ValueError(
+            "No prior cell matches a Jacobian column, so scale_on='prior' would give "
+            "every obs a zero error: the prior and the Jacobian are on different grids "
+            "or flux times."
+        )
+    e = pd.Series(
+        jacobian.sparse() @ x.fillna(0.0).to_numpy(dtype=float), index=receptors
+    )
     return np.abs(_on_obs(e, obs))
 
 

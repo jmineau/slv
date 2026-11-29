@@ -133,11 +133,14 @@ DEFAULT_COMPONENT_PACKAGES: dict[str, tuple[str, ...]] = {
 #: values change (the Jacobian holds no prior values and keeps its key).
 #: modeldata_mismatch 3: ``min_obs_per_interval`` is counted after the obs without a
 #: background or footprint are dropped, so the MDM's obs differ for the same config.
+#: modeldata_mismatch 4: ``scale_on="prior"`` matches the prior to the Jacobian by rounded
+#: labels, so a term that got a zero error from labels differing in the last digit has a
+#: nonzero one.
 DEFAULT_COMPONENT_REVISIONS: dict[str, int] = {
     "forward_operator": 2,
     "prior": 2,
     "prior_error": 2,
-    "modeldata_mismatch": 3,
+    "modeldata_mismatch": 4,
 }
 
 
