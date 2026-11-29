@@ -1,0 +1,6 @@
+slv.measurements.mobile.qc.DROPOUT\_WINDOW\_MIN
+===============================================
+
+.. currentmodule:: slv.measurements.mobile.qc
+
+.. autodata:: DROPOUT_WINDOW_MIN

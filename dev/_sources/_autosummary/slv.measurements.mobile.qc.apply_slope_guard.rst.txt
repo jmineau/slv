@@ -1,0 +1,6 @@
+slv.measurements.mobile.qc.apply\_slope\_guard
+==============================================
+
+.. currentmodule:: slv.measurements.mobile.qc
+
+.. autofunction:: apply_slope_guard

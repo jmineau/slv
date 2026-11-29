@@ -1,0 +1,6 @@
+slv.measurements.mobile.qc.PRESSURE\_BAND
+=========================================
+
+.. currentmodule:: slv.measurements.mobile.qc
+
+.. autodata:: PRESSURE_BAND

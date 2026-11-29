@@ -1,0 +1,6 @@
+slv.measurements.mobile.location.filter\_location
+=================================================
+
+.. currentmodule:: slv.measurements.mobile.location
+
+.. autofunction:: filter_location

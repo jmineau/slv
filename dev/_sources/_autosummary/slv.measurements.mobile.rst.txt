@@ -29,7 +29,7 @@ slv.measurements.mobile
    ~receptors.find_segment_crossings
    ~transects.load_network_transects
    ~transects.load_transects
-   ~receptors.load_trax_fixes
+   ~obs.load_trax_fixes
    ~receptors.load_trax_network_points
    ~obs.load_trax_obs
    ~gps.merge_with_gps
@@ -49,6 +49,7 @@ slv.measurements.mobile
    location
    network
    obs
+   qc
    receptor_obs
    receptors
    transects

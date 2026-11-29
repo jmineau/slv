@@ -1,0 +1,6 @@
+slv.measurements.mobile.qc.recover\_hot\_rows
+=============================================
+
+.. currentmodule:: slv.measurements.mobile.qc
+
+.. autofunction:: recover_hot_rows

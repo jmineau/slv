@@ -20,6 +20,7 @@ slv.measurements.mobile.location
    OFF_TRACK
    POWER_OFF_V
    SMOOTH_MIN
+   LOCATION_SETS
 
 
 
@@ -30,7 +31,9 @@ slv.measurements.mobile.location
    :nosignatures:
 
    classify_location
+   filter_location
    label_observations
+   label_trax_location
    location_features
    state_intervals
 

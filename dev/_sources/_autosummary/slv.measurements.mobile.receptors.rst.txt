@@ -28,7 +28,6 @@ slv.measurements.mobile.receptors
    find_dwells
    find_segment_crossings
    label_dwell_site
-   load_trax_fixes
    load_trax_network_points
    release_points
 

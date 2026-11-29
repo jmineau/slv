@@ -1,6 +1,6 @@
-slv.measurements.mobile.obs.DROPOUT\_CH4\_PPM
+slv.measurements.mobile.obs.load\_trax\_fixes
 =============================================
 
 .. currentmodule:: slv.measurements.mobile.obs
 
-.. autodata:: DROPOUT_CH4_PPM
+.. autofunction:: load_trax_fixes

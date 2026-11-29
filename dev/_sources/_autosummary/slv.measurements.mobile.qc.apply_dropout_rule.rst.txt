@@ -1,0 +1,6 @@
+slv.measurements.mobile.qc.apply\_dropout\_rule
+===============================================
+
+.. currentmodule:: slv.measurements.mobile.qc
+
+.. autofunction:: apply_dropout_rule

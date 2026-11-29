@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../../_static/documentation_options.js?v=95fa1548"></script>
+    <script src="../../../../_static/documentation_options.js?v=2235c235"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev43+g3a8f14c9f" />
+  <meta name="docsearch:version" content="2026.11.3.dev44+gc2f095f99" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -477,7 +477,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -495,7 +494,6 @@
     <span class="n">load_trax_points</span><span class="p">,</span>
     <span class="n">user_dir</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.mobile.obs</span><span class="w"> </span><span class="kn">import</span> <span class="n">LOCATION_SETS</span>
 
 <span class="c1">#: Letters of the TRAX lines as :func:`load_trax_points` tags them (bit i of a line mask).</span>
 <span class="n">LINE_LETTERS</span> <span class="o">=</span> <span class="s2">"RGBS"</span>
@@ -600,37 +598,6 @@
 <span class="w">    </span><span class="sd">"""UTA route geometry per line letter, in :data:`UTM12` (metres)."""</span>
     <span class="n">lines</span> <span class="o">=</span> <span class="n">load_trax_lines</span><span class="p">()</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">UTM12</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">line</span><span class="p">)</span><span class="o">.</span><span class="n">upper</span><span class="p">():</span> <span class="n">r</span><span class="o">.</span><span class="n">geometry</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">lines</span><span class="o">.</span><span class="n">itertuples</span><span class="p">()}</span>
-
-
-<div class="viewcode-block" id="load_trax_fixes">
-<a class="viewcode-back" href="../../../../_autosummary/slv.measurements.mobile.receptors.load_trax_fixes.html#slv.measurements.mobile.receptors.load_trax_fixes">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">load_trax_fixes</span><span class="p">(</span>
-    <span class="n">cache</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"on_track"</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    ``Time_UTC``, ``Latitude_deg``, ``Longitude_deg`` of the ``location`` rows of the cached</span>
-<span class="sd">    TRAX record (``obs.parquet``), one row per distinct second, time-sorted.</span>
-
-<span class="sd">    Of two rows in one second it keeps the first in :func:`~.gps.sort_by_time`'s order</span>
-<span class="sd">    (the lower latitude, then the lower longitude), so the fix kept for a second does not</span>
-<span class="sd">    depend on the order of the rows in the file.</span>
-
-<span class="sd">    Reads only those columns (pyarrow, filtered on ``state``) — the full parquet with CH4 is</span>
-<span class="sd">    ~6 GB in memory, the fixes alone ~1 GB.</span>
-<span class="sd">    """</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">pyarrow.parquet</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pq</span>
-
-    <span class="n">cache</span> <span class="o">=</span> <span class="n">user_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"trax"</span> <span class="o">/</span> <span class="s2">"obs.parquet"</span> <span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="n">cache</span><span class="p">)</span>
-    <span class="n">states</span> <span class="o">=</span> <span class="n">LOCATION_SETS</span><span class="p">[</span><span class="n">location</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">location</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">location</span>
-    <span class="n">filters</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">states</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[(</span><span class="s2">"state"</span><span class="p">,</span> <span class="s2">"in"</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">states</span><span class="p">))]</span>
-    <span class="n">t</span> <span class="o">=</span> <span class="n">pq</span><span class="o">.</span><span class="n">read_table</span><span class="p">(</span>
-        <span class="n">cache</span><span class="p">,</span>
-        <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">,</span> <span class="s2">"Latitude_deg"</span><span class="p">,</span> <span class="s2">"Longitude_deg"</span><span class="p">,</span> <span class="s2">"state"</span><span class="p">],</span>
-        <span class="n">filters</span><span class="o">=</span><span class="n">filters</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">df</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">()</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"state"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">sort_by_time</span><span class="p">(</span><span class="n">df</span><span class="p">)</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"Time_UTC"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
-
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_posix_seconds</span><span class="p">(</span><span class="n">times</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
@@ -1112,7 +1079,6 @@
     <span class="s2">"filter_receptor_hours"</span><span class="p">,</span>
     <span class="s2">"find_dwells"</span><span class="p">,</span>
     <span class="s2">"find_segment_crossings"</span><span class="p">,</span>
-    <span class="s2">"load_trax_fixes"</span><span class="p">,</span>
     <span class="s2">"label_dwell_site"</span><span class="p">,</span>
     <span class="s2">"load_trax_network_points"</span><span class="p">,</span>
     <span class="s2">"release_points"</span><span class="p">,</span>
