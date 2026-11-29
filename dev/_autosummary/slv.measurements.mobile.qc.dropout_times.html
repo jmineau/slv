@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=f92f76ed"></script>
+    <script src="../_static/documentation_options.js?v=515d94df"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev46+g6fdeaec4a" />
+  <meta name="docsearch:version" content="2026.11.3.dev47+g8fa1581ef" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -717,7 +717,9 @@
 <p><code class="docutils literal notranslate"><span class="pre">support</span></code> is a <code class="xref py py-func docutils literal notranslate"><span class="pre">_read_support()</span></code> frame (<code class="docutils literal notranslate"><span class="pre">Time_UTC</span></code>, <code class="docutils literal notranslate"><span class="pre">CH4_raw</span></code>, <code class="docutils literal notranslate"><span class="pre">ID_CH4</span></code>).
 Rows at or above the pipeline’s 1.70 ppm valid minimum are the ones that survive QC, so the
 dropouts themselves have to be found before validation and used to mask their neighbours
-(<a class="reference internal" href="slv.measurements.mobile.qc.apply_dropout_rule.html#slv.measurements.mobile.qc.apply_dropout_rule" title="slv.measurements.mobile.qc.apply_dropout_rule"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_dropout_rule()</span></code></a>).</p>
+(<a class="reference internal" href="slv.measurements.mobile.qc.apply_dropout_rule.html#slv.measurements.mobile.qc.apply_dropout_rule" title="slv.measurements.mobile.qc.apply_dropout_rule"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_dropout_rule()</span></code></a>). Atmosphere is <code class="docutils literal notranslate"><span class="pre">ID_CH4</span> <span class="pre">==</span> <span class="pre">-10</span></code>, as in
+<a class="reference internal" href="slv.measurements.pollutants.normalize_pollutant.html#slv.measurements.pollutants.normalize_pollutant" title="slv.measurements.pollutants.normalize_pollutant"><code class="xref py py-func docutils literal notranslate"><span class="pre">normalize_pollutant()</span></code></a>: a missing ID is not atmosphere
+(the pipeline leaves it blank on reference rows that read 0 ppm).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Series.html#pandas.Series" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Series</span></code></a></span></p>

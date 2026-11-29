@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=f92f76ed"></script>
+    <script src="../_static/documentation_options.js?v=515d94df"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev46+g6fdeaec4a" />
+  <meta name="docsearch:version" content="2026.11.3.dev47+g8fa1581ef" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -714,9 +714,10 @@
 <dt class="sig sig-object py" id="slv.measurements.mobile.qc.recover_hot_rows">
 <span class="sig-prename descclassname"><span class="pre">slv.measurements.mobile.qc.</span></span><span class="sig-name descname"><span class="pre">recover_hot_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cal</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">support</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-64</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/measurements/mobile/qc.html#recover_hot_rows"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.measurements.mobile.qc.recover_hot_rows" title="Link to this definition">#</a></dt>
 <dd><p>Calibrate the rows the pipeline flagged <code class="docutils literal notranslate"><span class="pre">-64</span></code> (cavity T outside 5-45 C) itself.</p>
-<p><code class="docutils literal notranslate"><span class="pre">lgr_ugga_calibrate</span></code> fits the slope for these rows (<code class="docutils literal notranslate"><span class="pre">CH4d_m</span></code> is there) but blanks
-<code class="docutils literal notranslate"><span class="pre">CH4d_ppm_cal</span></code>, so ~645 on-track hours of summer afternoons — the best-mixed hours of the
-record — never reach obs.parquet. The value is simply the qaqc reading over the fitted slope.
+<p><code class="docutils literal notranslate"><span class="pre">lgr_ugga_calibrate</span></code> fits the line for these rows (<code class="docutils literal notranslate"><span class="pre">CH4d_m</span></code> and <code class="docutils literal notranslate"><span class="pre">CH4d_b</span></code> are there)
+but blanks <code class="docutils literal notranslate"><span class="pre">CH4d_ppm_cal</span></code>, so ~645 on-track hours of summer afternoons — the best-mixed
+hours of the record — never reach obs.parquet. The value is the pipeline’s own calibration
+of the qaqc reading, <code class="docutils literal notranslate"><span class="pre">(raw</span> <span class="pre">-</span> <span class="pre">CH4d_b)</span> <span class="pre">/</span> <span class="pre">CH4d_m</span></code>.
 Hot-cavity CH4 is unbiased: on the same days, the 10th percentile above 45 C differs from
 below by -0.002 ppm (IQR -0.008..+0.010, 65 days; measurements/trax/audit).</p>
 <p>A blank <code class="docutils literal notranslate"><span class="pre">CH4</span></code> does not mean the row was air: <code class="docutils literal notranslate"><span class="pre">normalize_pollutant</span></code> also blanks the rows
