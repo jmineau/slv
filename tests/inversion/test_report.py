@@ -358,7 +358,7 @@ def trax(monkeypatch):
         "plot_fluxes_by_timestep",
     ):
         monkeypatch.setattr(report.viz, name, lambda *a, **k: None)
-    monkeypatch.setattr(report, "_totals", lambda *a, **k: (None, None))
+    monkeypatch.setattr(report, "domain_totals", lambda *a, **k: (None, None))
     monkeypatch.setattr(report.plt, "show", lambda: None)
     config = InversionConfig(sites=["wbb", "trx01"], flux_freq="MS")
     yield config, fips.solve(problem), problem
