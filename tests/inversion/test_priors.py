@@ -234,8 +234,6 @@ class TestBboxCropsTheInventory:
 
     @pytest.fixture
     def grid_inventory(self, monkeypatch, identity_regrid):
-        from lair.geo import clip, write_rio_crs
-
         lon, lat = [-112.2, -112.1, -112.0, -111.9], [40.6, 40.7, 40.8, 40.9]
         data = xr.DataArray(
             np.arange(16.0).reshape(1, 4, 4),
@@ -244,11 +242,13 @@ class TestBboxCropsTheInventory:
             name="flux",
             attrs={"units": "umol/m2/s"},
         )
-        data = write_rio_crs(data.rio.set_spatial_dims(x_dim="lon", y_dim="lat"), 4326)
 
         class Inventory(_FakeInventory):
-            def clip(self, **kwargs):
-                return Inventory(clip(self.data, **kwargs))
+            def clip(self, bbox):
+                west, south, east, north = bbox
+                return Inventory(
+                    self.data.sel(lon=slice(west, east), lat=slice(south, north))
+                )
 
         monkeypatch.setattr(
             priors.inventories, "EDGARv8", lambda *a, **k: Inventory(data)
