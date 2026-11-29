@@ -826,6 +826,29 @@ def test_grid_only_sweep_returns_empty_results(tmp_path):
     assert results.best().empty
 
 
+def test_a_none_value_is_a_group_of_its_own(tmp_path):
+    """A None reads back from the CSV as NaN, which groupby drops by default."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    path = tmp_path / "sweep_results.csv"
+    pd.DataFrame(
+        {
+            "config_id": ["a", "b"],
+            "reduced_chi2": [3.0, 1.0],
+            "posterior_flux_mean": [3.0, 1.0],
+            "cfg_bias_std": [None, 0.5],
+            "cfg_gamma": [1.0, 1.0],
+        }
+    ).to_csv(path, index=False)
+    results = SweepResults(path)
+    sens = results.sensitivity().set_index("param")
+    assert sens.loc["bias_std", "range"] == pytest.approx(2.0)
+    assert len(results.stability("cfg_bias_std")) == 2
+    ax = results.plot_heatmap("gamma", "bias_std")
+    assert len(ax.get_yticks()) == 2
+
+
 def test_sensitivity_best_value_is_closest_to_one(tmp_path):
     path = tmp_path / "sweep_results.csv"
     pd.DataFrame(
