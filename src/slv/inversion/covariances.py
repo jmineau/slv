@@ -68,6 +68,7 @@ def build_mdm_error(
     correlated=True,
     scale=None,
     interday=False,
+    shared=False,
     time_dim="obs_time",
     site_config=None,
     obs_sites=None,
@@ -94,6 +95,13 @@ def build_mdm_error(
         Time scale for correlation decay
     interday : bool
         Whether correlations extend across midnight
+    shared : bool
+        Whether the error is one error shared by every observation at a time, whatever
+        its ``obs_location``, as a background is: one series by ``obs_time``, so the
+        same error for every site and TRAX receptor at that time. Off, the error is
+        correlated only within one ``obs_location``. Needs ``correlated``. With
+        ``interday`` too, every two obs are correlated, so the term is a dense matrix
+        over all the obs (as it is over one site's obs when not shared).
     time_dim : str
         Name of the time dimension
     site_config : pd.DataFrame, optional
@@ -107,7 +115,31 @@ def build_mdm_error(
     ------
     TypeError
         For a parameter this builder does not have (a misspelled ``scale``, say).
+    ValueError
+        For ``shared`` without ``correlated``.
+
+    Examples
+    --------
+    The background error, shared by two sites: the obs at the same time have the
+    full variance as their covariance, and the obs an hour apart that of one site.
+
+    >>> import pandas as pd
+    >>> from fips import Space
+    >>> times = pd.to_datetime(["2020-01-05 20:00", "2020-01-05 21:00"])
+    >>> obs = pd.MultiIndex.from_product(
+    ...     [["wbb", "hdp"], times], names=["obs_location", "obs_time"]
+    ... )
+    >>> model = build_mdm_error(
+    ...     "bg", obs, 0.011, scale="7d", interday=True, shared=True
+    ... )
+    >>> (model.build(Space({"concentration": obs})).dense() * 1e6).round(1)
+    array([[121. , 120.3, 121. , 120.3],
+           [120.3, 121. , 120.3, 121. ],
+           [121. , 120.3, 121. , 120.3],
+           [120.3, 121. , 120.3, 121. ]])
     """
+    if shared and not correlated:
+        raise ValueError(f"Component '{name}' is shared but not correlated.")
     # Check if std is a dict (site/season-specific or organization-specific) or scalar
     if isinstance(std, dict):
         times = obs_index.get_level_values(time_dim)
@@ -170,9 +202,11 @@ def build_mdm_error(
     if not correlated:
         return Independent().with_std(std)
 
-    # Correlated errors: within groups of all non-time levels (e.g. 'obs_location'),
-    # and within a day unless ``interday`` (to sever midnight correlations)
-    within = [level for level in obs_index.names if level != time_dim]
+    # Correlated errors: within groups of all non-time levels (e.g. 'obs_location', but
+    # not it when ``shared``), and within a day unless ``interday`` (to sever midnight
+    # correlations)
+    skip = {time_dim, "obs_location"} if shared else {time_dim}
+    within = [level for level in obs_index.names if level not in skip]
     if not interday:
         within.append(f"{time_dim}.date")
     if scale is None:
