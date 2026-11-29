@@ -84,6 +84,22 @@ _TO_UTM = Transformer.from_crs("EPSG:4326", UTM12, always_xy=True)
 _TO_LONLAT = Transformer.from_crs(UTM12, "EPSG:4326", always_xy=True)
 
 
+def _in_utm12(points: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """
+    ``points`` in :data:`~slv.measurements.mobile.network.UTM12` (metres), as the KDTree
+    searches and the lon/lat transform below need; unchanged if it already is.
+
+    A frame with no CRS is refused: its coordinates could be either, and a wrong guess
+    gives no error, only no matches or receptors near the equator.
+    """
+    if points.crs is None:
+        raise ValueError(
+            "points has no CRS: set one (points.set_crs('EPSG:4326') for lon/lat, "
+            f"{UTM12!r} for meters) or get the points from load_trax_network_points()."
+        )
+    return points if points.crs == UTM12 else points.to_crs(UTM12)
+
+
 def load_trax_network_points(
     spacing: int = 50,
     segment_spacing: int = 2000,
@@ -204,9 +220,13 @@ def find_segment_crossings(
     ``segment_extent_m`` is the along-route length of the release geometry
     (:func:`release_points`) and ``coverage = span_m / segment_extent_m`` is the fraction of
     it the train actually drove.
+
+    ``points`` may be in any CRS (``load_trax_network_points()`` gives lon/lat,
+    ``meters=True`` gives UTM 12 N); one with no CRS raises ``ValueError``. The default is
+    ``load_trax_network_points(meters=True)``.
     """
-    if points is None:
-        points = load_trax_network_points(meters=True)
+    points = load_trax_network_points(meters=True) if points is None else points
+    points = _in_utm12(points)
     letters = [c for c in LINE_LETTERS if f"s_{c}" in points.columns]
     if not letters:
         raise ValueError(
@@ -421,9 +441,12 @@ def label_dwell_site(
     those receptors carry hyper-local influence that a 0.01-degree footprint cannot resolve.
     Note the two labels overlap: the Jordan River yard runs alongside the Green line, so
     many of its parking spots are also within ``max_dist`` of a network point.
+
+    ``points`` may be in any CRS (see :func:`find_segment_crossings`); one with no CRS
+    raises ``ValueError``.
     """
-    if points is None:
-        points = load_trax_network_points(meters=True)
+    points = load_trax_network_points(meters=True) if points is None else points
+    points = _in_utm12(points)
     out = pd.DataFrame(index=dwells.index)
     x, y = _TO_UTM.transform(dwells.longitude.values, dwells.latitude.values)
     d, ip = KDTree(np.c_[points.geometry.x, points.geometry.y]).query(np.c_[x, y])
@@ -569,9 +592,12 @@ def build_trax_receptors(
     :func:`filter_receptor_hours`). ``max_duration`` drops passes that are not traverses: at the five line termini the
     train dwells inside one segment between runs, so the pass can read 20 min or more and
     its median fix time is not the time it drove the track. ``None`` keeps them.
+
+    ``points`` may be in any CRS (see :func:`find_segment_crossings`); one with no CRS
+    raises ``ValueError``. Pass the same ``points`` the crossings were found with.
     """
-    if points is None:
-        points = load_trax_network_points(meters=True)
+    points = load_trax_network_points(meters=True) if points is None else points
+    points = _in_utm12(points)
     lon, lat = _TO_LONLAT.transform(points.geometry.x.values, points.geometry.y.values)
     pts = pd.DataFrame(
         {
