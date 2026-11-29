@@ -1,5 +1,6 @@
 """Tests for slv.measurements.mobile: calibration windows, obs location filter, route buffer."""
 
+import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pytest
@@ -847,3 +848,124 @@ def test_load_trax_obs_refuses_a_site_its_default_cache_does_not_hold(monkeypatc
 
     with pytest.raises(ValueError, match="trx02"):
         obs_mod.load_trax_obs(site="trx02")
+
+
+def _write_obs_cache(path):
+    pd.DataFrame(
+        {
+            "Time_UTC": pd.date_range("2024-01-01", periods=3, freq="min"),
+            "CH4_ppm": 2.0,
+            "Latitude_deg": 40.7,
+            "Longitude_deg": -111.9,
+            "cal_source": "pipeline",
+            "low_pressure": False,
+            "state": "route",
+        }
+    ).to_parquet(path)
+
+
+@pytest.fixture
+def stub_build(monkeypatch):
+    """Replace build_trax_obs by a stub that records its calls and returns two rows."""
+    from slv.measurements.mobile import obs as obs_mod
+
+    calls = []
+
+    def build(**kwargs):
+        calls.append(kwargs)
+        t = pd.date_range("2025-01-01", periods=2, freq="min")
+        data = pd.DataFrame(
+            {
+                "Time_UTC": t,
+                "CH4_ppm": 2.0,
+                "Latitude_deg": 40.7,
+                "Longitude_deg": -111.9,
+                "cal_source": "pipeline",
+                "low_pressure": False,
+                "state": "route",
+            }
+        )
+        return gpd.GeoDataFrame(
+            data, geometry=gpd.points_from_xy(data.Longitude_deg, data.Latitude_deg)
+        )
+
+    monkeypatch.setattr(obs_mod, "build_trax_obs", build)
+    return calls
+
+
+def test_load_trax_obs_refuses_build_settings_when_it_reads_the_cache(
+    tmp_path, stub_build
+):
+    from slv.measurements.mobile.obs import load_trax_obs
+
+    cache = tmp_path / "obs.parquet"
+    _write_obs_cache(cache)
+    with pytest.raises(
+        ValueError, match="low_pressure, recover_hot, slope_tol.*rebuild=True"
+    ):
+        load_trax_obs(cache=cache, slope_tol=None, low_pressure=None, recover_hot=False)
+    assert stub_build == []
+
+
+def test_load_trax_obs_with_rebuild_passes_the_settings_to_the_build(
+    tmp_path, stub_build
+):
+    from slv.measurements.mobile.obs import load_trax_obs
+
+    cache = tmp_path / "obs.parquet"
+    _write_obs_cache(cache)
+    out = load_trax_obs(cache=cache, rebuild=True, slope_tol=None, recover_hot=False)
+    assert stub_build == [{"slope_tol": None, "recover_hot": False}]
+    assert len(out) == 2  # the new record, not the 3 cached rows
+
+
+def test_load_trax_obs_with_no_settings_reads_the_cache_without_a_build(
+    tmp_path, stub_build
+):
+    from slv.measurements.mobile.obs import load_trax_obs
+
+    cache = tmp_path / "obs.parquet"
+    _write_obs_cache(cache)
+    assert len(load_trax_obs(cache=cache)) == 3
+    # the site names the record the cache holds, num_processes changes no value
+    assert len(load_trax_obs(cache=cache, site="trx01", num_processes=4)) == 3
+    assert stub_build == []
+
+
+def test_load_trax_obs_builds_with_its_settings_when_there_is_no_cache(
+    tmp_path, stub_build
+):
+    from slv.measurements.mobile.obs import load_trax_obs
+
+    load_trax_obs(cache=tmp_path / "new.parquet", slope_tol=None)
+    assert stub_build == [{"slope_tol": None}]
+    assert (tmp_path / "new.parquet").exists()
+
+
+@pytest.fixture(params=["Pacific/Kiritimati", "Pacific/Pago_Pago"])
+def local_clock(request, monkeypatch):
+    """Set the machine's time zone (UTC+14 or UTC-11); the two never share a date."""
+    import time
+
+    monkeypatch.setenv("TZ", request.param)
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
+
+
+def test_build_trax_obs_ends_at_the_end_of_today_in_utc(monkeypatch, local_clock):
+    from slv.measurements.mobile import obs as obs_mod
+
+    ends = []
+
+    def chunk(site, a, b, *args, **kwargs):
+        ends.append(b)
+        return pd.DataFrame()
+
+    monkeypatch.setattr(obs_mod, "_build_chunk", chunk)
+    windows = pd.DataFrame({"start": pd.to_datetime([]), "end": pd.to_datetime([])})
+    before = pd.Timestamp.now("UTC").tz_localize(None).ceil("D")
+    obs_mod.build_trax_obs(windows=windows, classify=False)
+    after = pd.Timestamp.now("UTC").tz_localize(None).ceil("D")
+    assert ends[-1] in (before, after)
