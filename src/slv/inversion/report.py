@@ -7,7 +7,7 @@ gave (``problem``): with the coverage filter on, ``post.problem`` holds only the
 cells.
 """
 
-from collections.abc import Hashable
+from collections.abc import Hashable, Mapping
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -75,7 +75,7 @@ def calculate_total_flux(
 
 def desroziers_diagnostic(
     post: Posterior,
-    groupby: str | list[str] | None = "obs_location",
+    groupby: str | pd.Series | list[str | pd.Series] | None = "obs_location",
     freq: str | None = None,
 ) -> pd.DataFrame:
     """
@@ -85,9 +85,11 @@ def desroziers_diagnostic(
     ----------
     post : Posterior
         The solved inversion.
-    groupby : str, list of str, or None
-        Index level(s) to aggregate by. Default groups by site.
-        Use None for per-observation values.
+    groupby : str, Series, list, or None
+        What to aggregate by: index level(s), or a Series with the obs' index (as
+        :meth:`pandas.DataFrame.groupby` takes it, for example each obs' site).
+        The default, the ``obs_location`` level, is one group per site for a tower
+        but one per receptor for mobile obs. Use None for per-observation values.
     freq : str, optional
         Temporal resampling frequency (e.g. 'MS', 'QS', 'YS').
         Groups obs_time into bins at this frequency in addition to
@@ -101,7 +103,7 @@ def desroziers_diagnostic(
     """
     groupers: list = []
     if groupby is not None:
-        groupers.extend([groupby] if isinstance(groupby, str) else groupby)
+        groupers.extend([groupby] if isinstance(groupby, str | pd.Series) else groupby)
     if freq is not None:
         groupers.append(pd.Grouper(level="obs_time", freq=freq))
     return post.desroziers(by=groupers or None)
@@ -377,6 +379,7 @@ def plot_obs(
     post: Posterior,
     location: Hashable | list | None = None,
     location_level: str = "obs_location",
+    site_of: Mapping | None = None,
     rolling_window: str | int = "30D",
     gap_threshold: str = "7D",
     show_raw: bool = True,
@@ -397,6 +400,10 @@ def plot_obs(
         The location (or locations) to plot. By default, every location.
     location_level : str, default 'obs_location'
         The level of the obs' labels that holds the locations.
+    site_of : mapping, optional
+        The site of each ``obs_location`` label (see :func:`~slv.inversion.viz.by_site`);
+        with it the locations are sites, one figure per site instead of one per
+        receptor. Needs ``location_level`` ``'obs_location'``.
     rolling_window : str or int, default '30D'
         The window of the rolling means, as ``DataFrame.rolling`` takes it.
     gap_threshold : str, default '7D'
@@ -422,6 +429,7 @@ def plot_obs(
         ],
         axis=1,
     )
+    data = viz.by_site(data, site_of)
     if location is None:
         locations = list(data.index.get_level_values(location_level).unique())
     elif isinstance(location, list):
@@ -519,6 +527,14 @@ def plot_inputs(config: InversionConfig, problem: Problem, solved: Problem) -> N
     plt.show()
 
 
+def _site_of(config: InversionConfig, post: Posterior) -> dict:
+    """The site of each ``obs_location`` label of ``post``'s obs, for the plots."""
+    from slv.inversion.pipelines import obs_sites  # pipelines imports this module
+
+    locations = post.problem.obs.index.get_level_values("obs_location").unique()
+    return dict(zip(locations, obs_sites(config, locations), strict=True))
+
+
 def plot_results(config: InversionConfig, post: Posterior, problem: Problem) -> None:
     """
     Plot the posterior fluxes, the full-domain posterior (with the coverage filter on),
@@ -553,9 +569,10 @@ def plot_results(config: InversionConfig, post: Posterior, problem: Problem) -> 
     viz.plot_total_fluxes_over_time(
         total_prior, total_posterior, units=total_units(config)
     )
-    plot_obs(post)
-    viz.plot_residuals(post)
-    viz.plot_background_and_bias(post)
+    site_of = _site_of(config, post)
+    plot_obs(post, site_of=site_of)
+    viz.plot_residuals(post, site_of=site_of)
+    viz.plot_background_and_bias(post, site_of=site_of)
     plt.show()
 
 
@@ -575,10 +592,17 @@ def plot_diagnostics(
         sites=config.sites,
         site_config=config.site_config,
     )
+    site_of = _site_of(config, post)
+    index = post.problem.obs.index
+    sites = pd.Series(
+        index.get_level_values("obs_location").map(site_of),
+        index=index,
+        name="obs_location",
+    )
     viz.plot_desroziers(
-        by_site=desroziers_diagnostic(post),
-        per_obs=desroziers_diagnostic(post, groupby=None),
-        timeseries=desroziers_diagnostic(post, freq=config.flux_freq),
+        by_site=desroziers_diagnostic(post, groupby=sites),
+        per_obs=viz.by_site(desroziers_diagnostic(post, groupby=None), site_of),
+        timeseries=desroziers_diagnostic(post, groupby=sites, freq=config.flux_freq),
     )
 
     solved = post.problem

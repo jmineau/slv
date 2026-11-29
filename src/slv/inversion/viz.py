@@ -3,7 +3,8 @@ Plots of an SLV inversion: the domain, inputs, fluxes, domain totals and error
 diagnostics. The plots of a solved inversion take its :class:`~fips.Posterior`.
 """
 
-from typing import Any
+from collections.abc import Mapping
+from typing import Any, TypeVar
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -676,6 +677,41 @@ def plot_mdm_components(components: dict[str, pd.DataFrame]):
     return fig, ax
 
 
+_Frame = TypeVar("_Frame", pd.Series, pd.DataFrame)
+
+
+def by_site(obj: _Frame, site_of: Mapping | None) -> _Frame:
+    """
+    ``obj`` with its ``obs_location`` index level replaced by each location's site.
+
+    A mobile obs is keyed by its receptor's location id, so plotting by ``obs_location``
+    draws one line or bar per receptor; this relabels to one per site. ``obj`` is not
+    changed.
+
+    Parameters
+    ----------
+    obj : pd.Series or pd.DataFrame
+        Indexed by a MultiIndex with an ``obs_location`` level.
+    site_of : mapping or None
+        The site of each ``obs_location`` label (as
+        :func:`~slv.inversion.pipelines.obs_sites` gives it). None leaves ``obj`` as is.
+
+    Returns
+    -------
+    pd.Series or pd.DataFrame
+        A copy of ``obj`` with the new labels.
+    """
+    if site_of is None:
+        return obj
+    index = obj.index
+    sites = index.get_level_values("obs_location").map(site_of)
+    arrays = [
+        sites if name == "obs_location" else index.get_level_values(i)
+        for i, name in enumerate(index.names)
+    ]
+    return obj.set_axis(pd.MultiIndex.from_arrays(arrays, names=index.names))
+
+
 def plot_desroziers(
     by_site: pd.DataFrame, per_obs: pd.DataFrame, timeseries: pd.DataFrame
 ):
@@ -776,6 +812,7 @@ def plot_residuals(
     gap_threshold="7D",
     show_raw=True,
     location_dim="obs_location",
+    site_of=None,
 ):
     """
     Plot posterior - observed concentration residuals for all sites.
@@ -792,9 +829,12 @@ def plot_residuals(
         Whether to show raw residual points behind the smoothed lines.
     location_dim : str, default 'obs_location'
         Name of the location dimension in the data.
+    site_of : mapping, optional
+        The site of each ``obs_location`` label (see :func:`by_site`); one line per site
+        instead of one per label.
     """
-    obs = post.problem.obs.to_series("concentration")
-    posterior = post.modeled_obs.to_series("concentration")
+    obs = by_site(post.problem.obs.to_series("concentration"), site_of)
+    posterior = by_site(post.modeled_obs.to_series("concentration"), site_of)
     residuals = (posterior - obs).dropna()
 
     locations = residuals.index.get_level_values(location_dim).unique()
@@ -803,7 +843,9 @@ def plot_residuals(
     fig, ax = plt.subplots()
 
     for location in locations:
-        loc_resid = residuals.loc[location]
+        loc_resid = residuals.loc[
+            location
+        ].sort_index()  # a site's receptors share times
         # The next color of the axes' cycle: matplotlib has no public call for it.
         # pyrefly: ignore[missing-attribute]
         color = ax._get_lines.get_next_color()
@@ -860,7 +902,7 @@ def plot_residuals(
     return fig, ax
 
 
-def plot_background_and_bias(post: Posterior):
+def plot_background_and_bias(post: Posterior, site_of: Mapping | None = None):
     """
     Plot background concentration and bias corrections.
 
@@ -869,6 +911,9 @@ def plot_background_and_bias(post: Posterior):
     post : Posterior
         The solved inversion: its problem's offset (the background) and, with a bias
         block in the state, the prior and posterior bias.
+    site_of : mapping, optional
+        The site of each ``obs_location`` label (see :func:`by_site`); one background
+        line per site instead of one per label. The bias is already labeled by site.
 
     Notes
     -----
@@ -891,7 +936,10 @@ def plot_background_and_bias(post: Posterior):
 
     # Plot background
     if problem.offset is not None:
-        bg_data = problem.offset.to_series("concentration")
+        bg_data = by_site(problem.offset.to_series("concentration"), site_of)
+        if site_of is not None:
+            # a site's receptors share times: one value per site and time
+            bg_data = bg_data.groupby(level=bg_data.index.names).mean()
 
         # Get unique sites
         if isinstance(bg_data.index, pd.MultiIndex):

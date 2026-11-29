@@ -278,3 +278,19 @@ def test_bias_panel_shows_prior_and_posterior():
     lines = {ln.get_label(): ln for ln in axes[1].get_lines()}
     np.testing.assert_allclose(lines["Posterior"].get_ydata(), [0.1, -0.1])
     np.testing.assert_allclose(lines["Prior"].get_ydata(), [0.0, 0.0])
+
+
+def test_by_site_relabels_the_locations_and_leaves_the_input_alone():
+    series = obs_series(
+        {"wbb": [1, 2], "-111.9_40.7_0": [3, 4], "-111.9_40.7_1": [5, 6]}, TIMES[:2]
+    )
+    site_of = {"wbb": "wbb", "-111.9_40.7_0": "trx01", "-111.9_40.7_1": "trx01"}
+    out = viz.by_site(series, site_of)
+    assert (
+        list(out.index.get_level_values("obs_location")) == ["wbb"] * 2 + ["trx01"] * 4
+    )
+    assert list(out.index.get_level_values("obs_time")) == list(
+        series.index.get_level_values("obs_time")
+    )
+    assert series.index.get_level_values("obs_location").nunique() == 3
+    assert viz.by_site(series, None) is series

@@ -1,6 +1,11 @@
 """Tests for the reports: Desroziers diagnostics, domain totals, the printed summary."""
 
 import fips
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
@@ -314,3 +319,94 @@ def test_the_sweep_and_the_printed_report_give_the_same_bias(summing, capsys):
         bias = row[f"{state}_conc_mean_bias"]
         assert bias > 0
         assert f"(%s {bias:.4f}" % label in printed
+
+
+# --------------------------------------------------------------------------- mobile obs
+
+
+@pytest.fixture
+def trax(monkeypatch):
+    """A tower and 40 TRAX receptors, three obs each, solved; its config; Agg figures."""
+    plt.close("all")
+    times = pd.date_range("2020-01-05 20:00", periods=3, freq="D")
+    locations = ["wbb"] + [f"-111.9_40.7_{i}" for i in range(40)]
+    index = pd.MultiIndex.from_product(
+        [locations, times], names=["obs_location", "obs_time"]
+    )
+    cells = pd.MultiIndex.from_product(
+        [pd.to_datetime(["2020-01-01"]), [40.5], [-112.0, -111.9]],
+        names=["time", "lat", "lon"],
+    )
+    x0 = Vector.from_series(pd.Series([0.1, 0.2], index=cells), block="flux")
+    obs = Vector.from_series(
+        pd.Series(2.0 + np.arange(len(index)) % 7 * 0.1, index=index),
+        block="concentration",
+    )
+    background = Vector.from_series(pd.Series(1.9, index=index), block="concentration")
+    H = np.random.default_rng(0).random((len(index), 2))
+    problem = Problem(
+        prior=x0,
+        prior_cov=Independent().with_std(0.5),
+        obs=obs,
+        obs_cov=Independent().with_std(1.0),
+        forward=Operator(H, obs.space, x0.space),
+        offset=background,
+    )
+    for name in (
+        "plot_fluxes",
+        "plot_total_fluxes_over_time",
+        "plot_fluxes_by_timestep",
+    ):
+        monkeypatch.setattr(report.viz, name, lambda *a, **k: None)
+    monkeypatch.setattr(report, "_totals", lambda *a, **k: (None, None))
+    monkeypatch.setattr(report.plt, "show", lambda: None)
+    config = InversionConfig(sites=["wbb", "trx01"], flux_freq="MS")
+    yield config, fips.solve(problem), problem
+    plt.close("all")
+
+
+def test_plot_results_draws_one_figure_per_site(trax):
+    config, post, problem = trax
+    report.plot_results(config, post, problem)
+    # plot_obs: one per site; the residual and the background-and-bias plots: one each
+    assert len(plt.get_fignums()) == 2 + 2
+    residuals = next(
+        f.axes[0]
+        for f in map(plt.figure, plt.get_fignums())
+        if f.axes[0].get_title().startswith("Concentration Residuals")
+    )
+    assert len(residuals.get_legend().get_texts()) == 2
+    assert sorted(t.get_text() for t in residuals.get_legend().get_texts()) == [
+        "trx01",
+        "wbb",
+    ]
+
+
+def test_plot_results_does_not_change_the_posteriors_obs(trax):
+    config, post, problem = trax
+    before = post.problem.obs.index.copy()
+    report.plot_results(config, post, problem)
+    assert post.problem.obs.index.equals(before)
+    assert "wbb" in before.get_level_values("obs_location")
+    assert before.get_level_values("obs_location").nunique() == 41
+
+
+def test_plot_diagnostics_has_one_desroziers_row_per_site(trax):
+    config, post, problem = trax
+    report.plot_diagnostics(config, post, problem)
+    by_site_ax, box_ax, _ = plt.figure(plt.get_fignums()[-1]).axes
+    assert len(by_site_ax.get_xticks()) == 2  # two sites, not 41 receptors
+    assert len(by_site_ax.patches) == 4  # a specified and a diagnosed bar each
+    assert len(box_ax.get_xticks()) == 2
+
+
+def test_desroziers_groupby_takes_a_series_of_sites(trax):
+    _, post, _ = trax
+    index = post.problem.obs.index
+    sites = pd.Series(
+        np.where(index.get_level_values("obs_location") == "wbb", "wbb", "trx01"),
+        index=index,
+        name="obs_location",
+    )
+    out = report.desroziers_diagnostic(post, groupby=sites)
+    assert list(out.index) == ["trx01", "wbb"]

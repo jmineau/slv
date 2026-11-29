@@ -111,7 +111,9 @@ def viz_calls(monkeypatch):
         monkeypatch.setattr(
             report.viz, name, lambda *a, _n=name, **k: calls.append((_n, a, k))
         )
-    monkeypatch.setattr(report, "plot_obs", lambda post: calls.append(("plot_obs",)))
+    monkeypatch.setattr(
+        report, "plot_obs", lambda post, **k: calls.append(("plot_obs",))
+    )
     monkeypatch.setattr(
         report,
         "calculate_total_flux",
