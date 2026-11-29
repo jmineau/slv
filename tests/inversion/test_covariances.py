@@ -77,3 +77,46 @@ def test_correlated_components_stay_within_their_groups():
 def test_misspelled_parameter_raises():
     with pytest.raises(TypeError, match="sclae"):
         build_mdm_error("bg", OBS_INDEX, std=0.1, sclae="1d")
+
+
+# One background (one series by obs_time) seen by two sites at three times.
+SHARED_TIMES = pd.to_datetime(
+    ["2020-01-05 20:00", "2020-01-05 21:00", "2020-01-06 20:00"]
+)
+SHARED_INDEX = pd.MultiIndex.from_product(
+    [["wbb", "-111.90_40.76_5"], SHARED_TIMES], names=["obs_location", "obs_time"]
+)
+
+
+def shared_bg(**kwargs):
+    space = Space({"concentration": SHARED_INDEX})
+    return build_mdm_error("bg", SHARED_INDEX, 0.011, **kwargs).build(space).dense()
+
+
+def test_unshared_background_is_independent_between_sites():
+    C = shared_bg(scale="7d", interday=True)
+    np.testing.assert_array_equal(C, shared_bg(scale="7d", interday=True, shared=False))
+    assert not C[:3, 3:].any()
+
+
+def test_shared_background_is_one_error_at_each_time():
+    C = shared_bg(scale="7d", interday=True, shared=True)
+    var = 0.011**2
+    # obs at the same time at the two sites share the full variance
+    np.testing.assert_allclose(np.diag(C[:3, 3:]), var)
+    # obs at different times are as correlated across sites as within one
+    np.testing.assert_array_equal(C[:3, 3:], C[:3, :3])
+    assert C[0, 4] == pytest.approx(var * np.exp(-1 / 168))
+    assert np.linalg.eigvalsh(C).min() > -1e-12 * var
+
+
+def test_shared_background_within_a_day_is_zero_across_days():
+    C = shared_bg(scale="7d", interday=False, shared=True)
+    assert C[0, 5] == C[0, 2] == 0
+    assert C[0, 4] == pytest.approx(0.011**2 * np.exp(-1 / 168))
+    assert np.linalg.eigvalsh(C).min() > -1e-12 * 0.011**2
+
+
+def test_shared_needs_correlated():
+    with pytest.raises(ValueError, match="shared but not correlated"):
+        build_mdm_error("bg", SHARED_INDEX, 0.011, correlated=False, shared=True)

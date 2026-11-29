@@ -202,6 +202,9 @@ class InversionConfig:
         e-folding distance of the prior error correlation, km.
     mdm_config : dict
         Overrides of :data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`, by component name.
+        ``{"bg": {"shared": True}}`` makes the background error one error for every
+        site and TRAX receptor at a time (off by default: independent between them;
+        ``shared`` in :func:`~slv.inversion.covariances.build_mdm_error`).
     bias_std : float or pd.Series, optional
         Prior std of the bias states (ppm); ``None`` leaves the bias block out. A
         Series (or a dict) gives one std per bias interval, indexed by the interval's

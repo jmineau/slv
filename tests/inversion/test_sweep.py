@@ -86,6 +86,14 @@ class TestComponentHash:
         fields = DEFAULT_COMPONENT_DEPS["modeldata_mismatch"]
         assert _component_hash(c1, fields) != _component_hash(c2, fields)
 
+    def test_mdm_hash_changes_only_when_bg_is_shared(self):
+        """Sharing the background error re-keys the MDM; the default does not name it."""
+        fields = DEFAULT_COMPONENT_DEPS["modeldata_mismatch"]
+        default = _cfg()
+        assert all("shared" not in c for c in default.mdm_components)
+        shared = _cfg(mdm_config={"bg": {"shared": True}})
+        assert _component_hash(default, fields) != _component_hash(shared, fields)
+
     def test_unknown_mdm_component_is_rejected(self):
         """A retired/misspelled MDM key must fail loudly, not be ignored (and share a hash)."""
         import pytest

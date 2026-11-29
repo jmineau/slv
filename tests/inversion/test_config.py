@@ -62,6 +62,7 @@ class TestGetMdmCompConfigs:
         [
             ({"transport": {"fracton": 0.1}}, "fracton"),
             ({"bg": {"sclae": "1d"}}, "sclae"),
+            ({"bg": {"shraed": True}}, "shraed"),
             ({"part": {"fraction": 0.1}}, "fraction"),  # part is not multiplicative
             ({"part": {"new_key": "foo"}}, "new_key"),
         ],
@@ -79,7 +80,12 @@ class TestGetMdmCompConfigs:
             {
                 "transport": {"fraction": 0.5, "scale_on": "obs", "scale": "1d"},
                 "subhour": {"fraction": 1.0},
-                "bg": {"std": 0.02, "interday": False, "correlated": True},
+                "bg": {
+                    "std": 0.02,
+                    "interday": False,
+                    "correlated": True,
+                    "shared": True,
+                },
                 "aggr": {"multiplicative": True, "fraction": 1.0},
             }
         )
