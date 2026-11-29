@@ -82,11 +82,24 @@ def _sounding_newer_than(cache: Path, end) -> pd.Timestamp | None:
     return latest if latest > written and end > written else None
 
 
+SOUNDING_INTERVAL = pd.Timedelta(hours=12)  # soundings are launched at 00Z and 12Z
+
+
 def _determine_pcap_events(time_range, threshold, min_periods, sounding_kwargs=None):
-    """PCAP events from the soundings in ``time_range`` ((None, None) for all)."""
+    """
+    PCAP events from the soundings in ``time_range`` ((None, None) for all).
+
+    The window is widened by ``min_periods`` soundings on each side, so that an event
+    which overlaps ``time_range`` but starts or ends outside it still has the
+    ``min_periods`` soundings it needs. An open end stays open.
+    """
+    margin = min_periods * SOUNDING_INTERVAL
+    start, end = time_range
+    start = None if start is None else pd.Timestamp(start) - margin
+    end = None if end is None else pd.Timestamp(end) + margin
     driver = "xarray"  # Use xarray for aligned (interpolated values) soundings
     soundings = get_soundings(
-        start=time_range[0], end=time_range[1], driver=driver, **(sounding_kwargs or {})
+        start=start, end=end, driver=driver, **(sounding_kwargs or {})
     )
     # `driver="xarray"` returns a Dataset; the stubs give the union of the drivers' types.
     # pyrefly: ignore[bad-argument-type]
@@ -124,9 +137,14 @@ def get_pcap_events(
     built from the full sounding record, and every cached event is returned whatever
     the ``time_range``. When a sounding is newer than the cache file and ``time_range``
     reaches past the file's date, a ``UserWarning`` says the cache is out of date (it
-    is not rebuilt on its own: delete it to rebuild). Without the cache, or with
-    ``sounding_kwargs``, events are determined from the soundings in ``time_range``
-    only.
+    is not rebuilt on its own: delete it to rebuild).
+
+    Without the cache, or with ``sounding_kwargs``, events are determined from the
+    soundings in ``time_range`` and the ``min_periods`` soundings (12 hours each)
+    before and after it. An event that overlaps ``time_range`` is found even when it
+    starts or ends outside it, and the events returned may reach outside ``time_range``.
+    A missing sounding in those margins can still cut an event short at the edge of
+    the soundings read.
     """
     cache = None
     if not sounding_kwargs:
@@ -161,7 +179,7 @@ def filter_pcap_events(data: pd.Series | pd.DataFrame, level=None):
     Drop the rows of ``data`` that fall within a PCAP event.
 
     ``data`` must have a datetime index; for a MultiIndex, ``level`` names the
-    time level.
+    time level. The events are those of :func:`get_pcap_events` for the span of ``data``.
     """
     times = data.index.get_level_values(level) if level is not None else data.index
     time_range = (times.min(), times.max())
