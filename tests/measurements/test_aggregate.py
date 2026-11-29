@@ -130,13 +130,13 @@ class TestStationaryAggregation:
 # ---------------------------------------------------------------------------
 
 
-class TestStationaryMinPercent:
+class TestStationaryMinFraction:
     def test_full_coverage_passes(self):
         # lgr_ugga has samples_per_hour=309; give it enough samples
         obs = make_stationary(
             n_per_hour=309, hours=1, sites=("A",), instrument="lgr_ugga"
         )
-        result = aggregate_obs(obs.copy(), freq="h", stationary_min_percent=0.5)
+        result = aggregate_obs(obs.copy(), freq="h", stationary_min_fraction=0.5)
         assert len(result) == 1
 
     def test_sparse_group_filtered_out(self):
@@ -145,7 +145,7 @@ class TestStationaryMinPercent:
             n_per_hour=1, hours=1, sites=("A",), instrument="lgr_ugga"
         )
         with pytest.raises(ValueError, match="No data to aggregate"):
-            aggregate_obs(obs.copy(), freq="h", stationary_min_percent=0.5)
+            aggregate_obs(obs.copy(), freq="h", stationary_min_fraction=0.5)
 
     def test_mixed_coverage_filters_only_sparse(self):
         dense = make_stationary(
@@ -155,7 +155,7 @@ class TestStationaryMinPercent:
             n_per_hour=1, hours=1, sites=("B",), instrument="lgr_ugga"
         )
         obs = pd.concat([dense, sparse], ignore_index=True)
-        result = aggregate_obs(obs.copy(), freq="h", stationary_min_percent=0.5)
+        result = aggregate_obs(obs.copy(), freq="h", stationary_min_fraction=0.5)
         assert list(result["site"]) == ["A"]
 
     def test_fallback_to_sample_rate_for_instrument_without_samples_per_hour(self):
@@ -164,10 +164,10 @@ class TestStationaryMinPercent:
         obs = make_stationary(
             n_per_hour=1000, hours=1, sites=("A",), instrument="picarro_g2401"
         )
-        result = aggregate_obs(obs.copy(), freq="h", stationary_min_percent=0.5)
+        result = aggregate_obs(obs.copy(), freq="h", stationary_min_fraction=0.5)
         assert len(result) == 1
 
-    def test_no_min_percent_no_filtering(self):
+    def test_no_min_fraction_no_filtering(self):
         obs = make_stationary(n_per_hour=1, hours=1, sites=("A",))
         result = aggregate_obs(obs.copy(), freq="h")
         assert len(result) == 1
@@ -348,10 +348,10 @@ class TestTimeBinning:
             pd.Timestamp("2024-02-01"),
         ]
 
-    def test_min_percent_with_calendar_freq_raises(self):
+    def test_min_fraction_with_calendar_freq_raises(self):
         obs = make_times(["2024-01-03", "2024-02-02"])
         with pytest.raises(ValueError, match="fixed-length freq"):
-            aggregate_obs(obs, freq="W", stationary_min_percent=0.5)
+            aggregate_obs(obs, freq="W", stationary_min_fraction=0.5)
 
     def test_mobile_multi_minute_freq_bins(self):
         obs = make_mobile(n_per_bin=5, n_bins=3)  # 0 to 2.7 minutes
@@ -411,3 +411,34 @@ def test_mobile_rows_without_an_altitude_are_kept():
     # every row has its own position, so each is its own group: none may go
     assert len(aggregate_obs(obs)) == len(obs)
     assert len(aggregate_obs(obs, freq="1h")) == len(obs)
+
+
+# ---------------------------------------------------------------------------
+# Calls that used to return a wrong result without an error
+# ---------------------------------------------------------------------------
+
+
+def test_by_and_freq_together_raise():
+    obs = make_stationary(n_per_hour=10, hours=2, sites=("A",))
+    with pytest.raises(ValueError, match="not both"):
+        aggregate_obs(obs, by="site", freq="1h")
+
+
+def test_mobile_rows_pass_through_without_by_or_freq():
+    # two fixes at one position, a minute apart: they were averaged into one row
+    # with no time
+    obs = make_mobile(n_per_bin=2, n_bins=1).assign(longitude=-111.9, latitude=40.7)
+    result = aggregate_obs(obs)
+    pd.testing.assert_frame_equal(result, obs)
+
+
+@pytest.mark.parametrize("value", [75, 0, -0.5, 1.5])
+def test_stationary_min_fraction_outside_zero_one_raises(value):
+    obs = make_stationary(n_per_hour=309, hours=1, sites=("A",))
+    with pytest.raises(ValueError, match=r"fraction.*0\.75.*got " + str(value)):
+        aggregate_obs(obs, freq="h", stationary_min_fraction=value)
+
+
+def test_stationary_min_fraction_one_is_allowed():
+    obs = make_stationary(n_per_hour=309, hours=1, sites=("A",))
+    assert len(aggregate_obs(obs, freq="h", stationary_min_fraction=1)) == 1

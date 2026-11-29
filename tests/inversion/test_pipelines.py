@@ -682,6 +682,35 @@ def test_scale_on_prior_matches_by_label():
     np.testing.assert_allclose(got, on_obs.to_numpy())
 
 
+def test_scale_on_prior_matches_labels_that_differ_in_the_last_digit():
+    # prior_series() carries 1e-9 of noise in its latitudes, as a regrid leaves
+    J = jacobian()
+    obs = pd.Series(2.0, index=OBS_INDEX.drop(NO_FOOTPRINT))
+    got = mdm.multiplicative_scale(
+        obs, "prior", prior=prior_series(), jacobian=J, constant=pd.Series(dtype=float)
+    )
+    exact = prior_series()
+    exact.index = flux_index()
+    want = mdm.multiplicative_scale(
+        obs, "prior", prior=exact, jacobian=J, constant=pd.Series(dtype=float)
+    )
+    assert (want > 0).all()
+    np.testing.assert_allclose(got, want)
+
+
+def test_scale_on_prior_raises_when_no_prior_cell_matches():
+    prior = prior_series()
+    prior.index = prior.index.set_levels(prior.index.levels[1] + 1.0, level="lat")
+    with pytest.raises(ValueError, match="No prior cell matches"):
+        mdm.multiplicative_scale(
+            pd.Series(1.0, index=OBS_INDEX),
+            "prior",
+            prior=prior,
+            jacobian=jacobian(),
+            constant=pd.Series(dtype=float),
+        )
+
+
 def test_scale_on_the_footprint_is_zero_without_one():
     J = jacobian()
     obs = pd.Series(1.0, index=OBS_INDEX)

@@ -189,12 +189,23 @@ values, sharing the cache, and collects the fit metrics.
 
 For a SLURM job array, write the grid with ``sweep.run(results_dir, n_jobs=0)`` and
 call :func:`~slv.inversion.sweep.run_sweep_job` in each array task; it runs the config
-at ``$SLURM_ARRAY_TASK_ID``.
+at ``$SLURM_ARRAY_TASK_ID``. A second sweep into the same ``results_dir`` adds its
+configs to the grid after the ones already there, so the array tasks of the first still
+read their own configs.
 
 Every row of ``sweep_results.csv`` also has the versions of slv, fips, pystilt, lair and
 uataq that made it, in the columns ``slv_version``, ``fips_version`` and so on. A config's
 id holds no version, so ``resume=True`` skips a finished config whichever release made it;
 the columns say which. Rows from a CSV written before the columns existed have none.
+
+The flux totals are rates in Gg per year, ``prior_total_Gg_per_yr`` and
+``posterior_total_Gg_per_yr``: the mass emitted from ``tstart`` to ``tend``, divided by
+that period in years of 365.25 days. They do not depend on ``flux_freq`` or
+``output_units``, so a sweep over either compares like numbers, and
+``flux_change_pct`` is their relative change. (Before this, the columns were
+``prior_flux_mean``, ``posterior_flux_mean`` and ``posterior_flux_std``, the mean and
+standard deviation over the flux intervals of each interval's total, in the units of
+``output_units`` per interval; rename them or rerun to compare with a newer sweep.)
 
 TRAX receptors
 --------------

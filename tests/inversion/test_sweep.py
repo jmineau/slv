@@ -239,6 +239,28 @@ class TestSweepConfigs:
         sweep = Sweep(cache="/tmp/sweep", prior_time_scale=["16d", "32d"])
         assert len(sweep.configs) == 2
 
+    @pytest.mark.parametrize("name", ["stilt_project", "num_processes", "plot_results"])
+    def test_field_left_out_of_config_id_raises(self, name):
+        """Its values would share one config_id and collapse into one config."""
+        with pytest.raises(ValueError, match=f"Cannot sweep {name}.*own results_dir"):
+            Sweep(cache="/tmp/sweep", **{name: ["a", "b"]})
+
+    @pytest.mark.parametrize(
+        "values", ["32d", {"transport": {"fraction": 0.6}}, 0.01, [], pd.Series([0.1])]
+    )
+    def test_values_not_a_list_raise(self, values):
+        """A string or dict would be iterated into one config per character or key."""
+        with pytest.raises(ValueError, match="non-empty list, tuple or array"):
+            Sweep(cache="/tmp/sweep", prior_time_scale=values)
+
+    def test_tuple_and_array_values(self):
+        sweep = Sweep(
+            cache="/tmp/sweep",
+            prior_base_std=np.array([0.01, 0.02]),
+            prior_time_scale=("16d", "32d"),
+        )
+        assert len(sweep.configs) == 4
+
 
 # ---------------------------------------------------------------------------
 # 4. config_id
@@ -347,6 +369,42 @@ def _solved():
     return fips.solve(problem)
 
 
+#: ``_solved``'s flux intervals are Jan and Feb 2023: 59 days, in years of 365.25 days.
+SOLVED_YEARS = 59 / 365.25
+
+
+def _solved_cfg() -> InversionConfig:
+    """The config of ``_solved``: its two months."""
+    return _cfg(tstart="2023-01-01", tend="2023-03-01")
+
+
+def _flat_solved(freq):
+    """A solved inversion over 2020 whose prior is 1 umol/m2/s in every cell."""
+    times = pd.date_range("2020-01-01", "2020-12-31", freq=freq)
+    index = pd.MultiIndex.from_product(
+        [times, [40.525, 40.575], [-111.975, -111.925]], names=["time", "lat", "lon"]
+    )
+    prior = Vector.from_series(pd.Series(1.0, index=index), block="flux")
+    obs_index = pd.MultiIndex.from_arrays(
+        [["wbb"] * 4, pd.date_range("2020-03-05", periods=4, freq="10D")],
+        names=["obs_location", "obs_time"],
+    )
+    obs = Vector.from_series(
+        pd.Series([2.1, 2.3, 2.2, 2.6], index=obs_index), block="concentration"
+    )
+    H = np.random.default_rng(0).random((4, len(index))) * 0.1
+    return fips.solve(
+        Problem(
+            prior=prior,
+            prior_cov=Independent().with_std(0.5),
+            obs=obs,
+            obs_cov=Independent().with_std(0.05),
+            forward=Operator(H, obs.space, prior.space),
+            offset=1.9,
+        )
+    )
+
+
 @pytest.fixture
 def summing(monkeypatch):
     """Totals as the sum over the cells (no xesmf needed)."""
@@ -378,10 +436,37 @@ class TestCollectMetrics:
 
     def test_flux_totals(self, summing):
         post = _solved()
-        row = collect_metrics(post, _cfg())
-        assert row["prior_flux_mean"] == pytest.approx(3.5)  # (1 + 2, 1.5 + 2.5) / 2
+        row = collect_metrics(post, _solved_cfg())
+        # the interval totals (1 + 2, 1.5 + 2.5) summed, over the 59 days in years
+        assert row["prior_total_Gg_per_yr"] == pytest.approx(7 / SOLVED_YEARS)
         totals = post.estimate.to_series().groupby(level="time").sum()
-        assert row["posterior_flux_mean"] == pytest.approx(totals.mean())
+        assert row["posterior_total_Gg_per_yr"] == pytest.approx(
+            totals.sum() / SOLVED_YEARS
+        )
+        for old in ("prior_flux_mean", "posterior_flux_mean", "posterior_flux_std"):
+            assert old not in row
+
+    def test_flux_totals_do_not_depend_on_flux_freq(self):
+        rows = [
+            collect_metrics(
+                _flat_solved(freq),
+                _cfg(tstart="2020-01-01", tend="2021-01-01", flux_freq=freq),
+            )
+            for freq in ("MS", "QS", "YS")
+        ]
+        # 1 umol/m2/s over a 0.1 x 0.1 deg box on a sphere, 16.04 g/mol, in Gg per year
+        r = 6371008.8
+        area = (
+            r**2
+            * np.radians(0.1)
+            * (np.sin(np.radians(40.6)) - np.sin(np.radians(40.5)))
+        )
+        expected = area * 1e-6 * 16.04 * 365.25 * 86400 / 1e9
+        for row in rows:
+            assert row["prior_total_Gg_per_yr"] == pytest.approx(expected, rel=2e-3)
+        assert {round(row["prior_total_Gg_per_yr"], 9) for row in rows} == {
+            round(rows[0]["prior_total_Gg_per_yr"], 9)
+        }
 
     def test_flux_totals_cover_the_cells_left_out(self, summing):
         # #76: with the coverage filter on, post.problem holds only the kept cells;
@@ -391,14 +476,18 @@ class TestCollectMetrics:
         keep = fips.Space({"flux": cells[cells.get_level_values("lon") == -111.9]})
         post = fips.solve(full.restrict(keep))
 
-        row = collect_metrics(post, _cfg(), problem=full)
+        row = collect_metrics(post, _solved_cfg(), problem=full)
 
         kept = post.estimate.to_series().groupby(level="time").sum()
         totals = kept + np.array([1.0, 1.5])  # lon -112.0's prior in each month
-        assert row["prior_flux_mean"] == pytest.approx(3.5)  # as without the filter
-        assert row["posterior_flux_mean"] == pytest.approx(totals.mean())
-        assert row["posterior_flux_std"] == pytest.approx(totals.std())
-        assert row["flux_change_pct"] == pytest.approx((totals.mean() / 3.5 - 1) * 100)
+        prior_total = 7 / SOLVED_YEARS  # as without the filter
+        assert row["prior_total_Gg_per_yr"] == pytest.approx(prior_total)
+        assert row["posterior_total_Gg_per_yr"] == pytest.approx(
+            totals.sum() / SOLVED_YEARS
+        )
+        assert row["flux_change_pct"] == pytest.approx(
+            (totals.sum() / SOLVED_YEARS / prior_total - 1) * 100
+        )
         assert row["n_state"] == 2  # the solved state
 
     def test_concentration_residuals(self, summing):
@@ -602,21 +691,21 @@ class TestSweepResults:
                 "config_id": "a",
                 "reduced_chi2": 0.95,
                 "chi2_distance": 0.05,
-                "posterior_flux_mean": 10.0,
+                "posterior_total_Gg_per_yr": 10.0,
                 "cfg_prior_base_std": 0.01,
             },
             {
                 "config_id": "b",
                 "reduced_chi2": 1.50,
                 "chi2_distance": 0.50,
-                "posterior_flux_mean": 12.0,
+                "posterior_total_Gg_per_yr": 12.0,
                 "cfg_prior_base_std": 0.02,
             },
             {
                 "config_id": "c",
                 "reduced_chi2": 1.08,
                 "chi2_distance": 0.08,
-                "posterior_flux_mean": 10.5,
+                "posterior_total_Gg_per_yr": 10.5,
                 "cfg_prior_base_std": 0.01,
             },
         ]
@@ -650,7 +739,7 @@ class TestSweepResults:
         r = SweepResults(self._make_csv(tmp_path))
         stab = r.stability("cfg_prior_base_std")
         assert isinstance(stab, pd.DataFrame)
-        assert "posterior_flux_mean_std" in stab.columns
+        assert "posterior_total_Gg_per_yr_std" in stab.columns
 
     def test_sensitivity_ranks_params(self, tmp_path):
         r = SweepResults(self._make_csv(tmp_path))
@@ -728,14 +817,18 @@ class TestResultRows:
         # #76: the sweep hands run the whole problem and totals over it, as summarize
         full = _solved().problem
         monkeypatch.setattr(pipelines, "build_problem", lambda config: full)
-        config = _cfg(jacobian_coverage_percentile=30)
+        config = _cfg(
+            jacobian_coverage_percentile=30, tstart="2023-01-01", tend="2023-03-01"
+        )
         sweep = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01])
 
         row = sweep._run_single((config, pipelines.run, str(tmp_path), None, True))
 
         assert row["error"] is None
         assert row["n_state"] == 2  # one of the two cells left out in each month
-        assert row["prior_flux_mean"] == pytest.approx(3.5)  # both cells
+        assert row["prior_total_Gg_per_yr"] == pytest.approx(
+            7 / SOLVED_YEARS
+        )  # both cells
 
 
 class TestVersionColumns:
@@ -826,6 +919,29 @@ def test_grid_only_sweep_returns_empty_results(tmp_path):
     assert results.best().empty
 
 
+def test_a_none_value_is_a_group_of_its_own(tmp_path):
+    """A None reads back from the CSV as NaN, which groupby drops by default."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    path = tmp_path / "sweep_results.csv"
+    pd.DataFrame(
+        {
+            "config_id": ["a", "b"],
+            "reduced_chi2": [3.0, 1.0],
+            "posterior_total_Gg_per_yr": [3.0, 1.0],
+            "cfg_bias_std": [None, 0.5],
+            "cfg_gamma": [1.0, 1.0],
+        }
+    ).to_csv(path, index=False)
+    results = SweepResults(path)
+    sens = results.sensitivity().set_index("param")
+    assert sens.loc["bias_std", "range"] == pytest.approx(2.0)
+    assert len(results.stability("cfg_bias_std")) == 2
+    ax = results.plot_heatmap("gamma", "bias_std")
+    assert len(ax.get_yticks()) == 2
+
+
 def test_sensitivity_best_value_is_closest_to_one(tmp_path):
     path = tmp_path / "sweep_results.csv"
     pd.DataFrame(
@@ -907,6 +1023,22 @@ def test_to_config_rebuilds_each_row_s_config_from_the_grid(tmp_path):
         assert cfg.cache == str(tmp_path / "other")
 
 
+def test_a_second_sweep_adds_its_configs_to_the_grid(tmp_path):
+    a = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01])
+    a.run(results_dir=tmp_path, n_jobs=0)
+    b = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.02, 0.01])
+    b.run(results_dir=tmp_path, n_jobs=0)
+    b.run(results_dir=tmp_path, n_jobs=0)  # nothing new the second time
+    grid = json.loads((tmp_path / "sweep_grid.json").read_text())
+    assert [e["fields"]["prior_base_std"] for e in grid] == [0.01, 0.02]
+    assert [e["index"] for e in grid] == [0, 1]
+    path = tmp_path / "sweep_results.csv"
+    _append_row(path, {"config_id": config_id(a.configs[0][0]), "reduced_chi2": 1.0})
+    results = SweepResults(path)
+    cfg, _ = results.to_config(results.df.iloc[0])
+    assert cfg.prior_base_std == 0.01
+
+
 def test_a_metric_that_fails_is_a_warning_not_an_error(monkeypatch, caplog):
     def broken(config, fluxes, units=None):
         raise ImportError("xesmf")
@@ -914,6 +1046,6 @@ def test_a_metric_that_fails_is_a_warning_not_an_error(monkeypatch, caplog):
     monkeypatch.setattr(report, "calculate_total_flux", broken)
     row = collect_metrics(_solved(), _cfg())
     assert row["error"] is None
-    assert row["posterior_flux_mean"] is None
+    assert row["posterior_total_Gg_per_yr"] is None
     assert "flux totals failed" in row["warning"]
     assert "flux totals failed" in caplog.text

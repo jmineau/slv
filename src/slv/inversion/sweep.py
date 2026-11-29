@@ -69,10 +69,12 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 from fips import Posterior, Problem
 from joblib import Parallel, delayed
 
+from slv._files import replacing
 from slv.inversion import pipelines
 from slv.inversion.config import InversionConfig
 from slv.inversion.provenance import VERSION_COLUMNS, _to_json, version_columns
@@ -114,9 +116,8 @@ _RESULT_COLUMNS = (
     "chi2_distance",
     "DOFS",
     "uncertainty_reduction",
-    "prior_flux_mean",
-    "posterior_flux_mean",
-    "posterior_flux_std",
+    "prior_total_Gg_per_yr",
+    "posterior_total_Gg_per_yr",
     "flux_change_pct",
     "prior_conc_rmse",
     "posterior_conc_rmse",
@@ -359,7 +360,19 @@ class Sweep:
             Optional path to existing grid JSON. If provided, configs are loaded
             from the grid and merged with any new configs from ``**sweep_kwargs``.
         **sweep_kwargs :
-            Parameter sweep ranges (e.g., ``prior_base_std=[0.01, 0.02]``).
+            The values to sweep, a list, tuple or array per field (e.g.
+            ``prior_base_std=[0.01, 0.02]``). A string or a dict is not a list of
+            values: one value is written ``prior_time_scale=["32d"]``.
+
+        Raises
+        ------
+        ValueError
+            If a swept name is not an :class:`InversionConfig` field, if its values
+            are not a non-empty list, tuple or array, or if it is a field that
+            :func:`config_id` leaves out (``cache``, ``stilt_project``,
+            ``num_processes``, the tiler and plot settings): its values would all get
+            one id and run as one config. To compare STILT projects, run one sweep per
+            project, each with its own ``results_dir``.
         """
         self.cache = Path(cache)
         self.pipeline = pipeline
@@ -402,6 +415,23 @@ class Sweep:
                 raise ValueError(
                     f"Unknown InversionConfig field(s): {', '.join(sorted(unknown))}"
                 )
+            # config_id leaves these out, so the values would collapse into one config
+            unswept = sorted(set(self.sweep_kwargs) & _NON_SCIENTIFIC_FIELDS)
+            if unswept:
+                raise ValueError(
+                    f"Cannot sweep {', '.join(unswept)}: config_id leaves it out, so its "
+                    "values would collapse into one config. Run one sweep per value, each "
+                    "with its own results_dir."
+                )
+            for name, values in self.sweep_kwargs.items():
+                if (
+                    not isinstance(values, (list, tuple, np.ndarray))
+                    or len(values) == 0
+                ):
+                    raise ValueError(
+                        f"{name}={values!r}: give a non-empty list, tuple or array of the "
+                        f"values to sweep ({name}=[value] for one value)."
+                    )
 
             # Cartesian product of sweep parameters
             base_fields = (
@@ -459,7 +489,8 @@ class Sweep:
         Parameters
         ----------
         results_dir :
-            Directory for results CSV and grid JSON.
+            Directory for results CSV and grid JSON. A grid already there keeps its
+            configs at their indices; the ones it lacks are added after them.
         n_jobs :
             Number of parallel workers (0 = write grid only, no runs).
         swept_params :
@@ -594,25 +625,33 @@ class Sweep:
             return row
 
     def _write_grid(self, path: Path) -> None:
-        """Write configs to grid JSON for SLURM job arrays."""
-        grid = []
-        for i, (cfg, pipeline) in enumerate(self.configs):
-            entry = {
-                "index": i,
-                "config_id": config_id(cfg),
-                "pipeline": f"{pipeline.__module__}.{pipeline.__qualname__}",
-                "fields": _to_json(
-                    {
-                        f.name: getattr(cfg, f.name)
-                        for f in dataclasses.fields(cfg)
-                        if f.name != "tiler"
-                    }
-                ),
-            }
-            grid.append(entry)
+        """
+        Add this sweep's configs to the grid JSON for SLURM job arrays.
 
-        with open(path, "w") as f:
-            json.dump(grid, f, indent=2)
+        The entries already in the grid keep their place, so a job array still running
+        on it reads the same config at each index; this sweep's new configs follow.
+        """
+        with _locked(path):
+            grid = json.loads(path.read_text()) if path.exists() else []
+            known = {entry["config_id"] for entry in grid}
+            for cfg, pipeline in self.configs:
+                if config_id(cfg) in known:
+                    continue
+                fields = {
+                    f.name: getattr(cfg, f.name)
+                    for f in dataclasses.fields(cfg)
+                    if f.name != "tiler"
+                }
+                grid.append(
+                    {
+                        "index": len(grid),
+                        "config_id": config_id(cfg),
+                        "pipeline": f"{pipeline.__module__}.{pipeline.__qualname__}",
+                        "fields": _to_json(fields),
+                    }
+                )
+            with replacing(path) as tmp:
+                tmp.write_text(json.dumps(grid, indent=2))
 
     def get_posterior(self, config_id: str) -> Posterior:
         """
@@ -688,11 +727,13 @@ def collect_metrics(
         If *None*, all non-scientific fields are excluded and the rest included.
     problem :
         The whole problem the pipeline was given (``post.problem`` by default). The
-        domain totals (``prior_flux_mean``, ``posterior_flux_mean``,
-        ``posterior_flux_std``, ``flux_change_pct``) cover every cell of it, as
+        domain totals (``prior_total_Gg_per_yr``, ``posterior_total_Gg_per_yr``,
+        ``flux_change_pct``) cover every cell of it, as
         :func:`~slv.inversion.report.summarize` does: with the coverage filter on
         (``config.jacobian_coverage_percentile``), the cells left out of the solve
-        count at their prior. The fit columns and ``n_state`` are of the problem
+        count at their prior. The totals are rates in Gg per year (the mass emitted
+        from ``tstart`` to ``tend`` over that period in years of 365.25 days), so runs
+        with another ``flux_freq`` or ``output_units`` compare. The fit columns and ``n_state`` are of the problem
         that was solved, ``post.problem``.
 
     Returns
@@ -717,23 +758,26 @@ def collect_metrics(
     }
     prior_fluxes = problem.prior.to_series("flux").rename("prior")
 
-    # Domain-integrated flux totals over every cell, the left-out ones at their prior
+    # Domain-integrated flux totals over every cell, the left-out ones at their prior:
+    # one fixed unit, mass per year, so that no setting changes what the number means
     try:
-        total_prior, total_posterior = _totals(config, post, whole)
-        metrics["prior_flux_mean"] = float(total_prior.mean())
-        metrics["posterior_flux_mean"] = float(total_posterior.mean())
-        metrics["posterior_flux_std"] = float(total_posterior.std())
-        prior_mean = total_prior.mean()
-        if prior_mean != 0:
-            metrics["flux_change_pct"] = float(
-                (total_posterior.mean() - prior_mean) / prior_mean * 100
+        total_prior, total_posterior = _totals(config, post, whole, units="Gg/m2/s")
+        tstart, tend = config.time_range
+        years = (tend - tstart) / pd.Timedelta(days=365.25)
+        prior_total = float(total_prior.sum() / years)
+        posterior_total = float(total_posterior.sum() / years)
+        metrics["prior_total_Gg_per_yr"] = prior_total
+        metrics["posterior_total_Gg_per_yr"] = posterior_total
+        if prior_total != 0:
+            metrics["flux_change_pct"] = (
+                (posterior_total - prior_total) / prior_total * 100
             )
         else:
             metrics["flux_change_pct"] = None
     except Exception as exc:
         _warn(metrics, f"flux totals failed: {exc!r}")
-        metrics["prior_flux_mean"] = metrics["posterior_flux_mean"] = None
-        metrics["posterior_flux_std"] = metrics["flux_change_pct"] = None
+        metrics["prior_total_Gg_per_yr"] = metrics["posterior_total_Gg_per_yr"] = None
+        metrics["flux_change_pct"] = None
 
     # Fit to the observed concentrations, from the one helper the printed report uses
     try:
@@ -949,24 +993,25 @@ class SweepResults:
     def stability(
         self,
         groupby_params: str | list[str],
-        metric: str = "posterior_flux_mean",
+        metric: str = "posterior_total_Gg_per_yr",
     ) -> pd.DataFrame:
         """
         Standard deviation of *metric* grouped by *groupby_params*.
 
-        A low std indicates those parameter values stabilise the posterior.
+        A low std indicates those parameter values stabilise the posterior. A value of
+        None (an empty cell in the CSV) is a group of its own.
 
         Parameters
         ----------
         groupby_params :
             One or more ``cfg_*`` column names to group by.
         metric :
-            Column to compute variability over (default ``"posterior_flux_mean"``).
+            Column to compute variability over (default ``"posterior_total_Gg_per_yr"``).
         """
         if isinstance(groupby_params, str):
             groupby_params = [groupby_params]
         return (
-            self.df.groupby(groupby_params)[metric]
+            self.df.groupby(groupby_params, dropna=False)[metric]
             .agg(["mean", "std", "count"])
             .rename(columns={"mean": f"{metric}_mean", "std": f"{metric}_std"})
             .sort_values(f"{metric}_std")
@@ -982,7 +1027,8 @@ class SweepResults:
         grouped by each ``cfg_*`` column.  A larger range means the result
         is more sensitive to that parameter. ``best_value`` is the value whose
         group-mean *metric* is closest to *target* (1 for ``reduced_chi2``), or
-        the lowest when there is no target.
+        the lowest when there is no target. A value of None (an empty cell in the
+        CSV) is a group of its own; its ``best_value`` reads NaN.
 
         Returns
         -------
@@ -994,7 +1040,7 @@ class SweepResults:
         rows = []
         for col in cfg_cols:
             try:
-                grp = self.df.groupby(col)[metric].mean()
+                grp = self.df.groupby(col, dropna=False)[metric].mean()
                 rows.append(
                     {
                         "param": col.removeprefix("cfg_"),
@@ -1074,7 +1120,9 @@ class SweepResults:
         param_x, param_y :
             Column names (with or without ``cfg_`` prefix) for the x / y axes.
         metric :
-            CSV column to use as cell values (default ``"reduced_chi2"``).
+            CSV column to use as cell values (default ``"reduced_chi2"``). A
+            parameter value of None (an empty cell in the CSV) gets its own row or
+            column.
         ax :
             Existing :class:`matplotlib.axes.Axes`.  If *None*, creates a figure.
         """
@@ -1086,7 +1134,7 @@ class SweepResults:
             param_y = f"cfg_{param_y}"
 
         pivot = self.df.pivot_table(
-            values=metric, index=param_y, columns=param_x, aggfunc="mean"
+            values=metric, index=param_y, columns=param_x, aggfunc="mean", dropna=False
         )
 
         if ax is None:
