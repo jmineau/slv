@@ -4,6 +4,7 @@ import os
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 import pandas as pd
@@ -297,7 +298,8 @@ class InversionConfig:
     utc_offset : int
         Hours from UTC to local standard time, for ``subset_hours``.
     subset_hours : list of int
-        Local hours of obs to keep (default 12-16, a well-mixed afternoon boundary layer).
+        Local hours of obs to keep, each 0 to 23 (default 12-16, a well-mixed afternoon
+        boundary layer).
     xmin, xmax, ymin, ymax : float
         Domain in degrees (default :mod:`slv.domain`). Snapped outward to whole cells,
         see :attr:`state_grid`.
@@ -322,8 +324,9 @@ class InversionConfig:
         ``"rolling"`` (baseline from the stationary sites), ``"gml"`` or ``"ct_stilt"``.
     background_kwargs : dict
         Passed to the background loader (e.g. ``csv_path`` for ``ct_stilt``).
-    aggregate_obs : bool or str
-        ``False``, or a frequency (e.g. ``"1D"``) to average obs and Jacobian rows to.
+    aggregate_obs : str or False, optional
+        A frequency (e.g. ``"1D"``) to average obs and Jacobian rows to; ``False`` or
+        ``None`` leaves them as they are. ``True`` raises ``TypeError``.
     location_site_map : dict
         STILT location id -> site. Empty: matched from the site config coordinates.
     prior : str
@@ -365,13 +368,14 @@ class InversionConfig:
         day); ``None`` uses ``flux_freq``. See :attr:`bias_time_bins`.
     jacobian_coverage_percentile : float, optional
         Hold the least-constrained cells (below this percentile of mean Jacobian
-        sensitivity) at the prior. ``None`` keeps every cell.
+        sensitivity) at the prior, from 0 to 100. ``None`` keeps every cell.
     min_obs_per_interval : int
         Drop the obs of a flux interval that has fewer obs than this, counted after the
         obs without a background or a footprint are dropped (the interval's fluxes stay
         in the state, held by the prior).
     gamma : float, optional
-        Divides the obs error (``> 1`` fits the data more closely).
+        Divides the obs error covariance, so the std by the square root of ``gamma``
+        (``> 1`` fits the data more closely).
     cache : bool, str or Path
         ``False``: no cache; ``True``: the working directory; else that directory.
     cache_overwrite : str or list of str
@@ -431,9 +435,9 @@ class InversionConfig:
     background: str = "rolling"  # "rolling", "gml"
     background_kwargs: dict = field(default_factory=dict)
 
-    aggregate_obs: bool | str = (
-        False  # Whether to aggregate obs space ('1d' for daily, '12h' for 12-hourly, etc.)
-    )
+    # A pandas frequency to aggregate obs space to ('1d' for daily, '12h' for 12-hourly,
+    # etc.); False (the default) or None leaves it as is.
+    aggregate_obs: str | Literal[False] | None = False
 
     # Maps STILT simulation IDs (format: "lon_lat_height") to site names.
     # If empty (default), auto-generated from site_config and simulation paths.
@@ -495,6 +499,21 @@ class InversionConfig:
             raise ValueError(f"empty domain: {self.bbox}")
         _ = self.flux_time_bins  # raises when they would not cover tstart..tend
         _ = self.bias_time_bins
+        # True passed the old `bool | str` hint, and the TypeError came after the build
+        if self.aggregate_obs and not isinstance(self.aggregate_obs, str):
+            raise TypeError(
+                "aggregate_obs must be a pandas frequency such as '1D', False or "
+                f"None, got {self.aggregate_obs!r}"
+            )
+        pct = self.jacobian_coverage_percentile
+        if pct is not None and not 0 <= pct <= 100:
+            raise ValueError(
+                f"jacobian_coverage_percentile={pct!r}; expected 0 to 100 or None"
+            )
+        if any(not 0 <= h <= 23 for h in self.subset_hours):
+            raise ValueError(
+                f"subset_hours={self.subset_hours!r}; each hour must be 0 to 23"
+            )
 
     #: Derived values cached on first access; setting any field drops them, so a config
     #: changed after use (a sweep, a notebook) never serves a stale grid or MDM list.
@@ -537,7 +556,7 @@ class InversionConfig:
     # --- Inversion Solver Settings ---
     min_obs_per_interval: int = 60
 
-    # Regularization parameter: scales observation error by 1/gamma.
+    # Regularization parameter: divides the obs error covariance by gamma (the std by sqrt(gamma)).
     # gamma > 1: reduces obs error weight, forces solution toward data
     # gamma < 1: increases obs error weight, stays closer to prior
     # gamma = 1: no scaling (default)
