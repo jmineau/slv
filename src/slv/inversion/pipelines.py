@@ -35,7 +35,7 @@ from slv.inversion.mdm import get_modeldata_mismatch
 LABEL_DECIMALS = 6
 
 
-def _rounded(index: pd.Index) -> pd.Index:
+def rounded(index: pd.Index) -> pd.Index:
     """``index`` with its float levels rounded to :data:`LABEL_DECIMALS` places."""
     return Space({"labels": index}).round_labels(LABEL_DECIMALS).select("labels")
 
@@ -620,7 +620,7 @@ def build_problem(config: InversionConfig) -> Problem:
     check_state_cells(prior.index, jacobian.cols.index)
     print(f"Forward operator built in {time.perf_counter() - step_start:.2f}s")
 
-    prior = prior.set_axis(_rounded(prior.index))
+    prior = prior.set_axis(rounded(prior.index))
     step_start = time.perf_counter()
     print("Building prior error covariance...")
     prior_error = get_prior_error(config, prior)
@@ -670,7 +670,7 @@ def build_problem(config: InversionConfig) -> Problem:
         ("concentration", "flux"): (
             jacobian.sparse()[in_obs],
             receptors[in_obs],
-            _rounded(jacobian.cols.select("flux")),
+            rounded(jacobian.cols.select("flux")),
         )
     }
     prior_cov: Any = prior_error

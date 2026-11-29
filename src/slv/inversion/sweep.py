@@ -77,8 +77,8 @@ from joblib import Parallel, delayed
 from slv._files import replacing
 from slv.inversion import pipelines
 from slv.inversion.config import InversionConfig
-from slv.inversion.provenance import VERSION_COLUMNS, _to_json, version_columns
-from slv.inversion.report import _totals, fit_metrics
+from slv.inversion.provenance import VERSION_COLUMNS, to_json, version_columns
+from slv.inversion.report import domain_totals, fit_metrics
 
 #: A pipeline: the function that solves one config, as :func:`~slv.inversion.pipelines.run`.
 Pipeline = Callable[[InversionConfig], Posterior]
@@ -153,7 +153,7 @@ def _cfg_columns(config: InversionConfig, swept_params: list[str] | None) -> dic
     for p in swept_params:
         val = getattr(config, p, None)
         if isinstance(val, (dict, list, pd.Series)):
-            val = json.dumps(_to_json(val), sort_keys=True)
+            val = json.dumps(to_json(val), sort_keys=True)
         cols[f"cfg_{p}"] = val
     return cols
 
@@ -282,7 +282,7 @@ def config_id(config: InversionConfig) -> str:
     for name, default in _LATER_FIELD_DEFAULTS.items():
         if fields[name] == default:
             del fields[name]
-    serialized = json.dumps(_to_json(fields), sort_keys=True)
+    serialized = json.dumps(to_json(fields), sort_keys=True)
     return hashlib.sha256(serialized.encode()).hexdigest()[:16]
 
 
@@ -647,7 +647,7 @@ class Sweep:
                         "index": len(grid),
                         "config_id": config_id(cfg),
                         "pipeline": f"{pipeline.__module__}.{pipeline.__qualname__}",
-                        "fields": _to_json(fields),
+                        "fields": to_json(fields),
                     }
                 )
             with replacing(path) as tmp:
@@ -761,7 +761,9 @@ def collect_metrics(
     # Domain-integrated flux totals over every cell, the left-out ones at their prior:
     # one fixed unit, mass per year, so that no setting changes what the number means
     try:
-        total_prior, total_posterior = _totals(config, post, whole, units="Gg/m2/s")
+        total_prior, total_posterior = domain_totals(
+            config, post, whole, units="Gg/m2/s"
+        )
         tstart, tend = config.time_range
         years = (tend - tstart) / pd.Timedelta(days=365.25)
         prior_total = float(total_prior.sum() / years)

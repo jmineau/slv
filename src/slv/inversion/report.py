@@ -107,7 +107,7 @@ def desroziers_diagnostic(
     return post.desroziers(by=groupers or None)
 
 
-def _totals(
+def domain_totals(
     config: InversionConfig, post: Posterior, problem: Problem, units: str | None = None
 ) -> tuple[pd.Series, pd.Series]:
     """
@@ -334,7 +334,7 @@ def summarize(
 
     problem = post.problem if problem is None else problem
     _print_fit(post)
-    total_prior, total_post = _totals(config, post, problem)
+    total_prior, total_post = domain_totals(config, post, problem)
     units = total_units(config)
 
     print("--------------------------------------------------")
@@ -549,7 +549,7 @@ def plot_results(config: InversionConfig, post: Posterior, problem: Problem) -> 
             site_config=config.site_config,
         )
 
-    total_prior, total_posterior = _totals(config, post, problem)
+    total_prior, total_posterior = domain_totals(config, post, problem)
     viz.plot_total_fluxes_over_time(
         total_prior, total_posterior, units=total_units(config)
     )

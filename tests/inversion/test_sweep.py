@@ -20,6 +20,7 @@ from slv.inversion.cache import (
     fips_cache,
 )
 from slv.inversion.config import InversionConfig
+from slv.inversion.provenance import to_json
 from slv.inversion.report import fit_metrics
 from slv.inversion.sweep import (
     _RESULT_COLUMNS,
@@ -27,7 +28,6 @@ from slv.inversion.sweep import (
     SweepResults,
     _append_row,
     _error_row,
-    _to_json,
     collect_metrics,
     config_id,
     run_sweep_job,
@@ -330,7 +330,7 @@ class TestConfigId:
         std = pd.Series([0.01, 0.02], index=pd.date_range("2020-01-01", periods=2))
         cfg = _cfg(bias_std=std, bias_freq="D")
         back = _cfg(
-            bias_std=json.loads(json.dumps(_to_json(cfg.bias_std))), bias_freq="D"
+            bias_std=json.loads(json.dumps(to_json(cfg.bias_std))), bias_freq="D"
         )
         pd.testing.assert_series_equal(back.bias_std, cfg.bias_std)
         assert config_id(back) == config_id(cfg)
@@ -983,9 +983,9 @@ def test_jobs_writing_the_csv_at_once_keep_every_row(tmp_path):
 
 
 def test_numpy_values_come_back_from_the_grid_as_numbers(tmp_path):
-    assert _to_json(np.int64(30)) == 30 and isinstance(_to_json(np.int64(30)), int)
-    assert _to_json(np.False_) is False
-    assert _to_json(np.arange(12, 14)) == [12, 13]
+    assert to_json(np.int64(30)) == 30 and isinstance(to_json(np.int64(30)), int)
+    assert to_json(np.False_) is False
+    assert to_json(np.arange(12, 14)) == [12, 13]
     swp = Sweep(
         cache=str(tmp_path / "cache"),
         min_obs_per_interval=np.arange(30, 61, 30),

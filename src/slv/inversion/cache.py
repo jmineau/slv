@@ -18,7 +18,7 @@ from importlib.metadata import version as _dist_version
 from pathlib import Path
 
 from slv._files import replacing
-from slv.inversion.provenance import _to_json
+from slv.inversion.provenance import to_json
 
 # ---------------------------------------------------------------------------
 # Component dependency sets: maps each cache component to the InversionConfig fields
@@ -157,13 +157,13 @@ def _component_hash(
     ``revision`` (see ``DEFAULT_COMPONENT_REVISIONS``) and ``extra``, what the
     component depends on beyond the config (the ``key`` of :func:`fips_cache`).
     """
-    data = {f: _to_json(getattr(config, f)) for f in sorted(fields)}
+    data = {f: to_json(getattr(config, f)) for f in sorted(fields)}
     if packages:
         data["__packages__"] = {p: _release(p) for p in sorted(packages)}
     if revision is not None:
         data["__revision__"] = revision
     if extra is not None:
-        data["__key__"] = _to_json(extra)
+        data["__key__"] = to_json(extra)
     serialized = json.dumps(data, sort_keys=True)
     return hashlib.sha256(serialized.encode()).hexdigest()[:12]
 
