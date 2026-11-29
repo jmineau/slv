@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=0ea22b36"></script>
+    <script src="../_static/documentation_options.js?v=ab430e0c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev40+gd5b3d5244" />
+  <meta name="docsearch:version" content="2026.11.3.dev41+g6363ddf35" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -708,7 +708,7 @@
 <h1>slv.inversion.priors.load_edgar_prior<a class="headerlink" href="#slv-inversion-priors-load-edgar-prior" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="slv.inversion.priors.load_edgar_prior">
-<span class="sig-prename descclassname"><span class="pre">slv.inversion.priors.</span></span><span class="sig-name descname"><span class="pre">load_edgar_prior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">out_grid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flux_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flux_freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bbox</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_regridder</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/priors.html#load_edgar_prior"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.priors.load_edgar_prior" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">slv.inversion.priors.</span></span><span class="sig-name descname"><span class="pre">load_edgar_prior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">out_grid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flux_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flux_freq</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bbox</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_regridder</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/priors.html#load_edgar_prior"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.priors.load_edgar_prior" title="Link to this definition">#</a></dt>
 <dd><p>EDGAR v8 annual CH4 prior – the sensitivity alternative to the EPA prior.</p>
 <p>Mirrors <code class="docutils literal notranslate"><span class="pre">load_epa_prior</span></code>’s express branch (load -&gt; clip -&gt; convert -&gt; sum sectors -&gt;
 conservative regrid -&gt; resample/align to flux_times). EDGAR v8 annual covers 1970-2022,
