@@ -10,6 +10,8 @@ from slv.meteorology import pcaps
 TIME_RANGE = (pd.Timestamp("2024-01-01"), pd.Timestamp("2024-01-06"))
 OTHER_RANGE = (pd.Timestamp("2024-01-02"), pd.Timestamp("2024-01-04"))
 RECORD = TIME_RANGE  # the full synthetic sounding record
+# TIME_RANGE with 3 soundings (the default min_periods, 12 hours each) added each side
+WIDENED_RANGE = (pd.Timestamp("2023-12-30 12:00"), pd.Timestamp("2024-01-07 12:00"))
 
 
 @pytest.fixture(autouse=True)
@@ -18,16 +20,34 @@ def no_user_data_dir(monkeypatch):
     monkeypatch.delenv("SLV_USER_DATA_DIR", raising=False)
 
 
+def _between(series, start, end):
+    """The soundings from ``start`` to ``end`` (inclusive; None is open; UTC)."""
+
+    def naive_utc(t):
+        t = pd.Timestamp(t)
+        return t.tz_convert("UTC").tz_localize(None) if t.tz is not None else t
+
+    if start is not None:
+        series = series[series.index >= naive_utc(start)]
+    if end is not None:
+        series = series[series.index <= naive_utc(end)]
+    return series
+
+
 @pytest.fixture
 def fake_soundings(monkeypatch):
     """Replace soundings + VHD with a 12-hourly VHD series; count the calls."""
     calls = []
 
+    record = pd.Series(
+        [1, 1, 4, 4, 4, 6, 6, 6, 1, 1, 1],
+        index=pd.date_range(*RECORD, freq="12h"),
+        dtype=float,
+    )
+
     def fake_get_soundings(start=None, end=None, **kwargs):
         calls.append((start, end))
-        index = pd.date_range(start or RECORD[0], end or RECORD[1], freq="12h")
-        values = [1, 1, 4, 4, 4, 6, 6, 6, 1, 1, 1]
-        return pd.Series(values[: len(index)], index=index, dtype=float)
+        return _between(record, start, end)
 
     monkeypatch.setattr(pcaps, "get_soundings", fake_get_soundings)
     monkeypatch.setattr(pcaps.lair.pcaps, "valleyheatdeficit", lambda s: s)
@@ -91,7 +111,7 @@ def test_missing_default_cache_built_from_full_record(
 
 def test_no_cache_without_user_data_dir(fake_soundings, tmp_path):
     events = pcaps.get_pcap_events(TIME_RANGE)
-    assert fake_soundings == [TIME_RANGE]
+    assert fake_soundings == [WIDENED_RANGE]
     assert len(events) == 1
     assert not any(tmp_path.iterdir())
 
@@ -100,7 +120,7 @@ def test_no_cache_with_an_empty_user_data_dir(fake_soundings, monkeypatch):
     monkeypatch.setenv("SLV_USER_DATA_DIR", "")
     assert pcaps._pcap_events_cache(pcaps.DEFAULT_THRESHOLD, 3) is None
     pcaps.get_pcap_events(TIME_RANGE)
-    assert fake_soundings == [TIME_RANGE]
+    assert fake_soundings == [WIDENED_RANGE]
 
 
 def test_sounding_kwargs_not_cached(fake_soundings, monkeypatch, tmp_path):
@@ -175,3 +195,77 @@ def test_a_period_the_old_cache_covers_does_not_warn(old_cache_and_new_sounding)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         pcaps.get_pcap_events(("2024-06-01", "2024-07-01"))
+
+
+def _stub_soundings(monkeypatch, record):
+    """Serve ``record`` as the soundings and the VHD; return the list of calls."""
+    calls = []
+
+    def fake_get_soundings(start=None, end=None, **kwargs):
+        calls.append((start, end))
+        return _between(record, start, end)
+
+    monkeypatch.setattr(pcaps, "get_soundings", fake_get_soundings)
+    monkeypatch.setattr(pcaps.lair.pcaps, "valleyheatdeficit", lambda s: s)
+    return calls
+
+
+@pytest.fixture
+def pcap_jan_1_to_5(monkeypatch):
+    """A 12-hourly record, 2023-12-29 to 2024-01-09, with a PCAP from 01-01 to 01-05."""
+    record = pd.Series(1.0, index=pd.date_range("2023-12-29", "2024-01-09", freq="12h"))
+    record["2024-01-01":"2024-01-05 12:00"] = 6.0
+    return _stub_soundings(monkeypatch, record)
+
+
+def _hourly(start, end):
+    return pd.DataFrame({"CH4": 2.0}, index=pd.date_range(start, end, freq="h"))
+
+
+def test_data_inside_a_pcap_is_dropped(pcap_jan_1_to_5):
+    # The data's own window holds one sounding, too few for an event
+    data = _hourly("2024-01-03", "2024-01-03 23:00")
+    assert pcaps.filter_pcap_events(data).empty
+
+
+def test_data_that_starts_partway_through_a_pcap_loses_its_part_of_it(pcap_jan_1_to_5):
+    data = _hourly("2024-01-05", "2024-01-09 12:00")
+    kept = pcaps.filter_pcap_events(data)
+    assert kept.index.min() == pd.Timestamp("2024-01-06")
+
+
+def test_the_window_is_widened_by_min_periods_soundings(pcap_jan_1_to_5):
+    pcaps.get_pcap_events(("2024-01-03", "2024-01-04"), min_periods=5)
+    assert pcap_jan_1_to_5 == [
+        (pd.Timestamp("2023-12-31 12:00"), pd.Timestamp("2024-01-06 12:00"))
+    ]
+
+
+def test_an_open_end_stays_open_and_tz_aware_times_widen(pcap_jan_1_to_5):
+    pcaps.get_pcap_events((None, "2024-01-04"))
+    pcaps.get_pcap_events(("2024-01-03", None))
+    pcaps.get_pcap_events((pd.Timestamp("2024-01-03", tz="UTC"), None))
+    assert pcap_jan_1_to_5 == [
+        (None, pd.Timestamp("2024-01-05 12:00")),
+        (pd.Timestamp("2024-01-01 12:00"), None),
+        (pd.Timestamp("2024-01-01 12:00", tz="UTC"), None),
+    ]
+
+
+def test_data_at_the_ends_of_the_record_is_dropped(monkeypatch):
+    # The PCAP is the whole record: the widened window reaches past both its ends
+    record = pd.Series(
+        6.0, index=pd.date_range("2024-01-01", "2024-01-05 12:00", freq="12h")
+    )
+    _stub_soundings(monkeypatch, record)
+    assert pcaps.filter_pcap_events(_hourly("2024-01-01", "2024-01-01 12:00")).empty
+    assert pcaps.filter_pcap_events(_hourly("2024-01-05", "2024-01-05 23:00")).empty
+
+
+def test_a_cached_pcap_is_found_without_reading_soundings(pcap_jan_1_to_5, curated_csv):
+    # With the events cache the window is not widened: the cache holds every event
+    # and no sounding is read
+    curated_csv.write_text("start,end\n2024-01-01 00:00:00,2024-01-05 23:59:59\n")
+    data = _hourly("2024-01-03", "2024-01-03 23:00")
+    assert pcaps.filter_pcap_events(data).empty
+    assert pcap_jan_1_to_5 == []
