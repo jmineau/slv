@@ -246,8 +246,9 @@ Input files are keyed by what is in them, never by path alone: ``mobile_obs_key`
 ``background_kwargs_key`` (the CT-STILT ``csv_path``) are path + size + mtime
 (``config._file_key``), and the Jacobian and MDM pass ``fips_cache(..., key=...)`` the
 footprints they use (``_footprint_key``: per project, the footprint settings folder and
-how many selected receptors have a footprint), so it lists the project on every cached
-run.
+how many selected receptors have a footprint, then ``location_site_map`` when it is
+set, since the Jacobian's rows are named through it), so it lists the project on every
+cached run.
 
 The cache key does not hold slv's own rev (so a change to slv's component-building
 logic is forced with ``config.cache_overwrite``, or re-keyed by bumping its number in
