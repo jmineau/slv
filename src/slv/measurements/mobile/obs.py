@@ -696,6 +696,11 @@ def load_trax_obs(
     The default cache holds trx01's record: another ``site`` (in ``build_kwargs``) raises
     ``ValueError`` unless it is given its own ``cache``.
 
+    ``CH4_ppm`` is corrected by the analyzer-epoch offset (``epoch_offset=False`` leaves it
+    as stored): ``epoch_offset_applied_ppm`` holds the offset that was subtracted and
+    ``epoch_offset_ppm`` is 0, whereas ``obs.parquet`` itself is uncorrected
+    (see :func:`apply_epoch_offset`).
+
     ``build_kwargs`` are the settings of :func:`build_trax_obs` (``slope_tol``,
     ``low_pressure``, ``recover_hot``, ...). They take effect only when the cache is built,
     and the file does not record which settings built it, so a call that gives any of them

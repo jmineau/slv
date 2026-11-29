@@ -456,11 +456,28 @@ def test_load_trax_obs_keeps_the_filtered_rows_with_their_offset_and_point(tmp_p
     # an obs.parquet without the column gets the packaged epoch's offset (-0.002 ppm)
     out = load_trax_obs(legacy)
     check(out, [0, 1, 2, 4, 5], lambda r: -0.002)
-    assert out.epoch_offset_ppm.eq(-0.002).all()
+    assert (
+        out.epoch_offset_applied_ppm.eq(-0.002).all()
+        and out.epoch_offset_ppm.eq(0).all()
+    )
     both = load_trax_obs(legacy, include_uncalibrated=False, include_low_pressure=False)
     check(both, [0, 4], lambda r: -0.002)
     # a stored offset is used row by row, and epoch_offset=False leaves the values alone
     check(load_trax_obs(stored), [0, 1, 2, 4, 5], lambda r: r * -0.01)
+    # the frame says what was done: the applied offsets, and none left to apply
+    done = load_trax_obs(stored)
+    assert done.epoch_offset_applied_ppm.tolist() == [
+        r * -0.01 for r in [0, 1, 2, 4, 5]
+    ]
+    assert done.epoch_offset_ppm.eq(0).all()
+    # the file stays raw (a second read gives the same), and epoch_offset=False keeps
+    # the stored offsets and adds no applied column
+    assert load_trax_obs(stored).CH4_ppm.tolist() == done.CH4_ppm.tolist()
+    assert "epoch_offset_applied_ppm" not in load_trax_obs(stored, epoch_offset=False)
+    assert (
+        pd.read_parquet(stored).epoch_offset_ppm.tolist()
+        == (np.arange(n) * -0.01).tolist()
+    )
     check(load_trax_obs(stored, epoch_offset=False), [0, 1, 2, 4, 5], lambda r: 0.0)
     check(load_trax_obs(stored, location="all"), list(range(n)), lambda r: r * -0.01)
     # a time range reads part of the file (and numbers the rows it read from 0); nothing
@@ -760,6 +777,34 @@ def test_epoch_offset_is_stored_and_reversible():
     )
     assert apply_epoch_offset(df).CH4_ppm.tolist() == pytest.approx([2.024, 2.0])
     assert apply_epoch_offset(df, apply=False).CH4_ppm.tolist() == [2.0, 2.0]
+
+
+def test_apply_epoch_offset_marks_the_frame_and_is_idempotent():
+    from slv.measurements.mobile.calibration import (
+        apply_epoch_offset,
+        epoch_offset_column,
+    )
+
+    t = pd.to_datetime(
+        ["2026-08-01 20:00", "2019-06-01 20:00"]
+    )  # offset -0.024, then none
+    raw = pd.DataFrame({"Time_UTC": t, "CH4_ppm": [2.0, 2.0]})
+    raw["epoch_offset_ppm"] = epoch_offset_column(t).to_numpy()  # as obs.parquet
+    once = apply_epoch_offset(raw)
+    assert once.CH4_ppm.tolist() == pytest.approx([2.024, 2.0])
+    assert once.epoch_offset_applied_ppm.tolist() == [-0.024, 0.0]
+    assert once.epoch_offset_ppm.tolist() == [0.0, 0.0]
+    twice = apply_epoch_offset(once)
+    pd.testing.assert_frame_equal(twice, once)
+    # the input is untouched and an old-style frame (no column at all) corrects once
+    assert raw.CH4_ppm.tolist() == [2.0, 2.0] and "epoch_offset_applied_ppm" not in raw
+    old = apply_epoch_offset(raw.drop(columns="epoch_offset_ppm"))
+    pd.testing.assert_frame_equal(old, once)
+    # apply=False leaves a raw frame raw, so it can still be corrected afterwards
+    assert apply_epoch_offset(raw, apply=False) is raw
+    pd.testing.assert_frame_equal(
+        apply_epoch_offset(apply_epoch_offset(raw, False)), once
+    )
 
 
 def test_clock_checked_days_uses_neighbours_for_a_day_without_lin_gps():

@@ -103,18 +103,23 @@ def apply_epoch_offset(df: pd.DataFrame, apply: bool = True) -> pd.DataFrame:
     Uses the ``epoch_offset_ppm`` column written by :func:`build_trax_obs`; a frame built
     before that column existed (``obs.parquet`` of 2026-09-21 and earlier) gets it computed
     here from the packaged table (:func:`epoch_offset_column`), so the correction is applied
-    either way. The uncorrected value is recoverable as ``CH4_ppm + epoch_offset_ppm``, so
-    ``load_trax_obs(epoch_offset=False)`` and ``True`` differ only by this step — test the
-    effect without rebuilding.
+    either way. The returned frame records what was done: ``epoch_offset_applied_ppm`` holds
+    the offset that was subtracted and ``epoch_offset_ppm`` is 0 (nothing left to apply). A
+    frame that has ``epoch_offset_applied_ppm`` is already corrected and is returned
+    unchanged, so applying twice is the same as applying once. The uncorrected value is
+    ``CH4_ppm + epoch_offset_applied_ppm`` on a corrected frame (``CH4_ppm +
+    epoch_offset_ppm`` on a raw one), and ``load_trax_obs(epoch_offset=False)`` and ``True``
+    differ only by this step.
     """
-    if not apply:
+    if not apply or "epoch_offset_applied_ppm" in df.columns:
         return df
     out = df.copy()
     if "epoch_offset_ppm" not in out.columns:
         out["epoch_offset_ppm"] = epoch_offset_column(out["Time_UTC"]).to_numpy()
-    out["CH4_ppm"] = out["CH4_ppm"] - pd.to_numeric(
-        out["epoch_offset_ppm"], errors="coerce"
-    ).fillna(0.0)
+    offset = pd.to_numeric(out["epoch_offset_ppm"], errors="coerce").fillna(0.0)
+    out["CH4_ppm"] = out["CH4_ppm"] - offset
+    out["epoch_offset_applied_ppm"] = offset
+    out["epoch_offset_ppm"] = 0.0
     return out
 
 

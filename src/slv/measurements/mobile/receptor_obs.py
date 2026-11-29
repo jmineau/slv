@@ -170,8 +170,8 @@ def trax_receptor_observations(
         The tables that built those receptors (``crossings_YYYY.parquet``,
         ``dwells_YYYY.parquet``), which carry each receptor's sample window.
     ch4
-        The georeferenced CH4 record (``obs.parquet`` / :func:`load_trax_obs` with
-        ``location="all"``) with ``Time_UTC``, ``CH4_ppm``, ``state``, ``cal_source`` and
+        The georeferenced CH4 record from :func:`load_trax_obs` with ``location="all"``
+        (it applies the epoch offset; the raw ``obs.parquet`` does not), with ``Time_UTC``, ``CH4_ppm``, ``state``, ``cal_source`` and
         ``low_pressure``.
     lag
         Inlet lag: ``None``, seconds, or the per-epoch table (:func:`inlet_lag_seconds`).

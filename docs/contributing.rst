@@ -80,8 +80,10 @@ Module layout
           calibration.py cal_source tags + trax_uncalibrated_windows.csv handling;
                          trax_epoch_offsets.csv (manual-cal era analyzer offsets vs UOU,
                          -0.002..-0.024 ppm): epoch_offset_column stores them per row,
-                         apply_epoch_offset subtracts them (load_trax_obs(epoch_offset=False)
-                         to test without, no rebuild needed)
+                         apply_epoch_offset subtracts them and records them in
+                         epoch_offset_applied_ppm, zeroing epoch_offset_ppm, so a second
+                         application does nothing (load_trax_obs(epoch_offset=False) to
+                         test without, no rebuild needed)
           obs.py         build_trax_obs (per-year chunks; slope guard on calibrated rows; every GPS fix + cal_source + low_pressure + state/indoor/
                          yard_name) / load_trax_obs(location="on_track"|"outdoor"|"all")
                          cached at $SLV_USER_DATA_DIR/trax/obs.parquet; LOCATION_SETS.
