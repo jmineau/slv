@@ -1,0 +1,6 @@
+slv.inversion.viz.plot\_flux\_with\_coverage
+============================================
+
+.. currentmodule:: slv.inversion.viz
+
+.. autofunction:: plot_flux_with_coverage

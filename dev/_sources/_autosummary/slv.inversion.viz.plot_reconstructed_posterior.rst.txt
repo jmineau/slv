@@ -1,6 +1,0 @@
-slv.inversion.viz.plot\_reconstructed\_posterior
-================================================
-
-.. currentmodule:: slv.inversion.viz
-
-.. autofunction:: plot_reconstructed_posterior

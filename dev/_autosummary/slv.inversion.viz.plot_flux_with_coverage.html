@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>slv.inversion.viz.plot_reconstructed_posterior &#8212; Salt Lake Valley py dev</title>
+    <title>slv.inversion.viz.plot_flux_with_coverage &#8212; Salt Lake Valley py dev</title>
   
   
   
@@ -41,12 +41,12 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=0367d7e0"></script>
+    <script src="../_static/documentation_options.js?v=95fa1548"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/slv.inversion.viz.plot_reconstructed_posterior';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/slv.inversion.viz.plot_flux_with_coverage';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/slv/switcher.json';
@@ -57,13 +57,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="slv.inversion.viz.plot_removed_contribution" href="slv.inversion.viz.plot_removed_contribution.html" />
-    <link rel="prev" title="slv.inversion.viz.plot_prior_with_coverage" href="slv.inversion.viz.plot_prior_with_coverage.html" />
+    <link rel="next" title="slv.inversion.viz.plot_fluxes" href="slv.inversion.viz.plot_fluxes.html" />
+    <link rel="prev" title="slv.inversion.viz.plot_flux_maps" href="slv.inversion.viz.plot_flux_maps.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev42+g505ceb9a2" />
+  <meta name="docsearch:version" content="2026.11.3.dev43+g3a8f14c9f" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -72,7 +72,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Salt Lake Valley py">
-  <meta property="og:title" content="slv.inversion.viz.plot_reconstructed_posterior">
+  <meta property="og:title" content="slv.inversion.viz.plot_flux_with_coverage">
   <meta property="og:description" content="Salt Lake Valley python modules">
 
   </head>
@@ -548,13 +548,12 @@
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_concentrations.html">slv.inversion.viz.plot_concentrations</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_desroziers.html">slv.inversion.viz.plot_desroziers</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_flux_maps.html">slv.inversion.viz.plot_flux_maps</a></li>
+<li class="toctree-l4 current active"><a aria-current="page" class="current reference internal" href="#">slv.inversion.viz.plot_flux_with_coverage</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_fluxes.html">slv.inversion.viz.plot_fluxes</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_fluxes_by_timestep.html">slv.inversion.viz.plot_fluxes_by_timestep</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_grid.html">slv.inversion.viz.plot_grid</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_inventory.html">slv.inversion.viz.plot_inventory</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_mdm_components.html">slv.inversion.viz.plot_mdm_components</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_prior_with_coverage.html">slv.inversion.viz.plot_prior_with_coverage</a></li>
-<li class="toctree-l4 current active"><a aria-current="page" class="current reference internal" href="#">slv.inversion.viz.plot_reconstructed_posterior</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_removed_contribution.html">slv.inversion.viz.plot_removed_contribution</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_residuals.html">slv.inversion.viz.plot_residuals</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_sites.html">slv.inversion.viz.plot_sites</a></li>
@@ -688,7 +687,7 @@
     
     <li class="breadcrumb-item"><a href="slv.inversion.viz.html" class="nav-link">slv.inversion.viz</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">slv.inversion.viz.plot_reconstructed_posterior</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">slv.inversion.viz.plot_flux_with_coverage</span></li>
   </ul>
 </nav>
 </div>
@@ -705,12 +704,16 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="slv-inversion-viz-plot-reconstructed-posterior">
-<h1>slv.inversion.viz.plot_reconstructed_posterior<a class="headerlink" href="#slv-inversion-viz-plot-reconstructed-posterior" title="Link to this heading">#</a></h1>
+  <section id="slv-inversion-viz-plot-flux-with-coverage">
+<h1>slv.inversion.viz.plot_flux_with_coverage<a class="headerlink" href="#slv-inversion-viz-plot-flux-with-coverage" title="Link to this heading">#</a></h1>
 <dl class="py function">
-<dt class="sig sig-object py" id="slv.inversion.viz.plot_reconstructed_posterior">
-<span class="sig-prename descclassname"><span class="pre">slv.inversion.viz.</span></span><span class="sig-name descname"><span class="pre">plot_reconstructed_posterior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">posterior_xr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retained_cells</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">all_cells</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extent</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tiler</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zoom</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/viz.html#plot_reconstructed_posterior"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.viz.plot_reconstructed_posterior" title="Link to this definition">#</a></dt>
-<dd><p>Plot the reconstructed posterior with removed cells shaded.</p>
+<dt class="sig sig-object py" id="slv.inversion.viz.plot_flux_with_coverage">
+<span class="sig-prename descclassname"><span class="pre">slv.inversion.viz.</span></span><span class="sig-name descname"><span class="pre">plot_flux_with_coverage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flux_xr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retained_cells</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">all_cells</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extent</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tiler</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zoom</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cmap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Reds'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">add_sites</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sites</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'black'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">add_point_sources</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">subplot_kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/viz.html#plot_flux_with_coverage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.viz.plot_flux_with_coverage" title="Link to this definition">#</a></dt>
+<dd><p>Map the time-mean of a flux field with the cells outside the state shaded.</p>
+<p><code class="docutils literal notranslate"><span class="pre">title</span></code> names the field, <code class="docutils literal notranslate"><span class="pre">cmap</span></code> colors it; the cells in <code class="docutils literal notranslate"><span class="pre">all_cells</span></code> but not
+in <code class="docutils literal notranslate"><span class="pre">retained_cells</span></code> are hatched (<a class="reference internal" href="slv.inversion.viz.shade_removed_cells.html#slv.inversion.viz.shade_removed_cells" title="slv.inversion.viz.shade_removed_cells"><code class="xref py py-func docutils literal notranslate"><span class="pre">shade_removed_cells()</span></code></a>). <code class="docutils literal notranslate"><span class="pre">report</span></code> draws
+the full prior (<code class="docutils literal notranslate"><span class="pre">&quot;Reds&quot;</span></code>) and the posterior filled in with the prior where the
+state was filtered (<code class="docutils literal notranslate"><span class="pre">&quot;coolwarm&quot;</span></code>).</p>
 </dd></dl>
 
 </section>
@@ -726,20 +729,20 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="slv.inversion.viz.plot_prior_with_coverage.html"
+       href="slv.inversion.viz.plot_flux_maps.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">slv.inversion.viz.plot_prior_with_coverage</p>
+        <p class="prev-next-title">slv.inversion.viz.plot_flux_maps</p>
       </div>
     </a>
     <a class="right-next"
-       href="slv.inversion.viz.plot_removed_contribution.html"
+       href="slv.inversion.viz.plot_fluxes.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">slv.inversion.viz.plot_removed_contribution</p>
+        <p class="prev-next-title">slv.inversion.viz.plot_fluxes</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -762,14 +765,14 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#slv.inversion.viz.plot_reconstructed_posterior"><code class="docutils literal notranslate"><span class="pre">plot_reconstructed_posterior()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#slv.inversion.viz.plot_flux_with_coverage"><code class="docutils literal notranslate"><span class="pre">plot_flux_with_coverage()</span></code></a></li>
 </ul>
   </nav></div>
 
   <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../_sources/_autosummary/slv.inversion.viz.plot_reconstructed_posterior.rst.txt">
+    <a href="../_sources/_autosummary/slv.inversion.viz.plot_flux_with_coverage.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>
