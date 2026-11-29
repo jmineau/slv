@@ -359,3 +359,15 @@ def test_points_with_no_crs_are_refused():
         build_trax_receptors(cr, pts)
     with pytest.raises(ValueError, match="no CRS"):
         label_dwell_site(dwells, pts)
+
+
+def test_receptor_altitude_is_the_site_config_inlet_height():
+    """The STILT receptors and load_concentrations report one TRAX inlet height."""
+    import inspect
+
+    from slv.measurements.mobile.receptors import build_dwell_receptors
+    from slv.measurements.sites import load_site_config
+
+    height = float(load_site_config().loc["trx01", "height_agl"])
+    for f in (build_trax_receptors, build_dwell_receptors):
+        assert inspect.signature(f).parameters["altitude"].default == height

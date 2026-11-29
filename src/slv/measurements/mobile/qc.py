@@ -83,11 +83,13 @@ def dropout_times(
     ``support`` is a :func:`~.obs._read_support` frame (``Time_UTC``, ``CH4_raw``, ``ID_CH4``).
     Rows at or above the pipeline's 1.70 ppm valid minimum are the ones that survive QC, so the
     dropouts themselves have to be found before validation and used to mask their neighbours
-    (:func:`apply_dropout_rule`).
+    (:func:`apply_dropout_rule`). Atmosphere is ``ID_CH4 == -10``, as in
+    :func:`~slv.measurements.pollutants.normalize_pollutant`: a missing ID is not atmosphere
+    (the pipeline leaves it blank on reference rows that read 0 ppm).
     """
     if support.empty:
         return pd.Series(dtype="datetime64[ns]")
-    atm = support["ID_CH4"].isna() | (support["ID_CH4"] == -10)
+    atm = support["ID_CH4"] == -10
     bad = atm & support["CH4_raw"].lt(threshold)
     return pd.Series(pd.to_datetime(support.loc[bad, "Time_UTC"]).to_numpy())
 
@@ -143,9 +145,10 @@ def recover_hot_rows(
     """
     Calibrate the rows the pipeline flagged ``-64`` (cavity T outside 5-45 C) itself.
 
-    ``lgr_ugga_calibrate`` fits the slope for these rows (``CH4d_m`` is there) but blanks
-    ``CH4d_ppm_cal``, so ~645 on-track hours of summer afternoons — the best-mixed hours of the
-    record — never reach obs.parquet. The value is simply the qaqc reading over the fitted slope.
+    ``lgr_ugga_calibrate`` fits the line for these rows (``CH4d_m`` and ``CH4d_b`` are there)
+    but blanks ``CH4d_ppm_cal``, so ~645 on-track hours of summer afternoons — the best-mixed
+    hours of the record — never reach obs.parquet. The value is the pipeline's own calibration
+    of the qaqc reading, ``(raw - CH4d_b) / CH4d_m``.
     Hot-cavity CH4 is unbiased: on the same days, the 10th percentile above 45 C differs from
     below by -0.002 ppm (IQR -0.008..+0.010, 65 days; measurements/trax/audit).
 
@@ -163,14 +166,15 @@ def recover_hot_rows(
     empty = pd.DataFrame(
         {"Time_UTC": pd.to_datetime([]), "CH4": pd.Series(dtype=float)}
     )
-    need = {"Time_UTC", "CH4d_m", "QAQC_Flag"}
+    need = {"Time_UTC", "CH4d_m", "CH4d_b", "QAQC_Flag"}
     if cal.empty or support.empty or not need.issubset(cal.columns):
         return empty
     hot = cal[(cal["QAQC_Flag"] == flag) & cal["CH4"].isna()]
     if hot.empty:
         return empty
-    m = pd.to_numeric(
-        pd.Series(hot["CH4d_m"].to_numpy(), dtype=object), errors="coerce"
+    m, b = (
+        pd.to_numeric(pd.Series(hot[c].to_numpy(), dtype=object), errors="coerce")
+        for c in ("CH4d_m", "CH4d_b")
     )
     qaqc = support.drop_duplicates("Time_UTC").set_index("Time_UTC")
     qaqc = qaqc.reindex(pd.to_datetime(hot["Time_UTC"]))
@@ -178,7 +182,7 @@ def recover_hot_rows(
     out = pd.DataFrame(
         {
             "Time_UTC": pd.to_datetime(hot["Time_UTC"]).to_numpy(),
-            "CH4": val.to_numpy() / m.to_numpy(),
+            "CH4": (val.to_numpy() - b.to_numpy()) / m.to_numpy(),
             "ID_CH4": pd.to_numeric(qaqc["ID_CH4"], errors="coerce").to_numpy(),
         },
         index=hot.index,

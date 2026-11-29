@@ -176,7 +176,7 @@ def _build_chunk(
             "CH4d_ppm_cal",
             time_range,
             num_processes,
-            keep=("CH4d_m", "QAQC_Flag"),
+            keep=("CH4d_m", "CH4d_b", "QAQC_Flag"),
         )
     except (FileNotFoundError, KeyError, ValueError, uataq.errors.ReaderError) as exc:
         # only a missing or unreadable file is "no data"; an error in the rules below
