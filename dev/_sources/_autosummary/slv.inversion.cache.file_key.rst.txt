@@ -1,0 +1,6 @@
+slv.inversion.cache.file\_key
+=============================
+
+.. currentmodule:: slv.inversion.cache
+
+.. autofunction:: file_key

@@ -23,6 +23,7 @@ slv.inversion.cache
    :toctree:
    :nosignatures:
 
+   file_key
    fips_cache
 
 

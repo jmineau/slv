@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=ab430e0c"></script>
+    <script src="../../../_static/documentation_options.js?v=0367d7e0"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev41+g6363ddf35" />
+  <meta name="docsearch:version" content="2026.11.3.dev42+g505ceb9a2" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -527,6 +527,70 @@
 
 
 
+<div class="viewcode-block" id="build_location_site_map">
+<a class="viewcode-back" href="../../../_autosummary/slv.inversion.pipelines.build_location_site_map.html#slv.inversion.pipelines.build_location_site_map">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_location_site_map</span><span class="p">(</span>
+    <span class="n">location_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">site_config</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Build location mapper from STILT location IDs to site names.</span>
+
+<span class="sd">    Parses location IDs (format: "lon_lat_height") and matches them to sites</span>
+<span class="sd">    in the site_config: within 1e-5 deg (~1 m) in lat/lon and 0.5 m in height.</span>
+<span class="sd">    (``np.isclose``'s default relative tolerance allowed ~0.0011 deg of longitude,</span>
+<span class="sd">    ~95 m.)</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    location_ids : list[str]</span>
+<span class="sd">        List of STILT location IDs (e.g., "-111.847672_40.766189_35").</span>
+<span class="sd">    site_config : pd.DataFrame</span>
+<span class="sd">        Site configuration with latitude/longitude columns indexed by site name.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict[str, str]</span>
+<span class="sd">        Mapping from location ID to site name.</span>
+<span class="sd">        Unmapped IDs are omitted from the result.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from slv.measurements.sites import load_site_config</span>
+<span class="sd">    &gt;&gt;&gt; loc_ids = ["-111.847672_40.766189_35", "-111.884505_40.902945_4"]</span>
+<span class="sd">    &gt;&gt;&gt; site_config = load_site_config()</span>
+<span class="sd">    &gt;&gt;&gt; mapper = build_location_site_map(loc_ids, site_config)</span>
+<span class="sd">    &gt;&gt;&gt; mapper["-111.847672_40.766189_35"]</span>
+<span class="sd">    'wbb'</span>
+<span class="sd">    """</span>
+    <span class="n">mapper</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">for</span> <span class="n">location_id</span> <span class="ow">in</span> <span class="nb">set</span><span class="p">(</span><span class="n">location_ids</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">location_id</span> <span class="ow">in</span> <span class="n">mapper</span><span class="p">:</span>
+            <span class="k">continue</span>
+
+        <span class="n">parts</span> <span class="o">=</span> <span class="n">location_id</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="k">continue</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">z</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">IndexError</span><span class="p">):</span>
+            <span class="k">continue</span>
+
+        <span class="n">matches</span> <span class="o">=</span> <span class="n">site_config</span><span class="p">[</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">site_config</span><span class="p">[</span><span class="s2">"latitude"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">lat</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span>
+            <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">site_config</span><span class="p">[</span><span class="s2">"longitude"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">lon</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span>
+            <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">site_config</span><span class="p">[</span><span class="s2">"height_agl"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">z</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+        <span class="p">]</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">matches</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">mapper</span><span class="p">[</span><span class="n">location_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">matches</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">mapper</span></div>
+
+
+
 <div class="viewcode-block" id="project_jacobian">
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.pipelines.project_jacobian.html#slv.inversion.pipelines.project_jacobian">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">project_jacobian</span><span class="p">(</span>
@@ -738,8 +802,6 @@
 <span class="sd">    simulation matches.</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">stilt</span>
-
-    <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_location_site_map</span>
 
     <span class="n">proj</span> <span class="o">=</span> <span class="n">stilt</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="n">project</span><span class="p">)</span>
     <span class="n">sims</span> <span class="o">=</span> <span class="n">proj</span><span class="o">.</span><span class="n">simulations</span>

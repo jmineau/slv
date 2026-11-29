@@ -21,8 +21,6 @@ slv.inversion.config
    :toctree:
    :nosignatures:
 
-   build_location_site_map
-   get_mdm_comp_configs
    stilt_project_dir
 
 

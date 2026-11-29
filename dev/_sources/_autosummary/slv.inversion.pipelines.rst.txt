@@ -21,6 +21,7 @@ slv.inversion.pipelines
    :toctree:
    :nosignatures:
 
+   build_location_site_map
    build_problem
    filter_state_space
    get_bias

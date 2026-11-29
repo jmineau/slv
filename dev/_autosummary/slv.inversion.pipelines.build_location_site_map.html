@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>slv.inversion.config.build_location_site_map &#8212; Salt Lake Valley py dev</title>
+    <title>slv.inversion.pipelines.build_location_site_map &#8212; Salt Lake Valley py dev</title>
   
   
   
@@ -41,12 +41,12 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=ab430e0c"></script>
+    <script src="../_static/documentation_options.js?v=0367d7e0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/slv.inversion.config.build_location_site_map';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/slv.inversion.pipelines.build_location_site_map';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/slv/switcher.json';
@@ -57,13 +57,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="slv.inversion.config.get_mdm_comp_configs" href="slv.inversion.config.get_mdm_comp_configs.html" />
-    <link rel="prev" title="slv.inversion.config.FLUX_FREQ_TIME_STEPS" href="slv.inversion.config.FLUX_FREQ_TIME_STEPS.html" />
+    <link rel="next" title="slv.inversion.pipelines.build_problem" href="slv.inversion.pipelines.build_problem.html" />
+    <link rel="prev" title="slv.inversion.pipelines.LABEL_DECIMALS" href="slv.inversion.pipelines.LABEL_DECIMALS.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev41+g6363ddf35" />
+  <meta name="docsearch:version" content="2026.11.3.dev42+g505ceb9a2" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -72,7 +72,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Salt Lake Valley py">
-  <meta property="og:title" content="slv.inversion.config.build_location_site_map">
+  <meta property="og:title" content="slv.inversion.pipelines.build_location_site_map">
   <meta property="og:description" content="Salt Lake Valley python modules">
 
   </head>
@@ -446,13 +446,12 @@
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.cache.DEFAULT_COMPONENT_DEPS.html">slv.inversion.cache.DEFAULT_COMPONENT_DEPS</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.cache.DEFAULT_COMPONENT_PACKAGES.html">slv.inversion.cache.DEFAULT_COMPONENT_PACKAGES</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.cache.DEFAULT_COMPONENT_REVISIONS.html">slv.inversion.cache.DEFAULT_COMPONENT_REVISIONS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="slv.inversion.cache.file_key.html">slv.inversion.cache.file_key</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.cache.fips_cache.html">slv.inversion.cache.fips_cache</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 current active has-children"><a class="reference internal" href="slv.inversion.config.html">slv.inversion.config</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3 has-children"><a class="reference internal" href="slv.inversion.config.html">slv.inversion.config</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.config.FLUX_FREQ_TIME_STEPS.html">slv.inversion.config.FLUX_FREQ_TIME_STEPS</a></li>
-<li class="toctree-l4 current active"><a aria-current="page" class="current reference internal" href="#">slv.inversion.config.build_location_site_map</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.inversion.config.get_mdm_comp_configs.html">slv.inversion.config.get_mdm_comp_configs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.config.stilt_project_dir.html">slv.inversion.config.stilt_project_dir</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.config.InversionConfig.html">slv.inversion.config.InversionConfig</a></li>
 </ul>
@@ -476,14 +475,16 @@
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.inversion.mdm.html">slv.inversion.mdm</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="slv.inversion.mdm.get_mdm_comp_configs.html">slv.inversion.mdm.get_mdm_comp_configs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.mdm.get_modeldata_mismatch.html">slv.inversion.mdm.get_modeldata_mismatch</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.mdm.mdm_components.html">slv.inversion.mdm.mdm_components</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.mdm.multiplicative_scale.html">slv.inversion.mdm.multiplicative_scale</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.mdm.per_obs_std.html">slv.inversion.mdm.per_obs_std</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="slv.inversion.pipelines.html">slv.inversion.pipelines</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 current active has-children"><a class="reference internal" href="slv.inversion.pipelines.html">slv.inversion.pipelines</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.pipelines.LABEL_DECIMALS.html">slv.inversion.pipelines.LABEL_DECIMALS</a></li>
+<li class="toctree-l4 current active"><a aria-current="page" class="current reference internal" href="#">slv.inversion.pipelines.build_location_site_map</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.pipelines.build_problem.html">slv.inversion.pipelines.build_problem</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.pipelines.filter_state_space.html">slv.inversion.pipelines.filter_state_space</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.pipelines.get_bias.html">slv.inversion.pipelines.get_bias</a></li>
@@ -685,9 +686,9 @@
     <li class="breadcrumb-item"><a href="slv.inversion.html" class="nav-link">slv.inversion</a></li>
     
     
-    <li class="breadcrumb-item"><a href="slv.inversion.config.html" class="nav-link">slv.inversion.config</a></li>
+    <li class="breadcrumb-item"><a href="slv.inversion.pipelines.html" class="nav-link">slv.inversion.pipelines</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">slv.inversion.config.build_location_site_map</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">slv.inversion.pipelines.build_location_site_map</span></li>
   </ul>
 </nav>
 </div>
@@ -704,11 +705,11 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="slv-inversion-config-build-location-site-map">
-<h1>slv.inversion.config.build_location_site_map<a class="headerlink" href="#slv-inversion-config-build-location-site-map" title="Link to this heading">#</a></h1>
+  <section id="slv-inversion-pipelines-build-location-site-map">
+<h1>slv.inversion.pipelines.build_location_site_map<a class="headerlink" href="#slv-inversion-pipelines-build-location-site-map" title="Link to this heading">#</a></h1>
 <dl class="py function">
-<dt class="sig sig-object py" id="slv.inversion.config.build_location_site_map">
-<span class="sig-prename descclassname"><span class="pre">slv.inversion.config.</span></span><span class="sig-name descname"><span class="pre">build_location_site_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">location_ids</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site_config</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/config.html#build_location_site_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.config.build_location_site_map" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="slv.inversion.pipelines.build_location_site_map">
+<span class="sig-prename descclassname"><span class="pre">slv.inversion.pipelines.</span></span><span class="sig-name descname"><span class="pre">build_location_site_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">location_ids</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site_config</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/pipelines.html#build_location_site_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.pipelines.build_location_site_map" title="Link to this definition">#</a></dt>
 <dd><p>Build location mapper from STILT location IDs to site names.</p>
 <p>Parses location IDs (format: “lon_lat_height”) and matches them to sites
 in the site_config: within 1e-5 deg (~1 m) in lat/lon and 0.5 m in height.
@@ -730,7 +731,8 @@ Unmapped IDs are omitted from the result.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">loc_ids</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"-111.847672_40.766189_35"</span><span class="p">,</span> <span class="s2">"-111.884505_40.902945_4"</span><span class="p">]</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.sites</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_site_config</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">loc_ids</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"-111.847672_40.766189_35"</span><span class="p">,</span> <span class="s2">"-111.884505_40.902945_4"</span><span class="p">]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">site_config</span> <span class="o">=</span> <span class="n">load_site_config</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">mapper</span> <span class="o">=</span> <span class="n">build_location_site_map</span><span class="p">(</span><span class="n">loc_ids</span><span class="p">,</span> <span class="n">site_config</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">mapper</span><span class="p">[</span><span class="s2">"-111.847672_40.766189_35"</span><span class="p">]</span>
@@ -752,20 +754,20 @@ Unmapped IDs are omitted from the result.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="slv.inversion.config.FLUX_FREQ_TIME_STEPS.html"
+       href="slv.inversion.pipelines.LABEL_DECIMALS.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">slv.inversion.config.FLUX_FREQ_TIME_STEPS</p>
+        <p class="prev-next-title">slv.inversion.pipelines.LABEL_DECIMALS</p>
       </div>
     </a>
     <a class="right-next"
-       href="slv.inversion.config.get_mdm_comp_configs.html"
+       href="slv.inversion.pipelines.build_problem.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">slv.inversion.config.get_mdm_comp_configs</p>
+        <p class="prev-next-title">slv.inversion.pipelines.build_problem</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -788,14 +790,14 @@ Unmapped IDs are omitted from the result.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#slv.inversion.config.build_location_site_map"><code class="docutils literal notranslate"><span class="pre">build_location_site_map()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#slv.inversion.pipelines.build_location_site_map"><code class="docutils literal notranslate"><span class="pre">build_location_site_map()</span></code></a></li>
 </ul>
   </nav></div>
 
   <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../_sources/_autosummary/slv.inversion.config.build_location_site_map.rst.txt">
+    <a href="../_sources/_autosummary/slv.inversion.pipelines.build_location_site_map.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>

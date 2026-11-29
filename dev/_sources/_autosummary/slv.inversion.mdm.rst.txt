@@ -13,6 +13,7 @@ slv.inversion.mdm
    :toctree:
    :nosignatures:
 
+   get_mdm_comp_configs
    get_modeldata_mismatch
    mdm_components
    multiplicative_scale
