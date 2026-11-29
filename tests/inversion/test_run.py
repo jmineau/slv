@@ -100,9 +100,8 @@ def viz_calls(monkeypatch):
         "plot_grid",
         "plot_concentrations",
         "plot_inventory",
-        "plot_prior_with_coverage",
+        "plot_flux_with_coverage",
         "plot_fluxes",
-        "plot_reconstructed_posterior",
         "plot_total_fluxes_over_time",
         "plot_residuals",
         "plot_background_and_bias",
@@ -140,7 +139,7 @@ def test_plot_inputs(viz_calls, solved):
     filtered, config, problem, post = solved
     report.plot_inputs(config, problem, post.problem)
     names = [c[0] for c in viz_calls]
-    prior_plot = "plot_prior_with_coverage" if filtered else "plot_inventory"
+    prior_plot = "plot_flux_with_coverage" if filtered else "plot_inventory"
     assert names == ["plot_grid", "plot_concentrations", prior_plot]
     assert viz_calls[0][2]["sites"] == ["wbb"]
 
@@ -151,7 +150,7 @@ def test_plot_results(viz_calls, solved):
     names = [c[0] for c in viz_calls]
     expected = ["plot_fluxes", "plot_total_fluxes_over_time", "plot_obs"]
     if filtered:
-        expected.insert(1, "plot_reconstructed_posterior")
+        expected.insert(1, "plot_flux_with_coverage")
     assert names == [*expected, "plot_residuals", "plot_background_and_bias"]
     (totals,) = [c for c in viz_calls if c[0] == "plot_total_fluxes_over_time"]
     assert totals[1] == ("total:prior:Gg/m2/s", "total:posterior:Gg/m2/s")

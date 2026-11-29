@@ -510,7 +510,7 @@ def plot_inputs(config: InversionConfig, problem: Problem, solved: Problem) -> N
 
     prior = problem.prior.to_series("flux").rename("prior").to_xarray()
     if len(solved.prior) < len(problem.prior):
-        viz.plot_prior_with_coverage(
+        viz.plot_flux_with_coverage(
             prior,
             _cells(solved.prior),
             _cells(problem.prior),
@@ -519,6 +519,8 @@ def plot_inputs(config: InversionConfig, problem: Problem, solved: Problem) -> N
             extent=config.map_extent,
             tiler=config.tiler,
             zoom=config.tiler_zoom,
+            title="Prior Flux (shaded = unconstrained)",
+            cmap="Reds",
         )
     else:
         viz.plot_inventory(
@@ -552,7 +554,7 @@ def plot_results(config: InversionConfig, post: Posterior, problem: Problem) -> 
 
     if len(post.problem.prior) < len(problem.prior):
         estimate = post.estimate.combine_first(problem.prior)
-        viz.plot_reconstructed_posterior(
+        viz.plot_flux_with_coverage(
             estimate.to_series("flux").rename("posterior").to_xarray(),
             _cells(post.problem.prior),
             _cells(problem.prior),
@@ -561,6 +563,8 @@ def plot_results(config: InversionConfig, post: Posterior, problem: Problem) -> 
             extent=config.map_extent,
             tiler=config.tiler,
             zoom=config.tiler_zoom,
+            title="Reconstructed Posterior (shaded = unconstrained)",
+            cmap="coolwarm",
             sites=config.sites,
             site_config=config.site_config,
         )
