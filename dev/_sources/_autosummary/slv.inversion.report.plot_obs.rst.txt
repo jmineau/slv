@@ -1,6 +1,0 @@
-slv.inversion.report.plot\_obs
-==============================
-
-.. currentmodule:: slv.inversion.report
-
-.. autofunction:: plot_obs

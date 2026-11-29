@@ -20,7 +20,6 @@ slv.inversion.report
    fluxes_as_inventory
    plot_diagnostics
    plot_inputs
-   plot_obs
    plot_results
    summarize
    total_units

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=b8b3f7b3"></script>
+    <script src="../../../_static/documentation_options.js?v=f92f76ed"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev45+gdbbe77f85" />
+  <meta name="docsearch:version" content="2026.11.3.dev46+g6fdeaec4a" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -445,8 +445,6 @@
 <span class="sd">gave (``problem``): with the coverage filter on, ``post.problem`` holds only the kept</span>
 <span class="sd">cells.</span>
 <span class="sd">"""</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Hashable</span><span class="p">,</span> <span class="n">Mapping</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -835,125 +833,6 @@
     <span class="p">)</span>
 
 
-<div class="viewcode-block" id="plot_obs">
-<a class="viewcode-back" href="../../../_autosummary/slv.inversion.report.plot_obs.html#slv.inversion.report.plot_obs">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">plot_obs</span><span class="p">(</span>
-    <span class="n">post</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">,</span>
-    <span class="n">location</span><span class="p">:</span> <span class="n">Hashable</span> <span class="o">|</span> <span class="nb">list</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">location_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"obs_location"</span><span class="p">,</span>
-    <span class="n">site_of</span><span class="p">:</span> <span class="n">Mapping</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">rolling_window</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">=</span> <span class="s2">"30D"</span><span class="p">,</span>
-    <span class="n">gap_threshold</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"7D"</span><span class="p">,</span>
-    <span class="n">show_raw</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Plot the obs against what the prior and the posterior model, one figure per location.</span>
-
-<span class="sd">    Three series over time: the observed concentrations, the posterior's modeled ones</span>
-<span class="sd">    (``post.modeled_obs``) and the prior's (``problem.predict(problem.prior)``), each as</span>
-<span class="sd">    points and as a rolling mean. A gap in a location's times longer than</span>
-<span class="sd">    ``gap_threshold`` is shaded, and the rolling means break there.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    post : Posterior</span>
-<span class="sd">        The solved inversion.</span>
-<span class="sd">    location : label or list of labels, optional</span>
-<span class="sd">        The location (or locations) to plot. By default, every location.</span>
-<span class="sd">    location_level : str, default 'obs_location'</span>
-<span class="sd">        The level of the obs' labels that holds the locations.</span>
-<span class="sd">    site_of : mapping, optional</span>
-<span class="sd">        The site of each ``obs_location`` label (see :func:`~slv.inversion.viz.by_site`);</span>
-<span class="sd">        with it the locations are sites, one figure per site instead of one per</span>
-<span class="sd">        receptor. Needs ``location_level`` ``'obs_location'``.</span>
-<span class="sd">    rolling_window : str or int, default '30D'</span>
-<span class="sd">        The window of the rolling means, as ``DataFrame.rolling`` takes it.</span>
-<span class="sd">    gap_threshold : str, default '7D'</span>
-<span class="sd">        The shortest gap between two times that is shaded as missing data.</span>
-<span class="sd">    show_raw : bool, default True</span>
-<span class="sd">        Whether to draw the points behind the rolling means.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    numpy.ndarray</span>
-<span class="sd">        The axes, one per location.</span>
-<span class="sd">    """</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.artist</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artist</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.lines</span><span class="w"> </span><span class="kn">import</span> <span class="n">Line2D</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.patches</span><span class="w"> </span><span class="kn">import</span> <span class="n">Patch</span>
-
-    <span class="n">problem</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">problem</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
-        <span class="p">[</span>
-            <span class="n">problem</span><span class="o">.</span><span class="n">obs</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"concentration"</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"observed"</span><span class="p">),</span>
-            <span class="n">post</span><span class="o">.</span><span class="n">modeled_obs</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"concentration"</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"posterior"</span><span class="p">),</span>
-            <span class="n">problem</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="p">)</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"concentration"</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"prior"</span><span class="p">),</span>
-        <span class="p">],</span>
-        <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">viz</span><span class="o">.</span><span class="n">by_site</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">site_of</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">location</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">locations</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="n">location_level</span><span class="p">)</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
-    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">location</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
-        <span class="n">locations</span> <span class="o">=</span> <span class="n">location</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">locations</span> <span class="o">=</span> <span class="p">[</span><span class="n">location</span><span class="p">]</span>
-
-    <span class="n">colors</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"black"</span><span class="p">,</span> <span class="s2">"red"</span><span class="p">,</span> <span class="s2">"blue"</span><span class="p">]</span>
-    <span class="n">gap</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">gap_threshold</span><span class="p">)</span>
-    <span class="n">axes</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">loc</span> <span class="ow">in</span> <span class="n">locations</span><span class="p">:</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">xs</span><span class="p">(</span><span class="n">loc</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">location_level</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
-        <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">show_raw</span><span class="p">:</span>
-            <span class="n">df</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
-                <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span>
-                <span class="n">style</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span>
-                <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span>
-                <span class="n">markersize</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
-                <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">,</span>
-                <span class="n">markeredgecolor</span><span class="o">=</span><span class="s2">"None"</span><span class="p">,</span>
-                <span class="n">legend</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-            <span class="p">)</span>
-
-        <span class="c1"># The gaps in the times; the rolling means are NaN from the middle of each gap</span>
-        <span class="c1"># to its end, which breaks the lines</span>
-        <span class="n">times</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">index</span>
-        <span class="n">gap_ends</span> <span class="o">=</span> <span class="n">times</span><span class="p">[</span><span class="n">times</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">diff</span><span class="p">()</span> <span class="o">&gt;</span> <span class="n">gap</span><span class="p">]</span>
-        <span class="n">smoothed</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="n">rolling_window</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">min_periods</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-        <span class="k">for</span> <span class="n">gap_end</span> <span class="ow">in</span> <span class="n">gap_ends</span><span class="p">:</span>
-            <span class="n">gap_start</span> <span class="o">=</span> <span class="n">times</span><span class="p">[</span><span class="n">times</span> <span class="o">&lt;</span> <span class="n">gap_end</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-            <span class="n">smoothed</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">gap_start</span> <span class="o">+</span> <span class="p">(</span><span class="n">gap_end</span> <span class="o">-</span> <span class="n">gap_start</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span> <span class="p">:</span> <span class="n">gap_end</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
-        <span class="n">smoothed</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">gap_end</span> <span class="ow">in</span> <span class="n">gap_ends</span><span class="p">:</span>
-            <span class="n">gap_start</span> <span class="o">=</span> <span class="n">times</span><span class="p">[</span><span class="n">times</span> <span class="o">&lt;</span> <span class="n">gap_end</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-            <span class="n">ax</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span><span class="n">gap_start</span><span class="p">,</span> <span class="n">gap_end</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"grey"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
-
-        <span class="c1"># The legend shows the rolling means only</span>
-        <span class="n">handles</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Artist</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">Line2D</span><span class="p">([],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="n">c</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">colors</span><span class="p">,</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="p">]</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">gap_ends</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">handles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Patch</span><span class="p">(</span><span class="n">facecolor</span><span class="o">=</span><span class="s2">"grey"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"no data"</span><span class="p">))</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="o">=</span><span class="n">handles</span><span class="p">)</span>
-
-        <span class="c1"># y-limits from the 1st and 99th percentiles, so outliers do not flatten the rest</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">values</span><span class="p">)]</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">p01</span><span class="p">,</span> <span class="n">p99</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">99</span><span class="p">])</span>
-            <span class="n">margin</span> <span class="o">=</span> <span class="p">(</span><span class="n">p99</span> <span class="o">-</span> <span class="n">p01</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.1</span>
-            <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">p01</span> <span class="o">-</span> <span class="n">margin</span><span class="p">,</span> <span class="n">p99</span> <span class="o">+</span> <span class="n">margin</span><span class="p">)</span>
-
-        <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">"concentration at </span><span class="si">{</span><span class="n">loc</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"concentration"</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">"time"</span><span class="p">)</span>
-        <span class="n">fig</span><span class="o">.</span><span class="n">autofmt_xdate</span><span class="p">()</span>
-        <span class="n">axes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">axes</span><span class="p">)</span></div>
-
-
-
 <div class="viewcode-block" id="plot_inputs">
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.report.plot_inputs.html#slv.inversion.report.plot_inputs">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">plot_inputs</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">problem</span><span class="p">:</span> <span class="n">Problem</span><span class="p">,</span> <span class="n">solved</span><span class="p">:</span> <span class="n">Problem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -1042,7 +921,7 @@
         <span class="n">total_prior</span><span class="p">,</span> <span class="n">total_posterior</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="n">total_units</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
     <span class="p">)</span>
     <span class="n">site_of</span> <span class="o">=</span> <span class="n">_site_of</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">post</span><span class="p">)</span>
-    <span class="n">plot_obs</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">site_of</span><span class="o">=</span><span class="n">site_of</span><span class="p">)</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">plot_obs</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">site_of</span><span class="o">=</span><span class="n">site_of</span><span class="p">)</span>
     <span class="n">viz</span><span class="o">.</span><span class="n">plot_residuals</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">site_of</span><span class="o">=</span><span class="n">site_of</span><span class="p">)</span>
     <span class="n">viz</span><span class="o">.</span><span class="n">plot_background_and_bias</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">site_of</span><span class="o">=</span><span class="n">site_of</span><span class="p">)</span>
     <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></div>

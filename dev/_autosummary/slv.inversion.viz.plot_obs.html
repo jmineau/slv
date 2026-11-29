@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>slv.inversion.report.plot_obs &#8212; Salt Lake Valley py dev</title>
+    <title>slv.inversion.viz.plot_obs &#8212; Salt Lake Valley py dev</title>
   
   
   
@@ -41,12 +41,12 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=b8b3f7b3"></script>
+    <script src="../_static/documentation_options.js?v=f92f76ed"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/slv.inversion.report.plot_obs';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/slv.inversion.viz.plot_obs';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/slv/switcher.json';
@@ -57,13 +57,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="slv.inversion.report.plot_results" href="slv.inversion.report.plot_results.html" />
-    <link rel="prev" title="slv.inversion.report.plot_inputs" href="slv.inversion.report.plot_inputs.html" />
+    <link rel="next" title="slv.inversion.viz.plot_removed_contribution" href="slv.inversion.viz.plot_removed_contribution.html" />
+    <link rel="prev" title="slv.inversion.viz.plot_mdm_components" href="slv.inversion.viz.plot_mdm_components.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev45+gdbbe77f85" />
+  <meta name="docsearch:version" content="2026.11.3.dev46+g6fdeaec4a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -72,7 +72,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Salt Lake Valley py">
-  <meta property="og:title" content="slv.inversion.report.plot_obs">
+  <meta property="og:title" content="slv.inversion.viz.plot_obs">
   <meta property="og:description" content="Salt Lake Valley python modules">
 
   </head>
@@ -519,7 +519,7 @@
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.provenance.version_columns.html">slv.inversion.provenance.version_columns</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 current active has-children"><a class="reference internal" href="slv.inversion.report.html">slv.inversion.report</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3 has-children"><a class="reference internal" href="slv.inversion.report.html">slv.inversion.report</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.calculate_total_flux.html">slv.inversion.report.calculate_total_flux</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.desroziers_diagnostic.html">slv.inversion.report.desroziers_diagnostic</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.domain_totals.html">slv.inversion.report.domain_totals</a></li>
@@ -527,7 +527,6 @@
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.fluxes_as_inventory.html">slv.inversion.report.fluxes_as_inventory</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.plot_diagnostics.html">slv.inversion.report.plot_diagnostics</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.plot_inputs.html">slv.inversion.report.plot_inputs</a></li>
-<li class="toctree-l4 current active"><a aria-current="page" class="current reference internal" href="#">slv.inversion.report.plot_obs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.plot_results.html">slv.inversion.report.plot_results</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.summarize.html">slv.inversion.report.summarize</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.total_units.html">slv.inversion.report.total_units</a></li>
@@ -542,7 +541,7 @@
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.sweep.SweepResults.html">slv.inversion.sweep.SweepResults</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="slv.inversion.viz.html">slv.inversion.viz</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 current active has-children"><a class="reference internal" href="slv.inversion.viz.html">slv.inversion.viz</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.by_site.html">slv.inversion.viz.by_site</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_background_and_bias.html">slv.inversion.viz.plot_background_and_bias</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_concentrations.html">slv.inversion.viz.plot_concentrations</a></li>
@@ -554,6 +553,7 @@
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_grid.html">slv.inversion.viz.plot_grid</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_inventory.html">slv.inversion.viz.plot_inventory</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_mdm_components.html">slv.inversion.viz.plot_mdm_components</a></li>
+<li class="toctree-l4 current active"><a aria-current="page" class="current reference internal" href="#">slv.inversion.viz.plot_obs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_removed_contribution.html">slv.inversion.viz.plot_removed_contribution</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_residuals.html">slv.inversion.viz.plot_residuals</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_sites.html">slv.inversion.viz.plot_sites</a></li>
@@ -686,9 +686,9 @@
     <li class="breadcrumb-item"><a href="slv.inversion.html" class="nav-link">slv.inversion</a></li>
     
     
-    <li class="breadcrumb-item"><a href="slv.inversion.report.html" class="nav-link">slv.inversion.report</a></li>
+    <li class="breadcrumb-item"><a href="slv.inversion.viz.html" class="nav-link">slv.inversion.viz</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">slv.inversion.report.plot_obs</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">slv.inversion.viz.plot_obs</span></li>
   </ul>
 </nav>
 </div>
@@ -705,11 +705,11 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="slv-inversion-report-plot-obs">
-<h1>slv.inversion.report.plot_obs<a class="headerlink" href="#slv-inversion-report-plot-obs" title="Link to this heading">#</a></h1>
+  <section id="slv-inversion-viz-plot-obs">
+<h1>slv.inversion.viz.plot_obs<a class="headerlink" href="#slv-inversion-viz-plot-obs" title="Link to this heading">#</a></h1>
 <dl class="py function">
-<dt class="sig sig-object py" id="slv.inversion.report.plot_obs">
-<span class="sig-prename descclassname"><span class="pre">slv.inversion.report.</span></span><span class="sig-name descname"><span class="pre">plot_obs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">post</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">location</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">location_level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'obs_location'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site_of</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rolling_window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'30D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap_threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'7D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_raw</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/report.html#plot_obs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.report.plot_obs" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="slv.inversion.viz.plot_obs">
+<span class="sig-prename descclassname"><span class="pre">slv.inversion.viz.</span></span><span class="sig-name descname"><span class="pre">plot_obs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">post</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">location</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">location_level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'obs_location'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site_of</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rolling_window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'30D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap_threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'7D'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_raw</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/viz.html#plot_obs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.viz.plot_obs" title="Link to this definition">#</a></dt>
 <dd><p>Plot the obs against what the prior and the posterior model, one figure per location.</p>
 <p>Three series over time: the observed concentrations, the posterior’s modeled ones
 (<code class="docutils literal notranslate"><span class="pre">post.modeled_obs</span></code>) and the prior’s (<code class="docutils literal notranslate"><span class="pre">problem.predict(problem.prior)</span></code>), each as
@@ -751,20 +751,20 @@ receptor. Needs <code class="docutils literal notranslate"><span class="pre">loc
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="slv.inversion.report.plot_inputs.html"
+       href="slv.inversion.viz.plot_mdm_components.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">slv.inversion.report.plot_inputs</p>
+        <p class="prev-next-title">slv.inversion.viz.plot_mdm_components</p>
       </div>
     </a>
     <a class="right-next"
-       href="slv.inversion.report.plot_results.html"
+       href="slv.inversion.viz.plot_removed_contribution.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">slv.inversion.report.plot_results</p>
+        <p class="prev-next-title">slv.inversion.viz.plot_removed_contribution</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -787,14 +787,14 @@ receptor. Needs <code class="docutils literal notranslate"><span class="pre">loc
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#slv.inversion.report.plot_obs"><code class="docutils literal notranslate"><span class="pre">plot_obs()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#slv.inversion.viz.plot_obs"><code class="docutils literal notranslate"><span class="pre">plot_obs()</span></code></a></li>
 </ul>
   </nav></div>
 
   <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../_sources/_autosummary/slv.inversion.report.plot_obs.rst.txt">
+    <a href="../_sources/_autosummary/slv.inversion.viz.plot_obs.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>

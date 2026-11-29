@@ -220,7 +220,8 @@ and pipeline internals, in one place.
       background.py    inversion background model
       viz.py           inversion-specific plotting; plot_flux_maps (the
                        prior/posterior/difference maps), plot_flux_with_coverage (one
-                       field, the cells outside the state shaded)
+                       field, the cells outside the state shaded), plot_obs (obs, prior and
+                       posterior over time, one figure per location or site)
       sweep.py         Sweep / run_sweep_job / SweepResults — hyperparam sweeps
       provenance.py    package_versions / record: the versions and config that run
                        stores as post.attrs and the sweep writes as <package>_version columns

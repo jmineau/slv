@@ -24,6 +24,7 @@ slv.inversion.viz
    plot_grid
    plot_inventory
    plot_mdm_components
+   plot_obs
    plot_removed_contribution
    plot_residuals
    plot_sites
