@@ -140,7 +140,9 @@ class InversionConfig:
     tstart, tend : str or pd.Timestamp
         Inversion period; flux intervals start at ``tstart`` and the last one ends at
         ``tend``, so both must be on ``flux_freq`` boundaries (see
-        :attr:`flux_time_bins`).
+        :attr:`flux_time_bins`). Obs within one footprint length (the STILT run's
+        ``n_hours``) after ``tstart`` are dropped: their footprints reach hours before
+        ``tstart``, which have no flux interval.
     flux_freq : str
         Flux interval: ``"YS"``, ``"QS"``, ``"MS"``, ``"2W"`` or ``"D"``.
     utc_offset : int

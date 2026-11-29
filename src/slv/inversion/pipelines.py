@@ -485,6 +485,23 @@ def get_constant(config: InversionConfig, obs: pd.Series) -> pd.Series:
     return data.dropna().rename("background")
 
 
+def footprint_hours(config: InversionConfig) -> int:
+    """
+    The longest backward footprint, in hours, of the config's STILT projects.
+
+    Each project's variant (:func:`_resolve_variant`) gives its run length
+    (``n_hours``); a forward run has none that reaches before its release.
+    """
+    import stilt
+
+    hours = 0
+    for project in config.stilt_projects:
+        proj = stilt.Project(project)
+        variant = proj.variants[_resolve_variant(config, proj, project)]
+        hours = max(hours, -variant.transport.n_hours)
+    return hours
+
+
 def filter_state_space(
     config: InversionConfig, obs: pd.Series, prior: pd.Series
 ) -> tuple[pd.Series, pd.Series]:
@@ -492,13 +509,25 @@ def filter_state_space(
     Trim obs and prior to ``config.time_range``.
 
     Objects loaded from a wide-range cache are sliced to the run's time window before
-    anything is built from them. The obs of sparse flux intervals
+    anything is built from them. The obs within one footprint length
+    (:func:`footprint_hours`) after ``tstart`` are dropped too: the footprint's hours
+    before ``tstart`` have no flux interval and are left out of the Jacobian, so such an
+    obs would lose part of its sensitivity and fit the first interval to a model that
+    sees too little of the enhancement. The obs of sparse flux intervals
     (``config.min_obs_per_interval``) are dropped later, by :func:`build_problem`, once
     the obs without a background or a footprint are gone.
     """
     tstart, tend = config.time_range
     obs_times = obs.index.get_level_values("obs_time")
-    obs = obs[(obs_times >= tstart) & (obs_times < tend)]
+    first = tstart + pd.Timedelta(hours=footprint_hours(config))
+    in_range = (obs_times >= tstart) & (obs_times < tend)
+    kept = in_range & (obs_times >= first)
+    if (in_range & ~kept).any():
+        print(
+            f"  Dropping {int((in_range & ~kept).sum())} obs before {first} "
+            "(tstart plus the footprint length)"
+        )
+    obs = obs[kept]
     prior_times = prior.index.get_level_values("time")
     prior = prior[(prior_times >= tstart) & (prior_times < tend)]
     return obs, prior

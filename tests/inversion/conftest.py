@@ -79,6 +79,12 @@ def background() -> pd.Series:
     return pd.Series(1.95, index=pd.Index(times, name="obs_time"), name="concentration")
 
 
+@pytest.fixture(autouse=True)
+def no_stilt_project(monkeypatch):
+    """The tests open no STILT project: a footprint reaches no hour before its receptor."""
+    monkeypatch.setattr(pipelines, "footprint_hours", lambda config: 0)
+
+
 @pytest.fixture
 def synthetic(monkeypatch):
     """

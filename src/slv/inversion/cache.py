@@ -152,11 +152,13 @@ DEFAULT_COMPONENT_PACKAGES: dict[str, tuple[str, ...]] = {
 #: modeldata_mismatch 4: ``scale_on="prior"`` matches the prior to the Jacobian by rounded
 #: labels, so a term that got a zero error from labels differing in the last digit has a
 #: nonzero one.
+#: modeldata_mismatch 5: the obs within the footprint length after ``tstart`` are dropped,
+#: so the MDM's obs differ for the same config.
 DEFAULT_COMPONENT_REVISIONS: dict[str, int] = {
     "forward_operator": 2,
     "prior": 2,
     "prior_error": 2,
-    "modeldata_mismatch": 4,
+    "modeldata_mismatch": 5,
 }
 
 
