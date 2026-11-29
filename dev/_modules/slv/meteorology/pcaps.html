@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=79e86fe0"></script>
+    <script src="../../../_static/documentation_options.js?v=1defff2a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev31+ge0c1d5c06" />
+  <meta name="docsearch:version" content="2026.11.3.dev39+g30aeeb19c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -501,27 +501,35 @@
     <span class="k">return</span> <span class="n">data_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"pcap_events_t</span><span class="si">{</span><span class="n">threshold</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">_m</span><span class="si">{</span><span class="n">min_periods</span><span class="si">}</span><span class="s2">.csv"</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_sounding_newer_than</span><span class="p">(</span><span class="n">cache</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_newest_sounding_file</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    The latest sounding, if it is after ``cache`` was written and ``end`` reaches past</span>
-<span class="sd">    that: the cached events cannot cover it. None otherwise, or with no sounding folder.</span>
+<span class="sd">    The time the newest sounding file in ``folder`` was written (naive UTC), or None.</span>
 
-<span class="sd">    Read from the file names (``SLC_YYYYMMDDHH.csv``), not the files, so the check costs</span>
-<span class="sd">    one directory listing.</span>
+<span class="sd">    Only ``SLC_&lt;YYYYmmddHH&gt;.csv`` files count: other files in the folder are not</span>
+<span class="sd">    soundings. None for a missing or empty folder.</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">newest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_mtime</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">folder</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"SLC_??????????.csv"</span><span class="p">))</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">):</span>  <span class="c1"># no sounding files, or no folder</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">newest</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"s"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_soundings_newer_than</span><span class="p">(</span><span class="n">cache</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    When the newest sounding file was written, if that is after ``cache`` was.</span>
+
+<span class="sd">    Such a sounding was added after the cache was built, so the cached events cannot</span>
+<span class="sd">    use it. Its date does not matter: a backfilled year is dated before the cache, but</span>
+<span class="sd">    written after it. None otherwise, or with no sounding folder.</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">folder</span> <span class="o">=</span> <span class="n">get_data_dir</span><span class="p">(</span><span class="s2">"SLV_SOUNDINGS_DIR"</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"SLC"</span>
-        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">folder</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"SLC_??????????.csv"</span><span class="p">)]</span>
-    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">):</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">names</span><span class="p">:</span>
-        <span class="k">return</span> <span class="kc">None</span>
-    <span class="n">latest</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">names</span><span class="p">)[</span><span class="mi">4</span><span class="p">:</span><span class="mi">14</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"%Y%m</span><span class="si">%d</span><span class="s2">%H"</span><span class="p">)</span>
+    <span class="n">newest</span> <span class="o">=</span> <span class="n">_newest_sounding_file</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
     <span class="n">written</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">cache</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_mtime</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"s"</span><span class="p">)</span>
-    <span class="n">end</span> <span class="o">=</span> <span class="n">latest</span> <span class="k">if</span> <span class="n">end</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">end</span><span class="o">.</span><span class="n">tz</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">end</span> <span class="o">=</span> <span class="n">end</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s2">"UTC"</span><span class="p">)</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">latest</span> <span class="k">if</span> <span class="n">latest</span> <span class="o">&gt;</span> <span class="n">written</span> <span class="ow">and</span> <span class="n">end</span> <span class="o">&gt;</span> <span class="n">written</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">newest</span> <span class="k">if</span> <span class="n">newest</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">newest</span> <span class="o">&gt;</span> <span class="n">written</span> <span class="k">else</span> <span class="kc">None</span>
 
 
 <span class="n">SOUNDING_INTERVAL</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>  <span class="c1"># soundings are launched at 00Z and 12Z</span>
@@ -580,10 +588,9 @@
 <span class="sd">    (threshold, min_periods): ``$SLV_USER_DATA_DIR/pcap_events.csv`` for the defaults,</span>
 <span class="sd">    ``pcap_events_t&lt;threshold&gt;_m&lt;min_periods&gt;.csv`` otherwise. A missing cache file is</span>
 <span class="sd">    built from the full sounding record, and every cached event is returned whatever</span>
-<span class="sd">    the ``time_range``. When a sounding is newer than the cache file and ``time_range``</span>
-<span class="sd">    reaches past the file's date, a ``UserWarning`` says the cache is out of date (it</span>
-<span class="sd">    is not rebuilt on its own: delete it to rebuild).</span>
-
+<span class="sd">    the ``time_range``. When a sounding file in ``$SLV_SOUNDINGS_DIR/SLC`` was written</span>
+<span class="sd">    after the cache file (soundings added since, of any date), a ``UserWarning`` says</span>
+<span class="sd">    the cache is out of date (it is not rebuilt on its own: delete it to rebuild).</span>
 <span class="sd">    Without the cache, or with ``sounding_kwargs``, events are determined from the</span>
 <span class="sd">    soundings in ``time_range`` and the ``min_periods`` soundings (12 hours each)</span>
 <span class="sd">    before and after it. An event that overlaps ``time_range`` is found even when it</span>
@@ -607,12 +614,12 @@
         <span class="k">with</span> <span class="n">replacing</span><span class="p">(</span><span class="n">cache</span><span class="p">)</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
             <span class="n">events</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">latest</span> <span class="o">=</span> <span class="n">_sounding_newer_than</span><span class="p">(</span><span class="n">cache</span><span class="p">,</span> <span class="n">time_range</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-        <span class="k">if</span> <span class="n">latest</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">added</span> <span class="o">=</span> <span class="n">_soundings_newer_than</span><span class="p">(</span><span class="n">cache</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">added</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cache</span><span class="si">}</span><span class="s2"> was built before the sounding of </span><span class="si">{</span><span class="n">latest</span><span class="si">:</span><span class="s2">%Y-%m-%d %H</span><span class="si">}</span><span class="s2">Z, so it "</span>
-                <span class="s2">"has no PCAP events after it was written and filter_pcaps keeps those "</span>
-                <span class="s2">"days. Delete the file to rebuild it from every sounding."</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cache</span><span class="si">}</span><span class="s2"> was built before the soundings added on </span><span class="si">{</span><span class="n">added</span><span class="si">:</span><span class="s2">%Y-%m-%d</span><span class="si">}</span><span class="s2">, so "</span>
+                <span class="s2">"it has no PCAP events from them and filter_pcaps keeps those days. "</span>
+                <span class="s2">"Delete the file to rebuild it from every sounding."</span><span class="p">,</span>
                 <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
             <span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loading cached PCAP events from </span><span class="si">{</span><span class="n">cache</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>

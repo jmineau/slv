@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=79e86fe0"></script>
+    <script src="../../../_static/documentation_options.js?v=1defff2a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev31+ge0c1d5c06" />
+  <meta name="docsearch:version" content="2026.11.3.dev39+g30aeeb19c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -446,7 +446,7 @@
 <span class="sd">cells.</span>
 <span class="sd">"""</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Hashable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Hashable</span><span class="p">,</span> <span class="n">Mapping</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -525,7 +525,7 @@
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.report.desroziers_diagnostic.html#slv.inversion.report.desroziers_diagnostic">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">desroziers_diagnostic</span><span class="p">(</span>
     <span class="n">post</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">,</span>
-    <span class="n">groupby</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"obs_location"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"obs_location"</span><span class="p">,</span>
     <span class="n">freq</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -535,9 +535,11 @@
 <span class="sd">    ----------</span>
 <span class="sd">    post : Posterior</span>
 <span class="sd">        The solved inversion.</span>
-<span class="sd">    groupby : str, list of str, or None</span>
-<span class="sd">        Index level(s) to aggregate by. Default groups by site.</span>
-<span class="sd">        Use None for per-observation values.</span>
+<span class="sd">    groupby : str, Series, list, or None</span>
+<span class="sd">        What to aggregate by: index level(s), or a Series with the obs' index (as</span>
+<span class="sd">        :meth:`pandas.DataFrame.groupby` takes it, for example each obs' site).</span>
+<span class="sd">        The default, the ``obs_location`` level, is one group per site for a tower</span>
+<span class="sd">        but one per receptor for mobile obs. Use None for per-observation values.</span>
 <span class="sd">    freq : str, optional</span>
 <span class="sd">        Temporal resampling frequency (e.g. 'MS', 'QS', 'YS').</span>
 <span class="sd">        Groups obs_time into bins at this frequency in addition to</span>
@@ -551,14 +553,16 @@
 <span class="sd">    """</span>
     <span class="n">groupers</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">if</span> <span class="n">groupby</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">groupers</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="n">groupby</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">groupby</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">groupby</span><span class="p">)</span>
+        <span class="n">groupers</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="n">groupby</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">groupby</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="k">else</span> <span class="n">groupby</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">freq</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">groupers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Grouper</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"obs_time"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="n">freq</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">post</span><span class="o">.</span><span class="n">desroziers</span><span class="p">(</span><span class="n">by</span><span class="o">=</span><span class="n">groupers</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">)</span></div>
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_totals</span><span class="p">(</span>
+<div class="viewcode-block" id="domain_totals">
+<a class="viewcode-back" href="../../../_autosummary/slv.inversion.report.domain_totals.html#slv.inversion.report.domain_totals">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">domain_totals</span><span class="p">(</span>
     <span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">post</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">,</span> <span class="n">problem</span><span class="p">:</span> <span class="n">Problem</span><span class="p">,</span> <span class="n">units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -574,7 +578,8 @@
     <span class="k">return</span> <span class="p">(</span>
         <span class="n">calculate_total_flux</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">prior</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="n">units</span> <span class="ow">or</span> <span class="n">config</span><span class="o">.</span><span class="n">output_units</span><span class="p">),</span>
         <span class="n">calculate_total_flux</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">posterior</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="n">units</span> <span class="ow">or</span> <span class="n">config</span><span class="o">.</span><span class="n">output_units</span><span class="p">),</span>
-    <span class="p">)</span>
+    <span class="p">)</span></div>
+
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_obs_and_background</span><span class="p">(</span><span class="n">problem</span><span class="p">:</span> <span class="n">Problem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span> <span class="o">|</span> <span class="nb">float</span><span class="p">]:</span>
@@ -790,7 +795,7 @@
 
     <span class="n">problem</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">problem</span> <span class="k">if</span> <span class="n">problem</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">problem</span>
     <span class="n">_print_fit</span><span class="p">(</span><span class="n">post</span><span class="p">)</span>
-    <span class="n">total_prior</span><span class="p">,</span> <span class="n">total_post</span> <span class="o">=</span> <span class="n">_totals</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">post</span><span class="p">,</span> <span class="n">problem</span><span class="p">)</span>
+    <span class="n">total_prior</span><span class="p">,</span> <span class="n">total_post</span> <span class="o">=</span> <span class="n">domain_totals</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">post</span><span class="p">,</span> <span class="n">problem</span><span class="p">)</span>
     <span class="n">units</span> <span class="o">=</span> <span class="n">total_units</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
 
     <span class="nb">print</span><span class="p">(</span><span class="s2">"--------------------------------------------------"</span><span class="p">)</span>
@@ -836,6 +841,7 @@
     <span class="n">post</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">,</span>
     <span class="n">location</span><span class="p">:</span> <span class="n">Hashable</span> <span class="o">|</span> <span class="nb">list</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">location_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"obs_location"</span><span class="p">,</span>
+    <span class="n">site_of</span><span class="p">:</span> <span class="n">Mapping</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">rolling_window</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">=</span> <span class="s2">"30D"</span><span class="p">,</span>
     <span class="n">gap_threshold</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"7D"</span><span class="p">,</span>
     <span class="n">show_raw</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
@@ -856,6 +862,10 @@
 <span class="sd">        The location (or locations) to plot. By default, every location.</span>
 <span class="sd">    location_level : str, default 'obs_location'</span>
 <span class="sd">        The level of the obs' labels that holds the locations.</span>
+<span class="sd">    site_of : mapping, optional</span>
+<span class="sd">        The site of each ``obs_location`` label (see :func:`~slv.inversion.viz.by_site`);</span>
+<span class="sd">        with it the locations are sites, one figure per site instead of one per</span>
+<span class="sd">        receptor. Needs ``location_level`` ``'obs_location'``.</span>
 <span class="sd">    rolling_window : str or int, default '30D'</span>
 <span class="sd">        The window of the rolling means, as ``DataFrame.rolling`` takes it.</span>
 <span class="sd">    gap_threshold : str, default '7D'</span>
@@ -881,6 +891,7 @@
         <span class="p">],</span>
         <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
     <span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">viz</span><span class="o">.</span><span class="n">by_site</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">site_of</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">location</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">locations</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="n">location_level</span><span class="p">)</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
     <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">location</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
@@ -982,6 +993,14 @@
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_site_of</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">post</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The site of each ``obs_location`` label of ``post``'s obs, for the plots."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.pipelines</span><span class="w"> </span><span class="kn">import</span> <span class="n">obs_sites</span>  <span class="c1"># pipelines imports this module</span>
+
+    <span class="n">locations</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">problem</span><span class="o">.</span><span class="n">obs</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"obs_location"</span><span class="p">)</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">locations</span><span class="p">,</span> <span class="n">obs_sites</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">locations</span><span class="p">),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+
+
 <div class="viewcode-block" id="plot_results">
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.report.plot_results.html#slv.inversion.report.plot_results">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">plot_results</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">post</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">,</span> <span class="n">problem</span><span class="p">:</span> <span class="n">Problem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -1014,13 +1033,14 @@
             <span class="n">site_config</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">site_config</span><span class="p">,</span>
         <span class="p">)</span>
 
-    <span class="n">total_prior</span><span class="p">,</span> <span class="n">total_posterior</span> <span class="o">=</span> <span class="n">_totals</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">post</span><span class="p">,</span> <span class="n">problem</span><span class="p">)</span>
+    <span class="n">total_prior</span><span class="p">,</span> <span class="n">total_posterior</span> <span class="o">=</span> <span class="n">domain_totals</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">post</span><span class="p">,</span> <span class="n">problem</span><span class="p">)</span>
     <span class="n">viz</span><span class="o">.</span><span class="n">plot_total_fluxes_over_time</span><span class="p">(</span>
         <span class="n">total_prior</span><span class="p">,</span> <span class="n">total_posterior</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="n">total_units</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="n">plot_obs</span><span class="p">(</span><span class="n">post</span><span class="p">)</span>
-    <span class="n">viz</span><span class="o">.</span><span class="n">plot_residuals</span><span class="p">(</span><span class="n">post</span><span class="p">)</span>
-    <span class="n">viz</span><span class="o">.</span><span class="n">plot_background_and_bias</span><span class="p">(</span><span class="n">post</span><span class="p">)</span>
+    <span class="n">site_of</span> <span class="o">=</span> <span class="n">_site_of</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">post</span><span class="p">)</span>
+    <span class="n">plot_obs</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">site_of</span><span class="o">=</span><span class="n">site_of</span><span class="p">)</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">plot_residuals</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">site_of</span><span class="o">=</span><span class="n">site_of</span><span class="p">)</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">plot_background_and_bias</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">site_of</span><span class="o">=</span><span class="n">site_of</span><span class="p">)</span>
     <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></div>
 
 
@@ -1043,10 +1063,17 @@
         <span class="n">sites</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">sites</span><span class="p">,</span>
         <span class="n">site_config</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">site_config</span><span class="p">,</span>
     <span class="p">)</span>
+    <span class="n">site_of</span> <span class="o">=</span> <span class="n">_site_of</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">post</span><span class="p">)</span>
+    <span class="n">index</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">problem</span><span class="o">.</span><span class="n">obs</span><span class="o">.</span><span class="n">index</span>
+    <span class="n">sites</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+        <span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"obs_location"</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">site_of</span><span class="p">),</span>
+        <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"obs_location"</span><span class="p">,</span>
+    <span class="p">)</span>
     <span class="n">viz</span><span class="o">.</span><span class="n">plot_desroziers</span><span class="p">(</span>
-        <span class="n">by_site</span><span class="o">=</span><span class="n">desroziers_diagnostic</span><span class="p">(</span><span class="n">post</span><span class="p">),</span>
-        <span class="n">per_obs</span><span class="o">=</span><span class="n">desroziers_diagnostic</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="kc">None</span><span class="p">),</span>
-        <span class="n">timeseries</span><span class="o">=</span><span class="n">desroziers_diagnostic</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">flux_freq</span><span class="p">),</span>
+        <span class="n">by_site</span><span class="o">=</span><span class="n">desroziers_diagnostic</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="n">sites</span><span class="p">),</span>
+        <span class="n">per_obs</span><span class="o">=</span><span class="n">viz</span><span class="o">.</span><span class="n">by_site</span><span class="p">(</span><span class="n">desroziers_diagnostic</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="kc">None</span><span class="p">),</span> <span class="n">site_of</span><span class="p">),</span>
+        <span class="n">timeseries</span><span class="o">=</span><span class="n">desroziers_diagnostic</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="n">sites</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">flux_freq</span><span class="p">),</span>
     <span class="p">)</span>
 
     <span class="n">solved</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">problem</span>

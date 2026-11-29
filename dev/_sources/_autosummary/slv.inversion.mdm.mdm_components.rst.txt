@@ -1,0 +1,6 @@
+slv.inversion.mdm.mdm\_components
+=================================
+
+.. currentmodule:: slv.inversion.mdm
+
+.. autofunction:: mdm_components

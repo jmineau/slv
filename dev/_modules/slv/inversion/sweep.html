@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=79e86fe0"></script>
+    <script src="../../../_static/documentation_options.js?v=1defff2a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev31+ge0c1d5c06" />
+  <meta name="docsearch:version" content="2026.11.3.dev39+g30aeeb19c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -516,8 +516,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv._files</span><span class="w"> </span><span class="kn">import</span> <span class="n">replacing</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion</span><span class="w"> </span><span class="kn">import</span> <span class="n">pipelines</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">InversionConfig</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.provenance</span><span class="w"> </span><span class="kn">import</span> <span class="n">VERSION_COLUMNS</span><span class="p">,</span> <span class="n">_to_json</span><span class="p">,</span> <span class="n">version_columns</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.report</span><span class="w"> </span><span class="kn">import</span> <span class="n">_totals</span><span class="p">,</span> <span class="n">fit_metrics</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.provenance</span><span class="w"> </span><span class="kn">import</span> <span class="n">VERSION_COLUMNS</span><span class="p">,</span> <span class="n">to_json</span><span class="p">,</span> <span class="n">version_columns</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.report</span><span class="w"> </span><span class="kn">import</span> <span class="n">domain_totals</span><span class="p">,</span> <span class="n">fit_metrics</span>
 
 <span class="c1">#: A pipeline: the function that solves one config, as :func:`~slv.inversion.pipelines.run`.</span>
 <span class="n">Pipeline</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">InversionConfig</span><span class="p">],</span> <span class="n">Posterior</span><span class="p">]</span>
@@ -592,7 +592,7 @@
     <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">swept_params</span><span class="p">:</span>
         <span class="n">val</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="p">(</span><span class="nb">dict</span><span class="p">,</span> <span class="nb">list</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)):</span>
-            <span class="n">val</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">_to_json</span><span class="p">(</span><span class="n">val</span><span class="p">),</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="n">val</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">to_json</span><span class="p">(</span><span class="n">val</span><span class="p">),</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">cols</span><span class="p">[</span><span class="sa">f</span><span class="s2">"cfg_</span><span class="si">{</span><span class="n">p</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">val</span>
     <span class="k">return</span> <span class="n">cols</span>
 
@@ -723,7 +723,7 @@
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">default</span> <span class="ow">in</span> <span class="n">_LATER_FIELD_DEFAULTS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="k">if</span> <span class="n">fields</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">==</span> <span class="n">default</span><span class="p">:</span>
             <span class="k">del</span> <span class="n">fields</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
-    <span class="n">serialized</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">_to_json</span><span class="p">(</span><span class="n">fields</span><span class="p">),</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">serialized</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">to_json</span><span class="p">(</span><span class="n">fields</span><span class="p">),</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">serialized</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span></div>
 
 
@@ -1094,7 +1094,7 @@
                         <span class="s2">"index"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">grid</span><span class="p">),</span>
                         <span class="s2">"config_id"</span><span class="p">:</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">),</span>
                         <span class="s2">"pipeline"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pipeline</span><span class="o">.</span><span class="vm">__module__</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">pipeline</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-                        <span class="s2">"fields"</span><span class="p">:</span> <span class="n">_to_json</span><span class="p">(</span><span class="n">fields</span><span class="p">),</span>
+                        <span class="s2">"fields"</span><span class="p">:</span> <span class="n">to_json</span><span class="p">(</span><span class="n">fields</span><span class="p">),</span>
                     <span class="p">}</span>
                 <span class="p">)</span>
             <span class="k">with</span> <span class="n">replacing</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
@@ -1214,7 +1214,9 @@
     <span class="c1"># Domain-integrated flux totals over every cell, the left-out ones at their prior:</span>
     <span class="c1"># one fixed unit, mass per year, so that no setting changes what the number means</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">total_prior</span><span class="p">,</span> <span class="n">total_posterior</span> <span class="o">=</span> <span class="n">_totals</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">post</span><span class="p">,</span> <span class="n">whole</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"Gg/m2/s"</span><span class="p">)</span>
+        <span class="n">total_prior</span><span class="p">,</span> <span class="n">total_posterior</span> <span class="o">=</span> <span class="n">domain_totals</span><span class="p">(</span>
+            <span class="n">config</span><span class="p">,</span> <span class="n">post</span><span class="p">,</span> <span class="n">whole</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"Gg/m2/s"</span>
+        <span class="p">)</span>
         <span class="n">tstart</span><span class="p">,</span> <span class="n">tend</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">time_range</span>
         <span class="n">years</span> <span class="o">=</span> <span class="p">(</span><span class="n">tend</span> <span class="o">-</span> <span class="n">tstart</span><span class="p">)</span> <span class="o">/</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mf">365.25</span><span class="p">)</span>
         <span class="n">prior_total</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">total_prior</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">years</span><span class="p">)</span>

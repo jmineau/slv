@@ -32,6 +32,7 @@ slv.inversion.pipelines
    get_prior_error
    obs_sites
    project_jacobian
+   rounded
    run
    stack_jacobians
 

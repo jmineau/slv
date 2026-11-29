@@ -13,6 +13,7 @@ slv.inversion.viz
    :toctree:
    :nosignatures:
 
+   by_site
    plot_background_and_bias
    plot_concentrations
    plot_desroziers
