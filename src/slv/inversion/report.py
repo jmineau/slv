@@ -108,10 +108,11 @@ def desroziers_diagnostic(
 
 
 def _totals(
-    config: InversionConfig, post: Posterior, problem: Problem
+    config: InversionConfig, post: Posterior, problem: Problem, units: str | None = None
 ) -> tuple[pd.Series, pd.Series]:
     """
-    Prior and posterior domain totals over every cell of ``problem``.
+    Prior and posterior domain totals over every cell of ``problem``, in ``units``
+    (``config.output_units`` by default).
 
     With the coverage filter on, the cells left out of ``post.problem`` are at their
     prior in the posterior.
@@ -120,8 +121,8 @@ def _totals(
     prior = problem.prior.to_series("flux").rename("prior")
     posterior = estimate.to_series("flux").rename("posterior")
     return (
-        calculate_total_flux(config, prior, units=config.output_units),
-        calculate_total_flux(config, posterior, units=config.output_units),
+        calculate_total_flux(config, prior, units=units or config.output_units),
+        calculate_total_flux(config, posterior, units=units or config.output_units),
     )
 
 

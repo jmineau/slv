@@ -116,9 +116,8 @@ _RESULT_COLUMNS = (
     "chi2_distance",
     "DOFS",
     "uncertainty_reduction",
-    "prior_flux_mean",
-    "posterior_flux_mean",
-    "posterior_flux_std",
+    "prior_total_Gg_per_yr",
+    "posterior_total_Gg_per_yr",
     "flux_change_pct",
     "prior_conc_rmse",
     "posterior_conc_rmse",
@@ -728,11 +727,13 @@ def collect_metrics(
         If *None*, all non-scientific fields are excluded and the rest included.
     problem :
         The whole problem the pipeline was given (``post.problem`` by default). The
-        domain totals (``prior_flux_mean``, ``posterior_flux_mean``,
-        ``posterior_flux_std``, ``flux_change_pct``) cover every cell of it, as
+        domain totals (``prior_total_Gg_per_yr``, ``posterior_total_Gg_per_yr``,
+        ``flux_change_pct``) cover every cell of it, as
         :func:`~slv.inversion.report.summarize` does: with the coverage filter on
         (``config.jacobian_coverage_percentile``), the cells left out of the solve
-        count at their prior. The fit columns and ``n_state`` are of the problem
+        count at their prior. The totals are rates in Gg per year (the mass emitted
+        from ``tstart`` to ``tend`` over that period in years of 365.25 days), so runs
+        with another ``flux_freq`` or ``output_units`` compare. The fit columns and ``n_state`` are of the problem
         that was solved, ``post.problem``.
 
     Returns
@@ -757,23 +758,26 @@ def collect_metrics(
     }
     prior_fluxes = problem.prior.to_series("flux").rename("prior")
 
-    # Domain-integrated flux totals over every cell, the left-out ones at their prior
+    # Domain-integrated flux totals over every cell, the left-out ones at their prior:
+    # one fixed unit, mass per year, so that no setting changes what the number means
     try:
-        total_prior, total_posterior = _totals(config, post, whole)
-        metrics["prior_flux_mean"] = float(total_prior.mean())
-        metrics["posterior_flux_mean"] = float(total_posterior.mean())
-        metrics["posterior_flux_std"] = float(total_posterior.std())
-        prior_mean = total_prior.mean()
-        if prior_mean != 0:
-            metrics["flux_change_pct"] = float(
-                (total_posterior.mean() - prior_mean) / prior_mean * 100
+        total_prior, total_posterior = _totals(config, post, whole, units="Gg/m2/s")
+        tstart, tend = config.time_range
+        years = (tend - tstart) / pd.Timedelta(days=365.25)
+        prior_total = float(total_prior.sum() / years)
+        posterior_total = float(total_posterior.sum() / years)
+        metrics["prior_total_Gg_per_yr"] = prior_total
+        metrics["posterior_total_Gg_per_yr"] = posterior_total
+        if prior_total != 0:
+            metrics["flux_change_pct"] = (
+                (posterior_total - prior_total) / prior_total * 100
             )
         else:
             metrics["flux_change_pct"] = None
     except Exception as exc:
         _warn(metrics, f"flux totals failed: {exc!r}")
-        metrics["prior_flux_mean"] = metrics["posterior_flux_mean"] = None
-        metrics["posterior_flux_std"] = metrics["flux_change_pct"] = None
+        metrics["prior_total_Gg_per_yr"] = metrics["posterior_total_Gg_per_yr"] = None
+        metrics["flux_change_pct"] = None
 
     # Fit to the observed concentrations, from the one helper the printed report uses
     try:
@@ -989,7 +993,7 @@ class SweepResults:
     def stability(
         self,
         groupby_params: str | list[str],
-        metric: str = "posterior_flux_mean",
+        metric: str = "posterior_total_Gg_per_yr",
     ) -> pd.DataFrame:
         """
         Standard deviation of *metric* grouped by *groupby_params*.
@@ -1002,7 +1006,7 @@ class SweepResults:
         groupby_params :
             One or more ``cfg_*`` column names to group by.
         metric :
-            Column to compute variability over (default ``"posterior_flux_mean"``).
+            Column to compute variability over (default ``"posterior_total_Gg_per_yr"``).
         """
         if isinstance(groupby_params, str):
             groupby_params = [groupby_params]
