@@ -741,7 +741,6 @@ def test_scale_on_obs_is_the_enhancement():
 def test_auto_location_map_is_not_written_to_config(monkeypatch):
     import stilt
 
-    import slv.inversion.config as config_module
     from slv.inversion.sweep import config_id
 
     seen = {}
@@ -769,7 +768,7 @@ def test_auto_location_map_is_not_written_to_config(monkeypatch):
     monkeypatch.setattr(stilt, "Project", fake_project)
     monkeypatch.setattr(pipelines, "project_jacobian", fake_project_jacobian)
     monkeypatch.setattr(
-        config_module,
+        pipelines,
         "build_location_site_map",
         lambda ids, site_config: {"loc_a": "wbb"},
     )

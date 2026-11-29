@@ -90,7 +90,7 @@ class TestComponentHash:
         """A retired/misspelled MDM key must fail loudly, not be ignored (and share a hash)."""
         import pytest
 
-        from slv.inversion.config import get_mdm_comp_configs
+        from slv.inversion.mdm import get_mdm_comp_configs
 
         with pytest.raises(ValueError, match="transport_pbl"):
             get_mdm_comp_configs({"transport_pbl": {"std": 0.20}})

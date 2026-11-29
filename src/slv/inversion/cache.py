@@ -20,6 +20,22 @@ from pathlib import Path
 from slv._files import replacing
 from slv.inversion.provenance import to_json
 
+
+def file_key(path: str | Path) -> str:
+    """
+    Cache fingerprint of a file: its resolved path, size and mtime.
+
+    Hashing the path alone would miss a file rebuilt in place and silently reuse the
+    components built from the old one; the size and mtime change whenever it is
+    rewritten. A file that does not exist gives ``"<path>|missing"``.
+    """
+    path = Path(path)
+    if not path.exists():
+        return f"{path}|missing"
+    st = path.stat()
+    return f"{path.resolve()}|{st.st_size}|{st.st_mtime_ns}"
+
+
 # ---------------------------------------------------------------------------
 # Component dependency sets: maps each cache component to the InversionConfig fields
 # that actually affect that component's output.  Used to compute content-addressed
