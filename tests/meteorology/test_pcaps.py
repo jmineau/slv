@@ -1,6 +1,8 @@
 """Tests for slv.meteorology.pcaps, with soundings replaced by a synthetic VHD."""
 
 import importlib
+import os
+import warnings
 
 import pandas as pd
 import pytest
@@ -170,31 +172,56 @@ def test_filter_pcap_events_multiindex_level(monkeypatch):
     assert len(result) == 6
 
 
-@pytest.fixture
-def old_cache_and_new_sounding(curated_csv, monkeypatch, tmp_path):
-    """The cache written 2025-03-15, a sounding of 2025-09-23 in SLV_SOUNDINGS_DIR."""
-    import os
+def _touch(path, when):
+    path.write_text("")
+    t = pd.Timestamp(when).timestamp()
+    os.utime(path, (t, t))
 
+
+@pytest.fixture
+def cache_and_soundings(curated_csv, monkeypatch, tmp_path):
+    """The cache written 2026-01-10 and an empty SLC sounding folder; returns the folder."""
     folder = tmp_path / "soundings" / "SLC"
     folder.mkdir(parents=True)
-    (folder / "SLC_2025092312.csv").write_text("")
     monkeypatch.setenv("SLV_SOUNDINGS_DIR", str(tmp_path / "soundings"))
-    written = pd.Timestamp("2025-03-15").timestamp()
-    os.utime(curated_csv, (written, written))
-    return curated_csv
+    t = pd.Timestamp("2026-01-10").timestamp()
+    os.utime(curated_csv, (t, t))
+    return folder
 
 
-def test_a_cache_older_than_the_soundings_warns(old_cache_and_new_sounding):
-    with pytest.warns(UserWarning, match="2025-09-23 12Z"):
-        pcaps.get_pcap_events(("2025-06-01", "2025-07-01"))
+def test_soundings_added_after_the_cache_warn_whatever_their_date(cache_and_soundings):
+    # A backfilled year: dated before the cache, written after it
+    _touch(cache_and_soundings / "SLC_2024123100.csv", "2025-12-01")
+    _touch(cache_and_soundings / "SLC_2025010100.csv", "2026-03-01")
+    with pytest.warns(UserWarning, match="added on 2026-03-01"):
+        pcaps.get_pcap_events(("2025-01-01", "2025-12-31"))
 
 
-def test_a_period_the_old_cache_covers_does_not_warn(old_cache_and_new_sounding):
-    import warnings
-
+def test_soundings_written_before_the_cache_do_not_warn(cache_and_soundings):
+    _touch(cache_and_soundings / "SLC_2025092312.csv", "2025-09-23")
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        pcaps.get_pcap_events(("2024-06-01", "2024-07-01"))
+        pcaps.get_pcap_events(("2025-01-01", "2025-12-31"))
+
+
+def test_an_empty_or_missing_sounding_folder_does_not_warn(
+    cache_and_soundings, monkeypatch, tmp_path
+):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        pcaps.get_pcap_events(TIME_RANGE)  # empty folder
+        monkeypatch.setenv("SLV_SOUNDINGS_DIR", str(tmp_path / "nowhere"))
+        pcaps.get_pcap_events(TIME_RANGE)  # no folder
+        monkeypatch.delenv("SLV_SOUNDINGS_DIR")
+        pcaps.get_pcap_events(TIME_RANGE)  # no variable
+
+
+def test_files_that_are_not_soundings_do_not_warn(cache_and_soundings):
+    _touch(cache_and_soundings / "README.txt", "2026-03-01")
+    _touch(cache_and_soundings / "SLC_notatime.csv", "2026-03-01")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        pcaps.get_pcap_events(TIME_RANGE)
 
 
 def _stub_soundings(monkeypatch, record):

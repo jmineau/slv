@@ -59,27 +59,35 @@ def _pcap_events_cache(threshold, min_periods) -> Path | None:
     return data_dir / f"pcap_events_t{threshold:g}_m{min_periods}.csv"
 
 
-def _sounding_newer_than(cache: Path, end) -> pd.Timestamp | None:
+def _newest_sounding_file(folder: Path) -> pd.Timestamp | None:
     """
-    The latest sounding, if it is after ``cache`` was written and ``end`` reaches past
-    that: the cached events cannot cover it. None otherwise, or with no sounding folder.
+    The time the newest sounding file in ``folder`` was written (naive UTC), or None.
 
-    Read from the file names (``SLC_YYYYMMDDHH.csv``), not the files, so the check costs
-    one directory listing.
+    Only ``SLC_<YYYYmmddHH>.csv`` files count: other files in the folder are not
+    soundings. None for a missing or empty folder.
+    """
+    try:
+        newest = max(p.stat().st_mtime for p in folder.glob("SLC_??????????.csv"))
+    except (ValueError, OSError):  # no sounding files, or no folder
+        return None
+    return pd.Timestamp(newest, unit="s")
+
+
+def _soundings_newer_than(cache: Path) -> pd.Timestamp | None:
+    """
+    When the newest sounding file was written, if that is after ``cache`` was.
+
+    Such a sounding was added after the cache was built, so the cached events cannot
+    use it. Its date does not matter: a backfilled year is dated before the cache, but
+    written after it. None otherwise, or with no sounding folder.
     """
     try:
         folder = get_data_dir("SLV_SOUNDINGS_DIR") / "SLC"
-        names = [p.name for p in folder.glob("SLC_??????????.csv")]
-    except (ValueError, OSError):
+    except ValueError:
         return None
-    if not names:
-        return None
-    latest = pd.to_datetime(max(names)[4:14], format="%Y%m%d%H")
+    newest = _newest_sounding_file(folder)
     written = pd.Timestamp(cache.stat().st_mtime, unit="s")
-    end = latest if end is None else pd.Timestamp(end)
-    if end.tz is not None:
-        end = end.tz_convert("UTC").tz_localize(None)
-    return latest if latest > written and end > written else None
+    return newest if newest is not None and newest > written else None
 
 
 SOUNDING_INTERVAL = pd.Timedelta(hours=12)  # soundings are launched at 00Z and 12Z
@@ -136,10 +144,9 @@ def get_pcap_events(
     (threshold, min_periods): ``$SLV_USER_DATA_DIR/pcap_events.csv`` for the defaults,
     ``pcap_events_t<threshold>_m<min_periods>.csv`` otherwise. A missing cache file is
     built from the full sounding record, and every cached event is returned whatever
-    the ``time_range``. When a sounding is newer than the cache file and ``time_range``
-    reaches past the file's date, a ``UserWarning`` says the cache is out of date (it
-    is not rebuilt on its own: delete it to rebuild).
-
+    the ``time_range``. When a sounding file in ``$SLV_SOUNDINGS_DIR/SLC`` was written
+    after the cache file (soundings added since, of any date), a ``UserWarning`` says
+    the cache is out of date (it is not rebuilt on its own: delete it to rebuild).
     Without the cache, or with ``sounding_kwargs``, events are determined from the
     soundings in ``time_range`` and the ``min_periods`` soundings (12 hours each)
     before and after it. An event that overlaps ``time_range`` is found even when it
@@ -163,12 +170,12 @@ def get_pcap_events(
         with replacing(cache) as tmp:
             events.to_csv(tmp, index=False)
     else:
-        latest = _sounding_newer_than(cache, time_range[1])
-        if latest is not None:
+        added = _soundings_newer_than(cache)
+        if added is not None:
             warnings.warn(
-                f"{cache} was built before the sounding of {latest:%Y-%m-%d %H}Z, so it "
-                "has no PCAP events after it was written and filter_pcaps keeps those "
-                "days. Delete the file to rebuild it from every sounding.",
+                f"{cache} was built before the soundings added on {added:%Y-%m-%d}, so "
+                "it has no PCAP events from them and filter_pcaps keeps those days. "
+                "Delete the file to rebuild it from every sounding.",
                 stacklevel=2,
             )
     print(f"Loading cached PCAP events from {cache}")
