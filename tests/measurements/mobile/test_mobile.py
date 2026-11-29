@@ -60,7 +60,7 @@ def test_filter_cal_source_switch():
 
 
 def test_filter_location_sets():
-    from slv.measurements.mobile.obs import LOCATION_SETS, filter_location
+    from slv.measurements.mobile.location import LOCATION_SETS, filter_location
 
     df = pd.DataFrame(
         {
@@ -83,7 +83,7 @@ def test_filter_location_sets():
 
 
 def test_label_trax_location_with_given_states():
-    from slv.measurements.mobile.obs import label_trax_location
+    from slv.measurements.mobile.location import label_trax_location
 
     idx = pd.date_range("2025-03-01", periods=3, freq="1min")
     states = pd.DataFrame(
@@ -119,7 +119,7 @@ def test_label_trax_location_reads_the_gps_on_num_processes(
 ):
     """The location step reads the GPS files on the same processes as its distances."""
     from slv.measurements.mobile import gps
-    from slv.measurements.mobile.obs import label_trax_location
+    from slv.measurements.mobile.location import label_trax_location
 
     seen = {}
 
@@ -163,7 +163,7 @@ def test_filter_near_routes_does_not_duplicate_on_shared_track():
 
 
 def test_low_pressure_rule_keeps_band_and_tags():
-    from slv.measurements.mobile.obs import LOW_PRESSURE_BAND, apply_low_pressure_rule
+    from slv.measurements.mobile.qc import LOW_PRESSURE_BAND, apply_low_pressure_rule
 
     df = pd.DataFrame(
         {
@@ -185,7 +185,7 @@ def test_low_pressure_rule_keeps_band_and_tags():
 
 def test_low_pressure_rule_tags_by_measured_pressure_whatever_the_flag():
     """The pipeline writes -64 (hot cavity) over -63, so the tag follows the pressure."""
-    from slv.measurements.mobile.obs import LOW_PRESSURE_BAND, apply_low_pressure_rule
+    from slv.measurements.mobile.qc import LOW_PRESSURE_BAND, apply_low_pressure_rule
 
     rows = [  # (flag, torr, kept, tagged)
         (-63, 120.0, True, True),  # -63 inside the band, as before
@@ -256,7 +256,7 @@ def test_build_chunk_edges_cover_range():
 
 
 def test_slope_guard_drops_outlier_slope_rows():
-    from slv.measurements.mobile.obs import apply_slope_guard
+    from slv.measurements.mobile.qc import apply_slope_guard
 
     t = pd.date_range("2019-06-22", periods=300, freq="min")
     m = pd.Series(1.0, index=range(300))
@@ -272,7 +272,7 @@ def test_slope_guard_drops_outlier_slope_rows():
 
 def _guard_day(slopes, day="2017-04-15"):
     """One day's rows at these slopes, each with a CH4, run through the guard at 5 %."""
-    from slv.measurements.mobile.obs import apply_slope_guard
+    from slv.measurements.mobile.qc import apply_slope_guard
 
     t = pd.date_range(day, periods=len(slopes), freq="10s")
     df = pd.DataFrame({"Time_UTC": t, "CH4": 2.0, "CH4d_m": slopes})
@@ -315,7 +315,7 @@ def test_slope_guard_low_median_inside_the_tolerance_stays_the_reference():
 
 def test_slope_guard_decides_each_day_on_its_own_median():
     """A broken day beside a working one: the working day's rows are not judged against 1."""
-    from slv.measurements.mobile.obs import apply_slope_guard
+    from slv.measurements.mobile.qc import apply_slope_guard
 
     t = pd.date_range("2019-01-23 22:00", periods=540, freq="min")  # 120 rows, then 420
     m = np.r_[np.full(120, 0.955), np.full(320, -0.004), np.full(100, 1.006)]
@@ -326,7 +326,7 @@ def test_slope_guard_decides_each_day_on_its_own_median():
 
 def test_slope_guard_accepts_string_slopes():
     """Multiprocess uataq reads can hand back the slope column as strings."""
-    from slv.measurements.mobile.obs import apply_slope_guard
+    from slv.measurements.mobile.qc import apply_slope_guard
 
     t = pd.date_range("2019-06-22", periods=200, freq="min")
     m = ["1.0"] * 150 + ["0.7"] * 50
@@ -614,7 +614,7 @@ def test_merge_with_gps_reads_the_requested_site(monkeypatch):
 
 
 def test_dropout_rule_removes_the_window_around_a_laser_dropout():
-    from slv.measurements.mobile.obs import apply_dropout_rule, dropout_times
+    from slv.measurements.mobile.qc import apply_dropout_rule, dropout_times
 
     t = pd.date_range("2025-06-14", periods=40, freq="min")
     support = pd.DataFrame({"Time_UTC": [t[20]], "CH4_raw": [1.2], "ID_CH4": [-10.0]})
@@ -628,7 +628,7 @@ def test_dropout_rule_removes_the_window_around_a_laser_dropout():
 
 
 def test_dropout_rule_ignores_reference_rows():
-    from slv.measurements.mobile.obs import dropout_times
+    from slv.measurements.mobile.qc import dropout_times
 
     t = pd.date_range("2025-06-14", periods=2, freq="min")
     # a reference row (ID_CH4 = the tank value) below the threshold is tank gas, not a dropout
@@ -639,7 +639,7 @@ def test_dropout_rule_ignores_reference_rows():
 
 
 def test_pressure_rule_drops_pipeline_rows_outside_the_band_only():
-    from slv.measurements.mobile.obs import apply_pressure_rule
+    from slv.measurements.mobile.qc import apply_pressure_rule
 
     t = pd.date_range("2016-12-30", periods=4, freq="min")
     pressure = pd.Series([120.0, 140.0, 150.0, np.nan], index=t)
@@ -653,7 +653,7 @@ def test_pressure_rule_drops_pipeline_rows_outside_the_band_only():
 
 
 def test_recover_hot_rows_divides_by_the_fitted_slope():
-    from slv.measurements.mobile.obs import recover_hot_rows
+    from slv.measurements.mobile.qc import recover_hot_rows
 
     t = pd.date_range("2020-08-15T20:00", periods=3, freq="min")
     cal = pd.DataFrame(
@@ -699,7 +699,7 @@ def _hot_frames(ids, raw=None):
 
 def test_recover_hot_rows_skips_reference_tank_and_flush_rows():
     """#80: a tank or flush row's CH4 is blank too; only the air row comes back."""
-    from slv.measurements.mobile.obs import recover_hot_rows
+    from slv.measurements.mobile.qc import recover_hot_rows
 
     # air, flushing toward the tank, the 2.85 ppm tank
     t, cal, support = _hot_frames([-10.0, -99.0, 2.85], raw=[1.92, 2.40, 2.862])
@@ -711,7 +711,7 @@ def test_recover_hot_rows_skips_reference_tank_and_flush_rows():
 
 def test_recover_hot_rows_skips_rows_without_an_atmosphere_id():
     """A missing ID is not atmosphere (as in normalize_pollutant), nor is a missing qaqc row."""
-    from slv.measurements.mobile.obs import recover_hot_rows
+    from slv.measurements.mobile.qc import recover_hot_rows
 
     t, cal, support = _hot_frames([np.nan, -10.0, 2.66])
     out = recover_hot_rows(cal, support.iloc[:2])  # the 2.66 row has no qaqc reading
@@ -720,7 +720,7 @@ def test_recover_hot_rows_skips_rows_without_an_atmosphere_id():
 
 def test_recover_hot_rows_keeps_every_air_row_as_before():
     """An all-air frame recovers the same rows and values as the slope division alone."""
-    from slv.measurements.mobile.obs import recover_hot_rows
+    from slv.measurements.mobile.qc import recover_hot_rows
 
     raw = [1.92, 2.05, 0.5, 2.40, 350.0]  # 0.5 and 350 ppm are outside the valid range
     t, cal, support = _hot_frames([-10.0] * 5, raw=raw)

@@ -11,7 +11,9 @@ Submodules, one concern each:
   (yard / pass-by / route / stopped), ``state`` / ``indoor`` / ``yard_name``.
 * :mod:`.calibration` — ``cal_source`` provenance and the uncalibrated windows.
 * :mod:`.obs` — :func:`build_trax_obs` / :func:`load_trax_obs`, the cached CH4 record
-  with both tag sets and a load-time ``location`` filter.
+  with both tag sets and a load-time ``location`` filter, and :func:`load_trax_fixes`.
+* :mod:`.qc` — the QC rules the build applies (pressure, dropout, slope guard, hot
+  rows) and their thresholds.
 * :mod:`.transects` — transect matrices ``obs[transect, point]``: the network builder
   (:func:`build_network_transects` / :func:`build_trax_transects` /
   :func:`load_network_transects`) and the archived per-line matrices (:func:`load_transects`).
@@ -25,19 +27,18 @@ Submodules, one concern each:
 Only the workflow is re-exported here, the functions that read the record, build the
 observations and build the receptors and transects (see ``__all__``). The steps behind
 them, the tables and the thresholds stay in their modules:
-``from slv.measurements.mobile.obs import apply_slope_guard``.
+``from slv.measurements.mobile.qc import apply_slope_guard``.
 """
 
 from .gps import merge_with_gps, read_trax_gps
 from .location import classify_location
-from .obs import build_trax_obs, load_trax_obs
+from .obs import build_trax_obs, load_trax_fixes, load_trax_obs
 from .receptor_obs import trax_receptor_observations
 from .receptors import (
     build_dwell_receptors,
     build_trax_receptors,
     find_dwells,
     find_segment_crossings,
-    load_trax_fixes,
     load_trax_network_points,
 )
 from .transects import (

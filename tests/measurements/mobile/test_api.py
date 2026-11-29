@@ -38,16 +38,19 @@ STEPS = {
         "lin_clock_offset_by_day merge_with_gps read_horel_cr1000 read_lin_gps "
         "read_trax_gps sort_by_time"
     ),
-    "location": "STATES classify_location label_observations location_features state_intervals",
+    "location": (
+        "LOCATION_SETS STATES classify_location filter_location label_observations "
+        "label_trax_location location_features state_intervals"
+    ),
     "network": (
         "UTM12 filter_near_routes get_geodf load_depot_footprint load_storage_polygons "
         "load_trax_lines load_trax_points storage_locations"
     ),
-    "obs": (
-        "DROPOUT_CH4_PPM DROPOUT_WINDOW_MIN LOCATION_SETS LOW_PRESSURE_BAND PRESSURE_BAND "
-        "SLOPE_TOL apply_dropout_rule apply_low_pressure_rule apply_pressure_rule "
-        "apply_slope_guard build_trax_obs dropout_times filter_location "
-        "label_trax_location load_trax_obs recover_hot_rows"
+    "obs": "build_trax_obs load_trax_fixes load_trax_obs",
+    "qc": (
+        "DROPOUT_CH4_PPM DROPOUT_WINDOW_MIN LOW_PRESSURE_BAND PRESSURE_BAND SLOPE_TOL "
+        "apply_dropout_rule apply_low_pressure_rule apply_pressure_rule "
+        "apply_slope_guard dropout_times recover_hot_rows"
     ),
     "receptor_obs": (
         "CROSSING_STATES DWELL_STATES inlet_lag_seconds trax_receptor_observations"
@@ -55,7 +58,7 @@ STEPS = {
     "receptors": (
         "LINE_LETTERS RECEPTOR_COLUMNS build_dwell_receptors build_trax_receptors "
         "filter_receptor_hours find_dwells find_segment_crossings label_dwell_site "
-        "load_trax_fixes load_trax_network_points release_points"
+        "load_trax_network_points release_points"
     ),
     "transects": (
         "TRANSECT_LINES assign_lines build_network_transects build_trax_transects "

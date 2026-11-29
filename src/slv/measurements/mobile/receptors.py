@@ -38,7 +38,6 @@ the rest later without rebuilding what it already has.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
@@ -56,7 +55,6 @@ from slv.measurements.mobile.network import (
     load_trax_points,
     user_dir,
 )
-from slv.measurements.mobile.obs import LOCATION_SETS
 
 #: Letters of the TRAX lines as :func:`load_trax_points` tags them (bit i of a line mask).
 LINE_LETTERS = "RGBS"
@@ -158,34 +156,6 @@ def _line_geometries() -> dict[str, shapely.LineString]:
     """UTA route geometry per line letter, in :data:`UTM12` (metres)."""
     lines = load_trax_lines().to_crs(UTM12)
     return {str(r.line).upper(): r.geometry for r in lines.itertuples()}
-
-
-def load_trax_fixes(
-    cache: str | Path | None = None, location: str | tuple[str, ...] | None = "on_track"
-) -> pd.DataFrame:
-    """
-    ``Time_UTC``, ``Latitude_deg``, ``Longitude_deg`` of the ``location`` rows of the cached
-    TRAX record (``obs.parquet``), one row per distinct second, time-sorted.
-
-    Of two rows in one second it keeps the first in :func:`~.gps.sort_by_time`'s order
-    (the lower latitude, then the lower longitude), so the fix kept for a second does not
-    depend on the order of the rows in the file.
-
-    Reads only those columns (pyarrow, filtered on ``state``) — the full parquet with CH4 is
-    ~6 GB in memory, the fixes alone ~1 GB.
-    """
-    import pyarrow.parquet as pq
-
-    cache = user_dir() / "trax" / "obs.parquet" if cache is None else Path(cache)
-    states = LOCATION_SETS[location] if isinstance(location, str) else location
-    filters = None if states is None else [("state", "in", list(states))]
-    t = pq.read_table(
-        cache,
-        columns=["Time_UTC", "Latitude_deg", "Longitude_deg", "state"],
-        filters=filters,
-    )
-    df = t.to_pandas().drop(columns="state")
-    return sort_by_time(df).drop_duplicates("Time_UTC").reset_index(drop=True)
 
 
 def _posix_seconds(times) -> np.ndarray:
@@ -646,7 +616,6 @@ __all__ = [
     "filter_receptor_hours",
     "find_dwells",
     "find_segment_crossings",
-    "load_trax_fixes",
     "label_dwell_site",
     "load_trax_network_points",
     "release_points",
