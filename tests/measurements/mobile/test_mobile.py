@@ -638,6 +638,17 @@ def test_dropout_rule_ignores_reference_rows():
     assert len(dropout_times(support)) == 1
 
 
+def test_dropout_rule_ignores_rows_without_an_atmosphere_id():
+    """A missing ID is not atmosphere, as in normalize_pollutant: a blank-ID reference row at 0 ppm is no dropout."""
+    from slv.measurements.mobile.qc import dropout_times
+
+    t = pd.date_range("2026-06-07", periods=2, freq="min")
+    support = pd.DataFrame(
+        {"Time_UTC": t, "CH4_raw": [0.0, 1.2], "ID_CH4": [np.nan, -10.0]}
+    )
+    assert dropout_times(support).tolist() == [t[1]]
+
+
 def test_pressure_rule_drops_pipeline_rows_outside_the_band_only():
     from slv.measurements.mobile.qc import apply_pressure_rule
 
@@ -652,7 +663,8 @@ def test_pressure_rule_drops_pipeline_rows_outside_the_band_only():
     assert len(apply_pressure_rule(manual, pressure)) == 4
 
 
-def test_recover_hot_rows_divides_by_the_fitted_slope():
+def test_recover_hot_rows_applies_the_fitted_line():
+    """The pipeline calibrates as (raw - b) / m; a hot row gets the same line."""
     from slv.measurements.mobile.qc import recover_hot_rows
 
     t = pd.date_range("2020-08-15T20:00", periods=3, freq="min")
@@ -661,6 +673,7 @@ def test_recover_hot_rows_divides_by_the_fitted_slope():
             "Time_UTC": t,
             "CH4": [np.nan, np.nan, 2.1],  # first two blanked by flag -64
             "CH4d_m": [0.98, 0.98, 0.98],
+            "CH4d_b": [-0.02, -0.02, -0.02],
             "QAQC_Flag": [-64, -64, 0],
         }
     )
@@ -670,7 +683,7 @@ def test_recover_hot_rows_divides_by_the_fitted_slope():
     out = recover_hot_rows(cal, support)
     # the valid -64 row is recovered; the 0.5 ppm one falls outside the valid range
     assert out.Time_UTC.tolist() == [t[0]]
-    assert out.CH4.iloc[0] == pytest.approx(1.96 / 0.98)
+    assert out.CH4.iloc[0] == pytest.approx((1.96 + 0.02) / 0.98)
 
 
 def _hot_frames(ids, raw=None):
@@ -682,6 +695,7 @@ def _hot_frames(ids, raw=None):
             "Time_UTC": t,
             "CH4": [np.nan] * n,
             "CH4d_m": [1.004] * n,
+            "CH4d_b": [0.0] * n,
             "QAQC_Flag": [-64] * n,
         }
     )
@@ -739,6 +753,7 @@ def test_build_slope_guard_rejects_recovered_hot_rows(monkeypatch):
             "Time_UTC": t,
             "CH4": np.where(hot, np.nan, 2.0),
             "CH4d_m": m,
+            "CH4d_b": 0.0,
             "QAQC_Flag": np.where(hot, -64, 0),
         }
     )
