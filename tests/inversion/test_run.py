@@ -8,9 +8,11 @@ import numpy as np
 import pytest
 import xarray as xr
 
-from slv.inversion import pipelines, provenance, report
+from slv.inversion import pipelines, provenance, report, viz
 from slv.inversion.config import InversionConfig
 from slv.inversion.coverage import covered_state
+
+from .conftest import jacobian
 
 
 @pytest.fixture
@@ -170,3 +172,27 @@ def test_plot_diagnostics(viz_calls, solved):
     assert names == expected
     (desroziers,) = [c for c in viz_calls if c[0] == "plot_desroziers"]
     assert set(desroziers[2]) == {"by_site", "per_obs", "timeseries"}
+
+
+def test_the_mdm_components_are_plotted_on_a_cache_hit_too(
+    synthetic, tmp_path, monkeypatch
+):
+    drawn = []
+    monkeypatch.setattr(viz, "plot_mdm_components", lambda comps: drawn.append(comps))
+    # the Jacobian and the footprint key read a STILT project: stub them
+    monkeypatch.setattr(pipelines, "get_flux_jacobian", lambda config, obs: jacobian())
+    monkeypatch.setattr(pipelines, "_footprint_key", lambda config, obs: [])
+    config = synthetic(cache=str(tmp_path), plot_diagnostics=True)
+    problem = pipelines.build_problem(config)  # a miss: builds and caches the MDM
+    pipelines.build_problem(config)  # a hit
+    assert len(drawn) == 2
+    for comps in drawn:
+        assert list(comps) == [c["name"] for c in config.mdm_components]
+        assert all(len(c.variances) == len(problem.obs) for c in comps.values())
+
+
+def test_the_mdm_components_are_not_plotted_by_default(synthetic, monkeypatch):
+    drawn = []
+    monkeypatch.setattr(viz, "plot_mdm_components", drawn.append)
+    pipelines.build_problem(synthetic())
+    assert drawn == []

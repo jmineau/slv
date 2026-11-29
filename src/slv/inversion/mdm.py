@@ -3,8 +3,8 @@
 import numpy as np
 import pandas as pd
 from fips import Covariance, Operator, Space
+from fips.covariance import CovarianceModel
 
-from slv.inversion import viz
 from slv.inversion.cache import fips_cache
 from slv.inversion.config import InversionConfig
 from slv.inversion.covariances import build_mdm_error
@@ -119,8 +119,7 @@ def _footprint_key(config: InversionConfig, obs: pd.Series, **_) -> list:
     return footprints(config, obs)
 
 
-@fips_cache("modeldata_mismatch", key=_footprint_key)
-def get_modeldata_mismatch(
+def mdm_components(
     config: InversionConfig,
     obs: pd.Series,
     *,
@@ -128,34 +127,18 @@ def get_modeldata_mismatch(
     jacobian: Operator,
     constant: pd.Series,
     obs_sites: pd.Index,
-) -> Covariance:
+) -> dict[str, CovarianceModel]:
     """
-    Model-data mismatch covariance: the sum of ``config.mdm_components``, on the obs.
+    Each of ``config.mdm_components``, by name, as a covariance model over the obs.
 
-    Each component is built by :func:`~slv.inversion.covariances.build_mdm_error`
-    over the obs index, with site-keyed terms resolved through ``obs_sites`` (TRAX
-    receptors belong to their mobile site). A ``multiplicative`` component's std is
-    ``fraction`` times the per-obs enhancement scale (:func:`multiplicative_scale`,
-    ``scale_on``); a ``per_obs`` component's is ``fraction`` times a per-obs std (e.g.
-    the within-hour std for ``subhour``, :func:`per_obs_std`).
-
-    Parameters
-    ----------
-    config : InversionConfig
-        The inversion.
-    obs : pd.Series
-        The obs the problem has, indexed by ``(obs_location, obs_time)``.
-    prior, jacobian, constant :
-        The run's prior, flux Jacobian and background, for the multiplicative terms.
-    obs_sites : pd.Index
-        The site of each obs (:func:`~slv.inversion.pipelines.obs_sites`).
-
-    Returns
-    -------
-    Covariance
-        S_z on the obs' labels, as the one block ``concentration``.
+    Each is built by :func:`~slv.inversion.covariances.build_mdm_error` over the obs
+    index, with site-keyed terms resolved through ``obs_sites`` (TRAX receptors belong
+    to their mobile site). A ``multiplicative`` component's std is ``fraction`` times
+    the per-obs enhancement scale (:func:`multiplicative_scale`, ``scale_on``); a
+    ``per_obs`` component's is ``fraction`` times a per-obs std (e.g. the within-hour
+    std for ``subhour``, :func:`per_obs_std`). The arguments are those of
+    :func:`get_modeldata_mismatch`.
     """
-    space = Space({"concentration": obs.index})
     components = {}
     for comp in config.mdm_components:
         c = dict(comp)
@@ -177,13 +160,51 @@ def get_modeldata_mismatch(
             obs_sites=obs_sites,
             **c,
         )
+    return components
 
-    if config.plot_diagnostics:
-        built = {name: m.build(space) for name, m in components.items()}
-        viz.plot_mdm_components({name: S.to_frame() for name, S in built.items()})
 
+@fips_cache("modeldata_mismatch", key=_footprint_key)
+def get_modeldata_mismatch(
+    config: InversionConfig,
+    obs: pd.Series,
+    *,
+    prior: pd.Series,
+    jacobian: Operator,
+    constant: pd.Series,
+    obs_sites: pd.Index,
+) -> Covariance:
+    """
+    Model-data mismatch covariance: the sum of ``config.mdm_components``, on the obs.
+
+    The components are those of :func:`mdm_components`.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion.
+    obs : pd.Series
+        The obs the problem has, indexed by ``(obs_location, obs_time)``.
+    prior, jacobian, constant :
+        The run's prior, flux Jacobian and background, for the multiplicative terms.
+    obs_sites : pd.Index
+        The site of each obs (:func:`~slv.inversion.pipelines.obs_sites`).
+
+    Returns
+    -------
+    Covariance
+        S_z on the obs' labels, as the one block ``concentration``.
+    """
+    components = mdm_components(
+        config,
+        obs,
+        prior=prior,
+        jacobian=jacobian,
+        constant=constant,
+        obs_sites=obs_sites,
+    )
     models = list(components.values())
     total = models[0]
     for model in models[1:]:
         total = total + model
+    space = Space({"concentration": obs.index})
     return total.build(space, name="modeldata_mismatch")
