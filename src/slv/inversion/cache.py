@@ -71,7 +71,10 @@ _PRIOR_DEPS: frozenset[str] = frozenset(
 DEFAULT_COMPONENT_DEPS: dict[str, frozenset[str]] = {
     "obs": _OBS_DEPS | _OBS_FILTER_DEPS,
     "prior": _PRIOR_DEPS,
-    "forward_operator": _OBS_DEPS
+    # Not filter_pcaps: it changes which obs there are, not the receptors' footprints. A
+    # location whose obs it removes entirely changes which receptors are selected, and the
+    # footprint key (``_footprint_key``) sees that.
+    "forward_operator": (_OBS_DEPS - {"filter_pcaps"})
     | _PRIOR_DEPS
     | {
         "stilt_project",
