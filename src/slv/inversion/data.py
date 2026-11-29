@@ -174,7 +174,7 @@ def get_slv_observations(
         obs = _drop_spike_days(obs, spike_percentile)
 
     # stationary sites only from here: a tower obs is keyed by its site
-    obs = aggregate_obs(obs, freq="1h", stationary_min_percent=0.75)
+    obs = aggregate_obs(obs, freq="1h", stationary_min_fraction=0.75)
     obs["obs_location"] = obs["site"]
 
     obs = obs.rename(columns={"Time_UTC": "obs_time"})

@@ -50,7 +50,7 @@ def aggregate_obs(
     func: str = "mean",
     mobile_points: gpd.GeoDataFrame | None = None,
     mobile_grid_res: float | None = None,
-    stationary_min_percent: float | None = None,
+    stationary_min_fraction: float | None = None,
     mobile_min_count: int | None = None,
 ) -> pd.DataFrame:
     """
@@ -59,10 +59,29 @@ def aggregate_obs(
     - Mobile: group by spatial point/grid and time (or user grouping)
     Returns grouped DataFrame with original column names. ``obs`` is not modified.
 
+    Give ``by`` (your own group keys) or ``freq`` (time bins), not both: a call with
+    both raises. With neither, stationary rows pass through unchanged, and so do
+    mobile rows unless ``mobile_points`` or ``mobile_grid_res`` bins them in space.
+
     ``freq`` may be a fixed frequency ("15min", "1h", "1D") or a calendar one
-    ("W", "M"); ``stationary_min_percent`` needs a fixed one. Mobile rows without
+    ("W", "M"); ``stationary_min_fraction`` needs a fixed one. Mobile rows without
     a position are left out of the ``mobile_points`` match.
+
+    ``stationary_min_fraction`` is the smallest share of the samples an instrument
+    gives in a ``freq`` bin that a stationary bin must hold, as a fraction in (0, 1]:
+    0.75 for 75 %. ``mobile_grid_res`` is the size of the mobile grid cells in
+    degrees of latitude and longitude (0.01 is about 1 km), not meters.
     """
+    if by is not None and freq is not None:
+        raise ValueError(
+            f"Give `by` or `freq`, not both: `freq` would be ignored (got by={by!r}, "
+            f"freq={freq!r})."
+        )
+    if stationary_min_fraction is not None and not 0 < stationary_min_fraction <= 1:
+        raise ValueError(
+            f"stationary_min_fraction is a fraction in (0, 1] (0.75 for 75 %), "
+            f"got {stationary_min_fraction!r}."
+        )
     obs = obs.assign(Time_UTC=pd.to_datetime(obs["Time_UTC"]))
 
     if "is_mobile" in obs.columns:
@@ -95,10 +114,10 @@ def aggregate_obs(
                     if c in stationary.columns and bool(stationary[c].notna().any())
                 ]
 
-                if stationary_min_percent is not None:
+                if stationary_min_fraction is not None:
                     if not _is_fixed_freq(freq):
                         raise ValueError(
-                            "stationary_min_percent needs a fixed-length freq "
+                            "stationary_min_fraction needs a fixed-length freq "
                             f"(e.g. '1h', '1D'), got {freq!r}."
                         )
                     freq_hours = pd.tseries.frequencies.to_offset(freq).nanos / 3.6e12
@@ -120,7 +139,7 @@ def aggregate_obs(
                     )
                     stationary = stationary.groupby(group_keys).filter(
                         lambda g: (
-                            len(g) / g["_expected"].iloc[0] >= stationary_min_percent
+                            len(g) / g["_expected"].iloc[0] >= stationary_min_fraction
                         )
                     )
                     stationary = stationary.drop(columns="_expected")
@@ -141,7 +160,15 @@ def aggregate_obs(
         mobile = mobile.dropna(subset=["longitude", "latitude"])
 
     # --- Mobile ---
-    if not mobile.empty:
+    if not mobile.empty and (
+        by is None
+        and freq is None
+        and mobile_points is None
+        and mobile_grid_res is None
+    ):
+        # nothing to group on: pass through, as stationary does
+        agg_frames.append(mobile)
+    elif not mobile.empty:
         group_keys = ["is_mobile", "height"]
 
         if mobile_points is not None:

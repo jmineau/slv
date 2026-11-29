@@ -84,7 +84,7 @@ def get_rolling_background(
         num_processes=num_processes,
         filter_pcaps=filter_pcaps,
     )
-    data = aggregate_obs(data, freq="1h", stationary_min_percent=0.75)
+    data = aggregate_obs(data, freq="1h", stationary_min_fraction=0.75)
     data = data.rename(columns={"Time_UTC": "obs_time"})
     df = data.set_index(["obs_time", "site"])["CH4"].unstack(fill_value=None)
 
