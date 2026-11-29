@@ -291,7 +291,8 @@ Notes on the pipeline
 - ``InversionConfig.mdm_config`` keys must be names in ``DEFAULT_MDM_CONFIG`` (part,
   instr, aggr, subhour, bg, transport); ``get_mdm_comp_configs`` raises on anything
   else. Retired keys (``transport_pbl``, ``transport_wind``) used to be ignored
-  silently, leaving the MDM cache hash unchanged.
+  silently, leaving the MDM cache hash unchanged. A component's parameters are checked
+  too: a misspelled one (``fracton``) raises instead of running the default.
 - ``get_slv_observations`` loads the TRAX route points only when a mobile site is in
   ``sites``; tower-only runs need no TRAX data.
 - ``InversionConfig.stilt_project`` defaults to ``SLV_STILT_DIR`` if set and not empty, else
