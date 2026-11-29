@@ -929,7 +929,7 @@ def test_a_none_value_is_a_group_of_its_own(tmp_path):
         {
             "config_id": ["a", "b"],
             "reduced_chi2": [3.0, 1.0],
-            "posterior_flux_mean": [3.0, 1.0],
+            "posterior_total_Gg_per_yr": [3.0, 1.0],
             "cfg_bias_std": [None, 0.5],
             "cfg_gamma": [1.0, 1.0],
         }
