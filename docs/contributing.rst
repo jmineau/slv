@@ -189,7 +189,8 @@ and pipeline internals, in one place.
       pipelines.py     the pipeline proper, as functions of the config: get_obs / get_prior /
                        get_constant (pandas Series) / get_flux_jacobian (a fips Operator,
                        receptor rows) / get_prior_error (cached components),
-                       filter_state_space, get_bias (fips.offset_block), obs_sites;
+                       filter_state_space (the time range), get_bias (fips.offset_block),
+                       obs_sites;
                        build_problem(config) -> fips.Problem (labels rounded to
                        LABEL_DECIMALS, the Jacobian placed on the obs, daily means by
                        fips.aggregate.mean); run(config, problem=None) -> fips.Posterior
@@ -270,6 +271,10 @@ Notes on the pipeline
   its prior std from ``get_bias_std``) is rebuilt every run and not cached, so no
   component key holds the bias fields. A receptor with an empty footprint is a row of zeros; the obs of a receptor
   with no footprint are dropped in ``build_problem``.
+- ``build_problem`` drops the obs of an interval with fewer than ``min_obs_per_interval``
+  after it has dropped the obs without a background or a footprint, so the count is of the
+  obs the problem has. The MDM is built on those obs and keys on the threshold; the
+  constant is built from every obs and does not.
 - ``InversionConfig.__post_init__`` validates flux_freq, bias_grouping, bias_freq,
   background, prior, mdm_config and domain; setting any field drops the cached derived
   values. Setting ``bias_std`` (at construction or later) checks it and turns a dict or

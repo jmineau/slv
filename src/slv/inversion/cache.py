@@ -43,12 +43,13 @@ _OBS_DEPS: frozenset[str] = frozenset(
 #: only by obs_location) and reindexed to the surviving obs. Keeping these out of the
 #: forward_operator key avoids a needless (expensive) Jacobian rebuild when toggled.
 _OBS_FILTER_DEPS: frozenset[str] = frozenset({"filter_spikes", "spike_percentile"})
-#: State-filter deps: filter_state_space drops obs in flux intervals (months) with too
-#: few obs (min_obs_per_interval). The obs-indexed MDM and constant are built AFTER that
-#: filter, so they must re-key on it -- otherwise a run at a lower threshold would reuse
-#: the higher-threshold MDM, whose labels then miss the recovered months (the problem
-#: refuses it). Not on forward_operator (receptor-based, placed on the obs) or obs
-#: (get_obs returns the full record; the filter is applied downstream).
+#: State-filter deps: ``build_problem`` drops the obs of flux intervals (months) with
+#: too few obs (min_obs_per_interval), counting the obs left after the ones without a
+#: background or footprint are gone. The MDM is built on the obs that are left, so it must
+#: re-key on it -- otherwise a run at a lower threshold would reuse the higher-threshold
+#: MDM, whose labels then miss the recovered months (the problem refuses it). Not on
+#: forward_operator (receptor-based, placed on the obs), obs (get_obs returns the full
+#: record) or constant (built from that full record; the count is applied downstream).
 _STATE_FILTER_DEPS: frozenset[str] = frozenset({"min_obs_per_interval"})
 _PRIOR_DEPS: frozenset[str] = frozenset(
     {
@@ -103,10 +104,7 @@ DEFAULT_COMPONENT_DEPS: dict[str, frozenset[str]] = {
         "background",
         "background_kwargs_key",
     },
-    "constant": _OBS_DEPS
-    | _OBS_FILTER_DEPS
-    | _STATE_FILTER_DEPS
-    | {"background", "background_kwargs_key"},
+    "constant": _OBS_DEPS | _OBS_FILTER_DEPS | {"background", "background_kwargs_key"},
 }
 
 
@@ -130,11 +128,13 @@ DEFAULT_COMPONENT_PACKAGES: dict[str, tuple[str, ...]] = {
 #: prior, prior_error and modeldata_mismatch 2: a monthly inventory's flux times after
 #: its last year take the same month of that year, not its last month, so the prior's
 #: values change (the Jacobian holds no prior values and keeps its key).
+#: modeldata_mismatch 3: ``min_obs_per_interval`` is counted after the obs without a
+#: background or footprint are dropped, so the MDM's obs differ for the same config.
 DEFAULT_COMPONENT_REVISIONS: dict[str, int] = {
     "forward_operator": 2,
     "prior": 2,
     "prior_error": 2,
-    "modeldata_mismatch": 2,
+    "modeldata_mismatch": 3,
 }
 
 

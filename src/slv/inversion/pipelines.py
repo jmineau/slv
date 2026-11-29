@@ -424,31 +424,45 @@ def filter_state_space(
     config: InversionConfig, obs: pd.Series, prior: pd.Series
 ) -> tuple[pd.Series, pd.Series]:
     """
-    Trim obs and prior to ``config.time_range``, then drop the obs of sparse intervals.
+    Trim obs and prior to ``config.time_range``.
 
     Objects loaded from a wide-range cache are sliced to the run's time window before
-    anything is built from them. With ``config.min_obs_per_interval`` above 1, the obs
-    of a flux interval with fewer obs than that are dropped (the interval's fluxes stay
-    in the state, constrained by the prior alone).
+    anything is built from them. The obs of sparse flux intervals
+    (``config.min_obs_per_interval``) are dropped later, by :func:`build_problem`, once
+    the obs without a background or a footprint are gone.
     """
     tstart, tend = config.time_range
     obs_times = obs.index.get_level_values("obs_time")
     obs = obs[(obs_times >= tstart) & (obs_times < tend)]
     prior_times = prior.index.get_level_values("time")
     prior = prior[(prior_times >= tstart) & (prior_times < tend)]
-
-    if config.min_obs_per_interval > 1:
-        # the flux intervals themselves, closed on the left: an obs at 00:00 on the
-        # first of a month counts for that month
-        bins = config.flux_time_bins
-        interval = pd.Index(pd.cut(obs.index.get_level_values("obs_time"), bins=bins))
-        counts = (
-            pd.Series(1, index=obs.index)
-            .groupby(interval, observed=True)
-            .transform("count")
-        )
-        obs = obs[(counts >= config.min_obs_per_interval).to_numpy()]
     return obs, prior
+
+
+def _drop_sparse_intervals(config: InversionConfig, obs: pd.Series) -> pd.Series:
+    """
+    The obs of the flux intervals that have at least ``config.min_obs_per_interval`` of
+    them (the interval's fluxes stay in the state, constrained by the prior alone).
+    """
+    if config.min_obs_per_interval <= 1:
+        return obs
+    # the flux intervals themselves, closed on the left: an obs at 00:00 on the first of
+    # a month counts for that month
+    interval = pd.Index(
+        pd.cut(obs.index.get_level_values("obs_time"), bins=config.flux_time_bins)
+    )
+    counts = (
+        pd.Series(1, index=obs.index)
+        .groupby(interval, observed=True)
+        .transform("count")
+    )
+    sparse = (counts < config.min_obs_per_interval).to_numpy()
+    if sparse.any():
+        print(
+            f"  Dropping {int(sparse.sum())}/{len(obs)} obs in flux intervals with "
+            f"fewer than {config.min_obs_per_interval} obs"
+        )
+    return obs[~sparse]
 
 
 def get_bias(config: InversionConfig, obs_space: Space) -> tuple[Vector, Operator]:
@@ -558,12 +572,13 @@ def build_problem(config: InversionConfig) -> Problem:
     :func:`get_constant`); :func:`filter_state_space`; the flux Jacobian
     (:func:`get_flux_jacobian`), checked to cover the prior's cells
     (:func:`~slv.inversion.coverage.check_state_cells`); the prior error; the obs without
-    a background are dropped; the model-data mismatch on the obs that are left; the
-    bias block when ``config.bias_std`` is set; and the means of the obs over
-    ``config.aggregate_obs`` (a day) when it is set. The obs whose receptor has no
-    footprint are dropped too (a receptor with an empty footprint has a row of zeros and
-    keeps its obs; :func:`project_jacobian`). The Jacobian's rows for the obs are placed
-    on them, and the float labels are rounded to :data:`LABEL_DECIMALS`.
+    a background are dropped; the obs whose receptor has no footprint are dropped too (a
+    receptor with an empty footprint has a row of zeros and keeps its obs;
+    :func:`project_jacobian`); then the obs of the flux intervals left with fewer than
+    ``config.min_obs_per_interval`` obs; the model-data mismatch on the obs that are left;
+    the bias block when ``config.bias_std`` is set; and the means of the obs over
+    ``config.aggregate_obs`` (a day) when it is set. The Jacobian's rows for the obs are
+    placed on them, and the float labels are rounded to :data:`LABEL_DECIMALS`.
 
     Returns
     -------
@@ -623,6 +638,8 @@ def build_problem(config: InversionConfig) -> Problem:
             "whose receptor has no footprint"
         )
         obs = obs[have_footprint]
+    # counted on the obs that are left, so an interval keeps no fewer than the threshold
+    obs = _drop_sparse_intervals(config, obs)
 
     step_start = time.perf_counter()
     print("Building model-data mismatch covariance...")

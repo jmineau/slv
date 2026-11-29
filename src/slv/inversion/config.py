@@ -367,7 +367,9 @@ class InversionConfig:
         Hold the least-constrained cells (below this percentile of mean Jacobian
         sensitivity) at the prior. ``None`` keeps every cell.
     min_obs_per_interval : int
-        Drop flux intervals with fewer obs.
+        Drop the obs of a flux interval that has fewer obs than this, counted after the
+        obs without a background or a footprint are dropped (the interval's fluxes stay
+        in the state, held by the prior).
     gamma : float, optional
         Divides the obs error (``> 1`` fits the data more closely).
     cache : bool, str or Path
