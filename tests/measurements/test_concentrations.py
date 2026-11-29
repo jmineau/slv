@@ -2,6 +2,7 @@
 
 import pandas as pd
 import pytest
+import uataq
 
 from slv.domain import UTC_OFFSET
 from slv.measurements import concentrations
@@ -63,3 +64,38 @@ def test_wyoming_lab_points_to_its_own_reader(fake_uataq, capsys):
     with pytest.raises(ValueError, match="No data loaded"):
         load_concentrations("CH4", sites="wyo")
     assert "slv.measurements.mobile.wyoming" in capsys.readouterr().out
+
+
+def test_unknown_site_raises_naming_it(fake_uataq):
+    with pytest.raises(KeyError, match="wbbb"):
+        load_concentrations("CH4", sites=["wbb", "wbbb"])
+
+
+def test_reader_without_files_warns_and_other_sites_load(monkeypatch):
+    def read_data(site, instruments, **kwargs):
+        if site == "hdp":
+            raise uataq.errors.ReaderError("no files")
+        return fake_calibrated_lgr(site, instruments)
+
+    monkeypatch.setattr(concentrations.uataq, "read_data", read_data)
+    with pytest.warns(UserWarning, match="Failed to load .* for hdp"):
+        obs = load_concentrations("CH4", sites=["wbb", "hdp"])
+    assert set(obs["site"]) == {"wbb"}
+
+
+def test_reader_bug_is_raised(monkeypatch):
+    def read_data(site, instruments, **kwargs):
+        raise TypeError("a bug inside the reader")
+
+    monkeypatch.setattr(concentrations.uataq, "read_data", read_data)
+    with pytest.raises(TypeError, match="a bug"):
+        load_concentrations("CH4", sites="wbb")
+
+
+def test_daq_site_without_files_warns(monkeypatch, tmp_path):
+    monkeypatch.setattr(concentrations, "get_data_dir", lambda name: tmp_path)
+    with (
+        pytest.warns(UserWarning, match="No DAQ files found for bv"),
+        pytest.raises(ValueError, match="No data loaded"),
+    ):
+        load_concentrations("CH4", sites="bv")
