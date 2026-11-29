@@ -60,10 +60,32 @@ class TestGetMdmCompConfigs:
         assert bg["scale"] == "10d"
         assert bg["std"] == DEFAULT_MDM_CONFIG["bg"]["std"]
 
-    def test_extra_key_in_override_is_added(self):
-        components = get_mdm_comp_configs({"part": {"new_key": "foo"}})
-        part = next(c for c in components if c["name"] == "part")
-        assert part["new_key"] == "foo"
+    @pytest.mark.parametrize(
+        "config, bad",
+        [
+            ({"transport": {"fracton": 0.1}}, "fracton"),
+            ({"bg": {"sclae": "1d"}}, "sclae"),
+            ({"part": {"fraction": 0.1}}, "fraction"),  # part is not multiplicative
+            ({"part": {"new_key": "foo"}}, "new_key"),
+        ],
+    )
+    def test_unknown_parameter_raises_naming_it(self, config, bad):
+        with pytest.raises(
+            ValueError, match=rf"component '\w+' has no parameter.*{bad}"
+        ):
+            get_mdm_comp_configs(config)
+        with pytest.raises(ValueError, match=bad):
+            InversionConfig(mdm_config=config)
+
+    def test_parameters_of_each_component_type_are_accepted(self):
+        get_mdm_comp_configs(
+            {
+                "transport": {"fraction": 0.5, "scale_on": "obs", "scale": "1d"},
+                "subhour": {"fraction": 1.0},
+                "bg": {"std": 0.02, "interday": False, "correlated": True},
+                "aggr": {"multiplicative": True, "fraction": 1.0},
+            }
+        )
 
 
 # ---------------------------------------------------------------------------
