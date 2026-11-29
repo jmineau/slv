@@ -9,7 +9,7 @@ from pandas.tseries.offsets import BaseOffset
 
 
 def get_slv_prior(
-    prior: str, out_grid, flux_times, flux_freq=None, bbox=None, extent=None, **kwargs
+    prior: str, out_grid, flux_times, flux_freq=None, bbox=None, **kwargs
 ):
     """
     Build the prior flux for ``InversionConfig.prior``.
@@ -26,8 +26,8 @@ def get_slv_prior(
     flux_freq : str, optional
         Flux interval (e.g. ``"MS"``); a coarser interval than the inventory's is
         averaged to.
-    bbox, extent : tuple, optional
-        Clip the inventory before regridding.
+    bbox : tuple, optional
+        ``(west, south, east, north)``: clip the inventory before regridding.
     **kwargs
         Passed to the loader (e.g. ``express=True`` for EPA, ``value=`` for constant).
 
@@ -44,7 +44,6 @@ def get_slv_prior(
             flux_times=flux_times,
             flux_freq=flux_freq,
             bbox=bbox,
-            extent=extent,
             units=units,
             return_regridder=False,
             **kwargs,
@@ -58,7 +57,6 @@ def get_slv_prior(
             flux_times=flux_times,
             flux_freq=flux_freq,
             bbox=bbox,
-            extent=extent,
             units=units,
             return_regridder=False,
             **kwargs,
@@ -145,9 +143,7 @@ def build_constant_prior(out_grid, flux_times, value=0.0, units=None):
     return grid_da.to_series()
 
 
-def _on_flux_grid(
-    inv, out_grid, flux_times, flux_freq, bbox, extent, units, return_regridder
-):
+def _on_flux_grid(inv, out_grid, flux_times, flux_freq, bbox, units, return_regridder):
     """
     A lair inventory as the prior: clipped, in ``units``, summed over sectors,
     conservatively regridded to ``out_grid``, resampled to ``flux_freq`` when that is
@@ -155,8 +151,8 @@ def _on_flux_grid(
     repeats its period). Returns the Series, and the regridder with
     ``return_regridder``.
     """
-    if any([bbox, extent]):
-        inv = inv.clip(bbox=bbox, extent=extent)
+    if bbox:
+        inv = inv.clip(bbox=bbox)
     if units:
         inv = inv.convert_units(units)
     total = inventories.sum_sectors(inv.data)
@@ -188,7 +184,6 @@ def load_epa_prior(
     flux_times,
     flux_freq=None,
     bbox=None,
-    extent=None,
     units=None,
     express=False,
     return_regridder=False,
@@ -212,8 +207,8 @@ def load_epa_prior(
         Start of each flux interval.
     flux_freq : str, optional
         Flux interval; the inventory is averaged to it when coarser than the inventory.
-    bbox, extent : tuple, optional
-        Clip the inventory before regridding.
+    bbox : tuple, optional
+        ``(west, south, east, north)``: clip the inventory before regridding.
     units : str, optional
         Convert to these units (e.g. ``"umol/m2/s"``).
     express : bool
@@ -235,7 +230,7 @@ def load_epa_prior(
     epa = inventories.EPAv2(express=True, scale_by_month=not express)
 
     return _on_flux_grid(
-        epa, out_grid, flux_times, flux_freq, bbox, extent, units, return_regridder
+        epa, out_grid, flux_times, flux_freq, bbox, units, return_regridder
     )
 
 
@@ -244,7 +239,6 @@ def load_edgar_prior(
     flux_times,
     flux_freq=None,
     bbox=None,
-    extent=None,
     units=None,
     return_regridder=False,
 ):
@@ -258,5 +252,5 @@ def load_edgar_prior(
     edgar = inventories.EDGARv8("CH4", time_step="annual")
 
     return _on_flux_grid(
-        edgar, out_grid, flux_times, flux_freq, bbox, extent, units, return_regridder
+        edgar, out_grid, flux_times, flux_freq, bbox, units, return_regridder
     )

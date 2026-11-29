@@ -222,6 +222,69 @@ class TestLoadersAlignByPeriod:
         assert monthly_values(prior) == [2020.0] * len(flux_times)
 
 
+class TestBboxCropsTheInventory:
+    """The loaders crop by ``bbox`` (west, south, east, north); ``extent`` is for maps."""
+
+    bbox = (
+        -112.1,
+        40.7,
+        -111.9,
+        40.9,
+    )  # cells on the edge are kept: 3 by 3 of the 4 by 4 cells below
+
+    @pytest.fixture
+    def grid_inventory(self, monkeypatch, identity_regrid):
+        lon, lat = [-112.2, -112.1, -112.0, -111.9], [40.6, 40.7, 40.8, 40.9]
+        data = xr.DataArray(
+            np.arange(16.0).reshape(1, 4, 4),
+            coords={"time": pd.to_datetime(["2020-01-01"]), "lat": lat, "lon": lon},
+            dims=("time", "lat", "lon"),
+            name="flux",
+            attrs={"units": "umol/m2/s"},
+        )
+
+        class Inventory(_FakeInventory):
+            def clip(self, bbox):
+                west, south, east, north = bbox
+                return Inventory(
+                    self.data.sel(lon=slice(west, east), lat=slice(south, north))
+                )
+
+        monkeypatch.setattr(
+            priors.inventories, "EDGARv8", lambda *a, **k: Inventory(data)
+        )
+        monkeypatch.setattr(priors.inventories, "EPAv2", lambda **k: Inventory(data))
+
+    @pytest.mark.parametrize("loader", ["load_epa_prior", "load_edgar_prior"])
+    def test_the_box_keeps_its_cells(self, grid_inventory, loader):
+        prior = getattr(priors, loader)(
+            out_grid=None, flux_times=pd.to_datetime(["2020-01-01"]), bbox=self.bbox
+        )
+        assert sorted(prior.index.get_level_values("lat").unique()) == [
+            40.7,
+            40.8,
+            40.9,
+        ]
+        assert sorted(prior.index.get_level_values("lon").unique()) == [
+            -112.1,
+            -112.0,
+            -111.9,
+        ]
+
+    @pytest.mark.parametrize(
+        "call",
+        [
+            lambda **kw: priors.load_epa_prior(None, [], **kw),
+            lambda **kw: priors.load_edgar_prior(None, [], **kw),
+            lambda **kw: priors.get_slv_prior("epa", None, [], **kw),
+        ],
+        ids=["epa", "edgar", "get_slv_prior"],
+    )
+    def test_extent_is_refused(self, call):
+        with pytest.raises(TypeError):
+            call(extent=(-112.1, -111.9, 40.7, 40.9))
+
+
 class TestGetSlvPrior:
     @pytest.fixture
     def calls(self, monkeypatch):
