@@ -434,7 +434,7 @@ def sort_by_time(df: pd.DataFrame, time_col: str = "Time_UTC") -> pd.DataFrame:
     depends on which of the two comes first: the transits of
     :func:`~slv.measurements.mobile.transects.build_network_transects`, the crossings of
     :func:`~slv.measurements.mobile.receptors.find_segment_crossings`, the one fix per
-    second that :func:`~slv.measurements.mobile.receptors.load_trax_fixes` keeps. Here
+    second that :func:`~slv.measurements.mobile.obs.load_trax_fixes` keeps. Here
     the rows sharing a time are ordered by :data:`TIE_ORDER` (latitude, then longitude,
     then CH4, of the columns ``df`` has), so the order depends only on what is in the
     rows, not on the order they came in. That makes every reader's result the same

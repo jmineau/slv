@@ -11,7 +11,7 @@ import pandas as pd
 import pytest
 from shapely.geometry import LineString
 
-from slv.measurements.mobile import network, receptors
+from slv.measurements.mobile import network, obs, receptors
 from slv.measurements.mobile.network import UTM12, get_geodf, storage_locations
 
 X0, Y0 = 420000.0, 4508000.0
@@ -192,12 +192,12 @@ def test_load_trax_fixes_filters_dedups_and_sorts(tmp_path):
     path = tmp_path / "obs.parquet"
     df.to_parquet(path)
 
-    fixes = receptors.load_trax_fixes(path)  # on_track: route, line, stopped
+    fixes = obs.load_trax_fixes(path)  # on_track: route, line, stopped
     assert list(fixes.columns) == ["Time_UTC", "Latitude_deg", "Longitude_deg"]
     assert fixes.Time_UTC.tolist() == sorted(t.unique()[:3])
     assert fixes.Latitude_deg.tolist() == [40.0, 40.05, 40.1]
-    assert len(receptors.load_trax_fixes(path, location="all")) == 4
-    assert len(receptors.load_trax_fixes(path, location=("depot",))) == 1
+    assert len(obs.load_trax_fixes(path, location="all")) == 4
+    assert len(obs.load_trax_fixes(path, location=("depot",))) == 1
 
 
 def test_load_trax_fixes_keeps_one_fix_per_second_whatever_the_file_order(tmp_path):
@@ -215,7 +215,7 @@ def test_load_trax_fixes_keeps_one_fix_per_second_whatever_the_file_order(tmp_pa
     for order in ([0, 1, 2], [0, 2, 1]):
         path = tmp_path / f"obs_{''.join(map(str, order))}.parquet"
         df.iloc[order].to_parquet(path)
-        kept.append(receptors.load_trax_fixes(path))
+        kept.append(obs.load_trax_fixes(path))
     pd.testing.assert_frame_equal(kept[0], kept[1])
     # the first in sort_by_time's order: the lower latitude
     assert kept[0].Latitude_deg.tolist() == [40.0, 40.05]

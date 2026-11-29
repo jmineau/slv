@@ -374,3 +374,79 @@ def label_observations(
     return pd.Series(
         states["state"].reindex(minute).values, index=obs.index, name="state"
     )
+
+
+#: Named sets of location states kept by :func:`~.obs.load_trax_obs`.
+#: ``on_track`` reproduces the old route-buffer behaviour (minus shed multipath ejecta,
+#: plus pass-bys at the yards); ``outdoor`` adds minutes parked outside in a yard;
+#: ``all`` keeps everything, including indoor (shed) and unknown minutes.
+LOCATION_SETS: dict[str, tuple[str, ...] | None] = {
+    "on_track": ("route", "line", "stopped"),
+    "outdoor": ("route", "line", "stopped", "yard"),
+    "all": None,
+}
+
+
+def filter_location(
+    df: pd.DataFrame, location: str | tuple[str, ...] | None = "on_track"
+) -> pd.DataFrame:
+    """
+    Keep rows whose ``state`` is in ``location`` (a :data:`LOCATION_SETS` name or a
+    tuple of states). ``None``/``"all"`` keeps every row.
+    """
+    if location is None or "state" not in df.columns:
+        return df
+    states = LOCATION_SETS[location] if isinstance(location, str) else tuple(location)
+    if states is None:
+        return df
+    return df[df["state"].isin(states)]
+
+
+def label_trax_location(
+    obs: pd.DataFrame,
+    site: str = "trx01",
+    time_range=None,
+    states: pd.DataFrame | None = None,
+    num_processes: int | Literal["max"] = 1,
+) -> pd.DataFrame:
+    """
+    Add ``state``, ``indoor`` and ``yard_name`` to a georeferenced TRAX obs frame.
+
+    Uses :mod:`slv.measurements.mobile.location`: per-minute states from the best GPS
+    source for the era (``states`` may be passed in to reuse a classification).
+    Observations are matched on ``Time_UTC`` floored to the minute; minutes without a
+    classification come back ``unknown`` / NA. ``num_processes`` is the number of processes
+    that read the GPS files (:func:`~slv.measurements.mobile.gps.read_trax_gps`) and of
+    threads that measure the fixes' distance to the track and the yards
+    (:func:`~slv.measurements.mobile.location.location_features`); the labels are the
+    same for any number.
+    """
+    from slv.measurements.mobile.gps import read_trax_gps
+
+    if states is None:
+        if time_range is None:
+            t = pd.to_datetime(obs["Time_UTC"])
+            time_range = (t.min().floor("D"), t.max().ceil("D"))
+        gps = read_trax_gps(time_range, site=site, num_processes=num_processes)
+        if len(gps) == 0:
+            states = None
+        else:
+            feat = location_features(gps, cr1000=gps, num_processes=num_processes)
+            states = classify_location(feat)
+    out = obs.copy()
+    if states is None or len(states) == 0:
+        out["state"] = "unknown"
+        out["indoor"] = pd.array([pd.NA] * len(out), dtype="boolean")
+        out["yard_name"] = None
+        return out
+    out["state"] = (
+        label_observations(out, states).astype(object).fillna("unknown").values
+    )
+    minute = pd.DatetimeIndex(pd.to_datetime(out["Time_UTC"])).floor("min")
+    out["indoor"] = states["indoor"].reindex(minute).values
+    out["yard_name"] = (
+        states["yard_name"].reindex(minute).values
+        if "yard_name" in states.columns
+        else None
+    )
+    return out

@@ -75,7 +75,9 @@ Module layout
                          shed multipath fakes 2-15 m/s; state_intervals, label_observations;
                          location_features(num_processes=) measures every fix's distance to the
                          track and the yards on that many threads (shapely releases the GIL;
-                         build_trax_obs passes its own num_processes)
+                         build_trax_obs passes its own num_processes); LOCATION_SETS,
+                         filter_location, label_trax_location (state/indoor/yard_name on an
+                         obs frame)
           calibration.py cal_source tags + trax_uncalibrated_windows.csv handling;
                          trax_epoch_offsets.csv (manual-cal era analyzer offsets vs UOU,
                          -0.002..-0.024 ppm): epoch_offset_column stores them per row,
@@ -85,14 +87,16 @@ Module layout
                          test without, no rebuild needed)
           obs.py         build_trax_obs (per-year chunks; slope guard on calibrated rows; every GPS fix + cal_source + low_pressure + state/indoor/
                          yard_name) / load_trax_obs(location="on_track"|"outdoor"|"all")
-                         cached at $SLV_USER_DATA_DIR/trax/obs.parquet; LOCATION_SETS.
+                         cached at $SLV_USER_DATA_DIR/trax/obs.parquet; load_trax_fixes (the GPS
+                         columns of obs.parquet only).
                          load_trax_obs filters on the rows first (cal_source, low_pressure,
                          location), then applies the epoch offset and builds the points for the
                          rows kept only: the whole record is 105 M rows, about half on track.
                          The build settings (slope_tol, low_pressure, ...) apply only when the
                          cache is built: with the cache present, load_trax_obs raises if given
                          one without rebuild=True (the file does not record its settings).
-                         2026-09-22 audit rules, all from _read_support (qaqc CH4/flag/
+          qc.py          the QC rules build_trax_obs applies and their thresholds: the
+                         2026-09-22 audit rules, all from obs._read_support (qaqc CH4/flag/
                          cavity P read WITHOUT normalize_pollutant): apply_pressure_rule
                          (flag -64 overwrites -63 in lgr_ugga_qaqc.r, so pressure is
                          re-checked here; manual_cal rows exempt -- apply_low_pressure_rule
@@ -120,7 +124,7 @@ Module layout
                          points from load_trax_points(50) — same points_along_line generator
                          as the 2-km points, so shared track is one row of points — each
                          tagged with its nearest 2-km segment; cached points_50m_network.geojson),
-                         load_trax_fixes (GPS columns of obs.parquet only), find_segment_crossings
+                         find_segment_crossings
                          (runs of fixes on one segment, gap <= 10 min; `lines` = letters common
                          to the points hit), release_points (segment points on the crossing's
                          line — a junction segment holds several lines' arms), build_trax_receptors
