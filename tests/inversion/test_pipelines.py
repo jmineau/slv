@@ -102,6 +102,22 @@ def test_package_release_rekeys_obs_but_not_the_jacobian(tmp_path, monkeypatch):
     assert len(files("forward_operator")) == 1
 
 
+def test_filter_pcaps_rekeys_the_obs_but_not_the_jacobian():
+    # the Jacobian has a row for every receptor of the obs' locations, whichever obs the
+    # filter keeps, so toggling it must not rebuild the Jacobian
+    from slv.inversion.cache import DEFAULT_COMPONENT_DEPS, _component_hash
+
+    on, off = InversionConfig(filter_pcaps=True), InversionConfig(filter_pcaps=False)
+    for component, rekeyed in [
+        ("obs", True),
+        ("constant", True),
+        ("modeldata_mismatch", True),
+        ("forward_operator", False),
+    ]:
+        deps = DEFAULT_COMPONENT_DEPS[component]
+        assert (_component_hash(on, deps) != _component_hash(off, deps)) is rekeyed
+
+
 def test_a_cached_operator_loads_as_it_was(tmp_path):
     @fips_cache("forward_operator")
     def get_fo(config):
