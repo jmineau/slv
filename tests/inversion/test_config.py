@@ -124,6 +124,40 @@ class TestInversionConfigDefaults:
         assert config.bias_time_bins.equals(config.flux_time_bins)
 
 
+class TestChecksAtConstruction:
+    """Settings that used to fail only after the obs, prior and Jacobian were built."""
+
+    def test_aggregate_obs_true_raises(self):
+        with pytest.raises(TypeError, match="aggregate_obs.*True"):
+            InversionConfig(aggregate_obs=True)
+
+    def test_aggregate_obs_non_string_raises(self):
+        with pytest.raises(TypeError, match="aggregate_obs"):
+            InversionConfig(aggregate_obs=24)
+
+    @pytest.mark.parametrize("value", [False, None, "1D", "12h"])
+    def test_aggregate_obs_valid_values(self, value):
+        assert InversionConfig(aggregate_obs=value).aggregate_obs == value
+
+    @pytest.mark.parametrize("pct", [-1, 100.1, 150])
+    def test_jacobian_coverage_percentile_out_of_range_raises(self, pct):
+        with pytest.raises(ValueError, match="jacobian_coverage_percentile.*0 to 100"):
+            InversionConfig(jacobian_coverage_percentile=pct)
+
+    @pytest.mark.parametrize("pct", [None, 0, 10, 100])
+    def test_jacobian_coverage_percentile_valid_values(self, pct):
+        InversionConfig(jacobian_coverage_percentile=pct)
+
+    @pytest.mark.parametrize("hours", [[24], [12, -1], [0, 13, 25]])
+    def test_subset_hours_out_of_range_raises(self, hours):
+        with pytest.raises(ValueError, match="subset_hours.*0 to 23"):
+            InversionConfig(subset_hours=hours)
+
+    @pytest.mark.parametrize("hours", [[0], [23], list(range(24))])
+    def test_subset_hours_valid_values(self, hours):
+        InversionConfig(subset_hours=hours)
+
+
 class TestBiasStd:
     def test_one_std_is_kept_as_given(self):
         assert InversionConfig(bias_std=1).bias_std == 1
