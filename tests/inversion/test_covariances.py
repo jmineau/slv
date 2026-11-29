@@ -72,3 +72,8 @@ def test_correlated_components_stay_within_their_groups():
     across_days = build_mdm_error("bg", index, std=0.1, scale="7d", interday=True)
     C = across_days.build(space).dense()
     assert C[0, 2] == pytest.approx(0.01 * np.exp(-1 / 7))
+
+
+def test_misspelled_parameter_raises():
+    with pytest.raises(TypeError, match="sclae"):
+        build_mdm_error("bg", OBS_INDEX, std=0.1, sclae="1d")

@@ -71,7 +71,6 @@ def build_mdm_error(
     time_dim="obs_time",
     site_config=None,
     obs_sites=None,
-    **kwargs,
 ) -> CovarianceModel:
     """
     Unified builder for Model-Data Mismatch covariance components.
@@ -103,8 +102,11 @@ def build_mdm_error(
         The site of each observation, aligned with ``obs_index``, for site- or
         organization-keyed ``std``. Defaults to the ``obs_location`` level, which is the
         site for a tower but a PYSTILT location_id for a mobile receptor.
-    **kwargs
-        Additional unused parameters (for compatibility)
+
+    Raises
+    ------
+    TypeError
+        For a parameter this builder does not have (a misspelled ``scale``, say).
     """
     # Check if std is a dict (site/season-specific or organization-specific) or scalar
     if isinstance(std, dict):

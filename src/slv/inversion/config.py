@@ -1,5 +1,6 @@
 """Configuration for an SLV methane inversion (:class:`InversionConfig`)."""
 
+import inspect
 import os
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -13,6 +14,7 @@ from lair.geo import write_rio_crs
 
 from slv.basemap import cached_tiler
 from slv.domain import UTC_OFFSET, XMAX, XMIN, YMAX, YMIN
+from slv.inversion.covariances import build_mdm_error
 from slv.measurements.sites import load_site_config
 
 # CHPC location of the paper-1 PYSTILT project (fallback when SLV_STILT_DIR is unset). Its
@@ -197,9 +199,14 @@ def get_mdm_comp_configs(config: dict) -> list[dict]:
     Build MDM components list from config dict, merging with defaults.
 
     Raises ``ValueError`` for a component name that is not in
-    :data:`DEFAULT_MDM_CONFIG`: a misspelled or retired key (e.g. the old
-    ``transport_pbl`` / ``transport_wind``) would otherwise be ignored silently, and
-    the MDM cache key would not change either.
+    :data:`DEFAULT_MDM_CONFIG`, and for a parameter a component does not take (a
+    misspelled ``fraction``, or ``scale_on`` on a component that is not
+    ``multiplicative``): either would otherwise be ignored silently, and the MDM
+    cache key would not change either. The parameters are those of
+    :func:`~slv.inversion.covariances.build_mdm_error` plus ``multiplicative``,
+    ``fraction`` and ``scale_on`` (a ``multiplicative`` component) or ``per_obs`` and
+    ``fraction`` (a ``per_obs`` one), as
+    :func:`~slv.inversion.mdm.get_modeldata_mismatch` reads them.
     """
     unknown = set(config) - set(DEFAULT_MDM_CONFIG)
     if unknown:
@@ -207,9 +214,27 @@ def get_mdm_comp_configs(config: dict) -> list[dict]:
             f"Unknown MDM component(s) {sorted(unknown)}; "
             f"valid names: {sorted(DEFAULT_MDM_CONFIG)}"
         )
+    # the arguments mdm() supplies itself are not the config's to set
+    builder = set(inspect.signature(build_mdm_error).parameters) - {
+        "name",
+        "obs_index",
+        "site_config",
+        "obs_sites",
+    }
     merged_components = []
     for name, default_params in DEFAULT_MDM_CONFIG.items():
         params = {**default_params, **(config.get(name, {}))}
+        if params.get("multiplicative"):
+            allowed = builder | {"multiplicative", "fraction", "scale_on"}
+        elif params.get("per_obs") is not None:
+            allowed = builder | {"multiplicative", "per_obs", "fraction"}
+        else:
+            allowed = builder | {"multiplicative"}
+        if bad := set(params) - allowed:
+            raise ValueError(
+                f"MDM component '{name}' has no parameter(s) {sorted(bad)}; "
+                f"valid: {sorted(allowed)}"
+            )
         merged_components.append({"name": name, **params})
     return merged_components
 
@@ -488,7 +513,9 @@ class InversionConfig:
             )
         if str(self.prior).lower() not in PRIORS:
             raise ValueError(f"prior={self.prior!r}; expected one of {PRIORS}")
-        get_mdm_comp_configs(self.mdm_config)  # raises on unknown component names
+        get_mdm_comp_configs(
+            self.mdm_config
+        )  # raises on unknown component names or parameters
         if not (self.dx > 0 and self.dy > 0):
             raise ValueError(f"dx and dy must be positive, got {self.dx}, {self.dy}")
         if not (self.xmin < self.xmax and self.ymin < self.ymax):
