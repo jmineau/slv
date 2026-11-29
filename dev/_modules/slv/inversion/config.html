@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=92fc4662"></script>
+    <script src="../../../_static/documentation_options.js?v=79e86fe0"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev30+g355529492" />
+  <meta name="docsearch:version" content="2026.11.3.dev31+ge0c1d5c06" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -439,6 +439,7 @@
   <h1>Source code for slv.inversion.config</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Configuration for an SLV methane inversion (:class:`InversionConfig`)."""</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cached_property</span>
@@ -452,6 +453,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.basemap</span><span class="w"> </span><span class="kn">import</span> <span class="n">cached_tiler</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC_OFFSET</span><span class="p">,</span> <span class="n">XMAX</span><span class="p">,</span> <span class="n">XMIN</span><span class="p">,</span> <span class="n">YMAX</span><span class="p">,</span> <span class="n">YMIN</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.covariances</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_mdm_error</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.sites</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_site_config</span>
 
 <span class="c1"># CHPC location of the paper-1 PYSTILT project (fallback when SLV_STILT_DIR is unset). Its</span>
@@ -641,9 +643,14 @@
 <span class="sd">    Build MDM components list from config dict, merging with defaults.</span>
 
 <span class="sd">    Raises ``ValueError`` for a component name that is not in</span>
-<span class="sd">    :data:`DEFAULT_MDM_CONFIG`: a misspelled or retired key (e.g. the old</span>
-<span class="sd">    ``transport_pbl`` / ``transport_wind``) would otherwise be ignored silently, and</span>
-<span class="sd">    the MDM cache key would not change either.</span>
+<span class="sd">    :data:`DEFAULT_MDM_CONFIG`, and for a parameter a component does not take (a</span>
+<span class="sd">    misspelled ``fraction``, or ``scale_on`` on a component that is not</span>
+<span class="sd">    ``multiplicative``): either would otherwise be ignored silently, and the MDM</span>
+<span class="sd">    cache key would not change either. The parameters are those of</span>
+<span class="sd">    :func:`~slv.inversion.covariances.build_mdm_error` plus ``multiplicative``,</span>
+<span class="sd">    ``fraction`` and ``scale_on`` (a ``multiplicative`` component) or ``per_obs`` and</span>
+<span class="sd">    ``fraction`` (a ``per_obs`` one), as</span>
+<span class="sd">    :func:`~slv.inversion.mdm.get_modeldata_mismatch` reads them.</span>
 <span class="sd">    """</span>
     <span class="n">unknown</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">config</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">DEFAULT_MDM_CONFIG</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
@@ -651,9 +658,27 @@
             <span class="sa">f</span><span class="s2">"Unknown MDM component(s) </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">unknown</span><span class="p">)</span><span class="si">}</span><span class="s2">; "</span>
             <span class="sa">f</span><span class="s2">"valid names: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">DEFAULT_MDM_CONFIG</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
+    <span class="c1"># the arguments mdm() supplies itself are not the config's to set</span>
+    <span class="n">builder</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">build_mdm_error</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span><span class="p">)</span> <span class="o">-</span> <span class="p">{</span>
+        <span class="s2">"name"</span><span class="p">,</span>
+        <span class="s2">"obs_index"</span><span class="p">,</span>
+        <span class="s2">"site_config"</span><span class="p">,</span>
+        <span class="s2">"obs_sites"</span><span class="p">,</span>
+    <span class="p">}</span>
     <span class="n">merged_components</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">default_params</span> <span class="ow">in</span> <span class="n">DEFAULT_MDM_CONFIG</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">default_params</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">{}))}</span>
+        <span class="k">if</span> <span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"multiplicative"</span><span class="p">):</span>
+            <span class="n">allowed</span> <span class="o">=</span> <span class="n">builder</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"multiplicative"</span><span class="p">,</span> <span class="s2">"fraction"</span><span class="p">,</span> <span class="s2">"scale_on"</span><span class="p">}</span>
+        <span class="k">elif</span> <span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"per_obs"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">allowed</span> <span class="o">=</span> <span class="n">builder</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"multiplicative"</span><span class="p">,</span> <span class="s2">"per_obs"</span><span class="p">,</span> <span class="s2">"fraction"</span><span class="p">}</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">allowed</span> <span class="o">=</span> <span class="n">builder</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"multiplicative"</span><span class="p">}</span>
+        <span class="k">if</span> <span class="n">bad</span> <span class="o">:=</span> <span class="nb">set</span><span class="p">(</span><span class="n">params</span><span class="p">)</span> <span class="o">-</span> <span class="n">allowed</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"MDM component '</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">' has no parameter(s) </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">bad</span><span class="p">)</span><span class="si">}</span><span class="s2">; "</span>
+                <span class="sa">f</span><span class="s2">"valid: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">allowed</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
         <span class="n">merged_components</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="o">**</span><span class="n">params</span><span class="p">})</span>
     <span class="k">return</span> <span class="n">merged_components</span></div>
 
@@ -938,7 +963,9 @@
             <span class="p">)</span>
         <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">prior</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">PRIORS</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"prior=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">prior</span><span class="si">!r}</span><span class="s2">; expected one of </span><span class="si">{</span><span class="n">PRIORS</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="n">get_mdm_comp_configs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mdm_config</span><span class="p">)</span>  <span class="c1"># raises on unknown component names</span>
+        <span class="n">get_mdm_comp_configs</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mdm_config</span>
+        <span class="p">)</span>  <span class="c1"># raises on unknown component names or parameters</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dx</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dx and dy must be positive, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">dx</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">dy</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">xmin</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">xmax</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">ymin</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">ymax</span><span class="p">):</span>

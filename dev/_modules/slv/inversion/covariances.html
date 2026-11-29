@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=92fc4662"></script>
+    <script src="../../../_static/documentation_options.js?v=79e86fe0"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev30+g355529492" />
+  <meta name="docsearch:version" content="2026.11.3.dev31+ge0c1d5c06" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -518,7 +518,6 @@
     <span class="n">time_dim</span><span class="o">=</span><span class="s2">"obs_time"</span><span class="p">,</span>
     <span class="n">site_config</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">obs_sites</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-    <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CovarianceModel</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Unified builder for Model-Data Mismatch covariance components.</span>
@@ -550,8 +549,11 @@
 <span class="sd">        The site of each observation, aligned with ``obs_index``, for site- or</span>
 <span class="sd">        organization-keyed ``std``. Defaults to the ``obs_location`` level, which is the</span>
 <span class="sd">        site for a tower but a PYSTILT location_id for a mobile receptor.</span>
-<span class="sd">    **kwargs</span>
-<span class="sd">        Additional unused parameters (for compatibility)</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        For a parameter this builder does not have (a misspelled ``scale``, say).</span>
 <span class="sd">    """</span>
     <span class="c1"># Check if std is a dict (site/season-specific or organization-specific) or scalar</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">std</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
