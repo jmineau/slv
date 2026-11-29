@@ -103,6 +103,7 @@ def viz_calls(monkeypatch):
         "plot_flux_with_coverage",
         "plot_fluxes",
         "plot_total_fluxes_over_time",
+        "plot_obs",
         "plot_residuals",
         "plot_background_and_bias",
         "plot_fluxes_by_timestep",
@@ -112,9 +113,6 @@ def viz_calls(monkeypatch):
         monkeypatch.setattr(
             report.viz, name, lambda *a, _n=name, **k: calls.append((_n, a, k))
         )
-    monkeypatch.setattr(
-        report, "plot_obs", lambda post, **k: calls.append(("plot_obs",))
-    )
     monkeypatch.setattr(
         report,
         "calculate_total_flux",

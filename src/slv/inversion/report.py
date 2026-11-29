@@ -7,8 +7,6 @@ gave (``problem``): with the coverage filter on, ``post.problem`` holds only the
 cells.
 """
 
-from collections.abc import Hashable, Mapping
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -375,122 +373,6 @@ def _cells(vector: Vector) -> set:
     )
 
 
-def plot_obs(
-    post: Posterior,
-    location: Hashable | list | None = None,
-    location_level: str = "obs_location",
-    site_of: Mapping | None = None,
-    rolling_window: str | int = "30D",
-    gap_threshold: str = "7D",
-    show_raw: bool = True,
-) -> np.ndarray:
-    """
-    Plot the obs against what the prior and the posterior model, one figure per location.
-
-    Three series over time: the observed concentrations, the posterior's modeled ones
-    (``post.modeled_obs``) and the prior's (``problem.predict(problem.prior)``), each as
-    points and as a rolling mean. A gap in a location's times longer than
-    ``gap_threshold`` is shaded, and the rolling means break there.
-
-    Parameters
-    ----------
-    post : Posterior
-        The solved inversion.
-    location : label or list of labels, optional
-        The location (or locations) to plot. By default, every location.
-    location_level : str, default 'obs_location'
-        The level of the obs' labels that holds the locations.
-    site_of : mapping, optional
-        The site of each ``obs_location`` label (see :func:`~slv.inversion.viz.by_site`);
-        with it the locations are sites, one figure per site instead of one per
-        receptor. Needs ``location_level`` ``'obs_location'``.
-    rolling_window : str or int, default '30D'
-        The window of the rolling means, as ``DataFrame.rolling`` takes it.
-    gap_threshold : str, default '7D'
-        The shortest gap between two times that is shaded as missing data.
-    show_raw : bool, default True
-        Whether to draw the points behind the rolling means.
-
-    Returns
-    -------
-    numpy.ndarray
-        The axes, one per location.
-    """
-    from matplotlib.artist import Artist
-    from matplotlib.lines import Line2D
-    from matplotlib.patches import Patch
-
-    problem = post.problem
-    data = pd.concat(
-        [
-            problem.obs.to_series("concentration").rename("observed"),
-            post.modeled_obs.to_series("concentration").rename("posterior"),
-            problem.predict(problem.prior).to_series("concentration").rename("prior"),
-        ],
-        axis=1,
-    )
-    data = viz.by_site(data, site_of)
-    if location is None:
-        locations = list(data.index.get_level_values(location_level).unique())
-    elif isinstance(location, list):
-        locations = location
-    else:
-        locations = [location]
-
-    colors = ["black", "red", "blue"]
-    gap = pd.Timedelta(gap_threshold)
-    axes = []
-    for loc in locations:
-        df = data.xs(loc, level=location_level).sort_index()
-        df.columns.name = None
-        fig, ax = plt.subplots()
-        if show_raw:
-            df.plot(
-                ax=ax,
-                style=".",
-                alpha=0.3,
-                markersize=4,
-                color=colors,
-                markeredgecolor="None",
-                legend=False,
-            )
-
-        # The gaps in the times; the rolling means are NaN from the middle of each gap
-        # to its end, which breaks the lines
-        times = df.index
-        gap_ends = times[times.to_series().diff() > gap]
-        smoothed = df.rolling(window=rolling_window, center=True, min_periods=1).mean()
-        for gap_end in gap_ends:
-            gap_start = times[times < gap_end][-1]
-            smoothed.loc[gap_start + (gap_end - gap_start) / 2 : gap_end] = np.nan
-        smoothed.plot(ax=ax, linewidth=1.5, color=colors, legend=False)
-        for gap_end in gap_ends:
-            gap_start = times[times < gap_end][-1]
-            ax.axvspan(gap_start, gap_end, color="grey", alpha=0.15)
-
-        # The legend shows the rolling means only
-        handles: list[Artist] = [
-            Line2D([], [], color=c, linewidth=1.5, label=label)
-            for c, label in zip(colors, df.columns, strict=False)
-        ]
-        if len(gap_ends) > 0:
-            handles.append(Patch(facecolor="grey", alpha=0.15, label="no data"))
-        ax.legend(handles=handles)
-
-        # y-limits from the 1st and 99th percentiles, so outliers do not flatten the rest
-        values = df.to_numpy().ravel()
-        values = values[~np.isnan(values)]
-        if len(values) > 0:
-            p01, p99 = np.percentile(values, [1, 99])
-            margin = (p99 - p01) * 0.1
-            ax.set_ylim(p01 - margin, p99 + margin)
-
-        ax.set(title=f"concentration at {loc}", ylabel="concentration", xlabel="time")
-        fig.autofmt_xdate()
-        axes.append(ax)
-    return np.array(axes)
-
-
 def plot_inputs(config: InversionConfig, problem: Problem, solved: Problem) -> None:
     """
     Plot the grid and sites, the obs time series and the prior fluxes.
@@ -574,7 +456,7 @@ def plot_results(config: InversionConfig, post: Posterior, problem: Problem) -> 
         total_prior, total_posterior, units=total_units(config)
     )
     site_of = _site_of(config, post)
-    plot_obs(post, site_of=site_of)
+    viz.plot_obs(post, site_of=site_of)
     viz.plot_residuals(post, site_of=site_of)
     viz.plot_background_and_bias(post, site_of=site_of)
     plt.show()
