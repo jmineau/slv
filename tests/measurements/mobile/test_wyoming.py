@@ -107,11 +107,65 @@ def test_merge_interpolates_met_to_aeris_times():
     row = data.iloc[0]
     assert row.latitude == pytest.approx(40.75) and row.vehicle_speed == 10.0
     assert row.wind_direction == pytest.approx(90.0)
-    assert data.index.name == "Time_MTN"
-    assert data.index[0].hour == 12  # 18 UTC is 12 MDT
+    assert data.index[0].hour == 18  # still UTC
     assert data.crs.to_epsg() == 4326 and data.geometry.iloc[0].x == pytest.approx(
         -111.85
     )
+
+
+def _drive_over(start, end, met_end):
+    """An Aeris record from ``start`` to ``end`` and a met record that stops at ``met_end``."""
+    aeris_t = pd.date_range(start, end, freq="1s", name="Time_UTC")
+    rng = np.random.default_rng(0)
+    aeris = pd.DataFrame(
+        {
+            "CH4 (ppb)": 2000 + rng.normal(0, 5, len(aeris_t)),
+            "C2H6 (ppb)": 2 + rng.normal(0, 0.1, len(aeris_t)),
+            "R": 0.0,
+            "C2/C1": 0.0,
+        },
+        index=aeris_t,
+    )
+    met_t = aeris_t[aeris_t <= met_end][::10]
+    met = pd.DataFrame(
+        {
+            "latitude": np.linspace(41.3, 41.4, len(met_t)),
+            "longitude": -105.6,
+            "Altitude (m)": 2200.0,
+            "GPSCorWindSpeed (kts)": 5.0,
+            "GPSCorWindDirTrue (deg)": 270.0,
+            "VehicleSpeed": 10.0,
+        },
+        index=met_t,
+    )
+    return aeris, met
+
+
+def test_merge_stays_in_utc_through_the_fall_back():
+    # 2025-11-02 08:00 UTC is when Denver's clocks go back; local time repeats an hour.
+    aeris, met = _drive_over("2025-11-02 07:30", "2025-11-02 08:30", "2025-11-02 08:30")
+    data = merge_aeris_met(aeris, met)
+    assert data.index.equals(aeris.index)
+    assert data.index.is_monotonic_increasing and data.index.is_unique
+    enhanced_R_and_ratio(calculate_enhancements(data))  # needs a monotonic index
+
+
+def test_merge_leaves_rows_outside_the_met_record_empty():
+    aeris, met = _drive_over("2025-11-02 07:30", "2025-11-02 08:30", "2025-11-02 08:00")
+    data = merge_aeris_met(aeris, met)
+    after = data[data.index > met.index[-1]]
+    assert len(after) > 0
+    cols = ["latitude", "longitude", "altitude", "wind_speed", "vehicle_speed"]
+    assert after[cols + ["wind_direction"]].isna().all().all()
+    assert after.geometry.x.isna().all() and after.geometry.y.isna().all()
+    assert data.loc[: met.index[-1], cols].notna().all().all()
+
+
+def test_merge_does_not_modify_met():
+    aeris, met = _drive_over("2025-11-02 07:30", "2025-11-02 07:40", "2025-11-02 07:40")
+    before = met.copy()
+    merge_aeris_met(aeris, met)
+    pd.testing.assert_frame_equal(met, before)
 
 
 def test_enhanced_ratio_of_a_single_source():
