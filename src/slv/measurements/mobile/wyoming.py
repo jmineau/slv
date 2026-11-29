@@ -10,7 +10,6 @@ import pandas as pd
 from cartopy import crs as ccrs
 from lair.air import wind_components, wind_direction
 from lair.background import rolling_baseline
-from lair.clock import UTC2MTN
 from lair.geo import add_latlon_ticks
 
 PC = ccrs.PlateCarree()
@@ -142,36 +141,41 @@ def merge_aeris_met(aeris, met):
     Parameters
     ----------
     aeris : pd.DataFrame
-        Aeris data
+        Aeris data, indexed by ``Time_UTC``
     met : pd.DataFrame
-        Met data
+        Met data, indexed by ``Time_UTC``; not modified
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        The Aeris rows on their ``Time_UTC`` index (UTC, so it stays increasing through a
+        daylight-saving change), with ``latitude``, ``longitude``, ``altitude``,
+        ``wind_speed``, ``vehicle_speed`` and ``wind_direction`` interpolated from ``met``
+        and a point ``geometry``. Rows outside the span of ``met`` get NaN for these (the
+        point's coordinates too), not the first or last met value.
     """
     data = aeris.copy(deep=True)
-    data["latitude"] = np.interp(data.index, met.index, met["latitude"])
-    data["longitude"] = np.interp(data.index, met.index, met["longitude"])
-    data["altitude"] = np.interp(data.index, met.index, met["Altitude (m)"])
-    data["wind_speed"] = np.interp(data.index, met.index, met["GPSCorWindSpeed (kts)"])
-    data["vehicle_speed"] = np.interp(data.index, met.index, met["VehicleSpeed"])
 
-    met["u_wind"], met["v_wind"] = wind_components(
+    def interp(values):
+        return np.interp(data.index, met.index, values, left=np.nan, right=np.nan)
+
+    data["latitude"] = interp(met["latitude"])
+    data["longitude"] = interp(met["longitude"])
+    data["altitude"] = interp(met["Altitude (m)"])
+    data["wind_speed"] = interp(met["GPSCorWindSpeed (kts)"])
+    data["vehicle_speed"] = interp(met["VehicleSpeed"])
+
+    u_wind, v_wind = wind_components(
         met["GPSCorWindSpeed (kts)"], met["GPSCorWindDirTrue (deg)"]
     )
-    interp_u_wind = np.interp(data.index, met.index, met["u_wind"])
-    interp_v_wind = np.interp(data.index, met.index, met["v_wind"])
-    data["wind_direction"] = wind_direction(interp_u_wind, interp_v_wind)
+    data["wind_direction"] = wind_direction(interp(u_wind), interp(v_wind))
 
     # Convert to geodataframe
-    data = gpd.GeoDataFrame(
+    return gpd.GeoDataFrame(
         data,
         geometry=gpd.points_from_xy(data["longitude"], data["latitude"]),
         crs="EPSG:4326",
     )
-
-    # Convert time to Mountain Time
-    data = UTC2MTN(data, driver="pandas", localize=True)
-    data.index.names = ["Time_MTN"]
-
-    return data
 
 
 def calculate_enhancements(data, window="1h"):
