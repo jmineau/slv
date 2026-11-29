@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=97d13b21"></script>
+    <script src="../../../_static/documentation_options.js?v=3063b29b"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev25+g8c611fc52" />
+  <meta name="docsearch:version" content="2026.11.3.dev26+gf9ea04687" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -491,7 +491,7 @@
     <span class="n">func</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mean"</span><span class="p">,</span>
     <span class="n">mobile_points</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">mobile_grid_res</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">stationary_min_percent</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">stationary_min_fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">mobile_min_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -500,10 +500,29 @@
 <span class="sd">    - Mobile: group by spatial point/grid and time (or user grouping)</span>
 <span class="sd">    Returns grouped DataFrame with original column names. ``obs`` is not modified.</span>
 
+<span class="sd">    Give ``by`` (your own group keys) or ``freq`` (time bins), not both: a call with</span>
+<span class="sd">    both raises. With neither, stationary rows pass through unchanged, and so do</span>
+<span class="sd">    mobile rows unless ``mobile_points`` or ``mobile_grid_res`` bins them in space.</span>
+
 <span class="sd">    ``freq`` may be a fixed frequency ("15min", "1h", "1D") or a calendar one</span>
-<span class="sd">    ("W", "M"); ``stationary_min_percent`` needs a fixed one. Mobile rows without</span>
+<span class="sd">    ("W", "M"); ``stationary_min_fraction`` needs a fixed one. Mobile rows without</span>
 <span class="sd">    a position are left out of the ``mobile_points`` match.</span>
+
+<span class="sd">    ``stationary_min_fraction`` is the smallest share of the samples an instrument</span>
+<span class="sd">    gives in a ``freq`` bin that a stationary bin must hold, as a fraction in (0, 1]:</span>
+<span class="sd">    0.75 for 75 %. ``mobile_grid_res`` is the size of the mobile grid cells in</span>
+<span class="sd">    degrees of latitude and longitude (0.01 is about 1 km), not meters.</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">by</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">freq</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Give `by` or `freq`, not both: `freq` would be ignored (got by=</span><span class="si">{</span><span class="n">by</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"freq=</span><span class="si">{</span><span class="n">freq</span><span class="si">!r}</span><span class="s2">)."</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">stationary_min_fraction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">stationary_min_fraction</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"stationary_min_fraction is a fraction in (0, 1] (0.75 for 75 %), "</span>
+            <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="n">stationary_min_fraction</span><span class="si">!r}</span><span class="s2">."</span>
+        <span class="p">)</span>
     <span class="n">obs</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Time_UTC</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">obs</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">]))</span>
 
     <span class="k">if</span> <span class="s2">"is_mobile"</span> <span class="ow">in</span> <span class="n">obs</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
@@ -536,10 +555,10 @@
                     <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">stationary</span><span class="o">.</span><span class="n">columns</span> <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="n">stationary</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">())</span>
                 <span class="p">]</span>
 
-                <span class="k">if</span> <span class="n">stationary_min_percent</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">stationary_min_fraction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                     <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_fixed_freq</span><span class="p">(</span><span class="n">freq</span><span class="p">):</span>
                         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                            <span class="s2">"stationary_min_percent needs a fixed-length freq "</span>
+                            <span class="s2">"stationary_min_fraction needs a fixed-length freq "</span>
                             <span class="sa">f</span><span class="s2">"(e.g. '1h', '1D'), got </span><span class="si">{</span><span class="n">freq</span><span class="si">!r}</span><span class="s2">."</span>
                         <span class="p">)</span>
                     <span class="n">freq_hours</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">tseries</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">to_offset</span><span class="p">(</span><span class="n">freq</span><span class="p">)</span><span class="o">.</span><span class="n">nanos</span> <span class="o">/</span> <span class="mf">3.6e12</span>
@@ -561,7 +580,7 @@
                     <span class="p">)</span>
                     <span class="n">stationary</span> <span class="o">=</span> <span class="n">stationary</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">group_keys</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
                         <span class="k">lambda</span> <span class="n">g</span><span class="p">:</span> <span class="p">(</span>
-                            <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="o">/</span> <span class="n">g</span><span class="p">[</span><span class="s2">"_expected"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">stationary_min_percent</span>
+                            <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="o">/</span> <span class="n">g</span><span class="p">[</span><span class="s2">"_expected"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">stationary_min_fraction</span>
                         <span class="p">)</span>
                     <span class="p">)</span>
                     <span class="n">stationary</span> <span class="o">=</span> <span class="n">stationary</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"_expected"</span><span class="p">)</span>
@@ -582,7 +601,15 @@
         <span class="n">mobile</span> <span class="o">=</span> <span class="n">mobile</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">])</span>
 
     <span class="c1"># --- Mobile ---</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">mobile</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">mobile</span><span class="o">.</span><span class="n">empty</span> <span class="ow">and</span> <span class="p">(</span>
+        <span class="n">by</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="n">freq</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="n">mobile_points</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="n">mobile_grid_res</span> <span class="ow">is</span> <span class="kc">None</span>
+    <span class="p">):</span>
+        <span class="c1"># nothing to group on: pass through, as stationary does</span>
+        <span class="n">agg_frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mobile</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="ow">not</span> <span class="n">mobile</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="n">group_keys</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"is_mobile"</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">]</span>
 
         <span class="k">if</span> <span class="n">mobile_points</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>

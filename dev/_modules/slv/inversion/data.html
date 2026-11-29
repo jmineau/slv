@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=97d13b21"></script>
+    <script src="../../../_static/documentation_options.js?v=3063b29b"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev25+g8c611fc52" />
+  <meta name="docsearch:version" content="2026.11.3.dev26+gf9ea04687" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -621,7 +621,7 @@
         <span class="n">obs</span> <span class="o">=</span> <span class="n">_drop_spike_days</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">spike_percentile</span><span class="p">)</span>
 
     <span class="c1"># stationary sites only from here: a tower obs is keyed by its site</span>
-    <span class="n">obs</span> <span class="o">=</span> <span class="n">aggregate_obs</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1h"</span><span class="p">,</span> <span class="n">stationary_min_percent</span><span class="o">=</span><span class="mf">0.75</span><span class="p">)</span>
+    <span class="n">obs</span> <span class="o">=</span> <span class="n">aggregate_obs</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1h"</span><span class="p">,</span> <span class="n">stationary_min_fraction</span><span class="o">=</span><span class="mf">0.75</span><span class="p">)</span>
     <span class="n">obs</span><span class="p">[</span><span class="s2">"obs_location"</span><span class="p">]</span> <span class="o">=</span> <span class="n">obs</span><span class="p">[</span><span class="s2">"site"</span><span class="p">]</span>
 
     <span class="n">obs</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"Time_UTC"</span><span class="p">:</span> <span class="s2">"obs_time"</span><span class="p">})</span>
