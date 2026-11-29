@@ -615,7 +615,8 @@ def build_trax_obs(
     gps_kwargs.setdefault("storage_polygon", False)
 
     if time_range is None:
-        t0, t1 = pd.Timestamp("2014-12-01"), pd.Timestamp.now().ceil("D")
+        t0 = pd.Timestamp("2014-12-01")
+        t1 = pd.Timestamp.now("UTC").tz_localize(None).ceil("D")
     else:
         t0, t1 = (pd.Timestamp(t) for t in time_range)
     edges = pd.date_range(t0, t1, freq=chunk)
@@ -664,6 +665,11 @@ def _empty_obs(classify: bool) -> pd.DataFrame:
     return pd.DataFrame({c: pd.Series(dtype=t) for c, t in cols.items()})
 
 
+#: ``build_trax_obs`` arguments that ``load_trax_obs`` may be given while it reads the
+#: cache: they change no value of the record it holds.
+_CACHE_READ_KWARGS = frozenset({"site", "num_processes"})
+
+
 def load_trax_obs(
     cache: str | Path | None = None,
     include_uncalibrated: bool = True,
@@ -689,6 +695,15 @@ def load_trax_obs(
     of the 92 M rows costs a few seconds and a few GB rather than the whole record).
     The default cache holds trx01's record: another ``site`` (in ``build_kwargs``) raises
     ``ValueError`` unless it is given its own ``cache``.
+
+    ``build_kwargs`` are the settings of :func:`build_trax_obs` (``slope_tol``,
+    ``low_pressure``, ``recover_hot``, ...). They take effect only when the cache is built,
+    and the file does not record which settings built it, so a call that gives any of them
+    while the cache exists and ``rebuild`` is false raises ``ValueError`` instead of
+    returning a record they did not make: pass ``rebuild=True`` to rebuild (and overwrite)
+    the cache with them. ``site`` and ``num_processes`` are not such settings (``site``
+    names the record the cache holds, ``num_processes`` changes no value) and are accepted
+    either way.
     """
     if cache is None:
         site = build_kwargs.get("site", "trx01")
@@ -700,6 +715,14 @@ def load_trax_obs(
         cache = user_dir() / "trax" / "obs.parquet"
     cache = Path(cache)
     if cache.exists() and not rebuild:
+        ignored = sorted(set(build_kwargs) - _CACHE_READ_KWARGS)
+        if ignored:
+            raise ValueError(
+                f"{', '.join(ignored)} would be ignored: {cache} exists and is read as it "
+                "is, and the file does not record the settings that built it. Pass "
+                "rebuild=True to rebuild it with these settings (this overwrites the "
+                "cache), or leave them out to load it."
+            )
         filters = None
         if time_range is not None:
             t0, t1 = (pd.Timestamp(t) for t in time_range)
