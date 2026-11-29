@@ -312,3 +312,50 @@ def test_dwell_yard_label_uses_the_classifier_buffer():
     assert pd.isna(lab.yard_name.iloc[2])
     strict = label_dwell_site(dwells, _network(), yard_buffer=0)
     assert strict.yard_name.iloc[0] == "JRRSC" and pd.isna(strict.yard_name.iloc[1])
+
+
+# ---------------------------------------------------------------- the points' CRS
+
+
+def test_points_in_lonlat_and_utm_give_the_same_crossings_and_receptors():
+    utm = _network()
+    lonlat = utm.to_crs("EPSG:4326")
+    fixes = _fixes()
+    cr_utm = find_segment_crossings(fixes, utm)
+    cr_lonlat = find_segment_crossings(fixes, lonlat)
+    assert len(cr_utm) == 6
+    pd.testing.assert_frame_equal(cr_lonlat, cr_utm)
+    rec_utm = build_trax_receptors(cr_utm, utm)
+    rec_lonlat = build_trax_receptors(cr_lonlat, lonlat)
+    assert len(rec_utm) == 6 * 40
+    pd.testing.assert_frame_equal(rec_lonlat, rec_utm)
+    # the receptors sit on the line (about 40.72 N, 111.9 W), not at the equator
+    assert rec_lonlat.latitude.between(40.6, 40.8).all()
+    assert rec_lonlat.longitude.between(-111.96, -111.87).all()
+
+
+def test_dwell_site_label_takes_points_in_lonlat():
+    from slv.measurements.mobile.receptors import label_dwell_site
+
+    utm = _network()
+    lon, lat = TO_LONLAT.transform([X0 + 1000.0], [Y0])
+    dwells = pd.DataFrame({"longitude": lon, "latitude": lat})
+    want = label_dwell_site(dwells, utm).segment.iloc[0]
+    assert want == 0
+    assert label_dwell_site(dwells, utm.to_crs("EPSG:4326")).segment.iloc[0] == want
+
+
+def test_points_with_no_crs_are_refused():
+    import pytest
+
+    from slv.measurements.mobile.receptors import label_dwell_site
+
+    pts = _network().set_crs(None, allow_override=True)
+    cr = find_segment_crossings(_fixes(), _network())
+    dwells = pd.DataFrame({"longitude": [-111.9], "latitude": [40.7]})
+    with pytest.raises(ValueError, match="no CRS"):
+        find_segment_crossings(_fixes(), pts)
+    with pytest.raises(ValueError, match="no CRS"):
+        build_trax_receptors(cr, pts)
+    with pytest.raises(ValueError, match="no CRS"):
+        label_dwell_site(dwells, pts)

@@ -221,6 +221,11 @@ over a 2-km track segment, and one point receptor per hour a train sits parked.
    receptors = build_trax_receptors(crossings, points, hours=range(12, 17))
    dwell_receptors = build_dwell_receptors(fixes, dwells, hours=range(12, 17))
 
+``find_segment_crossings``, ``build_trax_receptors`` and ``label_dwell_site`` take the
+network points in any CRS: ``load_trax_network_points()`` (longitude and latitude) and
+``load_trax_network_points(meters=True)`` (UTM 12 N) give the same crossings and receptors.
+Points with no CRS raise a ``ValueError``.
+
 The observation for each receptor comes from
 :func:`~slv.measurements.mobile.receptor_obs.trax_receptor_observations`, and the
 inversion reads them through ``InversionConfig(mobile_obs=...)``.
