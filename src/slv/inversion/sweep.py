@@ -74,6 +74,7 @@ import pandas as pd
 from fips import Posterior, Problem
 from joblib import Parallel, delayed
 
+from slv._files import replacing
 from slv.inversion import pipelines
 from slv.inversion.config import InversionConfig
 from slv.inversion.provenance import VERSION_COLUMNS, _to_json, version_columns
@@ -489,7 +490,8 @@ class Sweep:
         Parameters
         ----------
         results_dir :
-            Directory for results CSV and grid JSON.
+            Directory for results CSV and grid JSON. A grid already there keeps its
+            configs at their indices; the ones it lacks are added after them.
         n_jobs :
             Number of parallel workers (0 = write grid only, no runs).
         swept_params :
@@ -624,25 +626,33 @@ class Sweep:
             return row
 
     def _write_grid(self, path: Path) -> None:
-        """Write configs to grid JSON for SLURM job arrays."""
-        grid = []
-        for i, (cfg, pipeline) in enumerate(self.configs):
-            entry = {
-                "index": i,
-                "config_id": config_id(cfg),
-                "pipeline": f"{pipeline.__module__}.{pipeline.__qualname__}",
-                "fields": _to_json(
-                    {
-                        f.name: getattr(cfg, f.name)
-                        for f in dataclasses.fields(cfg)
-                        if f.name != "tiler"
-                    }
-                ),
-            }
-            grid.append(entry)
+        """
+        Add this sweep's configs to the grid JSON for SLURM job arrays.
 
-        with open(path, "w") as f:
-            json.dump(grid, f, indent=2)
+        The entries already in the grid keep their place, so a job array still running
+        on it reads the same config at each index; this sweep's new configs follow.
+        """
+        with _locked(path):
+            grid = json.loads(path.read_text()) if path.exists() else []
+            known = {entry["config_id"] for entry in grid}
+            for cfg, pipeline in self.configs:
+                if config_id(cfg) in known:
+                    continue
+                fields = {
+                    f.name: getattr(cfg, f.name)
+                    for f in dataclasses.fields(cfg)
+                    if f.name != "tiler"
+                }
+                grid.append(
+                    {
+                        "index": len(grid),
+                        "config_id": config_id(cfg),
+                        "pipeline": f"{pipeline.__module__}.{pipeline.__qualname__}",
+                        "fields": _to_json(fields),
+                    }
+                )
+            with replacing(path) as tmp:
+                tmp.write_text(json.dumps(grid, indent=2))
 
     def get_posterior(self, config_id: str) -> Posterior:
         """

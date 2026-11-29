@@ -189,7 +189,9 @@ values, sharing the cache, and collects the fit metrics.
 
 For a SLURM job array, write the grid with ``sweep.run(results_dir, n_jobs=0)`` and
 call :func:`~slv.inversion.sweep.run_sweep_job` in each array task; it runs the config
-at ``$SLURM_ARRAY_TASK_ID``.
+at ``$SLURM_ARRAY_TASK_ID``. A second sweep into the same ``results_dir`` adds its
+configs to the grid after the ones already there, so the array tasks of the first still
+read their own configs.
 
 Every row of ``sweep_results.csv`` also has the versions of slv, fips, pystilt, lair and
 uataq that made it, in the columns ``slv_version``, ``fips_version`` and so on. A config's
