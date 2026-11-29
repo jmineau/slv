@@ -362,10 +362,10 @@ class SaltLake:
         """
         TRAX lines by their letters (R, G, B, S), in UTA's line colours.
 
-        ``trax`` defaults to :func:`slv.measurements.mobile.load_trax_lines`.
+        ``trax`` defaults to :func:`slv.measurements.mobile.network.load_trax_lines`.
         """
         if trax is None:
-            from slv.measurements.mobile import load_trax_lines
+            from slv.measurements.mobile.network import load_trax_lines
 
             trax = load_trax_lines()
         colors = TRAX_COLORS | (colors or {})

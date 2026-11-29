@@ -40,9 +40,8 @@ Module layout
         concentrations.py  load measurement concentrations
         instruments.py   site/instrument metadata
         mobile/          TRAX / mobile platform subpackage (one concern per module; the
-                         package __init__ re-exports every public function and table, so
-                         `from slv.measurements.mobile import X` works for them; classifier
-                         thresholds and GPS constants stay in their modules)
+                         package __init__ re-exports only the workflow (its __all__), so
+                         the steps, tables and thresholds are imported from their modules)
           network.py     TRAX lines/points, storage yards (JRRSC and MRSC both
                          packaged), shed footprints, filter_near_routes (dissolved
                          buffers - no duplicates on shared track), get_geodf, UTM12;
