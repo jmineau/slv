@@ -154,7 +154,8 @@ Module layout
         mesowest.py      MesoWest surface observations for the SLV sites (hourly station
                          archives under $SLV_USER_DATA_DIR/mesowest)
         pcaps.py         SLV-specific PCAP wrappers
-        vhd.py           valley heat deficit (VHD) from the SLC soundings
+        vhd.py           the staged valley heat deficit (VHD) series (to April 2024), a fast path
+                         beside lair.pcaps.valleyheatdeficit; the two may differ
       inversion/         the inversion package, below
       py.typed           ships type hints
     tests/               pytest

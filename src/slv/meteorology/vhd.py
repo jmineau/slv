@@ -7,7 +7,12 @@ of how strongly the valley is stratified: near zero when the valley is well
 mixed, several MJ m-2 during a persistent cold-air pool.
 
 The series is staged under ``$SLV_USER_DATA_DIR/heatdeficit`` and is twice
-daily, at the 00 and 12 UTC sounding times.
+daily, at the 00 and 12 UTC sounding times. It ends in April 2024: a fast path
+for the years it covers, not a replacement for
+:func:`lair.pcaps.valleyheatdeficit`, which computes the VHD from the soundings
+for any period (the PCAP events are found from it). The staged file was
+computed outside slv and is not recomputed here, so its values may differ from
+lair's for the same sounding.
 """
 
 from __future__ import annotations
@@ -26,6 +31,11 @@ def load_vhd(time_range: tuple | None = None) -> pd.Series:
 
     The stored column is in J m-2; it is converted here so the units match how
     the quantity is reported (Whiteman et al. 2014 uses MJ m-2).
+
+    See Also
+    --------
+    lair.pcaps.valleyheatdeficit : The VHD computed from the soundings, for any
+        period; it may differ from the staged series.
     """
     directory = get_data_dir("SLV_USER_DATA_DIR") / "heatdeficit"
     for name in _FILES:
