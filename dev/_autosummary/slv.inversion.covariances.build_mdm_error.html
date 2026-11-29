@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=2235c235"></script>
+    <script src="../_static/documentation_options.js?v=b8b3f7b3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev44+gc2f095f99" />
+  <meta name="docsearch:version" content="2026.11.3.dev45+gdbbe77f85" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -709,7 +709,7 @@
 <h1>slv.inversion.covariances.build_mdm_error<a class="headerlink" href="#slv-inversion-covariances-build-mdm-error" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="slv.inversion.covariances.build_mdm_error">
-<span class="sig-prename descclassname"><span class="pre">slv.inversion.covariances.</span></span><span class="sig-name descname"><span class="pre">build_mdm_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obs_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">correlated</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interday</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'obs_time'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obs_sites</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/covariances.html#build_mdm_error"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.covariances.build_mdm_error" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">slv.inversion.covariances.</span></span><span class="sig-name descname"><span class="pre">build_mdm_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obs_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">correlated</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interday</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shared</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'obs_time'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obs_sites</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/covariances.html#build_mdm_error"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.covariances.build_mdm_error" title="Link to this definition">#</a></dt>
 <dd><p>Unified builder for Model-Data Mismatch covariance components.</p>
 <p>Returns a covariance model, to build on the observations’ space (whose labels must
 be <code class="docutils literal notranslate"><span class="pre">obs_index</span></code>, in that order: a per-observation <code class="docutils literal notranslate"><span class="pre">std</span></code> is read in that order).</p>
@@ -724,6 +724,12 @@ If dict with scalar values: std[organization] structure (organization-specific)<
 <li><p><strong>correlated</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether errors are correlated</p></li>
 <li><p><strong>scale</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Time scale for correlation decay</p></li>
 <li><p><strong>interday</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether correlations extend across midnight</p></li>
+<li><p><strong>shared</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether the error is one error shared by every observation at a time, whatever
+its <code class="docutils literal notranslate"><span class="pre">obs_location</span></code>, as a background is: one series by <code class="docutils literal notranslate"><span class="pre">obs_time</span></code>, so the
+same error for every site and TRAX receptor at that time. Off, the error is
+correlated only within one <code class="docutils literal notranslate"><span class="pre">obs_location</span></code>. Needs <code class="docutils literal notranslate"><span class="pre">correlated</span></code>. With
+<code class="docutils literal notranslate"><span class="pre">interday</span></code> too, every two obs are correlated, so the term is a dense matrix
+over all the obs (as it is over one site’s obs when not shared).</p></li>
 <li><p><strong>time_dim</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Name of the time dimension</p></li>
 <li><p><strong>site_config</strong> (<em>pd.DataFrame</em><em>, </em><em>optional</em>) – Site configuration with ‘organization’ column, required for organization-based std</p></li>
 <li><p><strong>obs_sites</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The site of each observation, aligned with <code class="docutils literal notranslate"><span class="pre">obs_index</span></code>, for site- or
@@ -732,12 +738,34 @@ site for a tower but a PYSTILT location_id for a mobile receptor.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – For a parameter this builder does not have (a misspelled <code class="docutils literal notranslate"><span class="pre">scale</span></code>, say).</p>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – For a parameter this builder does not have (a misspelled <code class="docutils literal notranslate"><span class="pre">scale</span></code>, say).</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – For <code class="docutils literal notranslate"><span class="pre">shared</span></code> without <code class="docutils literal notranslate"><span class="pre">correlated</span></code>.</p></li>
+</ul>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">CovarianceModel</span></code></span></p>
 </dd>
 </dl>
+<p class="rubric">Examples</p>
+<p>The background error, shared by two sites: the obs at the same time have the
+full variance as their covariance, and the obs an hour apart that of one site.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fips</span><span class="w"> </span><span class="kn">import</span> <span class="n">Space</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">times</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">([</span><span class="s2">"2020-01-05 20:00"</span><span class="p">,</span> <span class="s2">"2020-01-05 21:00"</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">obs</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="o">.</span><span class="n">from_product</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[[</span><span class="s2">"wbb"</span><span class="p">,</span> <span class="s2">"hdp"</span><span class="p">],</span> <span class="n">times</span><span class="p">],</span> <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s2">"obs_location"</span><span class="p">,</span> <span class="s2">"obs_time"</span><span class="p">]</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">build_mdm_error</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="s2">"bg"</span><span class="p">,</span> <span class="n">obs</span><span class="p">,</span> <span class="mf">0.011</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="s2">"7d"</span><span class="p">,</span> <span class="n">interday</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">shared</span><span class="o">=</span><span class="kc">True</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">Space</span><span class="p">({</span><span class="s2">"concentration"</span><span class="p">:</span> <span class="n">obs</span><span class="p">}))</span><span class="o">.</span><span class="n">dense</span><span class="p">()</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="go">array([[121. , 120.3, 121. , 120.3],</span>
+<span class="go">       [120.3, 121. , 120.3, 121. ],</span>
+<span class="go">       [121. , 120.3, 121. , 120.3],</span>
+<span class="go">       [120.3, 121. , 120.3, 121. ]])</span>
+</pre></div>
+</div>
 </dd></dl>
 
 </section>

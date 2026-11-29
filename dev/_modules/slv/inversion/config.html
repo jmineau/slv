@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=2235c235"></script>
+    <script src="../../../_static/documentation_options.js?v=b8b3f7b3"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev44+gc2f095f99" />
+  <meta name="docsearch:version" content="2026.11.3.dev45+gdbbe77f85" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -646,6 +646,9 @@
 <span class="sd">        e-folding distance of the prior error correlation, km.</span>
 <span class="sd">    mdm_config : dict</span>
 <span class="sd">        Overrides of :data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`, by component name.</span>
+<span class="sd">        ``{"bg": {"shared": True}}`` makes the background error one error for every</span>
+<span class="sd">        site and TRAX receptor at a time (off by default: independent between them;</span>
+<span class="sd">        ``shared`` in :func:`~slv.inversion.covariances.build_mdm_error`).</span>
 <span class="sd">    bias_std : float or pd.Series, optional</span>
 <span class="sd">        Prior std of the bias states (ppm); ``None`` leaves the bias block out. A</span>
 <span class="sd">        Series (or a dict) gives one std per bias interval, indexed by the interval's</span>
