@@ -562,17 +562,39 @@ def test_filter_state_space_keeps_only_the_time_range():
     assert len(prior) == 2
 
 
-def test_filter_state_space_drops_obs_of_sparse_intervals():
+def test_filter_state_space_leaves_the_count_to_build_problem():
     cfg = config(tstart="2020-01-01", tend="2020-03-01", min_obs_per_interval=2)
     times = pd.to_datetime(["2020-01-05 20:00", "2020-01-06 20:00", "2020-02-05 20:00"])
     obs = pd.Series(
         [1.0, 2.0, 3.0], index=obs_space(["wbb"] * 3, times).select("concentration")
     )
-    prior = prior_series()
-    obs, prior = pipelines.filter_state_space(cfg, obs, prior)
-    # February has one obs: dropped; its flux stays in the state, held by the prior
-    assert obs.tolist() == [1.0, 2.0]
+    obs, prior = pipelines.filter_state_space(cfg, obs, prior_series())
+    assert obs.tolist() == [1.0, 2.0, 3.0]
     assert len(prior) == len(prior_series())
+
+
+def test_drop_sparse_intervals_drops_the_obs_of_sparse_intervals():
+    cfg = config(tstart="2020-01-01", tend="2020-03-01", min_obs_per_interval=2)
+    times = pd.to_datetime(["2020-01-05 20:00", "2020-01-06 20:00", "2020-02-05 20:00"])
+    obs = pd.Series(
+        [1.0, 2.0, 3.0], index=obs_space(["wbb"] * 3, times).select("concentration")
+    )
+    # February has one obs: dropped; its flux stays in the state, held by the prior
+    assert pipelines._drop_sparse_intervals(cfg, obs).tolist() == [1.0, 2.0]
+
+
+def test_build_problem_counts_the_obs_that_are_left(synthetic, capsys):
+    # January has 4 obs, one without a background; February has 2, one without a
+    # footprint. February has one obs left, so with a threshold of 2 it goes.
+    problem = pipelines.build_problem(synthetic(min_obs_per_interval=2))
+    times = problem.obs.space.select("concentration").get_level_values("obs_time")
+    assert times.to_period("M").value_counts().to_dict() == {pd.Period("2020-01"): 3}
+    assert "Dropping 1/4 obs in flux intervals with fewer than 2 obs" in (
+        capsys.readouterr().out
+    )
+    # a threshold the obs left meet keeps them all
+    problem = pipelines.build_problem(synthetic(min_obs_per_interval=1))
+    assert len(problem.obs.space.select("concentration")) == 4
 
 
 def test_filter_state_space_counts_an_obs_at_midnight_in_its_own_month():

@@ -611,5 +611,14 @@ def test_prior_components_cache_keys_have_a_revision():
     # holds no prior values and keeps its key
     from slv.inversion.cache import DEFAULT_COMPONENT_REVISIONS
 
-    for component in ("prior", "prior_error", "modeldata_mismatch"):
+    for component in ("prior", "prior_error"):
         assert DEFAULT_COMPONENT_REVISIONS[component] == 2
+    assert DEFAULT_COMPONENT_REVISIONS["modeldata_mismatch"] >= 2
+
+
+def test_mdm_cache_key_has_a_revision_for_the_count_after_the_drops():
+    # an MDM cached when min_obs_per_interval was counted before the obs without a
+    # background or footprint were dropped has labels the problem no longer has
+    from slv.inversion.cache import DEFAULT_COMPONENT_REVISIONS
+
+    assert DEFAULT_COMPONENT_REVISIONS["modeldata_mismatch"] >= 3
