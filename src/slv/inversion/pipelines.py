@@ -19,14 +19,14 @@ import pandas as pd
 import scipy.sparse as sp
 from fips import Covariance, Independent, Operator, Posterior, Problem, Space, Vector
 
-from slv.inversion import provenance, report
+from slv.inversion import provenance, report, viz
 from slv.inversion.background import get_slv_background
 from slv.inversion.cache import fips_cache
 from slv.inversion.config import InversionConfig
 from slv.inversion.covariances import build_prior_error
 from slv.inversion.coverage import check_state_cells, covered_state
 from slv.inversion.data import get_slv_observations, split_sites
-from slv.inversion.mdm import get_modeldata_mismatch
+from slv.inversion.mdm import get_modeldata_mismatch, mdm_components
 
 #: Decimal places the float labels (the cells' lat and lon) are rounded to before the
 #: problem is built. The prior's cells come from a regrid and the Jacobian's from the
@@ -581,8 +581,9 @@ def build_problem(config: InversionConfig) -> Problem:
     a background are dropped; the obs whose receptor has no footprint are dropped too (a
     receptor with an empty footprint has a row of zeros and keeps its obs;
     :func:`project_jacobian`); then the obs of the flux intervals left with fewer than
-    ``config.min_obs_per_interval`` obs; the model-data mismatch on the obs that are left;
-    the bias block when ``config.bias_std`` is set; and the means of the obs over
+    ``config.min_obs_per_interval`` obs; the model-data mismatch on the obs that are left
+    (with ``config.plot_diagnostics``, each component's RMS std is plotted, on a cache hit
+    too); the bias block when ``config.bias_std`` is set; and the means of the obs over
     ``config.aggregate_obs`` (a day) when it is set. The Jacobian's rows for the obs are
     placed on them, and the float labels are rounded to :data:`LABEL_DECIMALS`.
 
@@ -649,14 +650,27 @@ def build_problem(config: InversionConfig) -> Problem:
 
     step_start = time.perf_counter()
     print("Building model-data mismatch covariance...")
+    sites = obs_sites(config, obs.index.get_level_values("obs_location"))
     mdm = get_modeldata_mismatch(
         config,
         obs,
         prior=full_prior,
         jacobian=jacobian,
         constant=constant,
-        obs_sites=obs_sites(config, obs.index.get_level_values("obs_location")),
+        obs_sites=sites,
     )
+    if config.plot_diagnostics:
+        # drawn here, not in the cached function, so it appears on a cache hit too
+        components = mdm_components(
+            config,
+            obs,
+            prior=full_prior,
+            jacobian=jacobian,
+            constant=constant,
+            obs_sites=sites,
+        )
+        space = Space({"concentration": obs.index})
+        viz.plot_mdm_components({k: m.build(space) for k, m in components.items()})
     print(
         "Model-data mismatch covariance built in "
         f"{time.perf_counter() - step_start:.2f}s"

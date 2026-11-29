@@ -12,7 +12,7 @@ import pandas as pd
 import pytest
 import xarray as xr
 from cartopy.mpl.geoaxes import GeoAxes
-from fips import Vector
+from fips import Covariance, Space, Vector
 from lair.geo import PC
 
 from slv.inversion import viz
@@ -196,16 +196,27 @@ def test_plot_removed_contribution_two_panels():
     )
 
 
-def test_plot_mdm_components_bars_are_frobenius_norms():
-    index = pd.RangeIndex(2)
-    comps = {
-        "instr": pd.DataFrame(np.diag([3.0, 4.0]), index, index),
-        "bg": pd.DataFrame(np.ones((2, 2)), index, index),
-    }
+def _covariance(n, correlated, std=0.1):
+    """A covariance of n obs, each with this std: fully correlated or independent."""
+    space = Space({"concentration": pd.RangeIndex(n, name="i")})
+    if correlated:
+        return Covariance(np.full((n, n), std**2), space)
+    return Covariance.diagonal(std**2, space)
+
+
+@pytest.mark.parametrize("n", [100, 400])
+def test_plot_mdm_components_bars_are_the_rms_std(n):
+    comps = {"white": _covariance(n, False), "red": _covariance(n, True)}
     fig, ax = viz.plot_mdm_components(comps)
-    heights = [bar.get_height() for bar in ax.patches]
-    np.testing.assert_allclose(heights, [5.0, 2.0])
-    assert [t.get_text() for t in ax.get_xticklabels()] == ["instr", "bg"]
+    # the same 0.1 ppm std, however many obs and however correlated
+    np.testing.assert_allclose([bar.get_height() for bar in ax.patches], [0.1, 0.1])
+    assert [t.get_text() for t in ax.get_xticklabels()] == ["white", "red"]
+
+
+def test_plot_mdm_components_bars_are_the_rms_of_unequal_stds():
+    space = Space({"concentration": pd.RangeIndex(2, name="i")})
+    fig, ax = viz.plot_mdm_components({"x": Covariance.diagonal([9.0, 16.0], space)})
+    np.testing.assert_allclose(ax.patches[0].get_height(), np.sqrt(12.5))
 
 
 def test_plot_desroziers_three_panels():

@@ -8,7 +8,7 @@ from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from fips import Posterior
+from fips import Covariance, Posterior
 from lair.geo import PC, add_latlon_ticks
 from matplotlib.markers import MarkerStyle
 
@@ -627,31 +627,23 @@ def plot_total_fluxes_over_time(*total_fluxes: pd.Series, units: str | None = No
     return fig, ax
 
 
-def plot_mdm_components(components: dict[str, pd.DataFrame]):
+def plot_mdm_components(components: dict[str, Covariance]):
     """
-    Plot the total error magnitude for each MDM error component.
+    Plot the typical error std of each MDM error component, in ppm.
 
     Parameters
     ----------
-    components : dict of str to pd.DataFrame
-        Dictionary where keys are component names and values are covariance matrices
-        as DataFrames with symmetric indexes.
+    components : dict of str to fips.Covariance
+        The component covariances, on the same obs, by name.
 
     Notes
     -----
-    The total error is computed using the Frobenius norm of the covariance matrix,
-    which includes contributions from off-diagonal elements (correlations).
+    A component's bar is the root mean square of its std over the obs
+    (``sqrt(mean(variances))``), read from the covariance's diagonal. It does not
+    change with the number of obs or with the correlation between them.
     """
-    names = []
-    total_errors = []
-
-    for name, cov_matrix in components.items():
-        names.append(name)
-
-        # Compute Frobenius norm: sqrt(sum of all squared elements)
-        # This includes off-diagonal covariances
-        total_error = np.linalg.norm(cov_matrix.values, "fro")
-        total_errors.append(total_error)
+    names = list(components)
+    total_errors = [np.sqrt(S.variances.values.mean()) for S in components.values()]
 
     # Create bar plot
     fig, ax = plt.subplots(figsize=(10, 6))
@@ -663,7 +655,7 @@ def plot_mdm_components(components: dict[str, pd.DataFrame]):
     for bar, color in zip(bars, colors, strict=False):
         bar.set_color(color)
 
-    ax.set_ylabel("Total Error Magnitude [ppm]", fontsize=12)
+    ax.set_ylabel("RMS error std [ppm]", fontsize=12)
     ax.set_xlabel("MDM Error Component", fontsize=12)
     ax.set_title("Model-Data Mismatch Error Components", fontsize=14, fontweight="bold")
     ax.grid(True, alpha=0.3, axis="y")

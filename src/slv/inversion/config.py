@@ -379,7 +379,9 @@ class InversionConfig:
     num_processes : int
         Workers for obs loading and the Jacobian build.
     plot_inputs, plot_results, plot_diagnostics : bool
-        Which plots :func:`~slv.inversion.pipelines.run` draws.
+        Which plots :func:`~slv.inversion.pipelines.run` draws. ``plot_diagnostics`` also
+        has :func:`~slv.inversion.pipelines.build_problem` draw the RMS std of each MDM
+        component.
     output_units : str
         Flux units for domain totals (e.g. ``"Gg/m2/s"`` gives Gg per interval).
     tiler, tiler_zoom

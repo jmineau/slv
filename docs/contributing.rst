@@ -201,7 +201,7 @@ and pipeline internals, in one place.
                        fips.aggregate.mean); run(config, problem=None) -> fips.Posterior
       cache.py         component cache: DEFAULT_COMPONENT_DEPS sets, _component_hash,
                        _pkg_rev / _version_tag, fips_cache (pickles what the function returns)
-      mdm.py           get_modeldata_mismatch (cached; sum of covariance models on the obs),
+      mdm.py           mdm_components, get_modeldata_mismatch (cached; their sum on the obs),
                        multiplicative_scale, per_obs_std (subhour)
       coverage.py      check_state_cells, covered_state (the Jacobian coverage filter's
                        cells; the problem of them is problem.restrict(keep))
