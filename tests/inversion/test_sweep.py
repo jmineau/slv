@@ -907,6 +907,22 @@ def test_to_config_rebuilds_each_row_s_config_from_the_grid(tmp_path):
         assert cfg.cache == str(tmp_path / "other")
 
 
+def test_a_second_sweep_adds_its_configs_to_the_grid(tmp_path):
+    a = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01])
+    a.run(results_dir=tmp_path, n_jobs=0)
+    b = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.02, 0.01])
+    b.run(results_dir=tmp_path, n_jobs=0)
+    b.run(results_dir=tmp_path, n_jobs=0)  # nothing new the second time
+    grid = json.loads((tmp_path / "sweep_grid.json").read_text())
+    assert [e["fields"]["prior_base_std"] for e in grid] == [0.01, 0.02]
+    assert [e["index"] for e in grid] == [0, 1]
+    path = tmp_path / "sweep_results.csv"
+    _append_row(path, {"config_id": config_id(a.configs[0][0]), "reduced_chi2": 1.0})
+    results = SweepResults(path)
+    cfg, _ = results.to_config(results.df.iloc[0])
+    assert cfg.prior_base_std == 0.01
+
+
 def test_a_metric_that_fails_is_a_warning_not_an_error(monkeypatch, caplog):
     def broken(config, fluxes, units=None):
         raise ImportError("xesmf")
