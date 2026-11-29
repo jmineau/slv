@@ -1,6 +1,5 @@
 """Configuration for an SLV methane inversion (:class:`InversionConfig`)."""
 
-import inspect
 import os
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -15,7 +14,8 @@ from lair.geo import write_rio_crs
 
 from slv.basemap import cached_tiler
 from slv.domain import UTC_OFFSET, XMAX, XMIN, YMAX, YMIN
-from slv.inversion.covariances import build_mdm_error
+from slv.inversion.cache import file_key
+from slv.inversion.mdm import get_mdm_comp_configs
 from slv.measurements.sites import load_site_config
 
 # CHPC location of the paper-1 PYSTILT project (fallback when SLV_STILT_DIR is unset). Its
@@ -51,21 +51,6 @@ def stilt_project_dir() -> Path:
     ``stilt.Project(stilt_project_dir())`` opens it.
     """
     return Path(_stilt_project_setting())
-
-
-def _file_key(path: str | Path) -> str:
-    """
-    Cache fingerprint of a file: its resolved path, size and mtime.
-
-    Hashing the path alone would miss a file rebuilt in place and silently reuse the
-    components built from the old one; the size and mtime change whenever it is
-    rewritten. A file that does not exist gives ``"<path>|missing"``.
-    """
-    path = Path(path)
-    if not path.exists():
-        return f"{path}|missing"
-    st = path.stat()
-    return f"{path.resolve()}|{st.st_size}|{st.st_mtime_ns}"
 
 
 def _default_tiler() -> GoogleTiles:
@@ -136,168 +121,6 @@ def _as_bias_std(value):
             "are not (fill or drop the intervals that have none)."
         )
     return std
-
-
-# Default MDM component parameters
-# Notes:
-# - `std`: absolute standard deviation in ppm (can be float or dict[site][season])
-# - Footprint-dependent terms recomputed 2026-06 on the full-hour PYSTILT sims
-#   (see inversions/mdm/): `part` = finite-particle SEM; `transport_wind` =
-#   median var(error)-var(regular). `aggr` right-sized from the inflated 60 ppb
-#   placeholder to the measured TRAX per-pass spatial std (mean, Mallia 2020).
-#   `instr`/`bg`/`transport_pbl` unchanged (no footprints).
-DEFAULT_MDM_CONFIG = {
-    "part": {
-        "std": 0.000765,
-        "correlated": False,
-    },  # finite-particle SEM, full footprints
-    "instr": {
-        "std": {"UATAQ": 0.0033, "DAQ": 0.0033 * 3},
-        "correlated": False,
-    },  # per org error
-    "aggr": {
-        "std": 0.0257,
-        "scale": None,
-        "interday": False,
-    },  # spatial representativeness: TRAX per-pass spatial std (mean)
-    # Temporal representativeness: sigma = fraction * (per-obs within-hour CH4 std). The hour-mean
-    # footprint cannot represent sub-hour structure, so each obs is down-weighted by how unsteady
-    # it actually was -- a passing-plume day gets a large error instead of being dropped. Replaces
-    # the binary spike filter (top-10% within-hour-variance drop), which removed those days' real
-    # emission signal and biased the total low (see diagnostics/obs_qc/spike_filter_cost.py); this
-    # keeps them, weighted. The temporal counterpart to aggr (spatial). fraction=2.0 calibrated
-    # to reduced chi^2 ~ 1 with filter_spikes=False (headline 36 dropping them -> 37.6 keeping
-    # them weighted; see diagnostics/obs_qc/subhour_calibration.py). The ~2x factor absorbs the
-    # daily aggregation: the term is built per-hour then averaged to daily, which shrinks it.
-    "subhour": {
-        "per_obs": "subhour",
-        "fraction": 2.0,
-        "correlated": False,
-    },
-    "bg": {"std": 0.011, "scale": "7d", "interday": True},
-    # Multiplicative transport + representation error: sigma = fraction * |H| * mean(x_prior)
-    # (footprint strength in enhancement units). Extreme shallow-PBL footprint days -- which
-    # STILT models least reliably and which over-leverage the winter months under a flat error
-    # -- get a proportionally large error, regardless of what the obs did (no circularity) or
-    # the EPA spatial pattern. Scaling on the observed enhancement instead trusts the low-obs
-    # winter dips (the strong footprint sees little) and biases the total low; scaling on the
-    # prior under-weights exactly the low-EPA-cell footprints that over-leverage. Supersedes
-    # the additive transport_wind + transport_pbl terms (recoverable from git history).
-    # fraction calibrated to reduced chi^2 ~ 1 on the WBB inversion (f=0.80; see
-    # diagnostics/transport_error/footprint_scale_sweep.py).
-    "transport": {
-        "fraction": 0.8,
-        "multiplicative": True,
-        "scale_on": "footprint",  # |H|*mean(x_prior); also "obs" (|obs-bg|) or "prior" (|H x_prior|)
-        "scale": "2.8h",
-        "interday": False,
-    },
-}
-
-
-def get_mdm_comp_configs(config: dict) -> list[dict]:
-    """
-    Build MDM components list from config dict, merging with defaults.
-
-    Raises ``ValueError`` for a component name that is not in
-    :data:`DEFAULT_MDM_CONFIG`, and for a parameter a component does not take (a
-    misspelled ``fraction``, or ``scale_on`` on a component that is not
-    ``multiplicative``): either would otherwise be ignored silently, and the MDM
-    cache key would not change either. The parameters are those of
-    :func:`~slv.inversion.covariances.build_mdm_error` plus ``multiplicative``,
-    ``fraction`` and ``scale_on`` (a ``multiplicative`` component) or ``per_obs`` and
-    ``fraction`` (a ``per_obs`` one), as
-    :func:`~slv.inversion.mdm.get_modeldata_mismatch` reads them.
-    """
-    unknown = set(config) - set(DEFAULT_MDM_CONFIG)
-    if unknown:
-        raise ValueError(
-            f"Unknown MDM component(s) {sorted(unknown)}; "
-            f"valid names: {sorted(DEFAULT_MDM_CONFIG)}"
-        )
-    # the arguments mdm() supplies itself are not the config's to set
-    builder = set(inspect.signature(build_mdm_error).parameters) - {
-        "name",
-        "obs_index",
-        "site_config",
-        "obs_sites",
-    }
-    merged_components = []
-    for name, default_params in DEFAULT_MDM_CONFIG.items():
-        params = {**default_params, **(config.get(name, {}))}
-        if params.get("multiplicative"):
-            allowed = builder | {"multiplicative", "fraction", "scale_on"}
-        elif params.get("per_obs") is not None:
-            allowed = builder | {"multiplicative", "per_obs", "fraction"}
-        else:
-            allowed = builder | {"multiplicative"}
-        if bad := set(params) - allowed:
-            raise ValueError(
-                f"MDM component '{name}' has no parameter(s) {sorted(bad)}; "
-                f"valid: {sorted(allowed)}"
-            )
-        merged_components.append({"name": name, **params})
-    return merged_components
-
-
-def build_location_site_map(
-    location_ids: list[str],
-    site_config: pd.DataFrame,
-) -> dict[str, str]:
-    """
-    Build location mapper from STILT location IDs to site names.
-
-    Parses location IDs (format: "lon_lat_height") and matches them to sites
-    in the site_config: within 1e-5 deg (~1 m) in lat/lon and 0.5 m in height.
-    (``np.isclose``'s default relative tolerance allowed ~0.0011 deg of longitude,
-    ~95 m.)
-
-    Parameters
-    ----------
-    location_ids : list[str]
-        List of STILT location IDs (e.g., "-111.847672_40.766189_35").
-    site_config : pd.DataFrame
-        Site configuration with latitude/longitude columns indexed by site name.
-
-    Returns
-    -------
-    dict[str, str]
-        Mapping from location ID to site name.
-        Unmapped IDs are omitted from the result.
-
-    Examples
-    --------
-    >>> loc_ids = ["-111.847672_40.766189_35", "-111.884505_40.902945_4"]
-    >>> site_config = load_site_config()
-    >>> mapper = build_location_site_map(loc_ids, site_config)
-    >>> mapper["-111.847672_40.766189_35"]
-    'wbb'
-    """
-    mapper = {}
-
-    for location_id in set(location_ids):
-        if location_id in mapper:
-            continue
-
-        parts = location_id.split("_")
-        if len(parts) != 3:
-            continue
-
-        try:
-            lon, lat, z = float(parts[0]), float(parts[1]), float(parts[2])
-        except (ValueError, IndexError):
-            continue
-
-        matches = site_config[
-            np.isclose(site_config["latitude"].astype(float), lat, rtol=0, atol=1e-5)
-            & np.isclose(site_config["longitude"].astype(float), lon, rtol=0, atol=1e-5)
-            & np.isclose(site_config["height_agl"].astype(float), z, rtol=0, atol=0.5)
-        ]
-
-        if len(matches) == 1:
-            mapper[location_id] = matches.index[0]
-
-    return mapper
 
 
 @dataclass
@@ -378,7 +201,7 @@ class InversionConfig:
     prior_spatial_scale : float
         e-folding distance of the prior error correlation, km.
     mdm_config : dict
-        Overrides of :data:`DEFAULT_MDM_CONFIG`, by component name.
+        Overrides of :data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`, by component name.
     bias_std : float or pd.Series, optional
         Prior std of the bias states (ppm); ``None`` leaves the bias block out. A
         Series (or a dict) gives one std per bias interval, indexed by the interval's
@@ -727,7 +550,7 @@ class InversionConfig:
         """
         if self.mobile_obs is None:
             return None
-        return _file_key(self.mobile_obs)
+        return file_key(self.mobile_obs)
 
     @property
     def background_kwargs_key(self) -> dict:
@@ -760,7 +583,7 @@ class InversionConfig:
         """
         kwargs = dict(self.background_kwargs)
         if "csv_path" in kwargs:
-            kwargs["csv_path"] = _file_key(kwargs["csv_path"])
+            kwargs["csv_path"] = file_key(kwargs["csv_path"])
         return kwargs
 
     @property

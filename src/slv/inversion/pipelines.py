@@ -82,6 +82,67 @@ def stack_jacobians(parts: list[tuple[Path, Operator]]) -> Operator:
     )
 
 
+def build_location_site_map(
+    location_ids: list[str],
+    site_config: pd.DataFrame,
+) -> dict[str, str]:
+    """
+    Build location mapper from STILT location IDs to site names.
+
+    Parses location IDs (format: "lon_lat_height") and matches them to sites
+    in the site_config: within 1e-5 deg (~1 m) in lat/lon and 0.5 m in height.
+    (``np.isclose``'s default relative tolerance allowed ~0.0011 deg of longitude,
+    ~95 m.)
+
+    Parameters
+    ----------
+    location_ids : list[str]
+        List of STILT location IDs (e.g., "-111.847672_40.766189_35").
+    site_config : pd.DataFrame
+        Site configuration with latitude/longitude columns indexed by site name.
+
+    Returns
+    -------
+    dict[str, str]
+        Mapping from location ID to site name.
+        Unmapped IDs are omitted from the result.
+
+    Examples
+    --------
+    >>> from slv.measurements.sites import load_site_config
+    >>> loc_ids = ["-111.847672_40.766189_35", "-111.884505_40.902945_4"]
+    >>> site_config = load_site_config()
+    >>> mapper = build_location_site_map(loc_ids, site_config)
+    >>> mapper["-111.847672_40.766189_35"]
+    'wbb'
+    """
+    mapper = {}
+
+    for location_id in set(location_ids):
+        if location_id in mapper:
+            continue
+
+        parts = location_id.split("_")
+        if len(parts) != 3:
+            continue
+
+        try:
+            lon, lat, z = float(parts[0]), float(parts[1]), float(parts[2])
+        except (ValueError, IndexError):
+            continue
+
+        matches = site_config[
+            np.isclose(site_config["latitude"].astype(float), lat, rtol=0, atol=1e-5)
+            & np.isclose(site_config["longitude"].astype(float), lon, rtol=0, atol=1e-5)
+            & np.isclose(site_config["height_agl"].astype(float), z, rtol=0, atol=0.5)
+        ]
+
+        if len(matches) == 1:
+            mapper[location_id] = matches.index[0]
+
+    return mapper
+
+
 def project_jacobian(
     project: Any,
     sel: pd.DataFrame,
@@ -281,8 +342,6 @@ def _select_simulations(
     simulation matches.
     """
     import stilt
-
-    from slv.inversion.config import build_location_site_map
 
     proj = stilt.Project(project)
     sims = proj.simulations

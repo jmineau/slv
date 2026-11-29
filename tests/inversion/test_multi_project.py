@@ -372,11 +372,9 @@ def test_footprint_key_without_a_location_site_map_holds_only_the_projects(
     monkeypatch,
 ):
     # the map matched from the site config adds nothing, so those keys do not move
-    import slv.inversion.config as config_module
-
     _fake_stilt(monkeypatch, {Path("/prod"): (["loc_a"], {"hrrr": True})})
     monkeypatch.setattr(
-        config_module,
+        pl,
         "build_location_site_map",
         lambda ids, site_config: {"loc_a": "wbb"},
     )

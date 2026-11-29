@@ -1,14 +1,123 @@
 """The model-data mismatch (S_z) of the SLV inversion: the sum of ``config.mdm_components``."""
 
+from __future__ import annotations
+
+import inspect
+from typing import TYPE_CHECKING
+
 import numpy as np
 import pandas as pd
 from fips import Covariance, Operator, Space
 from fips.covariance import CovarianceModel
 
 from slv.inversion.cache import fips_cache
-from slv.inversion.config import InversionConfig
 from slv.inversion.covariances import build_mdm_error
 from slv.inversion.data import get_slv_subhour_std
+
+if TYPE_CHECKING:  # config imports this module
+    from slv.inversion.config import InversionConfig
+
+
+# Default MDM component parameters
+# Notes:
+# - `std`: absolute standard deviation in ppm (can be float or dict[site][season])
+# - Footprint-dependent terms recomputed 2026-06 on the full-hour PYSTILT sims
+#   (see inversions/mdm/): `part` = finite-particle SEM; `transport_wind` =
+#   median var(error)-var(regular). `aggr` right-sized from the inflated 60 ppb
+#   placeholder to the measured TRAX per-pass spatial std (mean, Mallia 2020).
+#   `instr`/`bg`/`transport_pbl` unchanged (no footprints).
+DEFAULT_MDM_CONFIG = {
+    "part": {
+        "std": 0.000765,
+        "correlated": False,
+    },  # finite-particle SEM, full footprints
+    "instr": {
+        "std": {"UATAQ": 0.0033, "DAQ": 0.0033 * 3},
+        "correlated": False,
+    },  # per org error
+    "aggr": {
+        "std": 0.0257,
+        "scale": None,
+        "interday": False,
+    },  # spatial representativeness: TRAX per-pass spatial std (mean)
+    # Temporal representativeness: sigma = fraction * (per-obs within-hour CH4 std). The hour-mean
+    # footprint cannot represent sub-hour structure, so each obs is down-weighted by how unsteady
+    # it actually was -- a passing-plume day gets a large error instead of being dropped. Replaces
+    # the binary spike filter (top-10% within-hour-variance drop), which removed those days' real
+    # emission signal and biased the total low (see diagnostics/obs_qc/spike_filter_cost.py); this
+    # keeps them, weighted. The temporal counterpart to aggr (spatial). fraction=2.0 calibrated
+    # to reduced chi^2 ~ 1 with filter_spikes=False (headline 36 dropping them -> 37.6 keeping
+    # them weighted; see diagnostics/obs_qc/subhour_calibration.py). The ~2x factor absorbs the
+    # daily aggregation: the term is built per-hour then averaged to daily, which shrinks it.
+    "subhour": {
+        "per_obs": "subhour",
+        "fraction": 2.0,
+        "correlated": False,
+    },
+    "bg": {"std": 0.011, "scale": "7d", "interday": True},
+    # Multiplicative transport + representation error: sigma = fraction * |H| * mean(x_prior)
+    # (footprint strength in enhancement units). Extreme shallow-PBL footprint days -- which
+    # STILT models least reliably and which over-leverage the winter months under a flat error
+    # -- get a proportionally large error, regardless of what the obs did (no circularity) or
+    # the EPA spatial pattern. Scaling on the observed enhancement instead trusts the low-obs
+    # winter dips (the strong footprint sees little) and biases the total low; scaling on the
+    # prior under-weights exactly the low-EPA-cell footprints that over-leverage. Supersedes
+    # the additive transport_wind + transport_pbl terms (recoverable from git history).
+    # fraction calibrated to reduced chi^2 ~ 1 on the WBB inversion (f=0.80; see
+    # diagnostics/transport_error/footprint_scale_sweep.py).
+    "transport": {
+        "fraction": 0.8,
+        "multiplicative": True,
+        "scale_on": "footprint",  # |H|*mean(x_prior); also "obs" (|obs-bg|) or "prior" (|H x_prior|)
+        "scale": "2.8h",
+        "interday": False,
+    },
+}
+
+
+def get_mdm_comp_configs(config: dict) -> list[dict]:
+    """
+    Build MDM components list from config dict, merging with defaults.
+
+    Raises ``ValueError`` for a component name that is not in
+    :data:`DEFAULT_MDM_CONFIG`, and for a parameter a component does not take (a
+    misspelled ``fraction``, or ``scale_on`` on a component that is not
+    ``multiplicative``): either would otherwise be ignored silently, and the MDM
+    cache key would not change either. The parameters are those of
+    :func:`~slv.inversion.covariances.build_mdm_error` plus ``multiplicative``,
+    ``fraction`` and ``scale_on`` (a ``multiplicative`` component) or ``per_obs`` and
+    ``fraction`` (a ``per_obs`` one), as
+    :func:`~slv.inversion.mdm.get_modeldata_mismatch` reads them.
+    """
+    unknown = set(config) - set(DEFAULT_MDM_CONFIG)
+    if unknown:
+        raise ValueError(
+            f"Unknown MDM component(s) {sorted(unknown)}; "
+            f"valid names: {sorted(DEFAULT_MDM_CONFIG)}"
+        )
+    # the arguments mdm() supplies itself are not the config's to set
+    builder = set(inspect.signature(build_mdm_error).parameters) - {
+        "name",
+        "obs_index",
+        "site_config",
+        "obs_sites",
+    }
+    merged_components = []
+    for name, default_params in DEFAULT_MDM_CONFIG.items():
+        params = {**default_params, **(config.get(name, {}))}
+        if params.get("multiplicative"):
+            allowed = builder | {"multiplicative", "fraction", "scale_on"}
+        elif params.get("per_obs") is not None:
+            allowed = builder | {"multiplicative", "per_obs", "fraction"}
+        else:
+            allowed = builder | {"multiplicative"}
+        if bad := set(params) - allowed:
+            raise ValueError(
+                f"MDM component '{name}' has no parameter(s) {sorted(bad)}; "
+                f"valid: {sorted(allowed)}"
+            )
+        merged_components.append({"name": name, **params})
+    return merged_components
 
 
 def _on_obs(values: pd.Series, obs: pd.Series) -> np.ndarray:

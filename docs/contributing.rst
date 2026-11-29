@@ -194,14 +194,16 @@ and pipeline internals, in one place.
                        get_constant (pandas Series) / get_flux_jacobian (a fips Operator,
                        receptor rows) / get_prior_error (cached components),
                        filter_state_space (the time range), get_bias (fips.offset_block),
-                       obs_sites;
+                       obs_sites, build_location_site_map (STILT location ids to sites);
                        build_problem(config) -> fips.Problem (labels rounded to
                        LABEL_DECIMALS, the Jacobian placed on the obs, daily means by
                        fips.aggregate.mean); run(config, problem=None) -> fips.Posterior
       cache.py         component cache: DEFAULT_COMPONENT_DEPS sets, _component_hash,
-                       _pkg_rev / _version_tag, fips_cache (pickles what the function returns)
-      mdm.py           mdm_components, get_modeldata_mismatch (cached; their sum on the obs),
-                       multiplicative_scale, per_obs_std (subhour)
+                       _pkg_rev / _version_tag, fips_cache (pickles what the function returns),
+                       file_key (an input file's path + size + mtime)
+      mdm.py           DEFAULT_MDM_CONFIG, get_mdm_comp_configs (mdm_config merged into the
+                       defaults), mdm_components, get_modeldata_mismatch (cached; their sum
+                       on the obs), multiplicative_scale, per_obs_std (subhour)
       coverage.py      check_state_cells, covered_state (the Jacobian coverage filter's
                        cells; the problem of them is problem.restrict(keep))
       report.py        domain totals (calculate_total_flux, fluxes_as_inventory), fit_metrics
@@ -249,7 +251,7 @@ obs, prior, MDM and constant.
 
 Input files are keyed by what is in them, never by path alone: ``mobile_obs_key`` and
 ``background_kwargs_key`` (the CT-STILT ``csv_path``) are path + size + mtime
-(``config._file_key``), and the Jacobian and MDM pass ``fips_cache(..., key=...)`` the
+(``cache.file_key``), and the Jacobian and MDM pass ``fips_cache(..., key=...)`` the
 footprints they use (``_footprint_key``: per project, the footprint settings folder and
 how many selected receptors have a footprint, then ``location_site_map`` when it is
 set, since the Jacobian's rows are named through it), so it lists the project on every
