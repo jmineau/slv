@@ -237,7 +237,10 @@ class _FakeProject:
         columns = pd.MultiIndex.from_product(
             [time_bins.left, [-111.95], [40.65]], names=["time", "lon", "lat"]
         )
-        data = sparse.csr_matrix(np.ones((len(sel), len(columns))))
+        # each receptor's row holds its place in the project plus one, so rows differ
+        order = list(self.simulations["receptor"])
+        numbers = [1.0 + order.index(r) for r in sel["receptor"]]
+        data = sparse.csr_matrix(np.outer(numbers, np.ones(len(columns))))
         return Jacobian(data, pd.Index(sel["receptor"]), columns, [], [])
 
 
@@ -359,12 +362,35 @@ def test_footprint_key_counts_the_selected_receptors_with_a_footprint(monkeypatc
     monkeypatch.setattr(_FakeProject, "footprints", {"r0", "r2"})
     obs = _obs(["wbb"], TIMES[:1])
     # r0 and r1 are wbb's receptors (r2 is ldf's, not selected); only r0 has a footprint
-    assert pl._footprint_key(_key_config(), obs) == [("settings=hrrr-93278c", 1)]
+    assert pl._footprint_key(_key_config(), obs) == [
+        ("settings=hrrr-93278c", 1),
+        {"loc_a": "wbb", "loc_b": "wbb", "loc_c": "ldf"},
+    ]
+
+
+def test_footprint_key_without_a_location_site_map_holds_only_the_projects(
+    monkeypatch,
+):
+    # the map matched from the site config adds nothing, so those keys do not move
+    import slv.inversion.config as config_module
+
+    _fake_stilt(monkeypatch, {Path("/prod"): (["loc_a"], {"hrrr": True})})
+    monkeypatch.setattr(
+        config_module,
+        "build_location_site_map",
+        lambda ids, site_config: {"loc_a": "wbb"},
+    )
+    cfg = InversionConfig(cache=False, stilt_project="/prod", variant="hrrr")
+    assert pl._footprint_key(cfg, _obs(["wbb"], TIMES[:1])) == [
+        ("settings=hrrr-93278c", 1)
+    ]
 
 
 def test_footprint_key_leaves_out_a_project_with_no_matching_sims(monkeypatch):
     _fake_stilt(monkeypatch, {Path("/prod"): (["multi_cccccccccc"], {"hrrr": True})})
-    assert pl._footprint_key(_key_config(), _obs(["wbb"], TIMES[:1])) == []
+    cfg = _key_config()
+    # only the map is left in the key
+    assert pl._footprint_key(cfg, _obs(["wbb"], TIMES[:1])) == [cfg.location_site_map]
 
 
 def test_jacobian_cache_key_follows_the_footprints(tmp_path, monkeypatch):
@@ -393,6 +419,63 @@ def test_jacobian_cache_key_follows_the_footprints(tmp_path, monkeypatch):
     monkeypatch.setattr(_FakeProject, "folder", "settings=hrrr-0c1d2e")
     build()
     assert len(files()) == 3
+
+
+def _swapped_maps(cache):
+    """Two configs that select the same receptors and name them the other way round."""
+    kwargs = dict(cache=cache, stilt_project="/prod", variant="hrrr")
+    one = InversionConfig(location_site_map={"loc_a": "wbb", "loc_b": "ldf"}, **kwargs)
+    other = InversionConfig(
+        location_site_map={"loc_a": "ldf", "loc_b": "wbb"}, **kwargs
+    )
+    return one, other
+
+
+def test_jacobian_cache_key_follows_the_location_site_map(tmp_path, monkeypatch):
+    # the Jacobian's rows are named through the map: a Jacobian cached under one map
+    # must not be read under another that selects the same receptors
+    _fake_stilt(monkeypatch, {Path("/prod"): (["loc_a", "loc_b"], {"hrrr": True})})
+    obs = _obs(["wbb", "ldf"], TIMES[:1].repeat(2))
+    one, other = _swapped_maps(str(tmp_path))
+
+    H = pl.get_flux_jacobian(one, obs)
+    pl.get_flux_jacobian(one, obs)  # the same map: read from the cache
+    assert len(_FakeProject.calls) == 1
+    H_other = pl.get_flux_jacobian(other, obs)
+    assert len(_FakeProject.calls) == 2
+    assert len(sorted(tmp_path.glob(".fips/*/forward_operator/*.pkl"))) == 2
+
+    def row(operator, location):
+        labels = list(operator.rows.select("concentration"))
+        i = [label[0] for label in labels].index(location)
+        return operator.sparse()[[i]].toarray()[0, 0]
+
+    # loc_a is receptor r0 (row value 1) and loc_b is r1 (2): the rows follow the map
+    assert (row(H, "wbb"), row(H, "ldf")) == (1.0, 2.0)
+    assert (row(H_other, "wbb"), row(H_other, "ldf")) == (2.0, 1.0)
+
+
+def test_mdm_cache_key_follows_the_location_site_map(tmp_path, monkeypatch):
+    import slv.inversion.mdm as mdm
+
+    _fake_stilt(monkeypatch, {Path("/prod"): (["loc_a", "loc_b"], {"hrrr": True})})
+    monkeypatch.setattr(
+        mdm, "multiplicative_scale", lambda obs, *a, **k: np.ones(len(obs))
+    )
+    monkeypatch.setattr(mdm, "per_obs_std", lambda config, obs, src: np.ones(len(obs)))
+    obs = _obs(["wbb", "ldf"], TIMES[:1].repeat(2))
+    one, other = _swapped_maps(str(tmp_path))
+
+    for config in (one, other):
+        mdm.get_modeldata_mismatch(
+            config,
+            obs,
+            prior=None,
+            jacobian=None,
+            constant=None,
+            obs_sites=pd.Index(["wbb", "ldf"]),
+        )
+    assert len(sorted(tmp_path.glob(".fips/*/modeldata_mismatch/*.pkl"))) == 2
 
 
 def test_mdm_cache_key_follows_the_footprints(tmp_path, monkeypatch):

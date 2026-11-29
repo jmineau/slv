@@ -220,18 +220,22 @@ def get_flux_jacobian(config: InversionConfig, obs: pd.Series) -> Operator:
 
 def _footprint_key(
     config: InversionConfig, obs: pd.Series
-) -> list[tuple[str | None, int]]:
+) -> list[tuple[str | None, int] | dict[str, str]]:
     """
     What the Jacobian's cache key sees of the footprints: per project, the folder its
-    footprints are read from and how many of the selected receptors have one.
+    footprints are read from and how many of the selected receptors have one; then
+    ``config.location_site_map`` when it is set.
 
     The count changes when simulations missing from a cached Jacobian are run; the
     folder (``settings=<variant>-<hash>``, named by the transport, met and footprint
     settings) changes when they are rerun with other settings, such as a new met crop.
-    A project with no matching simulation is left out.
+    A project with no matching simulation is left out. The Jacobian's rows are named
+    through the map, so two maps that select the same receptors but name them
+    differently need their own Jacobian; an empty map (matched from the site config) adds
+    nothing to the key.
     """
     obs_locations = set(obs.index.get_level_values("obs_location"))
-    key = []
+    key: list[tuple[str | None, int] | dict[str, str]] = []
     for project in config.stilt_projects:
         selected = _select_simulations(config, project, obs_locations)
         if selected is None:
@@ -241,6 +245,8 @@ def _footprint_key(
         count = int(proj.status(sel)["footprint"].sum())
         print(f"  {project.name}: {count} of {len(sel)} receptors have a footprint")
         key.append((None if folder is None else folder.name, count))
+    if config.location_site_map:
+        key.append(dict(config.location_site_map))
     return key
 
 
