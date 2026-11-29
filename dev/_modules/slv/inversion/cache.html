@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=88d03fd6"></script>
+    <script src="../../../_static/documentation_options.js?v=4d264ebe"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev17+gb2c21f4cd" />
+  <meta name="docsearch:version" content="2026.11.3.dev18+g7b1143d3c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -482,12 +482,13 @@
 <span class="c1">#: only by obs_location) and reindexed to the surviving obs. Keeping these out of the</span>
 <span class="c1">#: forward_operator key avoids a needless (expensive) Jacobian rebuild when toggled.</span>
 <span class="n">_OBS_FILTER_DEPS</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"filter_spikes"</span><span class="p">,</span> <span class="s2">"spike_percentile"</span><span class="p">})</span>
-<span class="c1">#: State-filter deps: filter_state_space drops obs in flux intervals (months) with too</span>
-<span class="c1">#: few obs (min_obs_per_interval). The obs-indexed MDM and constant are built AFTER that</span>
-<span class="c1">#: filter, so they must re-key on it -- otherwise a run at a lower threshold would reuse</span>
-<span class="c1">#: the higher-threshold MDM, whose labels then miss the recovered months (the problem</span>
-<span class="c1">#: refuses it). Not on forward_operator (receptor-based, placed on the obs) or obs</span>
-<span class="c1">#: (get_obs returns the full record; the filter is applied downstream).</span>
+<span class="c1">#: State-filter deps: ``build_problem`` drops the obs of flux intervals (months) with</span>
+<span class="c1">#: too few obs (min_obs_per_interval), counting the obs left after the ones without a</span>
+<span class="c1">#: background or footprint are gone. The MDM is built on the obs that are left, so it must</span>
+<span class="c1">#: re-key on it -- otherwise a run at a lower threshold would reuse the higher-threshold</span>
+<span class="c1">#: MDM, whose labels then miss the recovered months (the problem refuses it). Not on</span>
+<span class="c1">#: forward_operator (receptor-based, placed on the obs), obs (get_obs returns the full</span>
+<span class="c1">#: record) or constant (built from that full record; the count is applied downstream).</span>
 <span class="n">_STATE_FILTER_DEPS</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"min_obs_per_interval"</span><span class="p">})</span>
 <span class="n">_PRIOR_DEPS</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
     <span class="p">{</span>
@@ -542,10 +543,7 @@
         <span class="s2">"background"</span><span class="p">,</span>
         <span class="s2">"background_kwargs_key"</span><span class="p">,</span>
     <span class="p">},</span>
-    <span class="s2">"constant"</span><span class="p">:</span> <span class="n">_OBS_DEPS</span>
-    <span class="o">|</span> <span class="n">_OBS_FILTER_DEPS</span>
-    <span class="o">|</span> <span class="n">_STATE_FILTER_DEPS</span>
-    <span class="o">|</span> <span class="p">{</span><span class="s2">"background"</span><span class="p">,</span> <span class="s2">"background_kwargs_key"</span><span class="p">},</span>
+    <span class="s2">"constant"</span><span class="p">:</span> <span class="n">_OBS_DEPS</span> <span class="o">|</span> <span class="n">_OBS_FILTER_DEPS</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"background"</span><span class="p">,</span> <span class="s2">"background_kwargs_key"</span><span class="p">},</span>
 <span class="p">}</span>
 
 
@@ -569,11 +567,13 @@
 <span class="c1">#: prior, prior_error and modeldata_mismatch 2: a monthly inventory's flux times after</span>
 <span class="c1">#: its last year take the same month of that year, not its last month, so the prior's</span>
 <span class="c1">#: values change (the Jacobian holds no prior values and keeps its key).</span>
+<span class="c1">#: modeldata_mismatch 3: ``min_obs_per_interval`` is counted after the obs without a</span>
+<span class="c1">#: background or footprint are dropped, so the MDM's obs differ for the same config.</span>
 <span class="n">DEFAULT_COMPONENT_REVISIONS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"forward_operator"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
     <span class="s2">"prior"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
     <span class="s2">"prior_error"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
-    <span class="s2">"modeldata_mismatch"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+    <span class="s2">"modeldata_mismatch"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
 <span class="p">}</span>
 
 

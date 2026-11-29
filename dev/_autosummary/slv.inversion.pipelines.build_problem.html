@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=88d03fd6"></script>
+    <script src="../_static/documentation_options.js?v=4d264ebe"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev17+gb2c21f4cd" />
+  <meta name="docsearch:version" content="2026.11.3.dev18+g7b1143d3c" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -709,12 +709,13 @@
 <a class="reference internal" href="slv.inversion.pipelines.get_constant.html#slv.inversion.pipelines.get_constant" title="slv.inversion.pipelines.get_constant"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_constant()</span></code></a>); <a class="reference internal" href="slv.inversion.pipelines.filter_state_space.html#slv.inversion.pipelines.filter_state_space" title="slv.inversion.pipelines.filter_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">filter_state_space()</span></code></a>; the flux Jacobian
 (<a class="reference internal" href="slv.inversion.pipelines.get_flux_jacobian.html#slv.inversion.pipelines.get_flux_jacobian" title="slv.inversion.pipelines.get_flux_jacobian"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_flux_jacobian()</span></code></a>), checked to cover the prior’s cells
 (<a class="reference internal" href="slv.inversion.coverage.check_state_cells.html#slv.inversion.coverage.check_state_cells" title="slv.inversion.coverage.check_state_cells"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_state_cells()</span></code></a>); the prior error; the obs without
-a background are dropped; the model-data mismatch on the obs that are left; the
-bias block when <code class="docutils literal notranslate"><span class="pre">config.bias_std</span></code> is set; and the means of the obs over
-<code class="docutils literal notranslate"><span class="pre">config.aggregate_obs</span></code> (a day) when it is set. The obs whose receptor has no
-footprint are dropped too (a receptor with an empty footprint has a row of zeros and
-keeps its obs; <a class="reference internal" href="slv.inversion.pipelines.project_jacobian.html#slv.inversion.pipelines.project_jacobian" title="slv.inversion.pipelines.project_jacobian"><code class="xref py py-func docutils literal notranslate"><span class="pre">project_jacobian()</span></code></a>). The Jacobian’s rows for the obs are placed
-on them, and the float labels are rounded to <a class="reference internal" href="slv.inversion.pipelines.LABEL_DECIMALS.html#slv.inversion.pipelines.LABEL_DECIMALS" title="slv.inversion.pipelines.LABEL_DECIMALS"><code class="xref py py-data docutils literal notranslate"><span class="pre">LABEL_DECIMALS</span></code></a>.</p>
+a background are dropped; the obs whose receptor has no footprint are dropped too (a
+receptor with an empty footprint has a row of zeros and keeps its obs;
+<a class="reference internal" href="slv.inversion.pipelines.project_jacobian.html#slv.inversion.pipelines.project_jacobian" title="slv.inversion.pipelines.project_jacobian"><code class="xref py py-func docutils literal notranslate"><span class="pre">project_jacobian()</span></code></a>); then the obs of the flux intervals left with fewer than
+<code class="docutils literal notranslate"><span class="pre">config.min_obs_per_interval</span></code> obs; the model-data mismatch on the obs that are left;
+the bias block when <code class="docutils literal notranslate"><span class="pre">config.bias_std</span></code> is set; and the means of the obs over
+<code class="docutils literal notranslate"><span class="pre">config.aggregate_obs</span></code> (a day) when it is set. The Jacobian’s rows for the obs are
+placed on them, and the float labels are rounded to <a class="reference internal" href="slv.inversion.pipelines.LABEL_DECIMALS.html#slv.inversion.pipelines.LABEL_DECIMALS" title="slv.inversion.pipelines.LABEL_DECIMALS"><code class="xref py py-data docutils literal notranslate"><span class="pre">LABEL_DECIMALS</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The state has the block <code class="docutils literal notranslate"><span class="pre">flux</span></code> (and <code class="docutils literal notranslate"><span class="pre">bias</span></code>), the obs the block

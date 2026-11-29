@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="_static/documentation_options.js?v=88d03fd6"></script>
+    <script src="_static/documentation_options.js?v=4d264ebe"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev17+gb2c21f4cd" />
+  <meta name="docsearch:version" content="2026.11.3.dev18+g7b1143d3c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -631,7 +631,8 @@ and pipeline internals, in one place.</p>
   pipelines.py     the pipeline proper, as functions of the config: get_obs / get_prior /
                    get_constant (pandas Series) / get_flux_jacobian (a fips Operator,
                    receptor rows) / get_prior_error (cached components),
-                   filter_state_space, get_bias (fips.offset_block), obs_sites;
+                   filter_state_space (the time range), get_bias (fips.offset_block),
+                   obs_sites;
                    build_problem(config) -&gt; fips.Problem (labels rounded to
                    LABEL_DECIMALS, the Jacobian placed on the obs, daily means by
                    fips.aggregate.mean); run(config, problem=None) -&gt; fips.Posterior
@@ -707,6 +708,10 @@ block (<code class="docutils literal notranslate"><span class="pre">get_bias</sp
 its prior std from <code class="docutils literal notranslate"><span class="pre">get_bias_std</span></code>) is rebuilt every run and not cached, so no
 component key holds the bias fields. A receptor with an empty footprint is a row of zeros; the obs of a receptor
 with no footprint are dropped in <code class="docutils literal notranslate"><span class="pre">build_problem</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">build_problem</span></code> drops the obs of an interval with fewer than <code class="docutils literal notranslate"><span class="pre">min_obs_per_interval</span></code>
+after it has dropped the obs without a background or a footprint, so the count is of the
+obs the problem has. The MDM is built on those obs and keys on the threshold; the
+constant is built from every obs and does not.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">InversionConfig.__post_init__</span></code> validates flux_freq, bias_grouping, bias_freq,
 background, prior, mdm_config and domain; setting any field drops the cached derived
 values. Setting <code class="docutils literal notranslate"><span class="pre">bias_std</span></code> (at construction or later) checks it and turns a dict or
