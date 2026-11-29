@@ -239,6 +239,28 @@ class TestSweepConfigs:
         sweep = Sweep(cache="/tmp/sweep", prior_time_scale=["16d", "32d"])
         assert len(sweep.configs) == 2
 
+    @pytest.mark.parametrize("name", ["stilt_project", "num_processes", "plot_results"])
+    def test_field_left_out_of_config_id_raises(self, name):
+        """Its values would share one config_id and collapse into one config."""
+        with pytest.raises(ValueError, match=f"Cannot sweep {name}.*own results_dir"):
+            Sweep(cache="/tmp/sweep", **{name: ["a", "b"]})
+
+    @pytest.mark.parametrize(
+        "values", ["32d", {"transport": {"fraction": 0.6}}, 0.01, [], pd.Series([0.1])]
+    )
+    def test_values_not_a_list_raise(self, values):
+        """A string or dict would be iterated into one config per character or key."""
+        with pytest.raises(ValueError, match="non-empty list, tuple or array"):
+            Sweep(cache="/tmp/sweep", prior_time_scale=values)
+
+    def test_tuple_and_array_values(self):
+        sweep = Sweep(
+            cache="/tmp/sweep",
+            prior_base_std=np.array([0.01, 0.02]),
+            prior_time_scale=("16d", "32d"),
+        )
+        assert len(sweep.configs) == 4
+
 
 # ---------------------------------------------------------------------------
 # 4. config_id

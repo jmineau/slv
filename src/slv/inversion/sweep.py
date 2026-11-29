@@ -69,6 +69,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 from fips import Posterior, Problem
 from joblib import Parallel, delayed
@@ -359,7 +360,19 @@ class Sweep:
             Optional path to existing grid JSON. If provided, configs are loaded
             from the grid and merged with any new configs from ``**sweep_kwargs``.
         **sweep_kwargs :
-            Parameter sweep ranges (e.g., ``prior_base_std=[0.01, 0.02]``).
+            The values to sweep, a list, tuple or array per field (e.g.
+            ``prior_base_std=[0.01, 0.02]``). A string or a dict is not a list of
+            values: one value is written ``prior_time_scale=["32d"]``.
+
+        Raises
+        ------
+        ValueError
+            If a swept name is not an :class:`InversionConfig` field, if its values
+            are not a non-empty list, tuple or array, or if it is a field that
+            :func:`config_id` leaves out (``cache``, ``stilt_project``,
+            ``num_processes``, the tiler and plot settings): its values would all get
+            one id and run as one config. To compare STILT projects, run one sweep per
+            project, each with its own ``results_dir``.
         """
         self.cache = Path(cache)
         self.pipeline = pipeline
@@ -402,6 +415,23 @@ class Sweep:
                 raise ValueError(
                     f"Unknown InversionConfig field(s): {', '.join(sorted(unknown))}"
                 )
+            # config_id leaves these out, so the values would collapse into one config
+            unswept = sorted(set(self.sweep_kwargs) & _NON_SCIENTIFIC_FIELDS)
+            if unswept:
+                raise ValueError(
+                    f"Cannot sweep {', '.join(unswept)}: config_id leaves it out, so its "
+                    "values would collapse into one config. Run one sweep per value, each "
+                    "with its own results_dir."
+                )
+            for name, values in self.sweep_kwargs.items():
+                if (
+                    not isinstance(values, (list, tuple, np.ndarray))
+                    or len(values) == 0
+                ):
+                    raise ValueError(
+                        f"{name}={values!r}: give a non-empty list, tuple or array of the "
+                        f"values to sweep ({name}=[value] for one value)."
+                    )
 
             # Cartesian product of sweep parameters
             base_fields = (
