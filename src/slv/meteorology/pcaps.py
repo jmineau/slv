@@ -39,7 +39,7 @@ def get_soundings(
     )
 
 
-DEFAULT_THRESHOLD = 4.04  # K, Whiteman et al. (2014)
+DEFAULT_THRESHOLD = 4.04  # MJ m^-2 (valley heat deficit), Whiteman et al. (2014)
 DEFAULT_MIN_PERIODS = 3
 
 
@@ -110,7 +110,8 @@ def get_pcap_events(
     time_range : tuple
         (start, end) timestamps to define the period for which to determine PCAP events.
     threshold : float
-        Valley heat deficit threshold to identify PCAP events. Default is 4.04 K from Whiteman (2014).
+        Valley heat deficit threshold [MJ m^-2] to identify PCAP events. Default is 4.04 MJ m^-2
+        from Whiteman (2014).
     min_periods : int
         Minimum number of sounding periods that must exceed the threshold to define a PCAP event. Default is 3.
     sounding_kwargs : dict
