@@ -88,6 +88,9 @@ Module layout
                          load_trax_obs filters on the rows first (cal_source, low_pressure,
                          location), then applies the epoch offset and builds the points for the
                          rows kept only: the whole record is 105 M rows, about half on track.
+                         The build settings (slope_tol, low_pressure, ...) apply only when the
+                         cache is built: with the cache present, load_trax_obs raises if given
+                         one without rebuild=True (the file does not record its settings).
                          2026-09-22 audit rules, all from _read_support (qaqc CH4/flag/
                          cavity P read WITHOUT normalize_pollutant): apply_pressure_rule
                          (flag -64 overwrites -63 in lgr_ugga_qaqc.r, so pressure is
