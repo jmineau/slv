@@ -24,6 +24,7 @@ slv.inversion.pipelines
    build_location_site_map
    build_problem
    filter_state_space
+   footprint_hours
    get_bias
    get_bias_std
    get_constant

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=515d94df"></script>
+    <script src="../_static/documentation_options.js?v=05f4026c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev47+g8fa1581ef" />
+  <meta name="docsearch:version" content="2026.11.3.dev48+g5db7bcdf6" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -487,6 +487,7 @@
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.pipelines.build_location_site_map.html">slv.inversion.pipelines.build_location_site_map</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.pipelines.build_problem.html">slv.inversion.pipelines.build_problem</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.pipelines.filter_state_space.html">slv.inversion.pipelines.filter_state_space</a></li>
+<li class="toctree-l4"><a class="reference internal" href="slv.inversion.pipelines.footprint_hours.html">slv.inversion.pipelines.footprint_hours</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.pipelines.get_bias.html">slv.inversion.pipelines.get_bias</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.pipelines.get_bias_std.html">slv.inversion.pipelines.get_bias_std</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.pipelines.get_constant.html">slv.inversion.pipelines.get_constant</a></li>
@@ -722,10 +723,14 @@ components are keyed on the fields each one depends on (see
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>tstart</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Timestamp.html#pandas.Timestamp" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Timestamp</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Inversion period; flux intervals start at <code class="docutils literal notranslate"><span class="pre">tstart</span></code> and the last one ends at
 <code class="docutils literal notranslate"><span class="pre">tend</span></code>, so both must be on <code class="docutils literal notranslate"><span class="pre">flux_freq</span></code> boundaries (see
-<a class="reference internal" href="slv.inversion.config.InversionConfig.flux_time_bins.html#slv.inversion.config.InversionConfig.flux_time_bins" title="slv.inversion.config.InversionConfig.flux_time_bins"><code class="xref py py-attr docutils literal notranslate"><span class="pre">flux_time_bins</span></code></a>).</p></li>
+<a class="reference internal" href="slv.inversion.config.InversionConfig.flux_time_bins.html#slv.inversion.config.InversionConfig.flux_time_bins" title="slv.inversion.config.InversionConfig.flux_time_bins"><code class="xref py py-attr docutils literal notranslate"><span class="pre">flux_time_bins</span></code></a>). Obs within one footprint length (the STILT run’s
+<code class="docutils literal notranslate"><span class="pre">n_hours</span></code>) after <code class="docutils literal notranslate"><span class="pre">tstart</span></code> are dropped: their footprints reach hours before
+<code class="docutils literal notranslate"><span class="pre">tstart</span></code>, which have no flux interval.</p></li>
 <li><p><strong>tend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Timestamp.html#pandas.Timestamp" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Timestamp</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Inversion period; flux intervals start at <code class="docutils literal notranslate"><span class="pre">tstart</span></code> and the last one ends at
 <code class="docutils literal notranslate"><span class="pre">tend</span></code>, so both must be on <code class="docutils literal notranslate"><span class="pre">flux_freq</span></code> boundaries (see
-<a class="reference internal" href="slv.inversion.config.InversionConfig.flux_time_bins.html#slv.inversion.config.InversionConfig.flux_time_bins" title="slv.inversion.config.InversionConfig.flux_time_bins"><code class="xref py py-attr docutils literal notranslate"><span class="pre">flux_time_bins</span></code></a>).</p></li>
+<a class="reference internal" href="slv.inversion.config.InversionConfig.flux_time_bins.html#slv.inversion.config.InversionConfig.flux_time_bins" title="slv.inversion.config.InversionConfig.flux_time_bins"><code class="xref py py-attr docutils literal notranslate"><span class="pre">flux_time_bins</span></code></a>). Obs within one footprint length (the STILT run’s
+<code class="docutils literal notranslate"><span class="pre">n_hours</span></code>) after <code class="docutils literal notranslate"><span class="pre">tstart</span></code> are dropped: their footprints reach hours before
+<code class="docutils literal notranslate"><span class="pre">tstart</span></code>, which have no flux interval.</p></li>
 <li><p><strong>flux_freq</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Flux interval: <code class="docutils literal notranslate"><span class="pre">&quot;YS&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;QS&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;MS&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;2W&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;D&quot;</span></code>.</p></li>
 <li><p><strong>utc_offset</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Hours from UTC to local standard time, for <code class="docutils literal notranslate"><span class="pre">subset_hours</span></code>.</p></li>
 <li><p><strong>subset_hours</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span>) – Local hours of obs to keep, each 0 to 23 (default 12-16, a well-mixed afternoon

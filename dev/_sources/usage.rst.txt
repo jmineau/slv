@@ -98,6 +98,11 @@ the first of a month for ``"MS"``, Sundays two weeks apart for ``"2W"``. A confi
 is off them raises ``ValueError`` rather than leave the obs of the days outside whole
 periods with no flux to fit.
 
+A footprint reaches back from its receptor by the run length of the STILT project
+(``n_hours``, 24 h by default), and its hours before ``tstart`` fall in no flux interval.
+The inversion drops the obs within that length after ``tstart``, so no obs is fit to a
+model that sees only part of its footprint.
+
 An offset can be solved for with the fluxes: ``bias_std`` adds a bias block to the
 state, one offset per interval that has obs, which adds to every obs in its interval.
 The interval is the flux interval unless ``bias_freq`` says otherwise, and with the

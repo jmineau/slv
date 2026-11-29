@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=515d94df"></script>
+    <script src="../../../_static/documentation_options.js?v=05f4026c"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev47+g8fa1581ef" />
+  <meta name="docsearch:version" content="2026.11.3.dev48+g5db7bcdf6" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -954,6 +954,26 @@
 
 
 
+<div class="viewcode-block" id="footprint_hours">
+<a class="viewcode-back" href="../../../_autosummary/slv.inversion.pipelines.footprint_hours.html#slv.inversion.pipelines.footprint_hours">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">footprint_hours</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The longest backward footprint, in hours, of the config's STILT projects.</span>
+
+<span class="sd">    Each project's variant (:func:`_resolve_variant`) gives its run length</span>
+<span class="sd">    (``n_hours``); a forward run has none that reaches before its release.</span>
+<span class="sd">    """</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">stilt</span>
+
+    <span class="n">hours</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">project</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">stilt_projects</span><span class="p">:</span>
+        <span class="n">proj</span> <span class="o">=</span> <span class="n">stilt</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="n">project</span><span class="p">)</span>
+        <span class="n">variant</span> <span class="o">=</span> <span class="n">proj</span><span class="o">.</span><span class="n">variants</span><span class="p">[</span><span class="n">_resolve_variant</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">proj</span><span class="p">,</span> <span class="n">project</span><span class="p">)]</span>
+        <span class="n">hours</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="o">-</span><span class="n">variant</span><span class="o">.</span><span class="n">transport</span><span class="o">.</span><span class="n">n_hours</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">hours</span></div>
+
+
+
 <div class="viewcode-block" id="filter_state_space">
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.pipelines.filter_state_space.html#slv.inversion.pipelines.filter_state_space">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">filter_state_space</span><span class="p">(</span>
@@ -963,13 +983,25 @@
 <span class="sd">    Trim obs and prior to ``config.time_range``.</span>
 
 <span class="sd">    Objects loaded from a wide-range cache are sliced to the run's time window before</span>
-<span class="sd">    anything is built from them. The obs of sparse flux intervals</span>
+<span class="sd">    anything is built from them. The obs within one footprint length</span>
+<span class="sd">    (:func:`footprint_hours`) after ``tstart`` are dropped too: the footprint's hours</span>
+<span class="sd">    before ``tstart`` have no flux interval and are left out of the Jacobian, so such an</span>
+<span class="sd">    obs would lose part of its sensitivity and fit the first interval to a model that</span>
+<span class="sd">    sees too little of the enhancement. The obs of sparse flux intervals</span>
 <span class="sd">    (``config.min_obs_per_interval``) are dropped later, by :func:`build_problem`, once</span>
 <span class="sd">    the obs without a background or a footprint are gone.</span>
 <span class="sd">    """</span>
     <span class="n">tstart</span><span class="p">,</span> <span class="n">tend</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">time_range</span>
     <span class="n">obs_times</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"obs_time"</span><span class="p">)</span>
-    <span class="n">obs</span> <span class="o">=</span> <span class="n">obs</span><span class="p">[(</span><span class="n">obs_times</span> <span class="o">&gt;=</span> <span class="n">tstart</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">obs_times</span> <span class="o">&lt;</span> <span class="n">tend</span><span class="p">)]</span>
+    <span class="n">first</span> <span class="o">=</span> <span class="n">tstart</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="n">footprint_hours</span><span class="p">(</span><span class="n">config</span><span class="p">))</span>
+    <span class="n">in_range</span> <span class="o">=</span> <span class="p">(</span><span class="n">obs_times</span> <span class="o">&gt;=</span> <span class="n">tstart</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">obs_times</span> <span class="o">&lt;</span> <span class="n">tend</span><span class="p">)</span>
+    <span class="n">kept</span> <span class="o">=</span> <span class="n">in_range</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">obs_times</span> <span class="o">&gt;=</span> <span class="n">first</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">in_range</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">kept</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"  Dropping </span><span class="si">{</span><span class="nb">int</span><span class="p">((</span><span class="n">in_range</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="o">~</span><span class="n">kept</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2"> obs before </span><span class="si">{</span><span class="n">first</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="s2">"(tstart plus the footprint length)"</span>
+        <span class="p">)</span>
+    <span class="n">obs</span> <span class="o">=</span> <span class="n">obs</span><span class="p">[</span><span class="n">kept</span><span class="p">]</span>
     <span class="n">prior_times</span> <span class="o">=</span> <span class="n">prior</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"time"</span><span class="p">)</span>
     <span class="n">prior</span> <span class="o">=</span> <span class="n">prior</span><span class="p">[(</span><span class="n">prior_times</span> <span class="o">&gt;=</span> <span class="n">tstart</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">prior_times</span> <span class="o">&lt;</span> <span class="n">tend</span><span class="p">)]</span>
     <span class="k">return</span> <span class="n">obs</span><span class="p">,</span> <span class="n">prior</span></div>
