@@ -994,7 +994,8 @@ class SweepResults:
         """
         Standard deviation of *metric* grouped by *groupby_params*.
 
-        A low std indicates those parameter values stabilise the posterior.
+        A low std indicates those parameter values stabilise the posterior. A value of
+        None (an empty cell in the CSV) is a group of its own.
 
         Parameters
         ----------
@@ -1006,7 +1007,7 @@ class SweepResults:
         if isinstance(groupby_params, str):
             groupby_params = [groupby_params]
         return (
-            self.df.groupby(groupby_params)[metric]
+            self.df.groupby(groupby_params, dropna=False)[metric]
             .agg(["mean", "std", "count"])
             .rename(columns={"mean": f"{metric}_mean", "std": f"{metric}_std"})
             .sort_values(f"{metric}_std")
@@ -1022,7 +1023,8 @@ class SweepResults:
         grouped by each ``cfg_*`` column.  A larger range means the result
         is more sensitive to that parameter. ``best_value`` is the value whose
         group-mean *metric* is closest to *target* (1 for ``reduced_chi2``), or
-        the lowest when there is no target.
+        the lowest when there is no target. A value of None (an empty cell in the
+        CSV) is a group of its own; its ``best_value`` reads NaN.
 
         Returns
         -------
@@ -1034,7 +1036,7 @@ class SweepResults:
         rows = []
         for col in cfg_cols:
             try:
-                grp = self.df.groupby(col)[metric].mean()
+                grp = self.df.groupby(col, dropna=False)[metric].mean()
                 rows.append(
                     {
                         "param": col.removeprefix("cfg_"),
@@ -1114,7 +1116,9 @@ class SweepResults:
         param_x, param_y :
             Column names (with or without ``cfg_`` prefix) for the x / y axes.
         metric :
-            CSV column to use as cell values (default ``"reduced_chi2"``).
+            CSV column to use as cell values (default ``"reduced_chi2"``). A
+            parameter value of None (an empty cell in the CSV) gets its own row or
+            column.
         ax :
             Existing :class:`matplotlib.axes.Axes`.  If *None*, creates a figure.
         """
@@ -1126,7 +1130,7 @@ class SweepResults:
             param_y = f"cfg_{param_y}"
 
         pivot = self.df.pivot_table(
-            values=metric, index=param_y, columns=param_x, aggfunc="mean"
+            values=metric, index=param_y, columns=param_x, aggfunc="mean", dropna=False
         )
 
         if ax is None:
