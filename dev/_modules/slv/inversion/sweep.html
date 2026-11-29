@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=3063b29b"></script>
+    <script src="../../../_static/documentation_options.js?v=9daaabd0"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev26+gf9ea04687" />
+  <meta name="docsearch:version" content="2026.11.3.dev28+gf5ccd1252" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -555,9 +555,8 @@
     <span class="s2">"chi2_distance"</span><span class="p">,</span>
     <span class="s2">"DOFS"</span><span class="p">,</span>
     <span class="s2">"uncertainty_reduction"</span><span class="p">,</span>
-    <span class="s2">"prior_flux_mean"</span><span class="p">,</span>
-    <span class="s2">"posterior_flux_mean"</span><span class="p">,</span>
-    <span class="s2">"posterior_flux_std"</span><span class="p">,</span>
+    <span class="s2">"prior_total_Gg_per_yr"</span><span class="p">,</span>
+    <span class="s2">"posterior_total_Gg_per_yr"</span><span class="p">,</span>
     <span class="s2">"flux_change_pct"</span><span class="p">,</span>
     <span class="s2">"prior_conc_rmse"</span><span class="p">,</span>
     <span class="s2">"posterior_conc_rmse"</span><span class="p">,</span>
@@ -1181,11 +1180,13 @@
 <span class="sd">        If *None*, all non-scientific fields are excluded and the rest included.</span>
 <span class="sd">    problem :</span>
 <span class="sd">        The whole problem the pipeline was given (``post.problem`` by default). The</span>
-<span class="sd">        domain totals (``prior_flux_mean``, ``posterior_flux_mean``,</span>
-<span class="sd">        ``posterior_flux_std``, ``flux_change_pct``) cover every cell of it, as</span>
+<span class="sd">        domain totals (``prior_total_Gg_per_yr``, ``posterior_total_Gg_per_yr``,</span>
+<span class="sd">        ``flux_change_pct``) cover every cell of it, as</span>
 <span class="sd">        :func:`~slv.inversion.report.summarize` does: with the coverage filter on</span>
 <span class="sd">        (``config.jacobian_coverage_percentile``), the cells left out of the solve</span>
-<span class="sd">        count at their prior. The fit columns and ``n_state`` are of the problem</span>
+<span class="sd">        count at their prior. The totals are rates in Gg per year (the mass emitted</span>
+<span class="sd">        from ``tstart`` to ``tend`` over that period in years of 365.25 days), so runs</span>
+<span class="sd">        with another ``flux_freq`` or ``output_units`` compare. The fit columns and ``n_state`` are of the problem</span>
 <span class="sd">        that was solved, ``post.problem``.</span>
 
 <span class="sd">    Returns</span>
@@ -1210,23 +1211,26 @@
     <span class="p">}</span>
     <span class="n">prior_fluxes</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"prior"</span><span class="p">)</span>
 
-    <span class="c1"># Domain-integrated flux totals over every cell, the left-out ones at their prior</span>
+    <span class="c1"># Domain-integrated flux totals over every cell, the left-out ones at their prior:</span>
+    <span class="c1"># one fixed unit, mass per year, so that no setting changes what the number means</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">total_prior</span><span class="p">,</span> <span class="n">total_posterior</span> <span class="o">=</span> <span class="n">_totals</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">post</span><span class="p">,</span> <span class="n">whole</span><span class="p">)</span>
-        <span class="n">metrics</span><span class="p">[</span><span class="s2">"prior_flux_mean"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">total_prior</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
-        <span class="n">metrics</span><span class="p">[</span><span class="s2">"posterior_flux_mean"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">total_posterior</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
-        <span class="n">metrics</span><span class="p">[</span><span class="s2">"posterior_flux_std"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">total_posterior</span><span class="o">.</span><span class="n">std</span><span class="p">())</span>
-        <span class="n">prior_mean</span> <span class="o">=</span> <span class="n">total_prior</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">prior_mean</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">metrics</span><span class="p">[</span><span class="s2">"flux_change_pct"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span>
-                <span class="p">(</span><span class="n">total_posterior</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">prior_mean</span><span class="p">)</span> <span class="o">/</span> <span class="n">prior_mean</span> <span class="o">*</span> <span class="mi">100</span>
+        <span class="n">total_prior</span><span class="p">,</span> <span class="n">total_posterior</span> <span class="o">=</span> <span class="n">_totals</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">post</span><span class="p">,</span> <span class="n">whole</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"Gg/m2/s"</span><span class="p">)</span>
+        <span class="n">tstart</span><span class="p">,</span> <span class="n">tend</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">time_range</span>
+        <span class="n">years</span> <span class="o">=</span> <span class="p">(</span><span class="n">tend</span> <span class="o">-</span> <span class="n">tstart</span><span class="p">)</span> <span class="o">/</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mf">365.25</span><span class="p">)</span>
+        <span class="n">prior_total</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">total_prior</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">years</span><span class="p">)</span>
+        <span class="n">posterior_total</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">total_posterior</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">years</span><span class="p">)</span>
+        <span class="n">metrics</span><span class="p">[</span><span class="s2">"prior_total_Gg_per_yr"</span><span class="p">]</span> <span class="o">=</span> <span class="n">prior_total</span>
+        <span class="n">metrics</span><span class="p">[</span><span class="s2">"posterior_total_Gg_per_yr"</span><span class="p">]</span> <span class="o">=</span> <span class="n">posterior_total</span>
+        <span class="k">if</span> <span class="n">prior_total</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">metrics</span><span class="p">[</span><span class="s2">"flux_change_pct"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="p">(</span><span class="n">posterior_total</span> <span class="o">-</span> <span class="n">prior_total</span><span class="p">)</span> <span class="o">/</span> <span class="n">prior_total</span> <span class="o">*</span> <span class="mi">100</span>
             <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">metrics</span><span class="p">[</span><span class="s2">"flux_change_pct"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
         <span class="n">_warn</span><span class="p">(</span><span class="n">metrics</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"flux totals failed: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="n">metrics</span><span class="p">[</span><span class="s2">"prior_flux_mean"</span><span class="p">]</span> <span class="o">=</span> <span class="n">metrics</span><span class="p">[</span><span class="s2">"posterior_flux_mean"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="n">metrics</span><span class="p">[</span><span class="s2">"posterior_flux_std"</span><span class="p">]</span> <span class="o">=</span> <span class="n">metrics</span><span class="p">[</span><span class="s2">"flux_change_pct"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">metrics</span><span class="p">[</span><span class="s2">"prior_total_Gg_per_yr"</span><span class="p">]</span> <span class="o">=</span> <span class="n">metrics</span><span class="p">[</span><span class="s2">"posterior_total_Gg_per_yr"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">metrics</span><span class="p">[</span><span class="s2">"flux_change_pct"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="c1"># Fit to the observed concentrations, from the one helper the printed report uses</span>
     <span class="k">try</span><span class="p">:</span>
@@ -1459,7 +1463,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">stability</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">groupby_params</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-        <span class="n">metric</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"posterior_flux_mean"</span><span class="p">,</span>
+        <span class="n">metric</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"posterior_total_Gg_per_yr"</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Standard deviation of *metric* grouped by *groupby_params*.</span>
@@ -1472,7 +1476,7 @@
 <span class="sd">        groupby_params :</span>
 <span class="sd">            One or more ``cfg_*`` column names to group by.</span>
 <span class="sd">        metric :</span>
-<span class="sd">            Column to compute variability over (default ``"posterior_flux_mean"``).</span>
+<span class="sd">            Column to compute variability over (default ``"posterior_total_Gg_per_yr"``).</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">groupby_params</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
             <span class="n">groupby_params</span> <span class="o">=</span> <span class="p">[</span><span class="n">groupby_params</span><span class="p">]</span>

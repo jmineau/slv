@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../../_static/documentation_options.js?v=3063b29b"></script>
+    <script src="../../../../_static/documentation_options.js?v=9daaabd0"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev26+gf9ea04687" />
+  <meta name="docsearch:version" content="2026.11.3.dev28+gf5ccd1252" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -553,18 +553,23 @@
 <span class="sd">    Uses the ``epoch_offset_ppm`` column written by :func:`build_trax_obs`; a frame built</span>
 <span class="sd">    before that column existed (``obs.parquet`` of 2026-09-21 and earlier) gets it computed</span>
 <span class="sd">    here from the packaged table (:func:`epoch_offset_column`), so the correction is applied</span>
-<span class="sd">    either way. The uncorrected value is recoverable as ``CH4_ppm + epoch_offset_ppm``, so</span>
-<span class="sd">    ``load_trax_obs(epoch_offset=False)`` and ``True`` differ only by this step — test the</span>
-<span class="sd">    effect without rebuilding.</span>
+<span class="sd">    either way. The returned frame records what was done: ``epoch_offset_applied_ppm`` holds</span>
+<span class="sd">    the offset that was subtracted and ``epoch_offset_ppm`` is 0 (nothing left to apply). A</span>
+<span class="sd">    frame that has ``epoch_offset_applied_ppm`` is already corrected and is returned</span>
+<span class="sd">    unchanged, so applying twice is the same as applying once. The uncorrected value is</span>
+<span class="sd">    ``CH4_ppm + epoch_offset_applied_ppm`` on a corrected frame (``CH4_ppm +</span>
+<span class="sd">    epoch_offset_ppm`` on a raw one), and ``load_trax_obs(epoch_offset=False)`` and ``True``</span>
+<span class="sd">    differ only by this step.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">apply</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">apply</span> <span class="ow">or</span> <span class="s2">"epoch_offset_applied_ppm"</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">df</span>
     <span class="n">out</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="k">if</span> <span class="s2">"epoch_offset_ppm"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="n">out</span><span class="p">[</span><span class="s2">"epoch_offset_ppm"</span><span class="p">]</span> <span class="o">=</span> <span class="n">epoch_offset_column</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">])</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
-    <span class="n">out</span><span class="p">[</span><span class="s2">"CH4_ppm"</span><span class="p">]</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"CH4_ppm"</span><span class="p">]</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span>
-        <span class="n">out</span><span class="p">[</span><span class="s2">"epoch_offset_ppm"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">offset</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s2">"epoch_offset_ppm"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">out</span><span class="p">[</span><span class="s2">"CH4_ppm"</span><span class="p">]</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"CH4_ppm"</span><span class="p">]</span> <span class="o">-</span> <span class="n">offset</span>
+    <span class="n">out</span><span class="p">[</span><span class="s2">"epoch_offset_applied_ppm"</span><span class="p">]</span> <span class="o">=</span> <span class="n">offset</span>
+    <span class="n">out</span><span class="p">[</span><span class="s2">"epoch_offset_ppm"</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
     <span class="k">return</span> <span class="n">out</span></div>
 
 

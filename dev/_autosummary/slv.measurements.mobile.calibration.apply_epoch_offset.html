@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=3063b29b"></script>
+    <script src="../_static/documentation_options.js?v=9daaabd0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev26+gf9ea04687" />
+  <meta name="docsearch:version" content="2026.11.3.dev28+gf5ccd1252" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -711,9 +711,13 @@
 <p>Uses the <code class="docutils literal notranslate"><span class="pre">epoch_offset_ppm</span></code> column written by <code class="xref py py-func docutils literal notranslate"><span class="pre">build_trax_obs()</span></code>; a frame built
 before that column existed (<code class="docutils literal notranslate"><span class="pre">obs.parquet</span></code> of 2026-09-21 and earlier) gets it computed
 here from the packaged table (<a class="reference internal" href="slv.measurements.mobile.calibration.epoch_offset_column.html#slv.measurements.mobile.calibration.epoch_offset_column" title="slv.measurements.mobile.calibration.epoch_offset_column"><code class="xref py py-func docutils literal notranslate"><span class="pre">epoch_offset_column()</span></code></a>), so the correction is applied
-either way. The uncorrected value is recoverable as <code class="docutils literal notranslate"><span class="pre">CH4_ppm</span> <span class="pre">+</span> <span class="pre">epoch_offset_ppm</span></code>, so
-<code class="docutils literal notranslate"><span class="pre">load_trax_obs(epoch_offset=False)</span></code> and <code class="docutils literal notranslate"><span class="pre">True</span></code> differ only by this step — test the
-effect without rebuilding.</p>
+either way. The returned frame records what was done: <code class="docutils literal notranslate"><span class="pre">epoch_offset_applied_ppm</span></code> holds
+the offset that was subtracted and <code class="docutils literal notranslate"><span class="pre">epoch_offset_ppm</span></code> is 0 (nothing left to apply). A
+frame that has <code class="docutils literal notranslate"><span class="pre">epoch_offset_applied_ppm</span></code> is already corrected and is returned
+unchanged, so applying twice is the same as applying once. The uncorrected value is
+<code class="docutils literal notranslate"><span class="pre">CH4_ppm</span> <span class="pre">+</span> <span class="pre">epoch_offset_applied_ppm</span></code> on a corrected frame (<code class="docutils literal notranslate"><span class="pre">CH4_ppm</span> <span class="pre">+</span>
+<span class="pre">epoch_offset_ppm</span></code> on a raw one), and <code class="docutils literal notranslate"><span class="pre">load_trax_obs(epoch_offset=False)</span></code> and <code class="docutils literal notranslate"><span class="pre">True</span></code>
+differ only by this step.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span></p>

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../../_static/documentation_options.js?v=3063b29b"></script>
+    <script src="../../../../_static/documentation_options.js?v=9daaabd0"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev26+gf9ea04687" />
+  <meta name="docsearch:version" content="2026.11.3.dev28+gf5ccd1252" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -614,8 +614,8 @@
 <span class="sd">        The tables that built those receptors (``crossings_YYYY.parquet``,</span>
 <span class="sd">        ``dwells_YYYY.parquet``), which carry each receptor's sample window.</span>
 <span class="sd">    ch4</span>
-<span class="sd">        The georeferenced CH4 record (``obs.parquet`` / :func:`load_trax_obs` with</span>
-<span class="sd">        ``location="all"``) with ``Time_UTC``, ``CH4_ppm``, ``state``, ``cal_source`` and</span>
+<span class="sd">        The georeferenced CH4 record from :func:`load_trax_obs` with ``location="all"``</span>
+<span class="sd">        (it applies the epoch offset; the raw ``obs.parquet`` does not), with ``Time_UTC``, ``CH4_ppm``, ``state``, ``cal_source`` and</span>
 <span class="sd">        ``low_pressure``.</span>
 <span class="sd">    lag</span>
 <span class="sd">        Inlet lag: ``None``, seconds, or the per-epoch table (:func:`inlet_lag_seconds`).</span>

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=3063b29b"></script>
+    <script src="../_static/documentation_options.js?v=9daaabd0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev26+gf9ea04687" />
+  <meta name="docsearch:version" content="2026.11.3.dev28+gf5ccd1252" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -725,11 +725,13 @@ enhancement-variance R² <code class="docutils literal notranslate"><span class=
 <li><p><strong>swept_params</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Config field names to capture as <code class="docutils literal notranslate"><span class="pre">cfg_*</span></code> columns in the output row.
 If <em>None</em>, all non-scientific fields are excluded and the rest included.</p></li>
 <li><p><strong>problem</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Problem</span></code> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The whole problem the pipeline was given (<code class="docutils literal notranslate"><span class="pre">post.problem</span></code> by default). The
-domain totals (<code class="docutils literal notranslate"><span class="pre">prior_flux_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">posterior_flux_mean</span></code>,
-<code class="docutils literal notranslate"><span class="pre">posterior_flux_std</span></code>, <code class="docutils literal notranslate"><span class="pre">flux_change_pct</span></code>) cover every cell of it, as
+domain totals (<code class="docutils literal notranslate"><span class="pre">prior_total_Gg_per_yr</span></code>, <code class="docutils literal notranslate"><span class="pre">posterior_total_Gg_per_yr</span></code>,
+<code class="docutils literal notranslate"><span class="pre">flux_change_pct</span></code>) cover every cell of it, as
 <a class="reference internal" href="slv.inversion.report.summarize.html#slv.inversion.report.summarize" title="slv.inversion.report.summarize"><code class="xref py py-func docutils literal notranslate"><span class="pre">summarize()</span></code></a> does: with the coverage filter on
 (<code class="docutils literal notranslate"><span class="pre">config.jacobian_coverage_percentile</span></code>), the cells left out of the solve
-count at their prior. The fit columns and <code class="docutils literal notranslate"><span class="pre">n_state</span></code> are of the problem
+count at their prior. The totals are rates in Gg per year (the mass emitted
+from <code class="docutils literal notranslate"><span class="pre">tstart</span></code> to <code class="docutils literal notranslate"><span class="pre">tend</span></code> over that period in years of 365.25 days), so runs
+with another <code class="docutils literal notranslate"><span class="pre">flux_freq</span></code> or <code class="docutils literal notranslate"><span class="pre">output_units</span></code> compare. The fit columns and <code class="docutils literal notranslate"><span class="pre">n_state</span></code> are of the problem
 that was solved, <code class="docutils literal notranslate"><span class="pre">post.problem</span></code>.</p></li>
 </ul>
 </dd>
