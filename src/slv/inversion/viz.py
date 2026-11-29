@@ -278,7 +278,7 @@ def shade_removed_cells(ax, retained_cells, all_cells, dx, dy):
     return ax
 
 
-def _plot_flux_with_coverage(
+def plot_flux_with_coverage(
     flux_xr,
     retained_cells,
     all_cells,
@@ -296,7 +296,14 @@ def _plot_flux_with_coverage(
     add_point_sources=None,
     subplot_kwargs: dict[str, Any] | None = None,
 ):
-    """Plot flux map with removed cells shaded out."""
+    """
+    Map the time-mean of a flux field with the cells outside the state shaded.
+
+    ``title`` names the field, ``cmap`` colors it; the cells in ``all_cells`` but not
+    in ``retained_cells`` are hatched (:func:`shade_removed_cells`). ``report`` draws
+    the full prior (``"Reds"``) and the posterior filled in with the prior where the
+    state was filtered (``"coolwarm"``).
+    """
     if subplot_kwargs is None:
         subplot_kwargs = {"figsize": (6, 6)}
     fig, ax = plt.subplots(subplot_kw={"projection": tiler.crs}, **subplot_kwargs)
@@ -327,60 +334,6 @@ def _plot_flux_with_coverage(
     ax.set(title=title)
 
     return fig, ax
-
-
-def plot_prior_with_coverage(
-    full_prior_xr,
-    retained_cells,
-    all_cells,
-    dx,
-    dy,
-    extent,
-    tiler,
-    zoom,
-    **kwargs,
-):
-    """Plot the full prior with removed cells shaded."""
-    return _plot_flux_with_coverage(
-        full_prior_xr,
-        retained_cells,
-        all_cells,
-        dx,
-        dy,
-        extent,
-        tiler,
-        zoom,
-        title="Prior Flux (shaded = unconstrained)",
-        cmap="Reds",
-        **kwargs,
-    )
-
-
-def plot_reconstructed_posterior(
-    posterior_xr,
-    retained_cells,
-    all_cells,
-    dx,
-    dy,
-    extent,
-    tiler,
-    zoom,
-    **kwargs,
-):
-    """Plot the reconstructed posterior with removed cells shaded."""
-    return _plot_flux_with_coverage(
-        posterior_xr,
-        retained_cells,
-        all_cells,
-        dx,
-        dy,
-        extent,
-        tiler,
-        zoom,
-        title="Reconstructed Posterior (shaded = unconstrained)",
-        cmap="coolwarm",
-        **kwargs,
-    )
 
 
 def plot_flux_maps(post: Posterior, tiler=None, tiler_zoom=10, time="mean", **kwargs):

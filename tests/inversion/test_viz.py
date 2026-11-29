@@ -111,19 +111,20 @@ def test_shade_removed_cells_hatches_only_removed():
     assert all(p.get_hatch() == "///" for p in ax.patches)
 
 
-@pytest.mark.parametrize(
-    ("func", "title"),
-    [
-        (viz.plot_prior_with_coverage, "Prior"),
-        (viz.plot_reconstructed_posterior, "Posterior"),
-    ],
-)
-def test_coverage_maps_shade_the_removed_cells(tiler, func, title):
+def test_coverage_maps_shade_the_removed_cells(tiler):
     all_cells = {(40.525, -111.975), (40.525, -111.925)}
-    fig, ax = func(
-        flux_field(), {(40.525, -111.975)}, all_cells, 0.05, 0.05, EXTENT, tiler, 10
+    fig, ax = viz.plot_flux_with_coverage(
+        flux_field(),
+        {(40.525, -111.975)},
+        all_cells,
+        0.05,
+        0.05,
+        EXTENT,
+        tiler,
+        10,
+        title="Prior",
     )
-    assert title in ax.get_title()
+    assert ax.get_title() == "Prior"
     assert len(ax.patches) == 1
 
 
