@@ -33,7 +33,7 @@ VERSION_COLUMNS = tuple(f"{name}_version" for name in PACKAGES)
 _UNRECORDED_FIELDS = frozenset({"tiler"})
 
 
-def _to_json(v: Any) -> Any:
+def to_json(v: Any) -> Any:
     """
     Recursively convert a value to a JSON-serializable form.
 
@@ -44,15 +44,15 @@ def _to_json(v: Any) -> Any:
     if isinstance(v, np.generic):  # np.int64(30) must not become "30" in a grid
         return v.item()
     if isinstance(v, np.ndarray):
-        return [_to_json(i) for i in v.tolist()]
+        return [to_json(i) for i in v.tolist()]
     if isinstance(v, (str, int, float, bool, type(None))):
         return v
     if isinstance(v, pd.Series):
         return {str(k): float(x) for k, x in v.items()}
     if isinstance(v, (list, tuple)):
-        return [_to_json(i) for i in v]
+        return [to_json(i) for i in v]
     if isinstance(v, dict):
-        return {k: _to_json(vv) for k, vv in sorted(v.items())}
+        return {k: to_json(vv) for k, vv in sorted(v.items())}
     return str(v)
 
 
@@ -123,7 +123,7 @@ def config_json(config: InversionConfig) -> str:
         for f in dataclasses.fields(config)
         if f.name not in _UNRECORDED_FIELDS
     }
-    return json.dumps(_to_json(fields), sort_keys=True)
+    return json.dumps(to_json(fields), sort_keys=True)
 
 
 def record(config: InversionConfig) -> dict[str, str]:

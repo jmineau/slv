@@ -72,11 +72,11 @@ def multiplicative_scale(
     # orders differ (the EPA prior is (time, lat, lon), the Jacobian (lon, lat, time)).
     # The labels are rounded as build_problem rounds them: a regrid moves the last digits.
     # imported here: pipelines imports this module
-    from slv.inversion.pipelines import _rounded
+    from slv.inversion.pipelines import rounded
 
-    cells = _rounded(jacobian.cols.select("flux"))
+    cells = rounded(jacobian.cols.select("flux"))
     x = prior.reorder_levels(cells.names)
-    x = x.set_axis(_rounded(x.index)).reindex(cells)
+    x = x.set_axis(rounded(x.index)).reindex(cells)
     if x.isna().all():
         raise ValueError(
             "No prior cell matches a Jacobian column, so scale_on='prior' would give "
