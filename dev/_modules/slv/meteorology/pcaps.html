@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=e77cf0e8"></script>
+    <script src="../../../_static/documentation_options.js?v=8f1f978c"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev20+g260359e93" />
+  <meta name="docsearch:version" content="2026.11.3.dev21+g2c187af9f" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -524,11 +524,24 @@
     <span class="k">return</span> <span class="n">latest</span> <span class="k">if</span> <span class="n">latest</span> <span class="o">&gt;</span> <span class="n">written</span> <span class="ow">and</span> <span class="n">end</span> <span class="o">&gt;</span> <span class="n">written</span> <span class="k">else</span> <span class="kc">None</span>
 
 
+<span class="n">SOUNDING_INTERVAL</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>  <span class="c1"># soundings are launched at 00Z and 12Z</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_determine_pcap_events</span><span class="p">(</span><span class="n">time_range</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">min_periods</span><span class="p">,</span> <span class="n">sounding_kwargs</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""PCAP events from the soundings in ``time_range`` ((None, None) for all)."""</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    PCAP events from the soundings in ``time_range`` ((None, None) for all).</span>
+
+<span class="sd">    The window is widened by ``min_periods`` soundings on each side, so that an event</span>
+<span class="sd">    which overlaps ``time_range`` but starts or ends outside it still has the</span>
+<span class="sd">    ``min_periods`` soundings it needs. An open end stays open.</span>
+<span class="sd">    """</span>
+    <span class="n">margin</span> <span class="o">=</span> <span class="n">min_periods</span> <span class="o">*</span> <span class="n">SOUNDING_INTERVAL</span>
+    <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">time_range</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">start</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">start</span><span class="p">)</span> <span class="o">-</span> <span class="n">margin</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">end</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">end</span><span class="p">)</span> <span class="o">+</span> <span class="n">margin</span>
     <span class="n">driver</span> <span class="o">=</span> <span class="s2">"xarray"</span>  <span class="c1"># Use xarray for aligned (interpolated values) soundings</span>
     <span class="n">soundings</span> <span class="o">=</span> <span class="n">get_soundings</span><span class="p">(</span>
-        <span class="n">start</span><span class="o">=</span><span class="n">time_range</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">end</span><span class="o">=</span><span class="n">time_range</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">driver</span><span class="o">=</span><span class="n">driver</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">sounding_kwargs</span> <span class="ow">or</span> <span class="p">{})</span>
+        <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="n">end</span><span class="p">,</span> <span class="n">driver</span><span class="o">=</span><span class="n">driver</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">sounding_kwargs</span> <span class="ow">or</span> <span class="p">{})</span>
     <span class="p">)</span>
     <span class="c1"># `driver="xarray"` returns a Dataset; the stubs give the union of the drivers' types.</span>
     <span class="c1"># pyrefly: ignore[bad-argument-type]</span>
@@ -568,9 +581,14 @@
 <span class="sd">    built from the full sounding record, and every cached event is returned whatever</span>
 <span class="sd">    the ``time_range``. When a sounding is newer than the cache file and ``time_range``</span>
 <span class="sd">    reaches past the file's date, a ``UserWarning`` says the cache is out of date (it</span>
-<span class="sd">    is not rebuilt on its own: delete it to rebuild). Without the cache, or with</span>
-<span class="sd">    ``sounding_kwargs``, events are determined from the soundings in ``time_range``</span>
-<span class="sd">    only.</span>
+<span class="sd">    is not rebuilt on its own: delete it to rebuild).</span>
+
+<span class="sd">    Without the cache, or with ``sounding_kwargs``, events are determined from the</span>
+<span class="sd">    soundings in ``time_range`` and the ``min_periods`` soundings (12 hours each)</span>
+<span class="sd">    before and after it. An event that overlaps ``time_range`` is found even when it</span>
+<span class="sd">    starts or ends outside it, and the events returned may reach outside ``time_range``.</span>
+<span class="sd">    A missing sounding in those margins can still cut an event short at the edge of</span>
+<span class="sd">    the soundings read.</span>
 <span class="sd">    """</span>
     <span class="n">cache</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">sounding_kwargs</span><span class="p">:</span>
@@ -608,7 +626,7 @@
 <span class="sd">    Drop the rows of ``data`` that fall within a PCAP event.</span>
 
 <span class="sd">    ``data`` must have a datetime index; for a MultiIndex, ``level`` names the</span>
-<span class="sd">    time level.</span>
+<span class="sd">    time level. The events are those of :func:`get_pcap_events` for the span of ``data``.</span>
 <span class="sd">    """</span>
     <span class="n">times</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="n">level</span><span class="p">)</span> <span class="k">if</span> <span class="n">level</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">data</span><span class="o">.</span><span class="n">index</span>
     <span class="n">time_range</span> <span class="o">=</span> <span class="p">(</span><span class="n">times</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">times</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>

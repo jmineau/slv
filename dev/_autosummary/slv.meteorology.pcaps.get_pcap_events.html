@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=e77cf0e8"></script>
+    <script src="../_static/documentation_options.js?v=8f1f978c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev20+g260359e93" />
+  <meta name="docsearch:version" content="2026.11.3.dev21+g2c187af9f" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -722,9 +722,13 @@
 built from the full sounding record, and every cached event is returned whatever
 the <code class="docutils literal notranslate"><span class="pre">time_range</span></code>. When a sounding is newer than the cache file and <code class="docutils literal notranslate"><span class="pre">time_range</span></code>
 reaches past the file’s date, a <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code> says the cache is out of date (it
-is not rebuilt on its own: delete it to rebuild). Without the cache, or with
-<code class="docutils literal notranslate"><span class="pre">sounding_kwargs</span></code>, events are determined from the soundings in <code class="docutils literal notranslate"><span class="pre">time_range</span></code>
-only.</p>
+is not rebuilt on its own: delete it to rebuild).</p>
+<p>Without the cache, or with <code class="docutils literal notranslate"><span class="pre">sounding_kwargs</span></code>, events are determined from the
+soundings in <code class="docutils literal notranslate"><span class="pre">time_range</span></code> and the <code class="docutils literal notranslate"><span class="pre">min_periods</span></code> soundings (12 hours each)
+before and after it. An event that overlaps <code class="docutils literal notranslate"><span class="pre">time_range</span></code> is found even when it
+starts or ends outside it, and the events returned may reach outside <code class="docutils literal notranslate"><span class="pre">time_range</span></code>.
+A missing sounding in those margins can still cut an event short at the edge of
+the soundings read.</p>
 </dd></dl>
 
 </section>
