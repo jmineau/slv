@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=468714f1"></script>
+    <script src="../_static/documentation_options.js?v=97d13b21"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev22+gca9889f74" />
+  <meta name="docsearch:version" content="2026.11.3.dev25+g8c611fc52" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -712,7 +712,8 @@
 grouped by each <code class="docutils literal notranslate"><span class="pre">cfg_*</span></code> column.  A larger range means the result
 is more sensitive to that parameter. <code class="docutils literal notranslate"><span class="pre">best_value</span></code> is the value whose
 group-mean <em>metric</em> is closest to <em>target</em> (1 for <code class="docutils literal notranslate"><span class="pre">reduced_chi2</span></code>), or
-the lowest when there is no target.</p>
+the lowest when there is no target. A value of None (an empty cell in the
+CSV) is a group of its own; its <code class="docutils literal notranslate"><span class="pre">best_value</span></code> reads NaN.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span></p>
