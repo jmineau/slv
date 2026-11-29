@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../../_static/documentation_options.js?v=0dc54927"></script>
+    <script src="../../../../_static/documentation_options.js?v=9484f9cd"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev15+g233fafe3b" />
+  <meta name="docsearch:version" content="2026.11.3.dev16+g7e533091c" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -523,6 +523,22 @@
 <span class="n">_TO_LONLAT</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="n">UTM12</span><span class="p">,</span> <span class="s2">"EPSG:4326"</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_in_utm12</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    ``points`` in :data:`~slv.measurements.mobile.network.UTM12` (metres), as the KDTree</span>
+<span class="sd">    searches and the lon/lat transform below need; unchanged if it already is.</span>
+
+<span class="sd">    A frame with no CRS is refused: its coordinates could be either, and a wrong guess</span>
+<span class="sd">    gives no error, only no matches or receptors near the equator.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"points has no CRS: set one (points.set_crs('EPSG:4326') for lon/lat, "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">UTM12</span><span class="si">!r}</span><span class="s2"> for meters) or get the points from load_trax_network_points()."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">points</span> <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">crs</span> <span class="o">==</span> <span class="n">UTM12</span> <span class="k">else</span> <span class="n">points</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">UTM12</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="load_trax_network_points">
 <a class="viewcode-back" href="../../../../_autosummary/slv.measurements.mobile.receptors.load_trax_network_points.html#slv.measurements.mobile.receptors.load_trax_network_points">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">load_trax_network_points</span><span class="p">(</span>
@@ -651,9 +667,13 @@
 <span class="sd">    ``segment_extent_m`` is the along-route length of the release geometry</span>
 <span class="sd">    (:func:`release_points`) and ``coverage = span_m / segment_extent_m`` is the fraction of</span>
 <span class="sd">    it the train actually drove.</span>
+
+<span class="sd">    ``points`` may be in any CRS (``load_trax_network_points()`` gives lon/lat,</span>
+<span class="sd">    ``meters=True`` gives UTM 12 N); one with no CRS raises ``ValueError``. The default is</span>
+<span class="sd">    ``load_trax_network_points(meters=True)``.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">points</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">points</span> <span class="o">=</span> <span class="n">load_trax_network_points</span><span class="p">(</span><span class="n">meters</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">load_trax_network_points</span><span class="p">(</span><span class="n">meters</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">points</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">points</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">_in_utm12</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
     <span class="n">letters</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">LINE_LETTERS</span> <span class="k">if</span> <span class="sa">f</span><span class="s2">"s_</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">"</span> <span class="ow">in</span> <span class="n">points</span><span class="o">.</span><span class="n">columns</span><span class="p">]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">letters</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -877,9 +897,12 @@
 <span class="sd">    those receptors carry hyper-local influence that a 0.01-degree footprint cannot resolve.</span>
 <span class="sd">    Note the two labels overlap: the Jordan River yard runs alongside the Green line, so</span>
 <span class="sd">    many of its parking spots are also within ``max_dist`` of a network point.</span>
+
+<span class="sd">    ``points`` may be in any CRS (see :func:`find_segment_crossings`); one with no CRS</span>
+<span class="sd">    raises ``ValueError``.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">points</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">points</span> <span class="o">=</span> <span class="n">load_trax_network_points</span><span class="p">(</span><span class="n">meters</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">load_trax_network_points</span><span class="p">(</span><span class="n">meters</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">points</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">points</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">_in_utm12</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
     <span class="n">out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">dwells</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
     <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">_TO_UTM</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">dwells</span><span class="o">.</span><span class="n">longitude</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">dwells</span><span class="o">.</span><span class="n">latitude</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
     <span class="n">d</span><span class="p">,</span> <span class="n">ip</span> <span class="o">=</span> <span class="n">KDTree</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">points</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">points</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">y</span><span class="p">])</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">])</span>
@@ -1034,9 +1057,12 @@
 <span class="sd">    :func:`filter_receptor_hours`). ``max_duration`` drops passes that are not traverses: at the five line termini the</span>
 <span class="sd">    train dwells inside one segment between runs, so the pass can read 20 min or more and</span>
 <span class="sd">    its median fix time is not the time it drove the track. ``None`` keeps them.</span>
+
+<span class="sd">    ``points`` may be in any CRS (see :func:`find_segment_crossings`); one with no CRS</span>
+<span class="sd">    raises ``ValueError``. Pass the same ``points`` the crossings were found with.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">points</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">points</span> <span class="o">=</span> <span class="n">load_trax_network_points</span><span class="p">(</span><span class="n">meters</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">load_trax_network_points</span><span class="p">(</span><span class="n">meters</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">points</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">points</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">_in_utm12</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
     <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span> <span class="o">=</span> <span class="n">_TO_LONLAT</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">points</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">points</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">y</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
     <span class="n">pts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
         <span class="p">{</span>

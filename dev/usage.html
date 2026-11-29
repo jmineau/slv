@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="_static/documentation_options.js?v=0dc54927"></script>
+    <script src="_static/documentation_options.js?v=9484f9cd"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev15+g233fafe3b" />
+  <meta name="docsearch:version" content="2026.11.3.dev16+g7e533091c" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -652,6 +652,10 @@ over a 2-km track segment, and one point receptor per hour a train sits parked.<
 <span class="n">dwell_receptors</span> <span class="o">=</span> <span class="n">build_dwell_receptors</span><span class="p">(</span><span class="n">fixes</span><span class="p">,</span> <span class="n">dwells</span><span class="p">,</span> <span class="n">hours</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">17</span><span class="p">))</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">find_segment_crossings</span></code>, <code class="docutils literal notranslate"><span class="pre">build_trax_receptors</span></code> and <code class="docutils literal notranslate"><span class="pre">label_dwell_site</span></code> take the
+network points in any CRS: <code class="docutils literal notranslate"><span class="pre">load_trax_network_points()</span></code> (longitude and latitude) and
+<code class="docutils literal notranslate"><span class="pre">load_trax_network_points(meters=True)</span></code> (UTM 12 N) give the same crossings and receptors.
+Points with no CRS raise a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 <p>The observation for each receptor comes from
 <a class="reference internal" href="_autosummary/slv.measurements.mobile.receptor_obs.trax_receptor_observations.html#slv.measurements.mobile.receptor_obs.trax_receptor_observations" title="slv.measurements.mobile.receptor_obs.trax_receptor_observations"><code class="xref py py-func docutils literal notranslate"><span class="pre">trax_receptor_observations()</span></code></a>, and the
 inversion reads them through <code class="docutils literal notranslate"><span class="pre">InversionConfig(mobile_obs=...)</span></code>.</p>
