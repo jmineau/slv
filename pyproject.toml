@@ -28,8 +28,12 @@ dependencies = [
     "geopandas",
     "lair[science,geo] @ git+https://github.com/jmineau/lair@v2026.12.12",  # geo: lair.geo (rasterio/rioxarray/shapely)
     "matplotlib",
+    "numpy",
     "pandas",
     "pyarrow>=14.0",  # pd.read_parquet (the floor PYSTILT uses)
+    "pyproj",
+    "scipy",
+    "shapely>=2.0",  # the vectorized API (shapely.distance, line_locate_point)
     "siphon>=0.11",  # lair.soundings imports it
     "uataq @ git+https://github.com/jmineau/uataq@v2026.11.1",
     "xarray",
@@ -41,6 +45,7 @@ inversion = [
     "pystilt>=0.1.0a28",  # a met of local files is its folder (no file_format, file_tres)
     "joblib>=1.5.3",
     "seaborn",
+    "tqdm",
     # "xesmf",
 ]
 
