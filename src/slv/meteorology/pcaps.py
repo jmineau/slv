@@ -9,6 +9,7 @@ import pandas as pd
 
 from slv import get_data_dir
 from slv._files import replacing
+from slv.domain import INTEGRATION_HEIGHT
 
 
 def get_soundings(
@@ -111,7 +112,7 @@ def _determine_pcap_events(time_range, threshold, min_periods, sounding_kwargs=N
     )
     # `driver="xarray"` returns a Dataset; the stubs give the union of the drivers' types.
     # pyrefly: ignore[bad-argument-type]
-    vhd = lair.pcaps.valleyheatdeficit(soundings)
+    vhd = lair.pcaps.valleyheatdeficit(soundings, integration_height=INTEGRATION_HEIGHT)
     return lair.pcaps.determine_pcap_events(
         vhd, threshold=threshold, min_periods=min_periods
     )

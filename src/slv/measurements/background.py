@@ -3,7 +3,6 @@ Background module for the SLV
 """
 
 import datetime as dt
-import os
 from functools import cached_property
 from pathlib import Path
 
@@ -49,11 +48,13 @@ def user_gml_dir() -> Path:
 
 def lair_gml_dir() -> Path | None:
     """
-    The directory of lair's NOAA GML data (the shared group copy): ``$LAIR_GML_DIR``, or the
-    built-in ``lair.noaa.GML_DIR`` of lair releases that still have one.
+    The directory of lair's NOAA GML data (the shared group copy), named by
+    ``lair.noaa.GML_DIR_ENV`` (``$LAIR_GML_DIR``); None if unset.
     """
-    d = os.environ.get("LAIR_GML_DIR") or getattr(noaa, "GML_DIR", None)
-    return Path(d) if d else None
+    try:
+        return get_data_dir(noaa.GML_DIR_ENV)
+    except ValueError:
+        return None
 
 
 class GMLDiscrete(noaa.GMLData):

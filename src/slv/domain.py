@@ -36,3 +36,8 @@ UT_BBOX: tuple[float, float, float, float] = (
 
 # --- Time ---
 UTC_OFFSET: int = -7  # Mountain Standard Time (UTC-7); note: does not account for DST
+
+# --- Meteorology ---
+INTEGRATION_HEIGHT: int = (
+    2200  # m; top of the valley heat deficit integral (PCAP events)
+)
