@@ -31,6 +31,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from slv.measurements.mobile.calibration import _in_window
 from slv.measurements.mobile.gps import naive_utc, sort_by_time
 
 #: Location states whose CH4 counts for each receptor type (``obs.parquet`` ``state``).
@@ -50,6 +51,8 @@ def inlet_lag_seconds(
 
     ``lag`` is ``None`` (no shift), a number (one lag throughout) or a table with ``start``,
     ``end`` and ``lag_s`` columns -- the curated per-epoch table from the inlet-lag workflow.
+    An epoch is ``[start, end)`` like every window table here, so a date ``end`` stops at
+    that midnight: to cover the whole of 2024-05-31, write ``2024-06-01``.
     A time inside an epoch gets that epoch's lag (source ``"epoch"``); a time in a gap
     between epochs gets the nearest epoch's lag (source ``"nearest"``), so data are kept but
     the assumption stays visible and can be filtered on.
@@ -62,16 +65,13 @@ def inlet_lag_seconds(
         return np.full(n, float(lag)), np.full(n, "constant", dtype=object)
 
     start = np.asarray(pd.to_datetime(lag["start"]), dtype="datetime64[ns]")
-    # an epoch's end date is inclusive: it covers that whole day
-    end = np.asarray(
-        pd.to_datetime(lag["end"]) + pd.Timedelta(days=1), dtype="datetime64[ns]"
-    )
+    end = np.asarray(pd.to_datetime(lag["end"]), dtype="datetime64[ns]")
     lag_s = lag["lag_s"].to_numpy(float)
     out = np.full(n, np.nan)
     src = np.full(n, "nearest", dtype=object)
     tv = np.asarray(t, dtype="datetime64[ns]")
     for s, e, v in zip(start, end, lag_s, strict=True):
-        inside = (tv >= s) & (tv < e)
+        inside = _in_window(tv, s, e)
         out[inside] = v
         src[inside] = "epoch"
     gap = np.isnan(out)

@@ -4,6 +4,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from slv.measurements.mobile.calibration import (
+    epoch_offset_column,
+    select_uncalibrated,
+)
 from slv.measurements.mobile.receptor_obs import (
     inlet_lag_seconds,
     trax_receptor_observations,
@@ -19,7 +23,7 @@ from tests.measurements.mobile.test_receptors import _fixes, _network, _parked
 LAG_TABLE = pd.DataFrame(
     {
         "start": ["2024-01-01", "2024-07-01"],
-        "end": ["2024-05-31", "2024-12-31"],
+        "end": ["2024-06-01", "2025-01-01"],
         "lag_s": [10.0, 20.0],
     }
 )
@@ -36,11 +40,12 @@ def test_lag_none_and_constant():
     assert (s == 7).all() and (src == "constant").all()
 
 
-def test_lag_table_epoch_nearest_and_inclusive_end():
+def test_lag_table_epoch_nearest_and_exclusive_end():
     t = pd.to_datetime(
         [
             "2024-03-01 00:00",
             "2024-05-31 23:00",
+            "2024-06-01 00:00",
             "2024-06-10 00:00",
             "2024-06-28 00:00",
             "2024-09-01 00:00",
@@ -48,10 +53,25 @@ def test_lag_table_epoch_nearest_and_inclusive_end():
     )
     s, src = inlet_lag_seconds(t, LAG_TABLE)
     assert s[0] == 10 and src[0] == "epoch"
-    assert s[1] == 10 and src[1] == "epoch"  # end date is inclusive
-    assert s[2] == 10 and src[2] == "nearest"  # gap, closer to the first epoch
-    assert s[3] == 20 and src[3] == "nearest"  # gap, closer to the second
-    assert s[4] == 20 and src[4] == "epoch"
+    assert s[1] == 10 and src[1] == "epoch"
+    assert s[2] == 10 and src[2] == "nearest"  # end is the first instant outside
+    assert s[3] == 10 and src[3] == "nearest"  # gap, closer to the first epoch
+    assert s[4] == 20 and src[4] == "nearest"  # gap, closer to the second
+    assert s[5] == 20 and src[5] == "epoch"
+
+
+def test_every_window_table_reads_end_the_same_way():
+    # a mid-day end: the lag, the offset and the uncalibrated window agree on 17:30
+    end = pd.Timestamp("2026-09-28T17:30")
+    tab = pd.DataFrame(
+        {"start": [pd.Timestamp("2026-07-01")], "end": [end], "lag_s": [12.0]}
+    ).assign(offset_ppm=-0.024)
+    t = pd.to_datetime(["2026-09-28T17:29", "2026-09-28T17:30", "2026-09-29T12:00"])
+    lag_in = inlet_lag_seconds(t, tab)[1] == "epoch"
+    off_in = epoch_offset_column(t, tab).to_numpy() != 0
+    qaqc = pd.DataFrame({"Time_UTC": t, "CH4": 2.0})
+    unc_in = t.isin(select_uncalibrated(qaqc, tab)["Time_UTC"])
+    assert lag_in.tolist() == off_in.tolist() == unc_in.tolist() == [True, False, False]
 
 
 # --------------------------------------------------------------------------- pairing
