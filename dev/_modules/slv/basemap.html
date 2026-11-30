@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=ed619425"></script>
+    <script src="../../_static/documentation_options.js?v=933b733c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev57+g7e1f19d53" />
+  <meta name="docsearch:version" content="2026.11.3.dev58+g2cb5d299b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -458,7 +458,8 @@
 <span class="sd">    m.fig.savefig("slv.png", dpi=300)</span>
 
 <span class="sd">The ``load_*`` functions read the layers' data (group data via ``$SLV_SPATIAL_DIR``, slv</span>
-<span class="sd">user data via ``$SLV_USER_DATA_DIR``) and return lon/lat GeoDataFrames; the ``add_*``</span>
+<span class="sd">user data via ``$SLV_USER_DATA_DIR``) and return lon/lat GeoDataFrames. Their ``bbox`` is</span>
+<span class="sd">(W, S, E, N) in degrees whatever CRS the file is in; the ``add_*``</span>
 <span class="sd">methods only plot, so any of them also takes data you pass in.</span>
 <span class="sd">"""</span>
 
@@ -479,6 +480,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.legend_handler</span><span class="w"> </span><span class="kn">import</span> <span class="n">HandlerBase</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.lines</span><span class="w"> </span><span class="kn">import</span> <span class="n">Line2D</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="kn">import</span> <span class="n">FuncFormatter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">shapely</span><span class="w"> </span><span class="kn">import</span> <span class="n">box</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_data_dir</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">MAP_BBOX</span>
@@ -515,7 +517,7 @@
         <span class="o">/</span> <span class="s2">"census/block_groups/utah/cb_2022_49_bg_500k.shp"</span>
     <span class="p">)</span>
     <span class="n">csv</span> <span class="o">=</span> <span class="n">get_data_dir</span><span class="p">(</span><span class="s2">"SLV_USER_DATA_DIR"</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"census/raw/acs5_2022_utah_bg.csv"</span>
-    <span class="n">bg</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">shp</span><span class="p">,</span> <span class="n">bbox</span><span class="o">=</span><span class="n">bbox</span><span class="p">)</span>
+    <span class="n">bg</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">shp</span><span class="p">,</span> <span class="n">bbox</span><span class="o">=</span><span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">([</span><span class="n">box</span><span class="p">(</span><span class="o">*</span><span class="n">bbox</span><span class="p">)],</span> <span class="n">crs</span><span class="o">=</span><span class="s2">"EPSG:4326"</span><span class="p">))</span>
     <span class="n">pop</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">csv</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="p">{</span><span class="s2">"GEOID"</span><span class="p">:</span> <span class="nb">str</span><span class="p">})</span>
     <span class="n">bg</span> <span class="o">=</span> <span class="n">bg</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">pop</span><span class="p">[[</span><span class="s2">"GEOID"</span><span class="p">,</span> <span class="s2">"population"</span><span class="p">]],</span> <span class="n">on</span><span class="o">=</span><span class="s2">"GEOID"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
     <span class="n">land_km2</span> <span class="o">=</span> <span class="n">bg</span><span class="p">[</span><span class="s2">"ALAND"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">bg</span><span class="p">[</span><span class="s2">"ALAND"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mf">1e6</span>
@@ -554,7 +556,9 @@
 <span class="sd">    ``$SLV_SPATIAL_DIR/transportation/roads``.</span>
 <span class="sd">    """</span>
     <span class="n">shp</span> <span class="o">=</span> <span class="n">get_data_dir</span><span class="p">(</span><span class="s2">"SLV_SPATIAL_DIR"</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"transportation/roads/Roads.shp"</span>
-    <span class="n">roads</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">shp</span><span class="p">,</span> <span class="n">bbox</span><span class="o">=</span><span class="n">bbox</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"CARTOCODE"</span><span class="p">])</span>
+    <span class="n">roads</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span>
+        <span class="n">shp</span><span class="p">,</span> <span class="n">bbox</span><span class="o">=</span><span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">([</span><span class="n">box</span><span class="p">(</span><span class="o">*</span><span class="n">bbox</span><span class="p">)],</span> <span class="n">crs</span><span class="o">=</span><span class="s2">"EPSG:4326"</span><span class="p">),</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"CARTOCODE"</span><span class="p">]</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">roads</span><span class="p">[</span><span class="n">roads</span><span class="p">[</span><span class="s2">"CARTOCODE"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"1"</span><span class="p">]</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="s2">"EPSG:4326"</span><span class="p">)</span></div>
 
 
@@ -573,7 +577,9 @@
     <span class="k">if</span> <span class="n">level</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"level=</span><span class="si">{</span><span class="n">level</span><span class="si">!r}</span><span class="s2">; expected one of </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">files</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">shp</span> <span class="o">=</span> <span class="n">get_data_dir</span><span class="p">(</span><span class="s2">"SLV_SPATIAL_DIR"</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"administrative"</span> <span class="o">/</span> <span class="n">files</span><span class="p">[</span><span class="n">level</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">shp</span><span class="p">,</span> <span class="n">bbox</span><span class="o">=</span><span class="n">bbox</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="s2">"EPSG:4326"</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">shp</span><span class="p">,</span> <span class="n">bbox</span><span class="o">=</span><span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">([</span><span class="n">box</span><span class="p">(</span><span class="o">*</span><span class="n">bbox</span><span class="p">)],</span> <span class="n">crs</span><span class="o">=</span><span class="s2">"EPSG:4326"</span><span class="p">))</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span>
+        <span class="s2">"EPSG:4326"</span>
+    <span class="p">)</span></div>
 
 
 
