@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from slv.domain import UTC_OFFSET
+from slv.inversion._once import once
 from slv.measurements import aggregate_obs, load_concentrations
 
 
@@ -96,6 +97,40 @@ def load_mobile_obs(
     return df[["CH4"]]
 
 
+def _load_tower_ch4(
+    sites: list[str],
+    site_config: pd.DataFrame,
+    time_range: tuple,
+    subset_hours: list[int] | None,
+    filter_pcaps: bool,
+    num_processes: int,
+    utc_offset: int,
+) -> pd.DataFrame:
+    """The native CH4 record of ``sites``, read once per run for the obs and the sub-hour std."""
+    key = (
+        "tower_ch4",
+        tuple(sites),
+        repr(time_range),
+        None if subset_hours is None else tuple(subset_hours),
+        filter_pcaps,
+        utc_offset,
+        id(site_config),  # num_processes changes only how fast it is read
+    )
+    return once(
+        key,
+        lambda: load_concentrations(
+            pollutants=["CH4"],
+            sites=sites,
+            time_range=time_range,
+            site_config=site_config,
+            subset_hours=subset_hours,
+            filter_pcaps=filter_pcaps,
+            num_processes=num_processes,
+            utc_offset=utc_offset,
+        ),
+    )
+
+
 def get_slv_observations(
     sites: list[str],
     site_config: pd.DataFrame,
@@ -159,15 +194,14 @@ def get_slv_observations(
         )
         return pd.concat(parts).sort_index()
 
-    obs = load_concentrations(
-        pollutants=["CH4"],
-        sites=sites,
-        time_range=time_range,
-        site_config=site_config,
-        subset_hours=subset_hours,
-        filter_pcaps=filter_pcaps,
-        num_processes=num_processes,
-        utc_offset=utc_offset,
+    obs = _load_tower_ch4(
+        sites,
+        site_config,
+        time_range,
+        subset_hours,
+        filter_pcaps,
+        num_processes,
+        utc_offset,
     )
 
     if filter_spikes:
@@ -211,15 +245,14 @@ def get_slv_subhour_std(
     sites, _ = split_sites(sites, site_config)
     if not sites:
         return _empty_subhour_std()
-    obs = load_concentrations(
-        pollutants=["CH4"],
-        sites=sites,
-        time_range=time_range,
-        site_config=site_config,
-        subset_hours=subset_hours,
-        filter_pcaps=filter_pcaps,
-        num_processes=num_processes,
-        utc_offset=utc_offset,
+    obs = _load_tower_ch4(
+        sites,
+        site_config,
+        time_range,
+        subset_hours,
+        filter_pcaps,
+        num_processes,
+        utc_offset,
     )
     if obs.empty:
         return _empty_subhour_std()
