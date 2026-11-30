@@ -216,14 +216,14 @@ def full_map(**kwargs):
     )
 
 
-def test_layers_chain_and_legend_follows_their_order():
+def test_layers_chain_and_legend_follows_their_order(scales):
     m = full_map()
     assert isinstance(m, SaltLake)
     labels = [t.get_text() for t in m.ax.get_legend().get_texts()]
     assert labels == ["TRAX", "stationary", "MesoWest"]
 
 
-def test_trax_legend_entry_stacks_the_line_colours():
+def test_trax_legend_entry_stacks_the_line_colours(scales):
     m = full_map()
     m.fig.canvas.draw()
     colors = {

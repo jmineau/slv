@@ -99,3 +99,51 @@ def test_daq_site_without_files_warns(monkeypatch, tmp_path):
         pytest.raises(ValueError, match="No data loaded"),
     ):
         load_concentrations("CH4", sites="bv")
+
+
+def test_daq_site_reads_its_files_for_the_time_range(monkeypatch, tmp_path):
+    """The DAQ branch: files under ``$SLV_DAQ_DIR``, cut to ``time_range``, ID flags honored."""
+    monkeypatch.setattr(concentrations, "get_data_dir", lambda name: tmp_path)
+    folder = tmp_path / "formaldehyde_methane/data/bv/picarro_g2307/calibrated"
+    folder.mkdir(parents=True)
+    pd.DataFrame(
+        {
+            "Time_UTC": pd.date_range("2024-01-01", periods=4, freq="1h"),
+            "CH4d_ppm_cal": [2.0, 2.1, 2.2, 2.3],
+            "H2COd_ppm_cal": 1.0,
+            "ID": [-10.0, -10.0, 0.0, -10.0],  # the third is a zero or flush, not air
+        }
+    ).to_csv(folder / "bv_2024-01.dat", index=False)
+
+    obs = load_concentrations(
+        "CH4", sites="bv", time_range=("2024-01-01 01:00", "2024-01-01 03:00")
+    )
+
+    # 00:00 is outside the range; 02:00 fails the ID check, and a row with no CH4 is dropped
+    assert obs["Time_UTC"].tolist() == list(
+        pd.to_datetime(["2024-01-01 01:00", "2024-01-01 03:00"])
+    )
+    assert obs["CH4"].tolist() == [2.1, 2.3]
+    assert set(obs["site"]) == {"bv"} and set(obs["org"]) == {"DAQ"}
+    assert set(obs["instrument"]) == {"picarro_g2307"}
+
+
+def test_mobile_site_is_merged_with_its_gps_and_gets_its_location(monkeypatch):
+    """The mobile branch: ``merge_with_gps`` is called and its fixes become lat/lon."""
+    monkeypatch.setattr(concentrations.uataq, "read_data", fake_calibrated_lgr)
+    seen = {}
+
+    def fake_merge(site, org, obs, **kwargs):
+        seen.update(site=site, org=org, **kwargs)
+        return obs.assign(Latitude_deg=40.7, Longitude_deg=-111.9, Altitude_msl=1300.0)
+
+    monkeypatch.setattr(concentrations, "merge_with_gps", fake_merge)
+    obs = load_concentrations("CH4", sites=["trx01", "wbb"], mobile_kwargs={"x": 1})
+
+    assert seen["site"] == "trx01" and seen["org"] == "UATAQ" and seen["x"] == 1
+    mobile = obs[obs.site == "trx01"]
+    assert mobile.is_mobile.all() and (mobile.latitude == 40.7).all()
+    assert (mobile.longitude == -111.9).all() and (mobile.height == 4).all()
+    station = obs[obs.site == "wbb"]
+    assert not station.is_mobile.any()
+    assert (station.latitude == 40.766189).all()  # from site_config

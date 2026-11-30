@@ -6,7 +6,7 @@ import pytest
 import scipy.sparse as sp
 from fips import Operator, Space
 
-from slv.inversion import mdm, pipelines, priors
+from slv.inversion import mdm, pipelines, priors, report
 from slv.inversion.config import InversionConfig
 
 #: Two months, two by two cells, hourly obs at one tower over three days.
@@ -126,3 +126,13 @@ def synthetic(monkeypatch):
         return InversionConfig(**(settings | overrides))
 
     return make
+
+
+@pytest.fixture
+def summing(monkeypatch):
+    """Domain totals as the sum over the cells (no xesmf needed)."""
+    monkeypatch.setattr(
+        report,
+        "calculate_total_flux",
+        lambda config, fluxes, units=None: fluxes.groupby(level="time").sum(),
+    )
