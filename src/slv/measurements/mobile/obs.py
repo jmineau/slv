@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 import uataq
 
+from slv import get_data_dir
 from slv._files import replacing
 from slv.measurements.mobile.calibration import (
     apply_epoch_offset,
@@ -27,7 +28,6 @@ from slv.measurements.mobile.location import (
     filter_location,
     label_trax_location,
 )
-from slv.measurements.mobile.network import user_dir
 from slv.measurements.mobile.qc import (
     DROPOUT_WINDOW_MIN,
     LOW_PRESSURE_BAND,
@@ -446,7 +446,7 @@ def load_trax_obs(
                 f"site={site!r}: the default cache, trax/obs.parquet, holds trx01's "
                 "record; give another site its own cache="
             )
-        cache = user_dir() / "trax" / "obs.parquet"
+        cache = get_data_dir("SLV_USER_DATA_DIR") / "trax" / "obs.parquet"
     cache = Path(cache)
     if cache.exists() and not rebuild:
         ignored = sorted(set(build_kwargs) - _CACHE_READ_KWARGS)
@@ -505,7 +505,11 @@ def load_trax_fixes(
     """
     import pyarrow.parquet as pq
 
-    cache = user_dir() / "trax" / "obs.parquet" if cache is None else Path(cache)
+    cache = (
+        get_data_dir("SLV_USER_DATA_DIR") / "trax" / "obs.parquet"
+        if cache is None
+        else Path(cache)
+    )
     states = LOCATION_SETS[location] if isinstance(location, str) else location
     filters = None if states is None else [("state", "in", list(states))]
     t = pq.read_table(

@@ -31,11 +31,6 @@ def group_dir() -> Path:
     return Path(get_data_dir("LINGROUP_DATA_DIR"))
 
 
-def user_dir() -> Path:
-    """``$SLV_USER_DATA_DIR``, where slv keeps derived data and caches."""
-    return Path(get_data_dir("SLV_USER_DATA_DIR"))
-
-
 def __getattr__(name: str) -> Path:
     # GROUP_DIR / USER_DIR resolve when first used, not at import, so the package
     # imports without the CHPC data roots set (CI, docs builds); scripts that
@@ -43,7 +38,7 @@ def __getattr__(name: str) -> Path:
     if name == "GROUP_DIR":
         return group_dir()
     if name == "USER_DIR":
-        return user_dir()
+        return get_data_dir("SLV_USER_DATA_DIR")
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
@@ -112,7 +107,9 @@ def load_trax_points(
     else lon/lat rounded to 5 decimals.
     """
     rf = "" if resolution_factor is None else f"_rf{resolution_factor}"
-    points_geojson = user_dir() / f"trax/points_{spacing}m{rf}.geojson"
+    points_geojson = (
+        get_data_dir("SLV_USER_DATA_DIR") / f"trax/points_{spacing}m{rf}.geojson"
+    )
 
     if points_geojson.exists():
         print(f"Loading cached TRAX points from {points_geojson}")
