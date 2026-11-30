@@ -79,6 +79,44 @@ def test_load_interstates_matches_the_string_cartocode(data_dirs):
     assert basemap.load_interstates(BBOX)["CARTOCODE"].tolist() == ["1"]
 
 
+@pytest.mark.parametrize("crs", ["EPSG:4326", "EPSG:26912"])
+def test_loaders_select_by_lonlat_bbox_whatever_the_files_crs(data_dirs, crs):
+    # UTM 12N is how Utah's road and boundary files come: a degree box read in the
+    # file's own CRS selects nothing
+    spatial, user = data_dirs
+    inside, outside = (
+        LineString([(-112.0, 40.6), (-111.8, 40.6)]),
+        LineString([(-110.0, 40.6), (-109.8, 40.6)]),
+    )
+    roads = gpd.GeoDataFrame(
+        {"CARTOCODE": ["1", "1"]}, geometry=[inside, outside], crs="EPSG:4326"
+    ).to_crs(crs)
+    write(roads, spatial / "transportation/roads/Roads.shp")
+    found = basemap.load_interstates(BBOX)
+    assert len(found) == 1
+    assert found.crs == "EPSG:4326"
+    assert found.geometry.iloc[0].equals_exact(inside, 1e-6)
+
+    counties = gpd.GeoDataFrame(
+        geometry=[box(-112.1, 40.5, -111.9, 40.7), box(-110.1, 40.5, -109.9, 40.7)],
+        crs="EPSG:4326",
+    ).to_crs(crs)
+    write(counties, spatial / "administrative/counties/cb_2022_us_county_500k.shp")
+    assert len(basemap.load_borders("county", BBOX)) == 1
+
+    bg = gpd.GeoDataFrame(
+        {"GEOID": ["a", "b"], "ALAND": [2e6, 2e6]},
+        geometry=[box(-112.0, 40.6, -111.9, 40.7), box(-110.1, 40.5, -109.9, 40.7)],
+        crs="EPSG:4326",
+    ).to_crs(crs)
+    write(bg, spatial / "census/block_groups/utah/cb_2022_49_bg_500k.shp")
+    (user / "census/raw").mkdir(parents=True)
+    pd.DataFrame({"GEOID": ["a", "b"], "population": [1, 1]}).to_csv(
+        user / "census/raw/acs5_2022_utah_bg.csv", index=False
+    )
+    assert basemap.load_population(BBOX)["GEOID"].tolist() == ["a"]
+
+
 def test_load_mesowest_filters(data_dirs):
     _, user = data_dirs
     (user / "mesowest").mkdir(parents=True)

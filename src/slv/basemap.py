@@ -19,7 +19,8 @@ Salt Lake Valley basemaps.
     m.fig.savefig("slv.png", dpi=300)
 
 The ``load_*`` functions read the layers' data (group data via ``$SLV_SPATIAL_DIR``, slv
-user data via ``$SLV_USER_DATA_DIR``) and return lon/lat GeoDataFrames; the ``add_*``
+user data via ``$SLV_USER_DATA_DIR``) and return lon/lat GeoDataFrames. Their ``bbox`` is
+(W, S, E, N) in degrees whatever CRS the file is in; the ``add_*``
 methods only plot, so any of them also takes data you pass in.
 """
 
@@ -40,6 +41,7 @@ from matplotlib.colors import Normalize
 from matplotlib.legend_handler import HandlerBase
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter
+from shapely import box
 
 from slv import get_data_dir
 from slv.domain import MAP_BBOX
@@ -74,7 +76,7 @@ def load_population(bbox=MAP_BBOX) -> gpd.GeoDataFrame:
         / "census/block_groups/utah/cb_2022_49_bg_500k.shp"
     )
     csv = get_data_dir("SLV_USER_DATA_DIR") / "census/raw/acs5_2022_utah_bg.csv"
-    bg = gpd.read_file(shp, bbox=bbox)
+    bg = gpd.read_file(shp, bbox=gpd.GeoSeries([box(*bbox)], crs="EPSG:4326"))
     pop = pd.read_csv(csv, dtype={"GEOID": str})
     bg = bg.merge(pop[["GEOID", "population"]], on="GEOID", how="left")
     land_km2 = bg["ALAND"].where(bg["ALAND"] > 0) / 1e6
@@ -107,7 +109,9 @@ def load_interstates(bbox=MAP_BBOX) -> gpd.GeoDataFrame:
     ``$SLV_SPATIAL_DIR/transportation/roads``.
     """
     shp = get_data_dir("SLV_SPATIAL_DIR") / "transportation/roads/Roads.shp"
-    roads = gpd.read_file(shp, bbox=bbox, columns=["CARTOCODE"])
+    roads = gpd.read_file(
+        shp, bbox=gpd.GeoSeries([box(*bbox)], crs="EPSG:4326"), columns=["CARTOCODE"]
+    )
     return roads[roads["CARTOCODE"] == "1"].to_crs("EPSG:4326")
 
 
@@ -123,7 +127,9 @@ def load_borders(level="county", bbox=MAP_BBOX) -> gpd.GeoDataFrame:
     if level not in files:
         raise ValueError(f"level={level!r}; expected one of {list(files)}")
     shp = get_data_dir("SLV_SPATIAL_DIR") / "administrative" / files[level]
-    return gpd.read_file(shp, bbox=bbox).to_crs("EPSG:4326")
+    return gpd.read_file(shp, bbox=gpd.GeoSeries([box(*bbox)], crs="EPSG:4326")).to_crs(
+        "EPSG:4326"
+    )
 
 
 def cached_tiler(tiles: type[_Tiler], **kwargs) -> _Tiler:
