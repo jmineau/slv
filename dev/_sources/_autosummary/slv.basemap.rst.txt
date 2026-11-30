@@ -12,6 +12,7 @@ slv.basemap
    :nosignatures:
 
    TRAX_COLORS
+   POINT_SOURCE_COLORS
    STADIA_ATTRIBUTION
 
 

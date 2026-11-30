@@ -33,6 +33,7 @@ slv.basemap.SaltLake
    ~SaltLake.add_locator_map
    ~SaltLake.add_mesowest
    ~SaltLake.add_north_arrow
+   ~SaltLake.add_point_sources
    ~SaltLake.add_points
    ~SaltLake.add_population
    ~SaltLake.add_sites

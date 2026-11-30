@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=933b733c"></script>
+    <script src="../_static/documentation_options.js?v=506fde73"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev58+g2cb5d299b" />
+  <meta name="docsearch:version" content="2026.11.3.dev59+gea5a9b529" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -401,6 +401,7 @@
 <li class="toctree-l2"><a class="reference internal" href="slv.get_data_dir.html">slv.get_data_dir</a></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="slv.basemap.html">slv.basemap</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.TRAX_COLORS.html">slv.basemap.TRAX_COLORS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html">slv.basemap.POINT_SOURCE_COLORS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.STADIA_ATTRIBUTION.html">slv.basemap.STADIA_ATTRIBUTION</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.cached_tiler.html">slv.basemap.cached_tiler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.load_borders.html">slv.basemap.load_borders</a></li>
@@ -417,6 +418,7 @@
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.SaltLake.add_locator_map.html">slv.basemap.SaltLake.add_locator_map</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.SaltLake.add_mesowest.html">slv.basemap.SaltLake.add_mesowest</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.SaltLake.add_north_arrow.html">slv.basemap.SaltLake.add_north_arrow</a></li>
+<li class="toctree-l4"><a class="reference internal" href="slv.basemap.SaltLake.add_point_sources.html">slv.basemap.SaltLake.add_point_sources</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.SaltLake.add_points.html">slv.basemap.SaltLake.add_points</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.SaltLake.add_population.html">slv.basemap.SaltLake.add_population</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.SaltLake.add_sites.html">slv.basemap.SaltLake.add_sites</a></li>
@@ -429,7 +431,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="slv.emissions.html">slv.emissions</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.emissions.point_sources.html">slv.emissions.point_sources</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.emissions.point_sources.load_point_sources.html">slv.emissions.point_sources.load_point_sources</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.emissions.point_sources.plot_point_sources.html">slv.emissions.point_sources.plot_point_sources</a></li>
 </ul>
 </details></li>
 </ul>
@@ -557,7 +558,6 @@
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_obs.html">slv.inversion.viz.plot_obs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_removed_contribution.html">slv.inversion.viz.plot_removed_contribution</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_residuals.html">slv.inversion.viz.plot_residuals</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_sites.html">slv.inversion.viz.plot_sites</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.plot_total_fluxes_over_time.html">slv.inversion.viz.plot_total_fluxes_over_time</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.viz.shade_removed_cells.html">slv.inversion.viz.shade_removed_cells</a></li>
 </ul>
@@ -754,16 +754,19 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="slv.basemap.SaltLake.add_north_arrow.html#slv.basemap.SaltLake.add_north_arrow" title="slv.basemap.SaltLake.add_north_arrow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_north_arrow</span></code></a>([xy, fontsize])</p></td>
 <td><p>A north arrow (▲ N) in axes coordinates.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="slv.basemap.SaltLake.add_points.html#slv.basemap.SaltLake.add_points" title="slv.basemap.SaltLake.add_points"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_points</span></code></a>(points[, marker, size, color, label])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="slv.basemap.SaltLake.add_point_sources.html#slv.basemap.SaltLake.add_point_sources" title="slv.basemap.SaltLake.add_point_sources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_point_sources</span></code></a>([kinds, size])</p></td>
+<td><p>CH4 point sources (<code class="xref py py-func docutils literal notranslate"><span class="pre">slv.emissions.load_point_sources()</span></code>), one marker shape and legend entry per kind.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="slv.basemap.SaltLake.add_points.html#slv.basemap.SaltLake.add_points" title="slv.basemap.SaltLake.add_points"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_points</span></code></a>(points[, marker, size, color, label])</p></td>
 <td><p>Point markers from a GeoDataFrame or a frame with longitude / latitude columns.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="slv.basemap.SaltLake.add_population.html#slv.basemap.SaltLake.add_population" title="slv.basemap.SaltLake.add_population"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_population</span></code></a>([population, cmap, vmax, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="slv.basemap.SaltLake.add_population.html#slv.basemap.SaltLake.add_population" title="slv.basemap.SaltLake.add_population"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_population</span></code></a>([population, cmap, vmax, ...])</p></td>
 <td><p>Block-group population density (people km⁻²) with a colorbar panel.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="slv.basemap.SaltLake.add_sites.html#slv.basemap.SaltLake.add_sites" title="slv.basemap.SaltLake.add_sites"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_sites</span></code></a>(sites[, site_config, labels, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="slv.basemap.SaltLake.add_sites.html#slv.basemap.SaltLake.add_sites" title="slv.basemap.SaltLake.add_sites"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_sites</span></code></a>(sites[, site_config, labels, ...])</p></td>
 <td><p>Measurement sites (<code class="docutils literal notranslate"><span class="pre">site_config</span></code> rows) as open circles.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="slv.basemap.SaltLake.add_trax.html#slv.basemap.SaltLake.add_trax" title="slv.basemap.SaltLake.add_trax"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_trax</span></code></a>([lines, trax, colors, linewidth, label])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="slv.basemap.SaltLake.add_trax.html#slv.basemap.SaltLake.add_trax" title="slv.basemap.SaltLake.add_trax"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_trax</span></code></a>([lines, trax, colors, linewidth, label])</p></td>
 <td><p>TRAX lines by their letters (R, G, B, S), in UTA's line colours.</p></td>
 </tr>
 </tbody>

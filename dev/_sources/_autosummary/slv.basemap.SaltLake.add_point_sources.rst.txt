@@ -1,0 +1,5 @@
+slv.basemap.SaltLake.add\_point\_sources
+========================================
+
+.. currentmodule:: slv.basemap
+.. automethod:: SaltLake.add_point_sources

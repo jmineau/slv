@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=933b733c"></script>
+    <script src="../../_static/documentation_options.js?v=506fde73"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev58+g2cb5d299b" />
+  <meta name="docsearch:version" content="2026.11.3.dev59+gea5a9b529" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -484,6 +484,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_data_dir</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">MAP_BBOX</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv.emissions.point_sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_point_sources</span><span class="p">,</span> <span class="n">markers</span>
 
 <span class="n">PC</span> <span class="o">=</span> <span class="n">ccrs</span><span class="o">.</span><span class="n">PlateCarree</span><span class="p">()</span>
 
@@ -491,6 +492,17 @@
 
 <span class="c1">#: Colour of each TRAX line, keyed by its ``line`` letter in UTA_TRAX.geojson.</span>
 <span class="n">TRAX_COLORS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"R"</span><span class="p">:</span> <span class="s2">"red"</span><span class="p">,</span> <span class="s2">"G"</span><span class="p">:</span> <span class="s2">"green"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">:</span> <span class="s2">"blue"</span><span class="p">,</span> <span class="s2">"S"</span><span class="p">:</span> <span class="s2">"gray"</span><span class="p">}</span>
+
+<span class="c1">#: Colour of each point-source kind (Okabe-Ito, colorblind-friendly), keyed by its</span>
+<span class="c1">#: ``category`` in the packaged point sources.</span>
+<span class="n">POINT_SOURCE_COLORS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"landfill"</span><span class="p">:</span> <span class="s2">"#E69F00"</span><span class="p">,</span>  <span class="c1"># orange</span>
+    <span class="s2">"refinery"</span><span class="p">:</span> <span class="s2">"#56B4E9"</span><span class="p">,</span>  <span class="c1"># sky blue</span>
+    <span class="s2">"powerplant"</span><span class="p">:</span> <span class="s2">"#009E73"</span><span class="p">,</span>  <span class="c1"># teal green</span>
+    <span class="s2">"industrial"</span><span class="p">:</span> <span class="s2">"#F0E442"</span><span class="p">,</span>  <span class="c1"># yellow</span>
+    <span class="s2">"wastewater"</span><span class="p">:</span> <span class="s2">"#0072B2"</span><span class="p">,</span>  <span class="c1"># blue</span>
+    <span class="s2">"unknown"</span><span class="p">:</span> <span class="s2">"#D55E00"</span><span class="p">,</span>  <span class="c1"># vermillion</span>
+<span class="p">}</span>
 
 <span class="c1">#: Stadia Maps credit, required wherever its tiles are shown.</span>
 <span class="n">STADIA_ATTRIBUTION</span> <span class="o">=</span> <span class="p">(</span>
@@ -903,9 +915,13 @@
         <span class="n">label_offset</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
         <span class="n">size</span><span class="o">=</span><span class="mi">250</span><span class="p">,</span>
         <span class="n">label</span><span class="o">=</span><span class="s2">"stationary"</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Measurement sites (``site_config`` rows) as open circles.</span>
+
+<span class="sd">        A site with no fixed position (a mobile one, whose latitude and longitude are</span>
+<span class="sd">        NaN in ``site_config``) is not drawn.</span>
 
 <span class="sd">        ``labels=True`` writes each site's ID in capitals beside it; a dict maps IDs to</span>
 <span class="sd">        the text to write instead (e.g. ``{"wbb": "UOU"}``). ``label_offset`` is in</span>
@@ -919,13 +935,13 @@
         <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown sites </span><span class="si">{</span><span class="n">missing</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">rows</span> <span class="o">=</span> <span class="n">site_config</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">sites</span><span class="p">)]</span>
-        <span class="n">rows</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[[</span><span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">]]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[[</span><span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">]]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
             <span class="n">rows</span><span class="p">[</span><span class="s2">"longitude"</span><span class="p">],</span>
             <span class="n">rows</span><span class="p">[</span><span class="s2">"latitude"</span><span class="p">],</span>
             <span class="n">s</span><span class="o">=</span><span class="n">size</span><span class="p">,</span>
             <span class="n">facecolors</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
-            <span class="n">edgecolors</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span>
+            <span class="n">edgecolors</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
             <span class="n">linewidths</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
             <span class="n">transform</span><span class="o">=</span><span class="n">PC</span><span class="p">,</span>
             <span class="n">zorder</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
@@ -936,7 +952,7 @@
             <span class="n">linestyle</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
             <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span>
             <span class="n">markerfacecolor</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
-            <span class="n">markeredgecolor</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span>
+            <span class="n">markeredgecolor</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
             <span class="n">markeredgewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
             <span class="n">markersize</span><span class="o">=</span><span class="n">size</span><span class="o">**</span><span class="mf">0.5</span><span class="p">,</span>
         <span class="p">)</span>
@@ -956,6 +972,28 @@
                     <span class="n">zorder</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span>
                     <span class="n">path_effects</span><span class="o">=</span><span class="p">[</span><span class="n">pe</span><span class="o">.</span><span class="n">withStroke</span><span class="p">(</span><span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">foreground</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)],</span>
                 <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span></div>
+
+
+<div class="viewcode-block" id="SaltLake.add_point_sources">
+<a class="viewcode-back" href="../../_autosummary/slv.basemap.SaltLake.add_point_sources.html#slv.basemap.SaltLake.add_point_sources">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_point_sources</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kinds</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">80</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        CH4 point sources (:func:`slv.emissions.load_point_sources`), one marker shape</span>
+<span class="sd">        and legend entry per kind.</span>
+
+<span class="sd">        ``kinds`` maps each kind to draw to its color; it defaults to</span>
+<span class="sd">        :data:`POINT_SOURCE_COLORS`.</span>
+<span class="sd">        """</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">load_point_sources</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">kind</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="p">(</span><span class="n">POINT_SOURCE_COLORS</span> <span class="k">if</span> <span class="n">kinds</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">kinds</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">add_points</span><span class="p">(</span>
+                <span class="n">points</span><span class="p">[</span><span class="n">points</span><span class="p">[</span><span class="s2">"category"</span><span class="p">]</span> <span class="o">==</span> <span class="n">kind</span><span class="p">],</span>
+                <span class="n">marker</span><span class="o">=</span><span class="n">markers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="s2">"o"</span><span class="p">),</span>
+                <span class="n">size</span><span class="o">=</span><span class="n">size</span><span class="p">,</span>
+                <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
+                <span class="n">label</span><span class="o">=</span><span class="n">kind</span><span class="o">.</span><span class="n">title</span><span class="p">(),</span>
+            <span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span></div>
 
 

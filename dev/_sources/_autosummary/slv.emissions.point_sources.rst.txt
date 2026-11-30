@@ -14,7 +14,6 @@ slv.emissions.point\_sources
    :nosignatures:
 
    load_point_sources
-   plot_point_sources
 
 
 
