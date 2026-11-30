@@ -99,6 +99,15 @@ def version_columns() -> dict[str, str]:
     return dict(zip(VERSION_COLUMNS, package_versions().values(), strict=True))
 
 
+def recorded_fields(config: InversionConfig) -> dict[str, Any]:
+    """Every field of ``config`` by name, except the tiler (see :func:`config_json`)."""
+    return {
+        f.name: getattr(config, f.name)
+        for f in dataclasses.fields(config)
+        if f.name not in _UNRECORDED_FIELDS
+    }
+
+
 def config_json(config: InversionConfig) -> str:
     """
     Return every field of a config as a JSON string, except the tiler.
@@ -118,12 +127,7 @@ def config_json(config: InversionConfig) -> str:
     str
         The fields as JSON, with sorted keys.
     """
-    fields = {
-        f.name: getattr(config, f.name)
-        for f in dataclasses.fields(config)
-        if f.name not in _UNRECORDED_FIELDS
-    }
-    return json.dumps(to_json(fields), sort_keys=True)
+    return json.dumps(to_json(recorded_fields(config)), sort_keys=True)
 
 
 def record(config: InversionConfig) -> dict[str, str]:

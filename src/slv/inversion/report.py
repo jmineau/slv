@@ -241,10 +241,16 @@ def fit_metrics(post: Posterior) -> pd.DataFrame:
     return pd.DataFrame.from_dict(rows, orient="index")
 
 
-def _print_fit(post: Posterior) -> None:
-    """The fit of the solve, its fluxes and the modeled concentrations, printed."""
+def _trend(series: pd.Series):
+    """The linear fit of a series indexed by time against the time in years."""
     from scipy import stats
 
+    t = pd.DatetimeIndex(series.index)
+    return stats.linregress(t.year + (t.day_of_year - 1) / 365.25, series.values)
+
+
+def _print_fit(post: Posterior) -> None:
+    """The fit of the solve, its fluxes and the modeled concentrations, printed."""
     problem = post.problem
     obs, background = _obs_and_background(problem)
     enhancement = obs - background
@@ -301,9 +307,7 @@ def _print_fit(post: Posterior) -> None:
     )
     print(timestep_df.to_string(float_format="%.4f"))
     if len(post_by_time) > 2:
-        t = pd.DatetimeIndex(post_by_time.index)
-        t_years = t.year + (t.day_of_year - 1) / 365.25
-        slope, _, r_value, p_value, _ = stats.linregress(t_years, post_by_time.values)
+        slope, _, r_value, p_value, _ = _trend(post_by_time)
         print("--------------------------------------------------")
         print("POSTERIOR FLUX TREND:")
         print(
@@ -330,8 +334,6 @@ def summarize(
     prior, so both totals cover the full domain. With more than two intervals a linear
     trend of the posterior is printed.
     """
-    from scipy import stats
-
     problem = post.problem if problem is None else problem
     _print_fit(post)
     total_prior, total_post = domain_totals(config, post, problem)
@@ -354,11 +356,7 @@ def summarize(
     )
 
     if len(total_post) > 2:
-        t = pd.DatetimeIndex(total_post.index)
-        t_years = t.year + (t.day_of_year - 1) / 365.25
-        slope, intercept, r_value, p_value, std_err = stats.linregress(
-            t_years, total_post.values
-        )
+        slope, _, r_value, p_value, _ = _trend(total_post)
         print(
             f"  Trend:          {slope:+.2f} [{units}]/yr (R^2={r_value**2:.3f}, p={p_value:.3g})"
         )

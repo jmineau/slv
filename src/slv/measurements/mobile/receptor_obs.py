@@ -34,12 +34,7 @@ import pandas as pd
 from slv._time import naive_utc
 from slv.measurements.mobile.calibration import _in_window
 from slv.measurements.mobile.gps import sort_by_time
-
-#: Location states whose CH4 counts for each receptor type (``obs.parquet`` ``state``).
-#: A crossing is a traverse, so on-track only; a dwell may be parked on a yard track, but
-#: indoor shed air is never ambient and is excluded for both.
-CROSSING_STATES = ("route", "line", "stopped")
-DWELL_STATES = ("route", "line", "stopped", "yard")
+from slv.measurements.mobile.location import ON_TRACK, OUTDOOR
 
 _DWELL_RE = re.compile(r"^dwell_(\d+)_(\d{10})$")
 
@@ -157,8 +152,8 @@ def trax_receptor_observations(
     min_samples: int = 5,
     include_uncalibrated: bool = True,
     include_low_pressure: bool = True,
-    crossing_states: Sequence[str] = CROSSING_STATES,
-    dwell_states: Sequence[str] = DWELL_STATES,
+    crossing_states: Sequence[str] = ON_TRACK,
+    dwell_states: Sequence[str] = OUTDOOR,
 ) -> pd.DataFrame:
     """
     One CH4 observation per STILT receptor, keyed for the inversion.
@@ -178,6 +173,11 @@ def trax_receptor_observations(
         Inlet lag: ``None``, seconds, or the per-epoch table (:func:`inlet_lag_seconds`).
     min_samples
         Receptors with fewer usable samples in their window get no observation.
+    crossing_states, dwell_states
+        The ``state`` values whose CH4 counts for each receptor type. A crossing is a
+        traverse, so on-track only; a dwell may be parked on a yard track
+        (:data:`~slv.measurements.mobile.location.LOCATION_SETS` ``"on_track"`` and
+        ``"outdoor"``). Indoor shed air is never ambient and is excluded for both.
 
     Returns
     -------
@@ -259,8 +259,6 @@ def trax_receptor_observations(
 
 
 __all__ = [
-    "CROSSING_STATES",
-    "DWELL_STATES",
     "inlet_lag_seconds",
     "trax_receptor_observations",
 ]

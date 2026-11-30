@@ -78,6 +78,7 @@ import pandas as pd
 import shapely
 from uataq.filesystem import cpu_count
 
+from slv.domain import GPS_BBOX
 from slv.measurements.mobile.network import (
     UTM12,
     load_depot_footprint,
@@ -115,8 +116,9 @@ STATES = ("depot", "yard", "line", "route", "stopped", "unknown")
 
 
 def _prep_gps(gps: pd.DataFrame) -> gpd.GeoDataFrame:
+    west, south, east, north = GPS_BBOX
     g = gps.dropna(subset=["Latitude_deg", "Longitude_deg"])
-    g = g[g.Latitude_deg.between(40.3, 41.2) & g.Longitude_deg.between(-112.3, -111.5)]
+    g = g[g.Latitude_deg.between(south, north) & g.Longitude_deg.between(west, east)]
     pts = gpd.GeoSeries(
         gpd.points_from_xy(g.Longitude_deg, g.Latitude_deg), crs="EPSG:4326"
     ).to_crs(UTM12)
@@ -380,9 +382,11 @@ def label_observations(
 #: ``on_track`` reproduces the old route-buffer behaviour (minus shed multipath ejecta,
 #: plus pass-bys at the yards); ``outdoor`` adds minutes parked outside in a yard;
 #: ``all`` keeps everything, including indoor (shed) and unknown minutes.
+ON_TRACK = ("route", "line", "stopped")
+OUTDOOR = (*ON_TRACK, "yard")
 LOCATION_SETS: dict[str, tuple[str, ...] | None] = {
-    "on_track": ("route", "line", "stopped"),
-    "outdoor": ("route", "line", "stopped", "yard"),
+    "on_track": ON_TRACK,
+    "outdoor": OUTDOOR,
     "all": None,
 }
 

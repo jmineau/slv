@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 import uataq
 
+from slv.domain import ALTITUDE_RANGE_MSL
 from slv.measurements.mobile.network import (
     filter_near_routes,
     get_geodf,
@@ -62,12 +63,6 @@ def _coerce_numeric(df: pd.DataFrame, cols=GPS_NUMERIC) -> pd.DataFrame:
             df[c] = s.to_numpy(dtype=float, na_value=np.nan)
     return df
 
-
-#: Plausible GPS altitude (m MSL) for mobile platforms around Salt Lake: the Great Salt
-#: Lake shore is ~1280 m and the highest paved roads in reach (the Uinta passes on the
-#: Mirror Lake Highway, ~3290 m; Guardsman Pass ~2980 m) stay under the top. Fixes outside
-#: are GPS junk.
-ALTITUDE_RANGE_MSL = (1000.0, 3500.0)
 
 #: Post-pilot start of the horel logger (5-s GPS with speed and RMC status).
 HOREL_POST_PILOT = pd.Timestamp("2018-11-19T20:04")
@@ -508,7 +503,7 @@ def merge_with_gps(
     route_buffer : float, optional
         Metres, in the routes' CRS.
     altitude_range : (float, float), optional
-        Plausible altitudes, default :data:`ALTITUDE_RANGE_MSL`.
+        Plausible altitudes, default :data:`~slv.domain.ALTITUDE_RANGE_MSL`.
     horel_fallback : bool
         Georeference the rows the lin GPS never covered (no lin fix at all in their second
         of the Pi clock, before the filters) from the horel logger, where the Pi clock

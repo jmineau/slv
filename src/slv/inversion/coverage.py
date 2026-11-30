@@ -12,10 +12,12 @@ from fips import Problem, Space
 
 def _flux_cells(index: pd.Index) -> set[tuple[float, float]]:
     """The (lon, lat) cells of the flux entries of a state index."""
+    from slv.inversion.pipelines import LABEL_DECIMALS  # pipelines imports this module
+
     if "block" in index.names:
         index = index[index.get_level_values("block") == "flux"]
-    lon = np.round(index.get_level_values("lon").to_numpy(dtype=float), 6)
-    lat = np.round(index.get_level_values("lat").to_numpy(dtype=float), 6)
+    lon = np.round(index.get_level_values("lon").to_numpy(dtype=float), LABEL_DECIMALS)
+    lat = np.round(index.get_level_values("lat").to_numpy(dtype=float), LABEL_DECIMALS)
     return set(zip(lon, lat, strict=True))
 
 
