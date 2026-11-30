@@ -407,7 +407,7 @@ def plot_removed_contribution(removed_contribution, background):
     axes[1].set(
         ylabel="Contribution [ppm]",
         title="Unconstrained Cells' Contribution",
-        xlabel="Time",
+        xlabel="Time [UTC]",
     )
 
     fig.suptitle("Constant Term Components", fontsize=14, fontweight="bold")
@@ -428,7 +428,7 @@ def plot_total_fluxes_over_time(*total_fluxes: pd.Series, units: str | None = No
 
     ax.set(
         title="Total Emissions for Inversion Domain",
-        xlabel="Time",
+        xlabel="Time [UTC]",
         ylabel=f"Total CH$_4$ emissions [{units}]"
         if units
         else "Total CH$_4$ emissions",
@@ -599,7 +599,7 @@ def plot_desroziers(
         )
     ax3.axhline(1.0, color="black", linestyle="--", linewidth=1)
     ax3.set_ylabel("Ratio (Diagnosed / Specified)")
-    ax3.set_xlabel("Time")
+    ax3.set_xlabel("Time [UTC]")
     ax3.set_title("Desroziers Ratio Over Time", fontweight="bold")
     ax3.legend(title="Site")
     ax3.grid(True, alpha=0.3)
@@ -720,7 +720,9 @@ def plot_obs(
             margin = (p99 - p01) * 0.1
             ax.set_ylim(p01 - margin, p99 + margin)
 
-        ax.set(title=f"concentration at {loc}", ylabel="concentration", xlabel="time")
+        ax.set(
+            title=f"concentration at {loc}", ylabel="concentration", xlabel="Time [UTC]"
+        )
         fig.autofmt_xdate()
         axes.append(ax)
     return np.array(axes)
@@ -815,7 +817,7 @@ def plot_residuals(
     ax.set(
         title="Concentration Residuals (posterior $-$ observed)",
         ylabel="Residual [ppm]",
-        xlabel="Time",
+        xlabel="Time [UTC]",
     )
     fig.autofmt_xdate()
 
@@ -907,7 +909,7 @@ def plot_background_and_bias(post: Posterior, site_of: Mapping | None = None):
             )
 
         axes[0].set_ylabel("Background [ppm]", fontsize=12)
-        axes[0].set_xlabel("Time", fontsize=12)
+        axes[0].set_xlabel("Time [UTC]", fontsize=12)
         axes[0].set_title("Background Concentration", fontsize=14, fontweight="bold")
         axes[0].legend(bbox_to_anchor=(1.05, 1), loc="upper left")
         axes[0].grid(True, alpha=0.3)
@@ -977,7 +979,7 @@ def plot_background_and_bias(post: Posterior, site_of: Mapping | None = None):
 
         axes[1].axhline(y=0, color="black", linestyle=":", linewidth=1, alpha=0.5)
         axes[1].set_ylabel("Bias [ppm]", fontsize=12)
-        axes[1].set_xlabel("Time", fontsize=12)
+        axes[1].set_xlabel("Time [UTC]", fontsize=12)
         axes[1].set_title("Bias Correction", fontsize=14, fontweight="bold")
         axes[1].legend(bbox_to_anchor=(1.05, 1), loc="upper left")
         axes[1].grid(True, alpha=0.3)
