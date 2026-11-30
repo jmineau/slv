@@ -29,7 +29,6 @@ slv.measurements.mobile.network
    load_storage_polygons
    load_trax_lines
    load_trax_points
-   user_dir
 
 
 

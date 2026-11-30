@@ -45,8 +45,8 @@ Module layout
           network.py     TRAX lines/points, storage yards (JRRSC and MRSC both
                          packaged), shed footprints, filter_near_routes (dissolved
                          buffers - no duplicates on shared track), get_geodf, UTM12;
-                         group_dir()/user_dir() resolve the data roots on use (GROUP_DIR /
-                         USER_DIR via module __getattr__) -- keep slv importable without
+                         group_dir() and the GROUP_DIR / USER_DIR attributes resolve the data
+                         roots on use (module __getattr__) -- keep slv importable without
                          the CHPC env vars, CI relies on it
           gps.py         thin uataq wrappers: read_lin_gps (lin gps qaqc; uataq names
                          the sat count N_Satellites -> renamed N_Sat), read_horel_cr1000

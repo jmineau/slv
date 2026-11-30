@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../../_static/documentation_options.js?v=1bf845c0"></script>
+    <script src="../../../../_static/documentation_options.js?v=9e03ea16"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev54+g3213f3b24" />
+  <meta name="docsearch:version" content="2026.11.3.dev56+gac2f46f1f" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -485,6 +485,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">Transformer</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial</span><span class="w"> </span><span class="kn">import</span> <span class="n">KDTree</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_data_dir</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv._files</span><span class="w"> </span><span class="kn">import</span> <span class="n">replacing</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC_OFFSET</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.mobile.gps</span><span class="w"> </span><span class="kn">import</span> <span class="n">naive_utc</span><span class="p">,</span> <span class="n">sort_by_time</span>
@@ -492,7 +493,6 @@
     <span class="n">UTM12</span><span class="p">,</span>
     <span class="n">load_trax_lines</span><span class="p">,</span>
     <span class="n">load_trax_points</span><span class="p">,</span>
-    <span class="n">user_dir</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="c1">#: Letters of the TRAX lines as :func:`load_trax_points` tags them (bit i of a line mask).</span>
@@ -562,7 +562,11 @@
 <span class="sd">    points, 2026-09-17) — do it on a compute node; afterwards ``load_trax_points`` reads its</span>
 <span class="sd">    own cache in seconds.</span>
 <span class="sd">    """</span>
-    <span class="n">cache</span> <span class="o">=</span> <span class="n">user_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"trax"</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"points_</span><span class="si">{</span><span class="n">spacing</span><span class="si">}</span><span class="s2">m_network.geojson"</span>
+    <span class="n">cache</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">get_data_dir</span><span class="p">(</span><span class="s2">"SLV_USER_DATA_DIR"</span><span class="p">)</span>
+        <span class="o">/</span> <span class="s2">"trax"</span>
+        <span class="o">/</span> <span class="sa">f</span><span class="s2">"points_</span><span class="si">{</span><span class="n">spacing</span><span class="si">}</span><span class="s2">m_network.geojson"</span>
+    <span class="p">)</span>
     <span class="k">if</span> <span class="n">cache</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">rebuild</span><span class="p">:</span>
         <span class="n">pts</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">cache</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>

@@ -1,6 +1,0 @@
-slv.measurements.mobile.network.user\_dir
-=========================================
-
-.. currentmodule:: slv.measurements.mobile.network
-
-.. autofunction:: user_dir

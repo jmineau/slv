@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=1bf845c0"></script>
+    <script src="../_static/documentation_options.js?v=9e03ea16"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev54+g3213f3b24" />
+  <meta name="docsearch:version" content="2026.11.3.dev56+gac2f46f1f" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -712,7 +712,8 @@
 <span class="sig-prename descclassname"><span class="pre">slv.measurements.mobile.calibration.</span></span><span class="sig-name descname"><span class="pre">load_trax_uncalibrated_windows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enabled_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/measurements/mobile/calibration.html#load_trax_uncalibrated_windows"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.measurements.mobile.calibration.load_trax_uncalibrated_windows" title="Link to this definition">#</a></dt>
 <dd><p>Windows where the LGR ran without a valid reference tank but the raw data are good.</p>
 <p>Packaged in <code class="docutils literal notranslate"><span class="pre">trax_uncalibrated_windows.csv</span></code> (columns: start, end, reason, enabled; start/end
-are ISO dates or date-times, e.g. <code class="docutils literal notranslate"><span class="pre">2015-10-11T16:00</span></code>).
+are ISO dates or date-times, e.g. <code class="docutils literal notranslate"><span class="pre">2015-10-11T16:00</span></code>). A window is <code class="docutils literal notranslate"><span class="pre">[start,</span> <span class="pre">end)</span></code>:
+<code class="docutils literal notranslate"><span class="pre">end</span></code> is the first instant outside it.
 Set <code class="docutils literal notranslate"><span class="pre">enabled</span></code> to false to drop a window without deleting the row.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
