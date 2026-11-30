@@ -12,18 +12,12 @@ import xarray as xr
 from cartopy.io.img_tiles import GoogleTiles
 from lair.geo import write_rio_crs
 
+from slv import get_data_dir
 from slv.basemap import cached_tiler
 from slv.domain import UTC_OFFSET, XMAX, XMIN, YMAX, YMIN
 from slv.inversion.cache import file_key
 from slv.inversion.mdm import get_mdm_comp_configs
 from slv.measurements.sites import load_site_config
-
-# CHPC location of the paper-1 PYSTILT project (fallback when SLV_STILT_DIR is unset). Its
-# results are in the shared output directory ($STILT_OUTPUT_DIR) that its config.yaml names.
-DEFAULT_STILT_PROJECT = (
-    "/uufs/chpc.utah.edu/common/home/lin-group27/jkm/stilt/projects/paper1"
-)
-
 
 #: Supported ``flux_freq`` values and the lair inventory time step each maps to (the
 #: domain totals in ``summarize`` need one).
@@ -39,18 +33,22 @@ BACKGROUNDS = ("rolling", "gml", "ct_stilt")
 PRIORS = ("epa", "edgar", "constant")
 
 
-def _stilt_project_setting() -> str:
-    """``$SLV_STILT_DIR``, or :data:`DEFAULT_STILT_PROJECT` when it is unset or empty."""
-    return os.environ.get("SLV_STILT_DIR") or DEFAULT_STILT_PROJECT
+def _stilt_project_setting() -> str | None:
+    """``$SLV_STILT_DIR``, or ``None`` when it is unset or empty."""
+    return os.environ.get("SLV_STILT_DIR") or None
 
 
 def stilt_project_dir() -> Path:
     """
-    The paper-1 PYSTILT project: ``$SLV_STILT_DIR`` if set and not empty, else
-    :data:`DEFAULT_STILT_PROJECT`. Use this in scripts instead of spelling the path out;
-    ``stilt.Project(stilt_project_dir())`` opens it.
+    The paper-1 PYSTILT project, ``$SLV_STILT_DIR``. Use this in scripts instead of
+    spelling the path out; ``stilt.Project(stilt_project_dir())`` opens it.
+
+    Raises
+    ------
+    ValueError
+        If ``SLV_STILT_DIR`` is unset or empty.
     """
-    return Path(_stilt_project_setting())
+    return Path(get_data_dir("SLV_STILT_DIR"))
 
 
 def _default_tiler() -> GoogleTiles:
@@ -186,8 +184,8 @@ class InversionConfig:
     prior_kwargs : dict
         Passed to the prior loader (e.g. ``{"express": True}``).
     stilt_project : str, Path, or list of str or Path
-        PYSTILT project(s) holding the footprints (``$SLV_STILT_DIR``, else
-        :data:`DEFAULT_STILT_PROJECT`). A list builds one Jacobian from several projects,
+        PYSTILT project(s) holding the footprints. Default ``$SLV_STILT_DIR``; with
+        neither, building the Jacobian raises ``ValueError``. A list builds one Jacobian from several projects,
         e.g. the paper-1 project (UOU, DAQ) and the TRAX project: each contributes the
         rows for the obs it has footprints for (:attr:`stilt_projects`).
     variant : str, optional
@@ -304,12 +302,11 @@ class InversionConfig:
     prior_kwargs: dict = field(default_factory=dict)
 
     # --- Jacobian ---
-    # PYSTILT project(s) holding the footprints. Default: the paper-1 project; override
-    # per-machine with the SLV_STILT_DIR env var (set in ~/.env alongside the other
-    # SLV_*_DIR vars) rather than editing this. A list combines projects -- e.g. the
+    # PYSTILT project(s) holding the footprints. Default: $SLV_STILT_DIR, else None
+    # (stilt_projects raises; the config itself builds without it). A list combines projects -- e.g. the
     # paper-1 project (UOU, DAQ) and the TRAX project -- into one Jacobian: each project
     # contributes the rows for the obs it has footprints for (see ``stilt_projects``).
-    stilt_project: str | Path | list[str | Path] = field(
+    stilt_project: str | Path | list[str | Path] | None = field(
         default_factory=_stilt_project_setting
     )
     # PYSTILT variant whose footprints make the Jacobian; None = the project's one variant
@@ -538,6 +535,8 @@ class InversionConfig:
         cache key it always had; only code that opens the projects normalises it.
         """
         p = self.stilt_project
+        if p is None:
+            return [stilt_project_dir()]
         items = p if isinstance(p, (list, tuple)) else [p]
         if not items:
             raise ValueError(

@@ -96,9 +96,8 @@ What each CI workflow does, the pixi job and the monthly `pixi update` are in
 - **Data paths via `get_data_dir`** (`get_data_dir("SLV_DAQ_DIR")`), not raw
   `os.environ.get`. It is lair's `config.get_data_dir`: a `ValueError` (not `KeyError`,
   on purpose) naming the env var to set, for an unset or empty variable, so don't
-  paper over it. The one exception is
-  `InversionConfig.stilt_project`, which defaults to `SLV_STILT_DIR` if set, else
-  `DEFAULT_STILT_PROJECT`, so the config stays usable without the env var. Env vars
+  paper over it. `InversionConfig.stilt_project` defaults to `SLV_STILT_DIR`, else
+  `None`, so the config builds without it and the Jacobian build raises. Env vars
   are documented on the docs' installation page ("Data locations").
 - **Upstream pins**: `lair` and `uataq` are pinned to release tags (`@vYYYY.MM.PATCH`
   and `@vYYYY.M.PATCH`, in `pyproject.toml`; bump them and relock with `uv lock` and
