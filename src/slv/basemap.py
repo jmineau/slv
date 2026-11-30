@@ -45,6 +45,7 @@ from shapely import box
 
 from slv import get_data_dir
 from slv.domain import MAP_BBOX
+from slv.emissions.point_sources import load_point_sources, markers
 
 PC = ccrs.PlateCarree()
 
@@ -52,6 +53,17 @@ _Tiler = TypeVar("_Tiler", bound=cimgt.GoogleWTS)
 
 #: Colour of each TRAX line, keyed by its ``line`` letter in UTA_TRAX.geojson.
 TRAX_COLORS = {"R": "red", "G": "green", "B": "blue", "S": "gray"}
+
+#: Colour of each point-source kind (Okabe-Ito, colorblind-friendly), keyed by its
+#: ``category`` in the packaged point sources.
+POINT_SOURCE_COLORS = {
+    "landfill": "#E69F00",  # orange
+    "refinery": "#56B4E9",  # sky blue
+    "powerplant": "#009E73",  # teal green
+    "industrial": "#F0E442",  # yellow
+    "wastewater": "#0072B2",  # blue
+    "unknown": "#D55E00",  # vermillion
+}
 
 #: Stadia Maps credit, required wherever its tiles are shown.
 STADIA_ATTRIBUTION = (
@@ -424,9 +436,13 @@ class SaltLake:
         label_offset=(10, 10),
         size=250,
         label="stationary",
+        color="black",
     ):
         """
         Measurement sites (``site_config`` rows) as open circles.
+
+        A site with no fixed position (a mobile one, whose latitude and longitude are
+        NaN in ``site_config``) is not drawn.
 
         ``labels=True`` writes each site's ID in capitals beside it; a dict maps IDs to
         the text to write instead (e.g. ``{"wbb": "UOU"}``). ``label_offset`` is in
@@ -440,13 +456,13 @@ class SaltLake:
         if missing:
             raise ValueError(f"Unknown sites {missing}")
         rows = site_config.loc[list(sites)]
-        rows = rows[["longitude", "latitude"]].astype(float)
+        rows = rows[["longitude", "latitude"]].astype(float).dropna()
         self.ax.scatter(
             rows["longitude"],
             rows["latitude"],
             s=size,
             facecolors="none",
-            edgecolors="black",
+            edgecolors=color,
             linewidths=3,
             transform=PC,
             zorder=5,
@@ -457,7 +473,7 @@ class SaltLake:
             linestyle="none",
             marker="o",
             markerfacecolor="none",
-            markeredgecolor="black",
+            markeredgecolor=color,
             markeredgewidth=3,
             markersize=size**0.5,
         )
@@ -477,6 +493,25 @@ class SaltLake:
                     zorder=7,
                     path_effects=[pe.withStroke(linewidth=3, foreground="white")],
                 )
+        return self
+
+    def add_point_sources(self, kinds=None, size=80):
+        """
+        CH4 point sources (:func:`slv.emissions.load_point_sources`), one marker shape
+        and legend entry per kind.
+
+        ``kinds`` maps each kind to draw to its color; it defaults to
+        :data:`POINT_SOURCE_COLORS`.
+        """
+        points = load_point_sources()
+        for kind, color in (POINT_SOURCE_COLORS if kinds is None else kinds).items():
+            self.add_points(
+                points[points["category"] == kind],
+                marker=markers.get(kind, "o"),
+                size=size,
+                color=color,
+                label=kind.title(),
+            )
         return self
 
     def add_mesowest(self, stations=None, label="MesoWest", **kwargs):

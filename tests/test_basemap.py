@@ -21,6 +21,7 @@ from shapely.geometry import LineString, box
 
 from slv import basemap
 from slv.basemap import PC, SaltLake
+from slv.emissions.point_sources import _load_points
 
 BBOX = (-112.2, 40.5, -111.7, 40.9)
 
@@ -244,6 +245,26 @@ def test_population_hides_sparse_block_groups_and_adds_a_colorbar():
 def test_site_labels_use_the_given_names():
     m = SaltLake(BBOX).add_sites(["wbb", "hdp"], labels={"wbb": "UOU"})
     assert sorted(t.get_text() for t in m.ax.texts) == ["HDP", "UOU"]
+
+
+def test_sites_without_a_position_are_not_drawn():
+    config = pd.DataFrame(
+        {"longitude": [-111.85, np.nan], "latitude": [40.76, np.nan]},
+        index=pd.Index(["wbb", "trx01"], name="stid"),
+    )
+    m = SaltLake(BBOX).add_sites(["wbb", "trx01"], config, labels=True)
+    assert len(m.ax.collections[0].get_offsets()) == 1
+    assert [t.get_text() for t in m.ax.texts] == ["WBB"]  # label of the drawn site only
+
+
+def test_point_sources_one_marker_and_legend_entry_per_kind():
+    m = SaltLake(BBOX).add_point_sources({"landfill": "orange", "refinery": "cyan"})
+    n = {k: (_load_points()["category"] == k).sum() for k in ("landfill", "refinery")}
+    assert [len(c.get_offsets()) for c in m.ax.collections] == [
+        n["landfill"],
+        n["refinery"],
+    ]
+    assert [label for _, label in m._legend] == ["Landfill", "Refinery"]
 
 
 def test_unknown_site_and_trax_line_raise():

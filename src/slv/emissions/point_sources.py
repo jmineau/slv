@@ -7,7 +7,6 @@ from functools import lru_cache
 from importlib.resources import files
 
 import pandas as pd
-from lair.geo import PC
 
 
 @lru_cache(maxsize=1)
@@ -43,20 +42,3 @@ markers = {
     "refinery": "^",
     "wastewater": "+",
 }
-
-
-def plot_point_sources(kind, ax, color="black", **kwargs):
-    """Plot point sources of a given kind on an axis."""
-    points = _load_points()
-    for _, row in points[points["category"] == kind].iterrows():
-        ax.scatter(
-            row["longitude"],
-            row["latitude"],
-            transform=PC,
-            label=row["name"],
-            c=color,
-            marker=markers.get(kind),
-            **kwargs,
-        )
-
-    return ax

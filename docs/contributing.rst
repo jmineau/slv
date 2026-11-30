@@ -149,8 +149,8 @@ Module layout
         sites.py         site_config loader (load_site_config); get_site_coordinates resolver
         site_config.csv  packaged data
       emissions/
-        __init__.py      re-exports plot_point_sources
-        point_sources.py  CH4 point source plotting
+        __init__.py      re-exports load_point_sources
+        point_sources.py  the CH4 point sources and their map markers (SaltLake.add_point_sources draws them)
         ch4_point_sources.csv  packaged data
       meteorology/
         __init__.py      no imports: import the submodules explicitly
@@ -172,7 +172,7 @@ metadata). The subpackages are the API surface:
    from slv.domain import BBOX, EXTENT, XMIN, XMAX, YMIN, YMAX
    from slv.basemap import SaltLake
    from slv.measurements import aggregate_obs, load_concentrations, get_site_coordinates
-   from slv.emissions import plot_point_sources
+   from slv.emissions import load_point_sources
 
 The base install is enough for ``domain``, ``basemap``, ``measurements`` and
 ``emissions``; the ``inversion`` extra unlocks ``slv.inversion`` (it depends on

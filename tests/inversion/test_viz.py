@@ -62,22 +62,6 @@ def obs_series(values_by_site, times):
     return pd.Series(np.concatenate(list(values_by_site.values())), index=index)
 
 
-# --------------------------------------------------------------------------- sites
-
-
-def test_plot_sites_one_handle_per_kind():
-    fig, ax = plt.subplots(subplot_kw={"projection": PC})
-    handles, labels = viz.plot_sites(ax, ["wbb", "hdp", "trx01"], SITE_CONFIG)
-    assert labels == ["Stationary Site", "Mobile Site"]
-    assert len(handles[0].get_offsets()) == 2 and len(handles[1].get_offsets()) == 1
-
-
-def test_plot_sites_stationary_only():
-    fig, ax = plt.subplots(subplot_kw={"projection": PC})
-    _, labels = viz.plot_sites(ax, ["wbb"], SITE_CONFIG)
-    assert labels == ["Stationary Site"]
-
-
 # --------------------------------------------------------------------------- maps
 
 
@@ -87,10 +71,9 @@ def test_plot_grid_draws_cells_sites_and_point_sources(tiler):
         grid, EXTENT, tiler, 10, sites=["wbb", "trx01"], site_config=SITE_CONFIG
     )
     assert tiler.calls == [(tiler, 10)]
-    labels = ax.get_legend_handles_labels()[1]
-    assert "Stationary Site" in labels and "Mobile Site" in labels
     legend_text = [t.get_text() for t in ax.get_legend().get_texts()]
-    assert "Sites" in legend_text and "Point Sources" in legend_text
+    assert legend_text[0] == "Site"
+    assert {"Landfill", "Refinery"} <= set(legend_text)
 
 
 def test_plot_inventory_maps_the_time_mean(tiler):
@@ -162,9 +145,7 @@ def test_plot_fluxes_adds_sites_and_point_sources_to_each_panel(tiler, monkeypat
     monkeypatch.setattr(viz, "plot_flux_maps", lambda post, **k: (fig, list(axes)))
     viz.plot_fluxes(flux_post(), tiler, 10, sites=["wbb"], site_config=SITE_CONFIG)
     for ax in axes:
-        labels = ax.get_legend_handles_labels()[1]
-        assert "Stationary Site" in labels
-        assert len(ax.collections) > 1  # the landfills and refineries too
+        assert len(ax.collections) == 3  # the site, the landfills, the refineries
 
 
 # --------------------------------------------------------------------------- series
