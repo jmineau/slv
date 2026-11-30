@@ -539,3 +539,10 @@ def test_location_site_map_matches_within_a_metre():
     off_50m = "-111.848272_40.766189_35"  # 0.0006 deg of longitude
     mapper = build_location_site_map([exact, off_50m], site_config)
     assert mapper == {exact: "wbb"}
+
+
+def test_defaults_are_the_setup_the_mdm_was_calibrated_on():
+    # DEFAULT_MDM_CONFIG's subhour and transport fractions were tuned on daily means
+    cfg = InversionConfig()
+    assert cfg.aggregate_obs == "1D"
+    assert cfg.min_obs_per_interval == 1

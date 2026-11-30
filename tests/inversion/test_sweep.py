@@ -299,9 +299,15 @@ class TestConfigId:
 
     def test_ids_of_existing_configs_are_unchanged(self):
         # computed before bias_freq existed: a config that leaves it out keeps its id
-        assert config_id(_cfg()) == "d5ab9713569b539c"
+        # (the pre-#135 defaults written out, as an old sweep's grid holds them)
+        old = {"aggregate_obs": False, "min_obs_per_interval": 60}
+        assert config_id(_cfg(**old)) == "d5ab9713569b539c"
         monthly_bias = _cfg(
-            bias_std=0.5, bias_grouping="site", tstart="2016-01-01", tend="2024-01-01"
+            bias_std=0.5,
+            bias_grouping="site",
+            tstart="2016-01-01",
+            tend="2024-01-01",
+            **old,
         )
         assert config_id(monthly_bias) == "4a3e1d0f5ae7c8aa"
         assert config_id(_cfg(bias_freq="D")) != config_id(_cfg())
@@ -316,6 +322,7 @@ class TestConfigId:
             tend="2024-01-01",
             flux_freq="MS",
             aggregate_obs="1D",
+            min_obs_per_interval=60,
         )
         assert config_id(richer) == "1aaf734f9acedc46"
 
