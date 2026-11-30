@@ -95,20 +95,9 @@ Module layout
                          The build settings (slope_tol, low_pressure, ...) apply only when the
                          cache is built: with the cache present, load_trax_obs raises if given
                          one without rebuild=True (the file does not record its settings).
-          qc.py          the QC rules build_trax_obs applies and their thresholds: the
-                         2026-09-22 audit rules, all from obs._read_support (qaqc CH4/flag/
-                         cavity P read WITHOUT normalize_pollutant): apply_pressure_rule
-                         (flag -64 overwrites -63 in lgr_ugga_qaqc.r, so pressure is
-                         re-checked here; manual_cal rows exempt -- apply_low_pressure_rule
-                         owns them and sets the low_pressure tag from the measured pressure,
-                         never from flag -63 alone, for the same reason), apply_dropout_rule + dropout_times (+-8 min around any
-                         atmosphere row < 1.70 ppm: a laser dropout reads low for minutes to
-                         hours and its shoulder passes QC), recover_hot_rows (flag -64 rows
-                         have a fitted CH4d_m but a blanked CH4d_ppm_cal: qaqc value / slope,
-                         atmosphere rows only, through normalize_pollutant's ID check; filled
-                         in before apply_slope_guard, which then judges them too; the guard compares
-                         each slope with the day's median, or with 1 where that median is itself
-                         more than slope_tol from 1)
+          qc.py          the QC rules build_trax_obs applies (pressure, laser dropout, hot-row
+                         recovery, calibration slope) and their thresholds; the TRAX guide
+                         describes them
           transects.py   transect matrices obs[transect, point]: build_network_transects
                          (one matrix over the 50-m network points for all lines: per-epoch
                          inlet lag -> snap 60 m -> line by windowed vote among the point's
@@ -117,10 +106,8 @@ Module layout
                          trimmed), build_trax_transects (one NetCDF per year under
                          $SLV_USER_DATA_DIR/trax/transects/network/), load_network_transects;
                          load_transects reads the archived per-line matrices (to 2023-04,
-                         provenance only). load_trax_obs(time_range=) reads one year of
-                         obs.parquet via a row-group filter; apply_epoch_offset computes the
-                         offset column when a parquet predates it
-          receptors.py   STILT receptors for paper 2: load_trax_network_points (the 50-m
+                         provenance only)
+          receptors.py   STILT receptors: load_trax_network_points (the 50-m
                          points from load_trax_points(50) — same points_along_line generator
                          as the 2-km points, so shared track is one row of points — each
                          tagged with its nearest 2-km segment; cached points_50m_network.geojson),
@@ -132,13 +119,12 @@ Module layout
                          coverage measured along the route via s_<line>, duration filter),
                          find_dwells / build_dwell_receptors (parked-train point receptors,
                          r_idx dwell_<d>_<YYYYMMDDHH>, freq >= 1h) / label_dwell_site (yard),
-                         filter_receptor_hours (fixed UTC_OFFSET, standard-time hours).
-                         Driver: SLV/stilt/ops/build_trax_receptors.py
+                         filter_receptor_hours (fixed UTC_OFFSET, standard-time hours)
           receptor_obs.py the CH4 observation for each TRAX receptor: trax_receptor_observations
                          (mean CH4 over a crossing's pass / a dwell's hour, window shifted by the
                          per-epoch inlet lag, keyed (obs_location, obs_time) via
                          stilt.read_receptors so it matches the footprints exactly),
-                         inlet_lag_seconds. Driver: SLV/stilt/ops/build_trax_receptor_obs.py.
+                         inlet_lag_seconds.
                          Consumed by InversionConfig.mobile_obs -> get_slv_observations
                          (load_mobile_obs); cache keys on mobile_obs_key (path+size+mtime).
           wyoming.py     Wyoming mobile lab (Aeris + met readers, ratios, wind-barb map)
@@ -189,7 +175,7 @@ and pipeline internals, in one place.
     src/slv/inversion/
       __init__.py      re-exports InversionConfig, build_problem, run, Sweep,
                        run_sweep_job, SweepResults
-      config.py        InversionConfig — pydantic-ish config for an inversion;
+      config.py        InversionConfig — dataclass config for an inversion;
                        stilt_project_dir() ($SLV_STILT_DIR);
                        state_grid (stilt Grid, domain snapped outward to whole cells) is
                        the one definition of the flux cells, `grid` takes its axes
@@ -306,7 +292,7 @@ Notes on the pipeline
   (``stilt_projects``, the Jacobian build) raises ``ValueError`` naming the variable.
 - ``load_epa_prior`` reads EPA's express product either way
   (``EPAv2(express=True, scale_by_month=not express)``), so the monthly default and
-  paper 1's annual ``express=True`` hold the same emissions (27 sectors including
+  the annual ``express=True`` hold the same emissions (27 sectors including
   post-meter, 2012-2020); it relies on lair >= v2026.12.6 holding sectors without
   monthly scale factors at their annual rate.
 

@@ -89,7 +89,7 @@ def test_the_workflow_is_the_owners_object():
 
 
 def test_the_imports_the_docs_show_work():
-    text = (Path(__file__).parents[3] / "docs" / "usage.rst").read_text()
+    text = (Path(__file__).parents[3] / "docs" / "guides" / "trax.rst").read_text()
     imports = re.findall(r"from slv\.measurements\.mobile\S* import \([^)]*\)", text)
     assert imports
     for statement in imports:
