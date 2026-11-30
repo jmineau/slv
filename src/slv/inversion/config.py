@@ -175,8 +175,9 @@ class InversionConfig:
     background_kwargs : dict
         Passed to the background loader (e.g. ``csv_path`` for ``ct_stilt``).
     aggregate_obs : str or False, optional
-        A frequency (e.g. ``"1D"``) to average obs and Jacobian rows to; ``False`` or
-        ``None`` leaves them as they are. ``True`` raises ``TypeError``.
+        A frequency to average obs and Jacobian rows to; ``False`` or ``None`` leaves
+        them as they are. ``True`` raises ``TypeError``. Default ``"1D"``: the default
+        MDM (:data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`) was calibrated on daily means.
     location_site_map : dict
         STILT location id -> site. Empty: matched from the site config coordinates.
     prior : str
@@ -225,7 +226,7 @@ class InversionConfig:
     min_obs_per_interval : int
         Drop the obs of a flux interval that has fewer obs than this, counted after the
         obs without a background or a footprint are dropped (the interval's fluxes stay
-        in the state, held by the prior).
+        in the state, held by the prior). Default 1: every interval with obs is kept.
     gamma : float, optional
         Divides the obs error covariance, so the std by the square root of ``gamma``
         (``> 1`` fits the data more closely).
@@ -292,7 +293,7 @@ class InversionConfig:
 
     # A pandas frequency to aggregate obs space to ('1d' for daily, '12h' for 12-hourly,
     # etc.); False (the default) or None leaves it as is.
-    aggregate_obs: str | Literal[False] | None = False
+    aggregate_obs: str | Literal[False] | None = "1D"
 
     # Maps STILT simulation IDs (format: "lon_lat_height") to site names.
     # If empty (default), auto-generated from site_config and simulation paths.
@@ -411,7 +412,7 @@ class InversionConfig:
     jacobian_coverage_percentile: float | None = None
 
     # --- Inversion Solver Settings ---
-    min_obs_per_interval: int = 60
+    min_obs_per_interval: int = 1
 
     # Regularization parameter: divides the obs error covariance by gamma (the std by sqrt(gamma)).
     # gamma > 1: reduces obs error weight, forces solution toward data
