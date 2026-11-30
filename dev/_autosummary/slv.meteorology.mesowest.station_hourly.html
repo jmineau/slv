@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=9e03ea16"></script>
+    <script src="../_static/documentation_options.js?v=ed619425"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev56+gac2f46f1f" />
+  <meta name="docsearch:version" content="2026.11.3.dev57+g7e1f19d53" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -714,7 +714,9 @@ selects a subset by the <em>renamed</em> name, dropping any the station does not
 Reads our Synoptic pull when it has the station, else the fixed pull (module
 docstring). <code class="docutils literal notranslate"><span class="pre">wind_direction</span></code> is recomputed from <code class="docutils literal notranslate"><span class="pre">Uwind</span></code>/<code class="docutils literal notranslate"><span class="pre">Vwind</span></code> (the hourly
 vector mean) wherever both exist; <code class="docutils literal notranslate"><span class="pre">lair.air.wind_direction</span></code> gives a dead-calm
-hour (U = V = 0) NaN. Callers that bin by direction should still drop light winds.</p>
+hour (U = V = 0) NaN. Callers that bin by direction should still drop light winds.
+<code class="docutils literal notranslate"><span class="pre">time_range</span></code> is a <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">stop)</span></code> pair, either end None for no bound: a naive
+time is UTC, a time zone-aware one is converted to UTC.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span></p>
