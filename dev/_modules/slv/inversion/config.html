@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=631f4d40"></script>
+    <script src="../../../_static/documentation_options.js?v=251e6346"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev49+gc6fd1e856" />
+  <meta name="docsearch:version" content="2026.11.3.dev50+gc9297573c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -619,8 +619,9 @@
 <span class="sd">    background_kwargs : dict</span>
 <span class="sd">        Passed to the background loader (e.g. ``csv_path`` for ``ct_stilt``).</span>
 <span class="sd">    aggregate_obs : str or False, optional</span>
-<span class="sd">        A frequency (e.g. ``"1D"``) to average obs and Jacobian rows to; ``False`` or</span>
-<span class="sd">        ``None`` leaves them as they are. ``True`` raises ``TypeError``.</span>
+<span class="sd">        A frequency to average obs and Jacobian rows to; ``False`` or ``None`` leaves</span>
+<span class="sd">        them as they are. ``True`` raises ``TypeError``. Default ``"1D"``: the default</span>
+<span class="sd">        MDM (:data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`) was calibrated on daily means.</span>
 <span class="sd">    location_site_map : dict</span>
 <span class="sd">        STILT location id -&gt; site. Empty: matched from the site config coordinates.</span>
 <span class="sd">    prior : str</span>
@@ -669,7 +670,7 @@
 <span class="sd">    min_obs_per_interval : int</span>
 <span class="sd">        Drop the obs of a flux interval that has fewer obs than this, counted after the</span>
 <span class="sd">        obs without a background or a footprint are dropped (the interval's fluxes stay</span>
-<span class="sd">        in the state, held by the prior).</span>
+<span class="sd">        in the state, held by the prior). Default 1: every interval with obs is kept.</span>
 <span class="sd">    gamma : float, optional</span>
 <span class="sd">        Divides the obs error covariance, so the std by the square root of ``gamma``</span>
 <span class="sd">        (``&gt; 1`` fits the data more closely).</span>
@@ -736,7 +737,7 @@
 
     <span class="c1"># A pandas frequency to aggregate obs space to ('1d' for daily, '12h' for 12-hourly,</span>
     <span class="c1"># etc.); False (the default) or None leaves it as is.</span>
-    <span class="n">aggregate_obs</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">aggregate_obs</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"1D"</span>
 
     <span class="c1"># Maps STILT simulation IDs (format: "lon_lat_height") to site names.</span>
     <span class="c1"># If empty (default), auto-generated from site_config and simulation paths.</span>
@@ -858,7 +859,7 @@
     <span class="n">jacobian_coverage_percentile</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="c1"># --- Inversion Solver Settings ---</span>
-    <span class="n">min_obs_per_interval</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">60</span>
+    <span class="n">min_obs_per_interval</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
 
     <span class="c1"># Regularization parameter: divides the obs error covariance by gamma (the std by sqrt(gamma)).</span>
     <span class="c1"># gamma &gt; 1: reduces obs error weight, forces solution toward data</span>
