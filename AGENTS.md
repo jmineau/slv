@@ -91,6 +91,8 @@ What each CI workflow does, the pixi job and the monthly `pixi update` are in
 
 ## Invariants to respect
 
+- **A window table's `end` is exclusive** (`[start, end)`), for every table and reader:
+  use `calibration._in_window`, never a new comparison. A date `end` stops at that midnight.
 - **Domain constants live in one place** (`slv.domain`). Don't hardcode
   `XMIN`/`XMAX`/`YMIN`/`YMAX` elsewhere; import from `slv.domain`.
 - **Data paths via `get_data_dir`** (`get_data_dir("SLV_DAQ_DIR")`), not raw

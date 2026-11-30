@@ -23,14 +23,20 @@ CAL_SOURCES = ("pipeline", "manual_cal", "uncalibrated")
 """
 
 
+def _in_window(t, start, end):
+    """Boolean mask of ``t`` in ``[start, end)``: every window table's ``end`` is exclusive."""
+    return (t >= start) & (t < end)
+
+
 def _read_windows(
     packaged: str, path: str | Path | None, enabled_only: bool
 ) -> pd.DataFrame:
     """
     A table of time windows: ``path``, or the packaged CSV ``packaged``.
 
-    ``start`` and ``end`` are parsed (ISO dates or date-times), ``enabled`` is read as a
-    bool, and with ``enabled_only`` the disabled rows are dropped.
+    ``start`` and ``end`` are parsed (ISO dates or date-times; a window is ``[start, end)``,
+    so ``end`` is the first instant outside it and a date ``end`` stops at that midnight),
+    ``enabled`` is read as a bool, and with ``enabled_only`` the disabled rows are dropped.
     """
     if path is None:
         with files("slv.measurements.mobile").joinpath(packaged).open("r") as f:
@@ -52,7 +58,8 @@ def load_trax_uncalibrated_windows(
     Windows where the LGR ran without a valid reference tank but the raw data are good.
 
     Packaged in ``trax_uncalibrated_windows.csv`` (columns: start, end, reason, enabled; start/end
-    are ISO dates or date-times, e.g. ``2015-10-11T16:00``).
+    are ISO dates or date-times, e.g. ``2015-10-11T16:00``). A window is ``[start, end)``:
+    ``end`` is the first instant outside it.
     Set ``enabled`` to false to drop a window without deleting the row.
     """
     return _read_windows("trax_uncalibrated_windows.csv", path, enabled_only)
@@ -65,7 +72,7 @@ def load_trax_epoch_offsets(
     Analyzer-epoch offsets of the uncalibrated (manual-cal) era, ppm.
 
     Packaged in ``trax_epoch_offsets.csv`` (start, end, analyzer, offset_ppm, n_hours,
-    enabled, note). Since the tank came off the train (2023-11-17) the pipeline applies no
+    enabled, note; an epoch is ``[start, end)``). Since the tank came off the train (2023-11-17) the pipeline applies no
     calibration at all, so each analyzer carries its own gain. ``offset_ppm`` is the epoch's
     median TRAX-minus-UOU afternoon difference measured where the train runs within 2 km of
     the UOU tower, against a tank-calibrated reference level of 0.000 ppm (the tank epochs
@@ -92,7 +99,7 @@ def epoch_offset_column(times, offsets: pd.DataFrame | None = None) -> pd.Series
     for start, end, off in zip(
         offsets["start"], offsets["end"], offsets["offset_ppm"], strict=True
     ):
-        out[(t >= start) & (t < end)] = float(off)
+        out[_in_window(t, start, end)] = float(off)
     return out
 
 
@@ -140,7 +147,7 @@ def select_uncalibrated(
     t = pd.to_datetime(df["Time_UTC"])
     mask = pd.Series(False, index=df.index)
     for start, end in zip(windows["start"], windows["end"], strict=True):
-        mask |= (t >= start) & (t < end)
+        mask |= _in_window(t, start, end)
     out = df.loc[mask & df["CH4"].notna(), ["Time_UTC", "CH4"]].copy()
     if exclude_times is not None and len(exclude_times):
         out = out[~out["Time_UTC"].isin(exclude_times)]
