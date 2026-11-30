@@ -16,7 +16,7 @@ from slv.measurements.mobile.wyoming import (
     plot_windbarbs,
     read_aeris,
     read_met,
-    wyomingMap,
+    wyoming_map,
 )
 
 
@@ -32,7 +32,7 @@ def test_enhancement_baseline_window_is_in_hours():
     )
     ch4 = np.full(len(idx), 2000.0)
     ch4[7200:7260] += 500.0  # a one-minute plume
-    data = pd.DataFrame({"CH4 (ppb)": ch4, "C2H6 (ppb)": 5.0}, index=idx)
+    data = pd.DataFrame({"CH4_ppb": ch4, "C2H6_ppb": 5.0}, index=idx)
     out = calculate_enhancements(data.copy())
     assert out.CH4_ex.iloc[7230] > 400 and abs(out.CH4_ex.iloc[0]) < 1
     # a bare number is hours, the same as the default "1h"
@@ -49,9 +49,9 @@ def test_read_aeris_converts_ch4_to_ppb(tmp_path):
         "08/05/2024 18:00:00.500,2.000,4.0,0.8,0.04,9000\n"
     )
     aeris = read_aeris(path)
-    assert list(aeris.columns) == ["CH4 (ppb)", "C2H6 (ppb)", "R", "C2/C1"]
+    assert list(aeris.columns) == ["CH4_ppb", "C2H6_ppb", "R", "C2/C1"]
     assert aeris.index.is_monotonic_increasing and len(aeris) == 2  # bad time dropped
-    np.testing.assert_allclose(aeris["CH4 (ppb)"], [2000.0, 2001.0])
+    np.testing.assert_allclose(aeris["CH4_ppb"], [2000.0, 2001.0])
     assert aeris.index[0] == pd.Timestamp("2024-08-05 18:00:00.500")
 
 
@@ -100,7 +100,7 @@ def test_merge_interpolates_met_to_aeris_times():
         index=met_t,
     )
     aeris = pd.DataFrame(
-        {"CH4 (ppb)": [2000.0], "C2H6 (ppb)": [5.0]},
+        {"CH4_ppb": [2000.0], "C2H6_ppb": [5.0]},
         index=pd.to_datetime(["2024-08-05 18:00:05"]),
     )
     data = merge_aeris_met(aeris, met)
@@ -119,8 +119,8 @@ def _drive_over(start, end, met_end):
     rng = np.random.default_rng(0)
     aeris = pd.DataFrame(
         {
-            "CH4 (ppb)": 2000 + rng.normal(0, 5, len(aeris_t)),
-            "C2H6 (ppb)": 2 + rng.normal(0, 0.1, len(aeris_t)),
+            "CH4_ppb": 2000 + rng.normal(0, 5, len(aeris_t)),
+            "C2H6_ppb": 2 + rng.normal(0, 0.1, len(aeris_t)),
             "R": 0.0,
             "C2/C1": 0.0,
         },
@@ -204,7 +204,7 @@ def test_plot_windbarbs_components():
 
 
 def test_wyoming_map_colours_the_drive_and_thins_the_barbs():
-    ax = wyomingMap(
+    ax = wyoming_map(
         _drive(),
         "CH4_ex",
         extent=(-111.95, -111.75, 40.65, 40.75),
