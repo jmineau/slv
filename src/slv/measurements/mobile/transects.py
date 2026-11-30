@@ -55,7 +55,7 @@ from pyproj import Transformer
 
 from slv import get_data_dir
 from slv._files import replacing
-from slv.measurements.mobile.gps import naive_utc
+from slv._time import naive_utc
 
 TRANSECT_LINES = {"r": "Red", "g": "Green", "b": "Blue"}
 

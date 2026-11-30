@@ -31,8 +31,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from slv._time import naive_utc
 from slv.measurements.mobile.calibration import _in_window
-from slv.measurements.mobile.gps import naive_utc, sort_by_time
+from slv.measurements.mobile.gps import sort_by_time
 
 #: Location states whose CH4 counts for each receptor type (``obs.parquet`` ``state``).
 #: A crossing is a traverse, so on-track only; a dwell may be parked on a yard track, but

@@ -23,6 +23,7 @@ import pandas as pd
 from lair.air import wind_direction as _uv_direction
 
 from slv import get_data_dir
+from slv._time import naive_utc
 
 #: Columns renamed on read, so callers do not carry MesoWest's ``_set_1`` suffixes.
 _RENAME = {
@@ -122,6 +123,8 @@ def station_hourly(
     docstring). ``wind_direction`` is recomputed from ``Uwind``/``Vwind`` (the hourly
     vector mean) wherever both exist; ``lair.air.wind_direction`` gives a dead-calm
     hour (U = V = 0) NaN. Callers that bin by direction should still drop light winds.
+    ``time_range`` is a ``(start, stop)`` pair, either end None for no bound: a naive
+    time is UTC, a time zone-aware one is converted to UTC.
     """
     df = pd.read_parquet(_hourly_path(station_code)).rename(columns=_RENAME)
     if {"Uwind", "Vwind"}.issubset(df.columns):
@@ -136,7 +139,8 @@ def station_hourly(
     df = df.set_index("Time_UTC").sort_index()
 
     if time_range is not None:
-        df = df.loc[slice(*time_range)]
+        start, stop = (None if t is None else naive_utc([t])[0] for t in time_range)
+        df = df.loc[start:stop]
     if columns is not None:
         df = df[[c for c in columns if c in df.columns]]
     return df
