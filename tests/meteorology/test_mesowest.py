@@ -103,3 +103,25 @@ def test_direction_kept_where_uv_missing(archive):
     df.to_parquet(root / "hourly" / "NOUV_hourly.parquet")
     out = mesowest.station_hourly("NOUV")
     assert out["wind_direction"].tolist() == [10.0, 20.0, 30.0, 40.0]
+
+
+def test_station_hourly_time_range_aware_is_converted_to_utc(archive):
+    """An aware range is converted to UTC; a naive one is already UTC."""
+    naive = mesowest.station_hourly(
+        "FIX1", time_range=("2024-01-01 01:00", "2024-01-01 02:00")
+    )
+    denver = ("2023-12-31 18:00", "2023-12-31 19:00")
+    aware = tuple(pd.Timestamp(t, tz="America/Denver") for t in denver)
+    assert len(naive) == 2
+    pd.testing.assert_frame_equal(
+        mesowest.station_hourly("FIX1", time_range=aware), naive
+    )
+
+
+def test_station_hourly_time_range_open_end(archive):
+    """An end that is None leaves that side unbounded."""
+    both = mesowest.station_hourly("FIX1")
+    assert len(mesowest.station_hourly("FIX1", time_range=(None, None))) == len(both)
+    assert (
+        len(mesowest.station_hourly("FIX1", time_range=(None, "2024-01-01 01:00"))) == 2
+    )

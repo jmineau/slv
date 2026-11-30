@@ -48,8 +48,9 @@ from scipy.spatial import KDTree
 
 from slv import get_data_dir
 from slv._files import replacing
+from slv._time import naive_utc
 from slv.domain import UTC_OFFSET
-from slv.measurements.mobile.gps import naive_utc, sort_by_time
+from slv.measurements.mobile.gps import sort_by_time
 from slv.measurements.mobile.network import (
     UTM12,
     load_trax_lines,
