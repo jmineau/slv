@@ -15,6 +15,7 @@ from cartopy.mpl.geoaxes import GeoAxes
 from fips import Covariance, Space, Vector
 from lair.geo import PC
 
+from slv.basemap import POINT_SOURCE_COLORS
 from slv.inversion import viz
 
 SITE_CONFIG = pd.DataFrame(
@@ -128,7 +129,7 @@ def flux_post(prior=None, estimate=None):
 def test_plot_fluxes_by_timestep_one_panel_per_time(tiler):
     facet = viz.plot_fluxes_by_timestep(flux_post(), EXTENT, tiler, 10, add_sites=False)
     assert facet.axs.size >= len(TIMES)
-    assert len([ax for ax in facet.axs.flat if ax.has_data()]) == len(TIMES)
+    assert len([ax for ax in facet.axs.flat if ax.get_title()]) == len(TIMES)
     assert len(tiler.calls) == len(facet.axs.flat)
 
 
@@ -145,7 +146,9 @@ def test_plot_fluxes_adds_sites_and_point_sources_to_each_panel(tiler, monkeypat
     monkeypatch.setattr(viz, "plot_flux_maps", lambda post, **k: (fig, list(axes)))
     viz.plot_fluxes(flux_post(), tiler, 10, sites=["wbb"], site_config=SITE_CONFIG)
     for ax in axes:
-        assert len(ax.collections) == 3  # the site, the landfills, the refineries
+        assert len(ax.collections) == 1 + len(
+            POINT_SOURCE_COLORS
+        )  # the site, each kind
 
 
 # --------------------------------------------------------------------------- series

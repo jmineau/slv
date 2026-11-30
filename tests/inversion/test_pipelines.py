@@ -37,7 +37,7 @@ class TestFipsCache:
 
     @staticmethod
     def component(calls):
-        @fips_cache("test_data")
+        @fips_cache("obs")
         def compute(config):
             calls.append(1)
             return {"value": 99}
@@ -54,8 +54,14 @@ class TestFipsCache:
 
     def test_first_call_saves_cache(self, tmp_path):
         self.component([])(InversionConfig(cache=str(tmp_path)))
-        # flat (un-hashed) components live under .fips/<fips+pystilt version tag>/
-        assert (tmp_path / ".fips" / _version_tag() / "test_data.pkl").exists()
+        # components live under .fips/<fips+pystilt version tag>/<component>/<hash>.pkl
+        assert (
+            len(list((tmp_path / ".fips" / _version_tag() / "obs").glob("*.pkl"))) == 1
+        )
+
+    def test_an_unknown_component_is_refused(self):
+        with pytest.raises(ValueError, match="DEFAULT_COMPONENT_DEPS"):
+            fips_cache("test_data")
 
     def test_second_call_loads_from_cache(self, tmp_path):
         calls = []
@@ -66,7 +72,7 @@ class TestFipsCache:
 
     @pytest.mark.parametrize(
         ("overwrite", "calls"),
-        [("all", 2), (["test_data"], 2), ("test_data", 2), (["other_data"], 1)],
+        [("all", 2), (["obs"], 2), ("obs", 2), (["other_data"], 1)],
     )
     def test_cache_overwrite(self, tmp_path, overwrite, calls):
         seen = []
@@ -236,19 +242,18 @@ class TestSiteGroupBias:
         return config(
             sites=["wbb", "hw"],  # UATAQ and DAQ
             bias_grouping="site_group",
-            location_site_map={"wbb_loc": "wbb", "hw_loc": "hw"},
         )
 
     def test_obs_map_to_their_organization(self, cfg):
         space = obs_space(
-            ["wbb_loc", "hw_loc", "wbb_loc"], ["2020-01-15", "2020-02-10", "2020-03-05"]
+            ["wbb", "hw", "wbb"], ["2020-01-15", "2020-02-10", "2020-03-05"]
         )
         frame = bias_frame(cfg, space)
         assert frame.columns.names == ["obs_time", "site_group"]
         assert (frame.sum(axis=1) == 1.0).all()
         jan, feb = pd.Timestamp("2020-01-01"), pd.Timestamp("2020-02-01")
-        assert frame.loc[("wbb_loc", pd.Timestamp("2020-01-15")), (jan, "UATAQ")] == 1
-        assert frame.loc[("hw_loc", pd.Timestamp("2020-02-10")), (feb, "DAQ")] == 1
+        assert frame.loc[("wbb", pd.Timestamp("2020-01-15")), (jan, "UATAQ")] == 1
+        assert frame.loc[("hw", pd.Timestamp("2020-02-10")), (feb, "DAQ")] == 1
 
 
 def test_site_bias_maps_receptors_to_the_mobile_site():
@@ -562,20 +567,7 @@ def test_filter_state_space_keeps_only_the_time_range():
         [1.0, 2.0, 3.0, 4.0],
         index=obs_space(["wbb"] * 4, times).select("concentration"),
     )
-    prior = pd.Series(
-        1.0,
-        index=pd.MultiIndex.from_product(
-            [
-                pd.to_datetime(["2019-12-01", "2020-01-01", "2020-02-01"]),
-                [40.5],
-                [-112.0],
-            ],
-            names=["time", "lat", "lon"],
-        ),
-    )
-    obs, prior = pipelines.filter_state_space(cfg, obs, prior)
-    assert obs.tolist() == [2.0, 3.0]
-    assert len(prior) == 2
+    assert pipelines.filter_state_space(cfg, obs).tolist() == [2.0, 3.0]
 
 
 def test_filter_state_space_drops_obs_within_the_footprint_length_of_tstart(
@@ -589,7 +581,7 @@ def test_filter_state_space_drops_obs_within_the_footprint_length_of_tstart(
     obs = pd.Series(
         [1.0, 2.0, 3.0], index=obs_space(["wbb"] * 3, times).select("concentration")
     )
-    obs, _ = pipelines.filter_state_space(cfg, obs, prior_series())
+    obs = pipelines.filter_state_space(cfg, obs)
     assert obs.tolist() == [2.0, 3.0]
     assert "Dropping 1 obs before 2020-01-02" in capsys.readouterr().out
 
@@ -620,9 +612,7 @@ def test_filter_state_space_leaves_the_count_to_build_problem():
     obs = pd.Series(
         [1.0, 2.0, 3.0], index=obs_space(["wbb"] * 3, times).select("concentration")
     )
-    obs, prior = pipelines.filter_state_space(cfg, obs, prior_series())
-    assert obs.tolist() == [1.0, 2.0, 3.0]
-    assert len(prior) == len(prior_series())
+    assert pipelines.filter_state_space(cfg, obs).tolist() == [1.0, 2.0, 3.0]
 
 
 def test_drop_sparse_intervals_drops_the_obs_of_sparse_intervals():
@@ -660,7 +650,7 @@ def test_filter_state_space_counts_an_obs_at_midnight_in_its_own_month():
         [1.0, 2.0, 3.0, 4.0],
         index=obs_space(["wbb"] * 4, times).select("concentration"),
     )
-    obs, _ = pipelines.filter_state_space(cfg, obs, prior_series())
+    obs = pipelines.filter_state_space(cfg, obs)
     assert obs.tolist() == [1.0, 2.0, 3.0, 4.0]
 
 

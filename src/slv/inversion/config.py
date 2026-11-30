@@ -193,8 +193,6 @@ class InversionConfig:
         ``stilt_project`` must define it. ``None`` takes each project's one variant with a
         footprint. The cache key sees this value, not what ``None`` resolved to, so set it
         explicitly.
-    sparse_jacobian : bool
-        Keep the Jacobian sparse.
     prior_base_std, prior_std_frac : float
         Prior error std per cell, ``prior_base_std + prior_std_frac * prior`` (umol/m2/s).
     prior_time_scale : str
@@ -313,7 +311,6 @@ class InversionConfig:
     # with a footprint. The cache key sees only this value, not what None resolved to: set
     # it explicitly if a project may gain a second variant with a footprint.
     variant: str | None = None
-    sparse_jacobian: bool = True
 
     # --- Prior Error Covariance (S_0) ---
     prior_base_std: float = 0.019

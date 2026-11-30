@@ -34,7 +34,7 @@ import matplotlib.patheffects as pe
 import numpy as np
 import pandas as pd
 from cartopy.mpl.geoaxes import GeoAxes
-from lair.geo import add_latlon_ticks, add_locator_map, bbox2extent
+from lair.geo import add_locator_map, bbox2extent
 from matplotlib import pyplot as plt
 from matplotlib.cm import ScalarMappable
 from matplotlib.colors import Normalize
@@ -112,35 +112,6 @@ def load_mesowest(status="ACTIVE", networks=("UUNET",)) -> gpd.GeoDataFrame:
         df = df[df["Mesonet"].isin(networks)]
     return gpd.GeoDataFrame(
         df, geometry=gpd.points_from_xy(df.Longitude, df.Latitude), crs="EPSG:4326"
-    )
-
-
-def load_interstates(bbox=MAP_BBOX) -> gpd.GeoDataFrame:
-    """
-    Interstates (UGRC road ``CARTOCODE`` "1") from
-    ``$SLV_SPATIAL_DIR/transportation/roads``.
-    """
-    shp = get_data_dir("SLV_SPATIAL_DIR") / "transportation/roads/Roads.shp"
-    roads = gpd.read_file(
-        shp, bbox=gpd.GeoSeries([box(*bbox)], crs="EPSG:4326"), columns=["CARTOCODE"]
-    )
-    return roads[roads["CARTOCODE"] == "1"].to_crs("EPSG:4326")
-
-
-def load_borders(level="county", bbox=MAP_BBOX) -> gpd.GeoDataFrame:
-    """
-    2022 Census state or county boundaries from
-    ``$SLV_SPATIAL_DIR/administrative``.
-    """
-    files = {
-        "state": "states/cb_2022_us_state_500k.shp",
-        "county": "counties/cb_2022_us_county_500k.shp",
-    }
-    if level not in files:
-        raise ValueError(f"level={level!r}; expected one of {list(files)}")
-    shp = get_data_dir("SLV_SPATIAL_DIR") / "administrative" / files[level]
-    return gpd.read_file(shp, bbox=gpd.GeoSeries([box(*bbox)], crs="EPSG:4326")).to_crs(
-        "EPSG:4326"
     )
 
 
@@ -246,8 +217,6 @@ class SaltLake:
         Tile zoom level.
     figsize : tuple
         Size of a new figure.
-    latlon_ticks : bool
-        Label the axes in degrees.
     attribution : bool
         Credit the tile source in the corner of the map.
     """
@@ -259,7 +228,6 @@ class SaltLake:
         tiles=None,
         zoom=11,
         figsize=(6, 7),
-        latlon_ticks=False,
         attribution=True,
     ):
         tiler = stadia_tiles() if tiles == "terrain" else tiles
@@ -290,8 +258,6 @@ class SaltLake:
                     zorder=9,
                     path_effects=[pe.withStroke(linewidth=1.5, foreground="white")],
                 )
-        if latlon_ticks:
-            add_latlon_ticks(ax, self.extent, x_rotation=30)
 
     @property
     def fig(self):
@@ -350,31 +316,6 @@ class SaltLake:
         cbar = self.fig.colorbar(mappable, cax=cax, format=FuncFormatter(_thousands))
         cbar.set_label(label)
         return cbar
-
-    def add_inventory(self, inventory, **kwargs):
-        """A lair inventory (``Inventory.plot``; e.g. ``time=``, ``sector=``, ``alpha=``)."""
-        kwargs.setdefault("zorder", 1)
-        inventory.plot(ax=self.ax, **kwargs)
-        return self
-
-    def add_borders(self, level="county", borders=None, **kwargs):
-        """State or county boundaries (:func:`load_borders`)."""
-        gdf = load_borders(level, self.bbox) if borders is None else borders
-        # Keyword arguments of mixed types: see `add_legend`.
-        style: dict[str, Any] = {
-            "facecolor": "none",
-            "edgecolor": "black",
-            "linewidth": 0.8,
-        }
-        gdf.plot(ax=self.ax, transform=PC, zorder=2, **(style | kwargs))
-        return self
-
-    def add_interstates(self, interstates=None, **kwargs):
-        """Interstate highways (:func:`load_interstates`)."""
-        gdf = load_interstates(self.bbox) if interstates is None else interstates
-        style: dict[str, Any] = {"color": "dimgray", "linewidth": 1.5}
-        gdf.plot(ax=self.ax, transform=PC, zorder=2, **(style | kwargs))
-        return self
 
     def add_trax(self, lines="RG", trax=None, colors=None, linewidth=5, label="TRAX"):
         """

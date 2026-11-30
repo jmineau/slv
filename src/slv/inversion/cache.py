@@ -94,7 +94,6 @@ DEFAULT_COMPONENT_DEPS: dict[str, frozenset[str]] = {
     | _PRIOR_DEPS
     | {
         "stilt_project",
-        "sparse_jacobian",
         "variant",
         # num_processes intentionally excluded: a computational knob
         # that does not change the Jacobian result.
@@ -118,7 +117,6 @@ DEFAULT_COMPONENT_DEPS: dict[str, frozenset[str]] = {
     | {
         "mdm_components",
         "stilt_project",
-        "sparse_jacobian",
         "variant",
         "background",
         "background_kwargs_key",
@@ -330,6 +328,11 @@ def fips_cache(filename, key=None):
         (JSON-able), hashed into its key. The forward operator and the MDM use it for
         the footprints they are built from (``_footprint_key`` in :mod:`slv.inversion.pipelines`).
 
+    Raises
+    ------
+    ValueError
+        ``filename`` is not a key of :data:`DEFAULT_COMPONENT_DEPS`.
+
     Notes
     -----
     The decorated function takes the :class:`~slv.inversion.config.InversionConfig`
@@ -364,6 +367,11 @@ def fips_cache(filename, key=None):
     * ``[component, …]`` — overwrite specific components (all hashes for that component
       are deleted and the component is recomputed fresh)
     """
+    if filename not in DEFAULT_COMPONENT_DEPS:
+        raise ValueError(
+            f"{filename!r} is not a cached component; give it the config fields it "
+            f"depends on in DEFAULT_COMPONENT_DEPS (known: {sorted(DEFAULT_COMPONENT_DEPS)})"
+        )
 
     def decorator(func):
         @functools.wraps(func)
@@ -387,29 +395,22 @@ def fips_cache(filename, key=None):
             fips_dir = cache_dir / ".fips" / _version_tag()
 
             # --- Content-addressed path ---
-            fields = DEFAULT_COMPONENT_DEPS.get(filename)
-            if fields:
-                h = _component_hash(
-                    config,
-                    fields,
-                    DEFAULT_COMPONENT_PACKAGES.get(filename, ()),
-                    DEFAULT_COMPONENT_REVISIONS.get(filename),
-                    None if key is None else key(config, *args, **kwargs),
-                )
-                component_dir = fips_dir / filename
-                path = component_dir / f"{h}.pkl"
-            else:
-                # Fallback: flat file for components not listed in DEFAULT_COMPONENT_DEPS
-                h = "flat"
-                component_dir = fips_dir
-                path = fips_dir / f"{filename}.pkl"
+            h = _component_hash(
+                config,
+                DEFAULT_COMPONENT_DEPS[filename],
+                DEFAULT_COMPONENT_PACKAGES.get(filename, ()),
+                DEFAULT_COMPONENT_REVISIONS.get(filename),
+                None if key is None else key(config, *args, **kwargs),
+            )
+            component_dir = fips_dir / filename
+            path = component_dir / f"{h}.pkl"
 
             if path.exists() and not should_overwrite:
                 print(f"Loading cached {filename} [{h}] from {path}")
                 with open(path, "rb") as f:
                     return pickle.load(f)
 
-            if should_overwrite and fields and component_dir.exists():
+            if should_overwrite and component_dir.exists():
                 # Remove all stale hashes for this component before recomputing
                 stale = list(component_dir.glob("*.pkl"))
                 for s in stale:

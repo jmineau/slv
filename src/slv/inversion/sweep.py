@@ -89,6 +89,10 @@ logger = logging.getLogger(__name__)
 #: a config that does not use them keeps the id it had before they existed.
 _LATER_FIELD_DEFAULTS: dict[str, Any] = {"bias_freq": None}
 
+#: Fields that no longer exist, still hashed into config_id at the value they always had,
+#: so that a sweep finished before they were deleted finds its configs by their old ids.
+_DELETED_FIELD_VALUES: dict[str, Any] = {"sparse_jacobian": True}
+
 # Fields excluded from config_id and swept_params capture (non-scientific)
 _NON_SCIENTIFIC_FIELDS = frozenset(
     {
@@ -282,6 +286,7 @@ def config_id(config: InversionConfig) -> str:
     for name, default in _LATER_FIELD_DEFAULTS.items():
         if fields[name] == default:
             del fields[name]
+    fields.update(_DELETED_FIELD_VALUES)
     serialized = json.dumps(to_json(fields), sort_keys=True)
     return hashlib.sha256(serialized.encode()).hexdigest()[:16]
 

@@ -4,25 +4,32 @@ diagnostics. The plots of a solved inversion take its :class:`~fips.Posterior`.
 """
 
 from collections.abc import Hashable, Mapping
-from typing import Any, TypeVar
+from typing import TypeVar
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from cartopy.mpl.geoaxes import GeoAxes
 from fips import Covariance, Posterior
 from lair.geo import PC, add_latlon_ticks, extent2bbox
 
-from slv.basemap import POINT_SOURCE_COLORS, SaltLake
+from slv.basemap import SaltLake
 
 
-def _mark(ax, add_sites, sites, site_config, site_color, add_point_sources):
+def _mark(ax, add_sites, sites, site_config):
     """Draw the point sources and the sites on a map axes; returns its :class:`SaltLake`."""
     m = SaltLake(extent2bbox(ax.get_extent(PC)), ax=ax)
     if add_sites and sites is not None and site_config is not None:
-        m.add_sites(sites, site_config, color=site_color, label="Site")
-    if add_point_sources:
-        m.add_point_sources(add_point_sources)
+        m.add_sites(sites, site_config, label="Site")
+    m.add_point_sources()
     return m
+
+
+def _map_axes(tiler):
+    """A new figure with one map axes in the tiler's projection."""
+    fig, ax = plt.subplots(figsize=(6, 6), subplot_kw={"projection": tiler.crs})
+    assert isinstance(ax, GeoAxes)  # the projection makes it one
+    return fig, ax
 
 
 def plot_grid(
@@ -33,22 +40,12 @@ def plot_grid(
     add_sites=True,
     sites=None,
     site_config=None,
-    site_color="black",
-    add_point_sources=None,
-    subplot_kwargs: dict[str, Any] | None = None,
 ):
     """
     Map the state grid's cells over tiles, with the sites and CH4 point sources.
-
-    ``add_point_sources`` maps point-source kind to colour (default: every kind, in the
-    Okabe-Ito palette); a falsy value leaves them off. Returns ``(fig, ax)``.
+    Returns ``(fig, ax)``.
     """
-    if add_point_sources is None:
-        add_point_sources = POINT_SOURCE_COLORS
-    if subplot_kwargs is None:
-        subplot_kwargs = {"figsize": (6, 6)}
-
-    fig, ax = plt.subplots(subplot_kw={"projection": tiler.crs}, **subplot_kwargs)
+    fig, ax = _map_axes(tiler)
 
     ax.set_extent(extent, crs=PC)
     ax.add_image(tiler, zoom)
@@ -63,7 +60,7 @@ def plot_grid(
         zorder=1,
     )
 
-    m = _mark(ax, add_sites, sites, site_config, site_color, add_point_sources)
+    m = _mark(ax, add_sites, sites, site_config)
 
     add_latlon_ticks(ax, extent, x_rotation=45)
 
@@ -100,15 +97,12 @@ def plot_inventory(
     extent,
     tiler,
     zoom,
-    subplot_kwargs: dict[str, Any] | None = None,
 ):
     """
     Map the time-mean of a flux field (umol/m2/s, with a ``time`` dim) over tiles.
     Returns ``(fig, ax)``.
     """
-    if subplot_kwargs is None:
-        subplot_kwargs = {"figsize": (6, 6)}
-    fig, ax = plt.subplots(subplot_kw={"projection": tiler.crs}, **subplot_kwargs)
+    fig, ax = _map_axes(tiler)
 
     ax.set_extent(extent, crs=PC)
     ax.add_image(tiler, zoom)
@@ -163,9 +157,6 @@ def plot_flux_with_coverage(
     add_sites=True,
     sites=None,
     site_config=None,
-    site_color="black",
-    add_point_sources=None,
-    subplot_kwargs: dict[str, Any] | None = None,
 ):
     """
     Map the time-mean of a flux field with the cells outside the state shaded.
@@ -175,9 +166,7 @@ def plot_flux_with_coverage(
     the full prior (``"Reds"``) and the posterior filled in with the prior where the
     state was filtered (``"coolwarm"``).
     """
-    if subplot_kwargs is None:
-        subplot_kwargs = {"figsize": (6, 6)}
-    fig, ax = plt.subplots(subplot_kw={"projection": tiler.crs}, **subplot_kwargs)
+    fig, ax = _map_axes(tiler)
 
     ax.set_extent(extent, crs=PC)
     ax.add_image(tiler, zoom)
@@ -193,9 +182,7 @@ def plot_flux_with_coverage(
 
     shade_removed_cells(ax, retained_cells, all_cells, dx, dy)
 
-    if add_point_sources is None:
-        add_point_sources = {"landfill": "yellow", "refinery": "cyan"}
-    _mark(ax, add_sites, sites, site_config, site_color, add_point_sources)
+    _mark(ax, add_sites, sites, site_config)
 
     add_latlon_ticks(ax, extent, x_rotation=45)
     ax.set(title=title)
@@ -339,23 +326,15 @@ def plot_fluxes(
     add_sites=True,
     sites=None,
     site_config=None,
-    site_color="black",
-    add_point_sources=None,
 ):
     """
     The prior / posterior flux maps (:func:`plot_flux_maps`), with sites and point
-    sources (default: landfills and refineries) added to every panel.
+    sources added to every panel.
     """
     fig, axes = plot_flux_maps(post, tiler=tiler, tiler_zoom=zoom)
 
-    if add_point_sources is None:
-        add_point_sources = {
-            "landfill": "yellow",
-            "refinery": "cyan",
-        }
-
     for ax in axes:
-        _mark(ax, add_sites, sites, site_config, site_color, add_point_sources)
+        _mark(ax, add_sites, sites, site_config)
 
 
 def plot_fluxes_by_timestep(
@@ -366,12 +345,10 @@ def plot_fluxes_by_timestep(
     add_sites=True,
     sites=None,
     site_config=None,
-    site_color="black",
-    add_point_sources=None,
 ):
     """
-    One posterior flux map per flux time (8 per row). Returns the xarray
-    ``FacetGrid``.
+    One posterior flux map per flux time (8 per row), with sites and point sources.
+    Returns the xarray ``FacetGrid``.
     """
     facet = (
         post.estimate.to_series("flux")
@@ -389,7 +366,7 @@ def plot_fluxes_by_timestep(
     for ax in facet.axs.flatten():
         ax.set_extent(extent, crs=PC)
         ax.add_image(tiler, zoom)
-        _mark(ax, add_sites, sites, site_config, site_color, add_point_sources)
+        _mark(ax, add_sites, sites, site_config)
 
     return facet
 

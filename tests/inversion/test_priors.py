@@ -352,11 +352,8 @@ def test_epa_monthly_uses_the_monthly_inventory_alone(monkeypatch, identity_regr
 
     monkeypatch.setattr(priors.inventories, "EPAv2", fake_epa)
     monkeypatch.setattr(priors.inventories, "sum_sectors", fake_sum)
-    prior, regridder = priors.load_epa_prior(
-        out_grid=None, flux_times=months, express=False, return_regridder=True
-    )
+    prior = priors.load_epa_prior(out_grid=None, flux_times=months, express=False)
     assert monthly_values(prior) == (10.0 + np.arange(12.0)).tolist()
-    assert callable(regridder)
 
 
 @pytest.fixture

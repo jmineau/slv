@@ -14,10 +14,6 @@ EXTENT: tuple[float, float, float, float] = (
     YMAX,
 )  # cartopy convention
 
-# Representative CarbonTracker grid point for the SLV
-SLV_LON: float = -112.5
-SLV_LAT: float = 41.0
-
 # Wider display bounds used for mapping / basemap figures
 MAP_BBOX: tuple[float, float, float, float] = (
     -112.25,

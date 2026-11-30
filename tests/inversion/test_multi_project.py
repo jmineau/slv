@@ -540,9 +540,7 @@ def test_project_jacobian_labels_rows_by_location_and_time():
         [[1, 0, 0, 2], [0, 1e-20, 0, 0], [0, 3, 0, 0]], ["r0", "r1", "r2"]
     )
     project = SimpleNamespace(jacobian=lambda *a, **k: J)
-    H = pl.project_jacobian(
-        project, sel, None, None, location_mapper={"loc_a": "wbb"}, sparse=False
-    )
+    H = pl.project_jacobian(project, sel, None, None, location_mapper={"loc_a": "wbb"})
     df = frame(H)
     assert list(df.index) == [
         ("wbb", TIMES[0]),
@@ -571,9 +569,7 @@ def test_project_jacobian_gives_an_empty_footprint_a_zero_row(capsys):
     )
     J = _stilt_jacobian([[1, 0, 0, 2]], ["r0"], empty=["r1"], missing=["r2"])
     project = SimpleNamespace(jacobian=lambda *a, **k: J)
-    H = pl.project_jacobian(
-        project, sel, None, None, location_mapper={"loc_a": "wbb"}, sparse=False
-    )
+    H = pl.project_jacobian(project, sel, None, None, location_mapper={"loc_a": "wbb"})
     out = capsys.readouterr().out
     assert "1 receptors have no footprint yet" in out
     assert "1 receptors have an empty footprint" in out
