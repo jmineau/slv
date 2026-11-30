@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=8cbdcd47"></script>
+    <script src="../../../_static/documentation_options.js?v=ab6bd22e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev51+g94fdb1aa9" />
+  <meta name="docsearch:version" content="2026.11.3.dev52+g54b631121" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -978,8 +978,8 @@
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Targeting </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">target_ids</span><span class="p">)</span><span class="si">}</span><span class="s2"> specific config IDs"</span><span class="p">)</span>
 
         <span class="n">pending</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="bp">cls</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">results_dir</span><span class="p">),</span> <span class="n">swept_params</span><span class="p">,</span> <span class="n">n_jobs</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">cfg</span><span class="p">,</span> <span class="bp">cls</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">configs</span>
+            <span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">pipeline</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">results_dir</span><span class="p">),</span> <span class="n">swept_params</span><span class="p">,</span> <span class="n">n_jobs</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">pipeline</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">configs</span>
             <span class="k">if</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">done_ids</span>
             <span class="ow">and</span> <span class="p">(</span><span class="n">target_ids</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="ow">in</span> <span class="n">target_ids</span><span class="p">)</span>
         <span class="p">]</span>
@@ -1391,7 +1391,7 @@
 <span class="sd">        results.plot_heatmap("cfg_prior_base_std", "cfg_prior_std_frac")</span>
 
 <span class="sd">        # Rehydrate best config for a reproduction run</span>
-<span class="sd">        cfg, cls = results.to_config(results.best().iloc[0])</span>
+<span class="sd">        cfg, pipeline = results.to_config(results.best().iloc[0])</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">):</span>

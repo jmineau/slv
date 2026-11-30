@@ -19,7 +19,7 @@ slv.measurements.mobile.wyoming
    plot_windbarbs
    read_aeris
    read_met
-   wyomingMap
+   wyoming_map
 
 
 

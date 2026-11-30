@@ -1,6 +1,0 @@
-slv.measurements.mobile.wyoming.wyomingMap
-==========================================
-
-.. currentmodule:: slv.measurements.mobile.wyoming
-
-.. autofunction:: wyomingMap

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=8cbdcd47"></script>
+    <script src="../../../_static/documentation_options.js?v=ab6bd22e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev51+g94fdb1aa9" />
+  <meta name="docsearch:version" content="2026.11.3.dev52+g54b631121" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -512,12 +512,12 @@
 <span class="sd">    mobile_kwargs : dict, optional</span>
 <span class="sd">        Passed to :func:`~slv.measurements.mobile.merge_with_gps`.</span>
 <span class="sd">    utc_offset : int</span>
-<span class="sd">        Hours from UTC to local standard time (the ``Time_MST`` column).</span>
+<span class="sd">        Hours from UTC to local standard time (the ``Time_local`` column).</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    pd.DataFrame</span>
-<span class="sd">        One row per record: ``Time_UTC``, ``Time_MST``, ``site``, ``org``,</span>
+<span class="sd">        One row per record: ``Time_UTC``, ``Time_local``, ``site``, ``org``,</span>
 <span class="sd">        ``instrument``, one column per pollutant, and the location columns when</span>
 <span class="sd">        requested. Sorted by time and site.</span>
 
@@ -576,6 +576,12 @@
 
         <span class="n">org</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"organization"</span><span class="p">]</span>
         <span class="n">site_type</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">org</span> <span class="o">==</span> <span class="s2">"UWY"</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">: the Wyoming mobile lab is not loaded here; read its files "</span>
+                <span class="s2">"with slv.measurements.mobile.wyoming. Skipping."</span>
+            <span class="p">)</span>
+            <span class="k">continue</span>
         <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"instruments"</span><span class="p">]):</span>
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No instruments configured for site </span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">. Skipping."</span><span class="p">)</span>
             <span class="k">continue</span>
@@ -651,13 +657,6 @@
                     <span class="p">}</span>
                 <span class="p">)</span>
                 <span class="n">df</span><span class="p">[</span><span class="s2">"ID_H2CO"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"ID_CH4"</span><span class="p">]</span>
-
-            <span class="k">elif</span> <span class="n">org</span> <span class="o">==</span> <span class="s2">"UWY"</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">: the Wyoming mobile lab is not loaded here; read its files "</span>
-                    <span class="s2">"with slv.measurements.mobile.wyoming. Skipping."</span>
-                <span class="p">)</span>
-                <span class="k">continue</span>
 
             <span class="k">else</span><span class="p">:</span>
                 <span class="nb">print</span><span class="p">(</span>
@@ -746,11 +745,11 @@
     <span class="c1"># Calculate mountain standard time</span>
     <span class="c1"># TODO any easy way to get Local Standard Time offset for each site?</span>
     <span class="c1"># local standard time (``utc_offset`` hours from UTC; the column keeps its MST name)</span>
-    <span class="n">obs</span><span class="p">[</span><span class="s2">"Time_MST"</span><span class="p">]</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">Time_UTC</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="n">utc_offset</span><span class="p">)</span>
+    <span class="n">obs</span><span class="p">[</span><span class="s2">"Time_local"</span><span class="p">]</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">Time_UTC</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="n">utc_offset</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">subset_hours</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># Filter to specified hours of day (MOUNTAIN STANDARD TIME)</span>
-        <span class="n">obs</span> <span class="o">=</span> <span class="n">obs</span><span class="p">[</span><span class="n">obs</span><span class="p">[</span><span class="s2">"Time_MST"</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">hour</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">subset_hours</span><span class="p">)]</span>
+        <span class="n">obs</span> <span class="o">=</span> <span class="n">obs</span><span class="p">[</span><span class="n">obs</span><span class="p">[</span><span class="s2">"Time_local"</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">hour</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">subset_hours</span><span class="p">)]</span>
 
     <span class="k">if</span> <span class="n">filter_pcaps</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">obs</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="c1"># Filter out PCAP events</span>
@@ -758,7 +757,7 @@
 
     <span class="c1"># Keep only requested columns</span>
     <span class="n">column_order</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">,</span> <span class="s2">"Time_MST"</span><span class="p">,</span> <span class="s2">"site"</span><span class="p">,</span> <span class="s2">"org"</span><span class="p">,</span> <span class="s2">"instrument"</span><span class="p">]</span>
+        <span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">,</span> <span class="s2">"Time_local"</span><span class="p">,</span> <span class="s2">"site"</span><span class="p">,</span> <span class="s2">"org"</span><span class="p">,</span> <span class="s2">"instrument"</span><span class="p">]</span>
         <span class="o">+</span> <span class="n">pollutants</span>
         <span class="o">+</span> <span class="p">[</span><span class="s2">"is_mobile"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">,</span> <span class="s2">"altitude"</span><span class="p">]</span>
     <span class="p">)</span>
@@ -769,7 +768,7 @@
     <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">obs</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span>
             <span class="s2">"Time_UTC"</span><span class="p">,</span>
-            <span class="s2">"Time_MST"</span><span class="p">,</span>
+            <span class="s2">"Time_local"</span><span class="p">,</span>
             <span class="s2">"site"</span><span class="p">,</span>
             <span class="s2">"org"</span><span class="p">,</span>
             <span class="s2">"instrument"</span><span class="p">,</span>

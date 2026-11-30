@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=8cbdcd47"></script>
+    <script src="../_static/documentation_options.js?v=ab6bd22e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev51+g94fdb1aa9" />
+  <meta name="docsearch:version" content="2026.11.3.dev52+g54b631121" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -726,12 +726,12 @@ C2/C1 ratios, and a wind-barb map of a drive.</p>
 <td><p>Draw wind barbs from the speed column <code class="docutils literal notranslate"><span class="pre">ws</span></code> and direction column <code class="docutils literal notranslate"><span class="pre">wd</span></code> at each <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code>; makes a PlateCarree axes when <code class="docutils literal notranslate"><span class="pre">ax</span></code> is not given.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="slv.measurements.mobile.wyoming.read_aeris.html#slv.measurements.mobile.wyoming.read_aeris" title="slv.measurements.mobile.wyoming.read_aeris"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_aeris</span></code></a></p></td>
-<td><p>Read an Aeris analyzer CSV: <code class="docutils literal notranslate"><span class="pre">CH4</span> <span class="pre">(ppb)</span></code> (converted from ppm), <code class="docutils literal notranslate"><span class="pre">C2H6</span> <span class="pre">(ppb)</span></code>, the analyzer's <code class="docutils literal notranslate"><span class="pre">R</span></code> and <code class="docutils literal notranslate"><span class="pre">C2/C1</span></code>, indexed by <code class="docutils literal notranslate"><span class="pre">Time_UTC</span></code>.</p></td>
+<td><p>Read an Aeris analyzer CSV: <code class="docutils literal notranslate"><span class="pre">CH4_ppb</span></code> (converted from ppm), <code class="docutils literal notranslate"><span class="pre">C2H6_ppb</span></code>, the analyzer's <code class="docutils literal notranslate"><span class="pre">R</span></code> and <code class="docutils literal notranslate"><span class="pre">C2/C1</span></code>, indexed by <code class="docutils literal notranslate"><span class="pre">Time_UTC</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="slv.measurements.mobile.wyoming.read_met.html#slv.measurements.mobile.wyoming.read_met" title="slv.measurements.mobile.wyoming.read_met"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_met</span></code></a></p></td>
 <td><p>Read a vehicle met-station file: position (<code class="docutils literal notranslate"><span class="pre">latitude</span></code>, <code class="docutils literal notranslate"><span class="pre">longitude</span></code>, <code class="docutils literal notranslate"><span class="pre">Altitude</span> <span class="pre">(m)</span></code>), temperature, humidity, pressure, GPS-corrected wind and vehicle speed, indexed by <code class="docutils literal notranslate"><span class="pre">Time_UTC</span></code>, plus the source <code class="docutils literal notranslate"><span class="pre">filename</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="slv.measurements.mobile.wyoming.wyomingMap.html#slv.measurements.mobile.wyoming.wyomingMap" title="slv.measurements.mobile.wyoming.wyomingMap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wyomingMap</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="slv.measurements.mobile.wyoming.wyoming_map.html#slv.measurements.mobile.wyoming.wyoming_map" title="slv.measurements.mobile.wyoming.wyoming_map"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wyoming_map</span></code></a></p></td>
 <td><p>Map a drive coloured by <code class="docutils literal notranslate"><span class="pre">param</span></code> (a column of the merged GeoDataFrame from <a class="reference internal" href="slv.measurements.mobile.wyoming.merge_aeris_met.html#slv.measurements.mobile.wyoming.merge_aeris_met" title="slv.measurements.mobile.wyoming.merge_aeris_met"><code class="xref py py-func docutils literal notranslate"><span class="pre">merge_aeris_met()</span></code></a>), with every <code class="docutils literal notranslate"><span class="pre">windskip</span></code>-th wind barb and optional map tiles.</p></td>
 </tr>
 </tbody>
