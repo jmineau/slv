@@ -524,12 +524,13 @@ def test_load_concentrations_with_no_lin_gps_returns_no_rows_and_no_error(
     monkeypatch.setattr(uataq, "read_data", read_data)
     monkeypatch.setattr(gps, "read_horel_cr1000", lambda *a, **kw: horel)
 
-    out = load_concentrations(
-        "CH4",
-        sites=["trx01"],
-        time_range=("2024-01-01", "2024-01-03"),
-        mobile_kwargs={"routes": False, "storage_polygon": False},
-    )
+    with pytest.warns(UserWarning, match="Failed to load lgr_ugga for trx01"):
+        out = load_concentrations(
+            "CH4",
+            sites=["trx01"],
+            time_range=("2024-01-01", "2024-01-03"),
+            mobile_kwargs={"routes": False, "storage_polygon": False},
+        )
     assert out.empty
     assert {"Time_UTC", "site", "CH4", "latitude", "longitude"} <= set(out.columns)
 

@@ -1,5 +1,6 @@
 """Load trace-gas concentrations for SLV sites (UATAQ via uataq, DAQ from files)."""
 
+import warnings
 from pathlib import Path
 
 import pandas as pd
@@ -38,8 +39,9 @@ def load_concentrations(
     ``uataq.read_data``, DAQ Picarro G2307 sites from the files under
     ``$SLV_DAQ_DIR``. Concentration columns are renamed to the pollutant name and
     cleaned (:func:`~slv.measurements.pollutants.normalize_pollutant`). Mobile sites are
-    merged with their GPS (:func:`~slv.measurements.mobile.merge_with_gps`). Sites or
-    instruments that fail to load are skipped with a message.
+    merged with their GPS (:func:`~slv.measurements.mobile.merge_with_gps`). An
+    instrument whose files are missing or unreadable is skipped with a warning; any other
+    error in a reader is raised.
 
     Parameters
     ----------
@@ -82,6 +84,8 @@ def load_concentrations(
     ------
     ValueError
         Neither ``sites`` nor ``orgs`` is given, or nothing loaded.
+    KeyError
+        A site is not in ``site_config``.
     """
     if site_config is None:
         site_config = load_site_config()
@@ -102,6 +106,12 @@ def load_concentrations(
         if isinstance(sites, str):
             sites = [sites]
         sites = [s.lower() for s in sites]
+        unknown = [s for s in sites if s not in site_config.index]
+        if unknown:
+            raise KeyError(
+                f"Sites {unknown} are not in site_config; known sites: "
+                f"{sorted(site_config.index.unique())}"
+            )
 
     if isinstance(pollutants, str):
         pollutants = [pollutants]
@@ -119,13 +129,9 @@ def load_concentrations(
 
     site_dfs: list[pd.DataFrame] = []
     for site in sites:
-        try:
-            config = site_config.loc[site]
-            if isinstance(config, pd.DataFrame):
-                config = config.iloc[0]
-        except KeyError:
-            print(f"Site {site} not found in site_config. Skipping.")
-            continue
+        config = site_config.loc[site]
+        if isinstance(config, pd.DataFrame):
+            config = config.iloc[0]
 
         org = config["organization"]
         site_type = config["type"]
@@ -165,8 +171,15 @@ def load_concentrations(
                         time_range=time_range,
                         num_processes=num_processes,
                     )[instr_name].reset_index()
-                except Exception as e:
-                    print(f"Failed to load {instr_name} for {site}: {e}")
+                except (
+                    FileNotFoundError,
+                    KeyError,
+                    ValueError,
+                    uataq.errors.ReaderError,
+                ) as e:
+                    warnings.warn(
+                        f"Failed to load {instr_name} for {site}: {e}", stacklevel=2
+                    )
                     continue
 
             # -- DAQ with Picarro G2307 ---
@@ -177,8 +190,10 @@ def load_concentrations(
                 pattern = f"{site}/picarro_g2307/{lvl}/*.dat"
                 files = list(data_dir.rglob(pattern))
                 if not files:
-                    print(
-                        f"No DAQ files found for {site}. Skipping instrument {instr_name}."
+                    warnings.warn(
+                        f"No DAQ files found for {site}. Skipping instrument "
+                        f"{instr_name}.",
+                        stacklevel=2,
                     )
                     continue
                 df = pd.concat(
