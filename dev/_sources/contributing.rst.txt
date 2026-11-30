@@ -191,7 +191,7 @@ and pipeline internals, in one place.
       __init__.py      re-exports InversionConfig, build_problem, run, Sweep,
                        run_sweep_job, SweepResults
       config.py        InversionConfig — pydantic-ish config for an inversion;
-                       DEFAULT_STILT_PROJECT + stilt_project_dir() ($SLV_STILT_DIR);
+                       stilt_project_dir() ($SLV_STILT_DIR);
                        state_grid (stilt Grid, domain snapped outward to whole cells) is
                        the one definition of the flux cells, `grid` takes its axes
       pipelines.py     the pipeline proper, as functions of the config: get_obs / get_prior /
@@ -303,8 +303,8 @@ Notes on the pipeline
 - ``get_slv_observations`` loads the TRAX route points only when a mobile site is in
   ``sites``; tower-only runs need no TRAX data.
 - ``InversionConfig.stilt_project`` defaults to ``SLV_STILT_DIR`` if set and not empty, else
-  ``DEFAULT_STILT_PROJECT`` (the CHPC paper-1 PYSTILT project), so the config stays
-  usable without the environment variable.
+  ``None``: the config still builds (docs examples, tests), and opening the projects
+  (``stilt_projects``, the Jacobian build) raises ``ValueError`` naming the variable.
 - ``load_epa_prior`` reads EPA's express product either way
   (``EPAv2(express=True, scale_by_month=not express)``), so the monthly default and
   paper 1's annual ``express=True`` hold the same emissions (27 sectors including
