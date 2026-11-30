@@ -532,8 +532,8 @@ class Sweep:
             print(f"Targeting {len(target_ids)} specific config IDs")
 
         pending = [
-            (cfg, cls, str(results_dir), swept_params, n_jobs > 1)
-            for cfg, cls in self.configs
+            (cfg, pipeline, str(results_dir), swept_params, n_jobs > 1)
+            for cfg, pipeline in self.configs
             if config_id(cfg) not in done_ids
             and (target_ids is None or config_id(cfg) in target_ids)
         ]
@@ -932,7 +932,7 @@ class SweepResults:
         results.plot_heatmap("cfg_prior_base_std", "cfg_prior_std_frac")
 
         # Rehydrate best config for a reproduction run
-        cfg, cls = results.to_config(results.best().iloc[0])
+        cfg, pipeline = results.to_config(results.best().iloc[0])
     """
 
     def __init__(self, path: str | Path):

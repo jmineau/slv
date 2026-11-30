@@ -53,11 +53,11 @@ def test_only_missing_pollutant_raises_no_data(fake_uataq):
         load_concentrations("H2O", sites="wbb")
 
 
-def test_time_mst_uses_domain_offset(fake_uataq):
+def test_time_local_uses_domain_offset(fake_uataq):
     obs = load_concentrations("CH4", sites="wbb")
     assert UTC_OFFSET == -7
     expected = obs["Time_UTC"] - pd.Timedelta(hours=7)
-    pd.testing.assert_series_equal(obs["Time_MST"], expected, check_names=False)
+    pd.testing.assert_series_equal(obs["Time_local"], expected, check_names=False)
 
 
 def test_wyoming_lab_points_to_its_own_reader(fake_uataq, capsys):

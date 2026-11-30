@@ -71,12 +71,12 @@ def load_concentrations(
     mobile_kwargs : dict, optional
         Passed to :func:`~slv.measurements.mobile.merge_with_gps`.
     utc_offset : int
-        Hours from UTC to local standard time (the ``Time_MST`` column).
+        Hours from UTC to local standard time (the ``Time_local`` column).
 
     Returns
     -------
     pd.DataFrame
-        One row per record: ``Time_UTC``, ``Time_MST``, ``site``, ``org``,
+        One row per record: ``Time_UTC``, ``Time_local``, ``site``, ``org``,
         ``instrument``, one column per pollutant, and the location columns when
         requested. Sorted by time and site.
 
@@ -135,6 +135,12 @@ def load_concentrations(
 
         org = config["organization"]
         site_type = config["type"]
+        if org == "UWY":
+            print(
+                f"{site}: the Wyoming mobile lab is not loaded here; read its files "
+                "with slv.measurements.mobile.wyoming. Skipping."
+            )
+            continue
         if pd.isna(config["instruments"]):
             print(f"No instruments configured for site {site}. Skipping.")
             continue
@@ -210,13 +216,6 @@ def load_concentrations(
                     }
                 )
                 df["ID_H2CO"] = df["ID_CH4"]
-
-            elif org == "UWY":
-                print(
-                    f"{site}: the Wyoming mobile lab is not loaded here; read its files "
-                    "with slv.measurements.mobile.wyoming. Skipping."
-                )
-                continue
 
             else:
                 print(
@@ -305,11 +304,11 @@ def load_concentrations(
     # Calculate mountain standard time
     # TODO any easy way to get Local Standard Time offset for each site?
     # local standard time (``utc_offset`` hours from UTC; the column keeps its MST name)
-    obs["Time_MST"] = obs.Time_UTC + pd.Timedelta(hours=utc_offset)
+    obs["Time_local"] = obs.Time_UTC + pd.Timedelta(hours=utc_offset)
 
     if subset_hours is not None:
         # Filter to specified hours of day (MOUNTAIN STANDARD TIME)
-        obs = obs[obs["Time_MST"].dt.hour.isin(subset_hours)]
+        obs = obs[obs["Time_local"].dt.hour.isin(subset_hours)]
 
     if filter_pcaps and not obs.empty:
         # Filter out PCAP events
@@ -317,7 +316,7 @@ def load_concentrations(
 
     # Keep only requested columns
     column_order = (
-        ["Time_UTC", "Time_MST", "site", "org", "instrument"]
+        ["Time_UTC", "Time_local", "site", "org", "instrument"]
         + pollutants
         + ["is_mobile", "latitude", "longitude", "height", "altitude"]
     )
@@ -328,7 +327,7 @@ def load_concentrations(
     for col in obs.columns:
         if col not in [
             "Time_UTC",
-            "Time_MST",
+            "Time_local",
             "site",
             "org",
             "instrument",

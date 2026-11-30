@@ -18,11 +18,15 @@ def load_site_config() -> pd.DataFrame:
 
 
 def get_site_coordinates(site_id: str) -> tuple[float, float]:
-    """Convenience function to pull specific coordinates."""
+    """
+    ``(longitude, latitude)`` of ``site_id`` from ``site_config.csv``.
+
+    Longitude first, as everywhere else in slv.
+    """
     df = load_site_config()
 
     if site_id not in df.index:
         raise ValueError(f"Site {site_id} not found in site_config.csv")
 
     row = df.loc[site_id]
-    return float(row["latitude"]), float(row["longitude"])
+    return float(row["longitude"]), float(row["latitude"])

@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 import uataq
 
-from slv.measurements.sites import load_site_config
+from slv.measurements.sites import get_site_coordinates, load_site_config
 
 SITE_CONFIG = load_site_config()
 UATAQ_STIDS = list(SITE_CONFIG.index[SITE_CONFIG["organization"] == "UATAQ"])
@@ -51,3 +51,10 @@ def test_uataq_row_name_matches_uataq(stid):
     theirs = uataq.get_site(stid).config.get("name")
     if theirs is not None and pd.notna(ours):
         assert ours == theirs, f"{stid} name: slv has {ours!r}, uataq {theirs!r}"
+
+
+def test_site_coordinates_are_lon_lat():
+    lon, lat = get_site_coordinates("wbb")
+    row = load_site_config().loc["wbb"]
+    assert (lon, lat) == (float(row["longitude"]), float(row["latitude"]))
+    assert lon < 0 < lat  # the SLV: west of Greenwich, north of the equator

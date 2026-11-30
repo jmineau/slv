@@ -17,7 +17,7 @@ PC = ccrs.PlateCarree()
 
 def read_aeris(file):
     """
-    Read an Aeris analyzer CSV: ``CH4 (ppb)`` (converted from ppm), ``C2H6 (ppb)``,
+    Read an Aeris analyzer CSV: ``CH4_ppb`` (converted from ppm), ``C2H6_ppb``,
     the analyzer's ``R`` and ``C2/C1``, indexed by ``Time_UTC``.
     """
     aeris = pd.read_csv(file)
@@ -27,7 +27,7 @@ def read_aeris(file):
     aeris = aeris.dropna(subset=["Time_UTC"]).set_index("Time_UTC").sort_index()
     aeris = aeris[["CH4 (ppm)", "C2H6 (ppb)", "R", "C2/C1"]]
     aeris["CH4 (ppm)"] *= 1000
-    return aeris.rename(columns={"CH4 (ppm)": "CH4 (ppb)"})
+    return aeris.rename(columns={"CH4 (ppm)": "CH4_ppb", "C2H6 (ppb)": "C2H6_ppb"})
 
 
 def read_met(file):
@@ -189,11 +189,11 @@ def calculate_enhancements(data, window="1h"):
     """
     if isinstance(window, (int, float)):
         window = pd.Timedelta(hours=window)
-    data["CH4_base"] = rolling_baseline(data["CH4 (ppb)"], window=window)
-    data["C2H6_base"] = rolling_baseline(data["C2H6 (ppb)"], window=window)
+    data["CH4_base"] = rolling_baseline(data["CH4_ppb"], window=window)
+    data["C2H6_base"] = rolling_baseline(data["C2H6_ppb"], window=window)
 
-    data["CH4_ex"] = data["CH4 (ppb)"] - data["CH4_base"]
-    data["C2H6_ex"] = data["C2H6 (ppb)"] - data["C2H6_base"]
+    data["CH4_ex"] = data["CH4_ppb"] - data["CH4_base"]
+    data["C2H6_ex"] = data["C2H6_ppb"] - data["C2H6_base"]
     return data
 
 
@@ -226,7 +226,7 @@ def plot_windbarbs(data, ws, wd, ax=None, x="longitude", y="latitude"):
     return ax
 
 
-def wyomingMap(
+def wyoming_map(
     data,
     param,
     ax=None,
