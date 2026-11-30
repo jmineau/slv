@@ -46,6 +46,7 @@ import shapely
 from pyproj import Transformer
 from scipy.spatial import KDTree
 
+from slv import get_data_dir
 from slv._files import replacing
 from slv.domain import UTC_OFFSET
 from slv.measurements.mobile.gps import naive_utc, sort_by_time
@@ -53,7 +54,6 @@ from slv.measurements.mobile.network import (
     UTM12,
     load_trax_lines,
     load_trax_points,
-    user_dir,
 )
 
 #: Letters of the TRAX lines as :func:`load_trax_points` tags them (bit i of a line mask).
@@ -121,7 +121,11 @@ def load_trax_network_points(
     points, 2026-09-17) — do it on a compute node; afterwards ``load_trax_points`` reads its
     own cache in seconds.
     """
-    cache = user_dir() / "trax" / f"points_{spacing}m_network.geojson"
+    cache = (
+        get_data_dir("SLV_USER_DATA_DIR")
+        / "trax"
+        / f"points_{spacing}m_network.geojson"
+    )
     if cache.exists() and not rebuild:
         pts = gpd.read_file(cache)
     else:

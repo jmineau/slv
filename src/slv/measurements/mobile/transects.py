@@ -53,9 +53,9 @@ import pandas as pd
 from lair import transects as tr
 from pyproj import Transformer
 
+from slv import get_data_dir
 from slv._files import replacing
 from slv.measurements.mobile.gps import naive_utc
-from slv.measurements.mobile.network import user_dir
 
 TRANSECT_LINES = {"r": "Red", "g": "Green", "b": "Blue"}
 
@@ -75,7 +75,7 @@ def load_transects(line: str, months=None, transects_dir: str | Path | None = No
     import xarray as xr
 
     d = (
-        user_dir() / "trax" / "transects"
+        get_data_dir("SLV_USER_DATA_DIR") / "trax" / "transects"
         if transects_dir is None
         else Path(transects_dir)
     )
@@ -407,7 +407,7 @@ def network_transects_dir(transects_dir: str | Path | None = None) -> Path:
     ``trax/transects`` in the user data directory.
     """
     base = (
-        user_dir() / "trax" / "transects"
+        get_data_dir("SLV_USER_DATA_DIR") / "trax" / "transects"
         if transects_dir is None
         else Path(transects_dir)
     )
