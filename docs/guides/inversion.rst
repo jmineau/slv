@@ -38,6 +38,7 @@ all. These are the ones a run is about:
   ``prior_base_std`` reuses the obs and the Jacobian.
 
 .. ipython:: python
+   :okwarning:
 
    from slv.inversion import InversionConfig
 

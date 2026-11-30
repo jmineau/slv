@@ -11,6 +11,7 @@ The grid
 --------
 
 .. ipython:: python
+   :okwarning:
 
    import tempfile
    from slv.inversion import InversionConfig, Sweep

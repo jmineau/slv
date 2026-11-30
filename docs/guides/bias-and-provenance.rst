@@ -14,6 +14,7 @@ one another. One offset a day under monthly fluxes, shared by a tower and a mobi
 with a prior std that differs by day:
 
 .. ipython:: python
+   :okwarning:
 
    import pandas as pd
    from slv.inversion import InversionConfig
@@ -53,6 +54,7 @@ after a new tag. :func:`slv.inversion.provenance.record` makes the same dict fro
 config:
 
 .. ipython:: python
+   :okwarning:
 
    import json
    from slv.inversion.provenance import record
