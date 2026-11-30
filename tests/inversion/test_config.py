@@ -391,27 +391,24 @@ class TestInversionConfigCacheOverwrite:
 def test_stilt_project_dir_env_override(monkeypatch):
     from pathlib import Path
 
-    from slv.inversion.config import DEFAULT_STILT_PROJECT, stilt_project_dir
+    from slv.inversion.config import stilt_project_dir
 
-    monkeypatch.delenv("SLV_STILT_DIR", raising=False)
-    assert stilt_project_dir() == Path(DEFAULT_STILT_PROJECT)
     monkeypatch.setenv("SLV_STILT_DIR", "/tmp/other_stilt")
     assert stilt_project_dir() == Path("/tmp/other_stilt")
+    assert InversionConfig().stilt_project == "/tmp/other_stilt"
 
 
-def test_stilt_project_dir_empty_variable_counts_as_unset(monkeypatch):
-    from slv.inversion.config import DEFAULT_STILT_PROJECT, stilt_project_dir
-
-    # An empty variable (`export SLV_STILT_DIR=`) is not the current directory.
-    monkeypatch.setenv("SLV_STILT_DIR", "")
-    assert stilt_project_dir() == Path(DEFAULT_STILT_PROJECT)
-
-
-def test_config_stilt_project_empty_variable_counts_as_unset(monkeypatch):
-    from slv.inversion.config import DEFAULT_STILT_PROJECT
-
-    monkeypatch.setenv("SLV_STILT_DIR", "")
-    assert InversionConfig().stilt_project == DEFAULT_STILT_PROJECT
+@pytest.mark.parametrize("value", [None, ""])
+def test_no_stilt_project_raises_naming_the_variable(monkeypatch, value):
+    # an empty variable (`export SLV_STILT_DIR=`) counts as unset, not the current directory
+    if value is None:
+        monkeypatch.delenv("SLV_STILT_DIR", raising=False)
+    else:
+        monkeypatch.setenv("SLV_STILT_DIR", value)
+    config = InversionConfig()  # builds: only opening the projects needs one
+    assert config.stilt_project is None
+    with pytest.raises(ValueError, match="SLV_STILT_DIR"):
+        _ = config.stilt_projects
 
 
 def test_config_stilt_project_follows_the_variable(monkeypatch):
