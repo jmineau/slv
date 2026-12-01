@@ -1,6 +1,0 @@
-slv.measurements.mobile.location.LOCATION\_SETS
-===============================================
-
-.. currentmodule:: slv.measurements.mobile.location
-
-.. autodata:: LOCATION_SETS

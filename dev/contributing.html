@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="_static/documentation_options.js?v=506fde73"></script>
+    <script src="_static/documentation_options.js?v=fa369d9d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev59+gea5a9b529" />
+  <meta name="docsearch:version" content="2026.11.3.dev60+g9dfc4aa6b" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -469,7 +469,8 @@ orientation file it should read.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>src/slv/
   __init__.py        version metadata + get_data_dir(env_var) helper
   domain.py          SLV inversion domain constants (XMIN/XMAX/YMIN/YMAX,
-                     BBOX, EXTENT)
+                     BBOX, EXTENT) and the mobile GPS sanity bounds (GPS_BBOX,
+                     ALTITUDE_RANGE_MSL)
   basemap.py         SaltLake — cartopy map of the valley; chainable add_* layers
                      (population, trax, sites, mesowest, points, interstates, borders,
                      inventory, legend, locator_map, north_arrow). Data via load_* functions

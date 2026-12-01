@@ -1,0 +1,6 @@
+slv.inversion.provenance.recorded\_fields
+=========================================
+
+.. currentmodule:: slv.inversion.provenance
+
+.. autofunction:: recorded_fields

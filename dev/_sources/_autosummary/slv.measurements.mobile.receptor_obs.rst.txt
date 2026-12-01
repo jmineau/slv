@@ -5,14 +5,6 @@ slv.measurements.mobile.receptor\_obs
    :no-members:
 
 
-.. rubric:: Attributes
-
-.. autosummary::
-   :toctree:
-   :nosignatures:
-
-   CROSSING_STATES
-
 
 
 .. rubric:: Functions

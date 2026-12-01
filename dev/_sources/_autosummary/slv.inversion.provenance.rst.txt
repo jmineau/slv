@@ -25,6 +25,7 @@ slv.inversion.provenance
    config_json
    package_versions
    record
+   recorded_fields
    to_json
    version_columns
 

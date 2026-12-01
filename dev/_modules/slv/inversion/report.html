@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=506fde73"></script>
+    <script src="../../../_static/documentation_options.js?v=fa369d9d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev59+gea5a9b529" />
+  <meta name="docsearch:version" content="2026.11.3.dev60+g9dfc4aa6b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -698,10 +698,16 @@
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_print_fit</span><span class="p">(</span><span class="n">post</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The fit of the solve, its fluxes and the modeled concentrations, printed."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_trend</span><span class="p">(</span><span class="n">series</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The linear fit of a series indexed by time against the time in years."""</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
 
+    <span class="n">t</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">stats</span><span class="o">.</span><span class="n">linregress</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">year</span> <span class="o">+</span> <span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">day_of_year</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mf">365.25</span><span class="p">,</span> <span class="n">series</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_print_fit</span><span class="p">(</span><span class="n">post</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The fit of the solve, its fluxes and the modeled concentrations, printed."""</span>
     <span class="n">problem</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">problem</span>
     <span class="n">obs</span><span class="p">,</span> <span class="n">background</span> <span class="o">=</span> <span class="n">_obs_and_background</span><span class="p">(</span><span class="n">problem</span><span class="p">)</span>
     <span class="n">enhancement</span> <span class="o">=</span> <span class="n">obs</span> <span class="o">-</span> <span class="n">background</span>
@@ -758,9 +764,7 @@
     <span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">timestep_df</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">%.4f</span><span class="s2">"</span><span class="p">))</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">post_by_time</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="n">t</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">post_by_time</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
-        <span class="n">t_years</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">year</span> <span class="o">+</span> <span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">day_of_year</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mf">365.25</span>
-        <span class="n">slope</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">r_value</span><span class="p">,</span> <span class="n">p_value</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">linregress</span><span class="p">(</span><span class="n">t_years</span><span class="p">,</span> <span class="n">post_by_time</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+        <span class="n">slope</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">r_value</span><span class="p">,</span> <span class="n">p_value</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_trend</span><span class="p">(</span><span class="n">post_by_time</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"--------------------------------------------------"</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"POSTERIOR FLUX TREND:"</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span>
@@ -789,8 +793,6 @@
 <span class="sd">    prior, so both totals cover the full domain. With more than two intervals a linear</span>
 <span class="sd">    trend of the posterior is printed.</span>
 <span class="sd">    """</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
-
     <span class="n">problem</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">problem</span> <span class="k">if</span> <span class="n">problem</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">problem</span>
     <span class="n">_print_fit</span><span class="p">(</span><span class="n">post</span><span class="p">)</span>
     <span class="n">total_prior</span><span class="p">,</span> <span class="n">total_post</span> <span class="o">=</span> <span class="n">domain_totals</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">post</span><span class="p">,</span> <span class="n">problem</span><span class="p">)</span>
@@ -813,11 +815,7 @@
     <span class="p">)</span>
 
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">total_post</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="n">t</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">total_post</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
-        <span class="n">t_years</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">year</span> <span class="o">+</span> <span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">day_of_year</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mf">365.25</span>
-        <span class="n">slope</span><span class="p">,</span> <span class="n">intercept</span><span class="p">,</span> <span class="n">r_value</span><span class="p">,</span> <span class="n">p_value</span><span class="p">,</span> <span class="n">std_err</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">linregress</span><span class="p">(</span>
-            <span class="n">t_years</span><span class="p">,</span> <span class="n">total_post</span><span class="o">.</span><span class="n">values</span>
-        <span class="p">)</span>
+        <span class="n">slope</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">r_value</span><span class="p">,</span> <span class="n">p_value</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_trend</span><span class="p">(</span><span class="n">total_post</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"  Trend:          </span><span class="si">{</span><span class="n">slope</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">units</span><span class="si">}</span><span class="s2">]/yr (R^2=</span><span class="si">{</span><span class="n">r_value</span><span class="o">**</span><span class="mi">2</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, p=</span><span class="si">{</span><span class="n">p_value</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">)"</span>
         <span class="p">)</span>

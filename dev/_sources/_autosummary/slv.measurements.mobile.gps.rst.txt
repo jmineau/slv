@@ -12,7 +12,6 @@ slv.measurements.mobile.gps
    :nosignatures:
 
    GPS_NUMERIC
-   ALTITUDE_RANGE_MSL
    HOREL_POST_PILOT
    LIN_GPS_DROP_FLAGS
    TIE_ORDER

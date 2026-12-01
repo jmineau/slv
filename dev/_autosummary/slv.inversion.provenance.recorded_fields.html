@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>slv.measurements.mobile.gps.ALTITUDE_RANGE_MSL &#8212; Salt Lake Valley py dev</title>
+    <title>slv.inversion.provenance.recorded_fields &#8212; Salt Lake Valley py dev</title>
   
   
   
@@ -41,12 +41,12 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=506fde73"></script>
+    <script src="../_static/documentation_options.js?v=fa369d9d"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/slv.measurements.mobile.gps.ALTITUDE_RANGE_MSL';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/slv.inversion.provenance.recorded_fields';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/slv/switcher.json';
@@ -57,13 +57,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="slv.measurements.mobile.gps.HOREL_POST_PILOT" href="slv.measurements.mobile.gps.HOREL_POST_PILOT.html" />
-    <link rel="prev" title="slv.measurements.mobile.gps.GPS_NUMERIC" href="slv.measurements.mobile.gps.GPS_NUMERIC.html" />
+    <link rel="next" title="slv.inversion.provenance.to_json" href="slv.inversion.provenance.to_json.html" />
+    <link rel="prev" title="slv.inversion.provenance.record" href="slv.inversion.provenance.record.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev59+gea5a9b529" />
+  <meta name="docsearch:version" content="2026.11.3.dev60+g9dfc4aa6b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -72,7 +72,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Salt Lake Valley py">
-  <meta property="og:title" content="slv.measurements.mobile.gps.ALTITUDE_RANGE_MSL">
+  <meta property="og:title" content="slv.inversion.provenance.recorded_fields">
   <meta property="og:description" content="Salt Lake Valley python modules">
 
   </head>
@@ -427,7 +427,10 @@
 </details></li>
 </ul>
 </details></li>
-<li class="toctree-l2"><a class="reference internal" href="slv.domain.html">slv.domain</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="slv.domain.html">slv.domain</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="slv.domain.ALTITUDE_RANGE_MSL.html">slv.domain.ALTITUDE_RANGE_MSL</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="slv.emissions.html">slv.emissions</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.emissions.point_sources.html">slv.emissions.point_sources</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.emissions.point_sources.load_point_sources.html">slv.emissions.point_sources.load_point_sources</a></li>
@@ -435,7 +438,7 @@
 </details></li>
 </ul>
 </details></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="slv.inversion.html">slv.inversion</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="slv.inversion.html">slv.inversion</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.inversion.background.html">slv.inversion.background</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.background.get_ct_stilt_background.html">slv.inversion.background.get_ct_stilt_background</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.background.get_gml_background.html">slv.inversion.background.get_gml_background</a></li>
@@ -511,12 +514,13 @@
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.priors.load_epa_prior.html">slv.inversion.priors.load_epa_prior</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="slv.inversion.provenance.html">slv.inversion.provenance</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 current active has-children"><a class="reference internal" href="slv.inversion.provenance.html">slv.inversion.provenance</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.provenance.PACKAGES.html">slv.inversion.provenance.PACKAGES</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.provenance.VERSION_COLUMNS.html">slv.inversion.provenance.VERSION_COLUMNS</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.provenance.config_json.html">slv.inversion.provenance.config_json</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.provenance.package_versions.html">slv.inversion.provenance.package_versions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.provenance.record.html">slv.inversion.provenance.record</a></li>
+<li class="toctree-l4 current active"><a aria-current="page" class="current reference internal" href="#">slv.inversion.provenance.recorded_fields</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.provenance.to_json.html">slv.inversion.provenance.to_json</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.provenance.version_columns.html">slv.inversion.provenance.version_columns</a></li>
 </ul>
@@ -564,7 +568,7 @@
 </details></li>
 </ul>
 </details></li>
-<li class="toctree-l2 current active has-children"><a class="reference internal" href="slv.measurements.html">slv.measurements</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 has-children"><a class="reference internal" href="slv.measurements.html">slv.measurements</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.measurements.aggregate.html">slv.measurements.aggregate</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.aggregate.aggregate_obs.html">slv.measurements.aggregate.aggregate_obs</a></li>
 </ul>
@@ -590,9 +594,9 @@
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.instruments.Picarro_G2401.html">slv.measurements.instruments.Picarro_G2401</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 current active has-children"><a class="reference internal" href="slv.measurements.mobile.html">slv.measurements.mobile</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3 has-children"><a class="reference internal" href="slv.measurements.mobile.html">slv.measurements.mobile</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.mobile.calibration.html">slv.measurements.mobile.calibration</a></li>
-<li class="toctree-l4 current active"><a class="reference internal" href="slv.measurements.mobile.gps.html">slv.measurements.mobile.gps</a></li>
+<li class="toctree-l4"><a class="reference internal" href="slv.measurements.mobile.gps.html">slv.measurements.mobile.gps</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.mobile.location.html">slv.measurements.mobile.location</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.mobile.network.html">slv.measurements.mobile.network</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.mobile.obs.html">slv.measurements.mobile.obs</a></li>
@@ -680,15 +684,12 @@
     <li class="breadcrumb-item"><a href="slv.html" class="nav-link">slv</a></li>
     
     
-    <li class="breadcrumb-item"><a href="slv.measurements.html" class="nav-link">slv.measurements</a></li>
+    <li class="breadcrumb-item"><a href="slv.inversion.html" class="nav-link">slv.inversion</a></li>
     
     
-    <li class="breadcrumb-item"><a href="slv.measurements.mobile.html" class="nav-link">slv.measurements.mobile</a></li>
+    <li class="breadcrumb-item"><a href="slv.inversion.provenance.html" class="nav-link">slv.inversion.provenance</a></li>
     
-    
-    <li class="breadcrumb-item"><a href="slv.measurements.mobile.gps.html" class="nav-link">slv.measurements.mobile.gps</a></li>
-    
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">slv.measurements.mobile.gps.ALTITUDE_RANGE_MSL</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">slv.inversion.provenance.recorded_fields</span></li>
   </ul>
 </nav>
 </div>
@@ -705,18 +706,15 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="slv-measurements-mobile-gps-altitude-range-msl">
-<h1>slv.measurements.mobile.gps.ALTITUDE_RANGE_MSL<a class="headerlink" href="#slv-measurements-mobile-gps-altitude-range-msl" title="Link to this heading">#</a></h1>
-<dl class="py data">
-<dt class="sig sig-object py" id="slv.measurements.mobile.gps.ALTITUDE_RANGE_MSL">
-<span class="sig-prename descclassname"><span class="pre">slv.measurements.mobile.gps.</span></span><span class="sig-name descname"><span class="pre">ALTITUDE_RANGE_MSL</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(1000.0,</span> <span class="pre">3500.0)</span></span><a class="headerlink" href="#slv.measurements.mobile.gps.ALTITUDE_RANGE_MSL" title="Link to this definition">#</a></dt>
-<dd><p>the Great Salt
-Lake shore is ~1280 m and the highest paved roads in reach (the Uinta passes on the
-Mirror Lake Highway, ~3290 m; Guardsman Pass ~2980 m) stay under the top. Fixes outside
-are GPS junk.</p>
+  <section id="slv-inversion-provenance-recorded-fields">
+<h1>slv.inversion.provenance.recorded_fields<a class="headerlink" href="#slv-inversion-provenance-recorded-fields" title="Link to this heading">#</a></h1>
+<dl class="py function">
+<dt class="sig sig-object py" id="slv.inversion.provenance.recorded_fields">
+<span class="sig-prename descclassname"><span class="pre">slv.inversion.provenance.</span></span><span class="sig-name descname"><span class="pre">recorded_fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/provenance.html#recorded_fields"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.provenance.recorded_fields" title="Link to this definition">#</a></dt>
+<dd><p>Every field of <code class="docutils literal notranslate"><span class="pre">config</span></code> by name, except the tiler (see <a class="reference internal" href="slv.inversion.provenance.config_json.html#slv.inversion.provenance.config_json" title="slv.inversion.provenance.config_json"><code class="xref py py-func docutils literal notranslate"><span class="pre">config_json()</span></code></a>).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Plausible GPS altitude (m MSL) for mobile platforms around Salt Lake</p>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -734,20 +732,20 @@ are GPS junk.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="slv.measurements.mobile.gps.GPS_NUMERIC.html"
+       href="slv.inversion.provenance.record.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">slv.measurements.mobile.gps.GPS_NUMERIC</p>
+        <p class="prev-next-title">slv.inversion.provenance.record</p>
       </div>
     </a>
     <a class="right-next"
-       href="slv.measurements.mobile.gps.HOREL_POST_PILOT.html"
+       href="slv.inversion.provenance.to_json.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">slv.measurements.mobile.gps.HOREL_POST_PILOT</p>
+        <p class="prev-next-title">slv.inversion.provenance.to_json</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -770,14 +768,14 @@ are GPS junk.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#slv.measurements.mobile.gps.ALTITUDE_RANGE_MSL"><code class="docutils literal notranslate"><span class="pre">ALTITUDE_RANGE_MSL</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#slv.inversion.provenance.recorded_fields"><code class="docutils literal notranslate"><span class="pre">recorded_fields()</span></code></a></li>
 </ul>
   </nav></div>
 
   <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../_sources/_autosummary/slv.measurements.mobile.gps.ALTITUDE_RANGE_MSL.rst.txt">
+    <a href="../_sources/_autosummary/slv.inversion.provenance.recorded_fields.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>

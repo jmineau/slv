@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=506fde73"></script>
+    <script src="../_static/documentation_options.js?v=fa369d9d"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev59+gea5a9b529" />
+  <meta name="docsearch:version" content="2026.11.3.dev60+g9dfc4aa6b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -427,7 +427,10 @@
 </details></li>
 </ul>
 </details></li>
-<li class="toctree-l2"><a class="reference internal" href="slv.domain.html">slv.domain</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="slv.domain.html">slv.domain</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="slv.domain.ALTITUDE_RANGE_MSL.html">slv.domain.ALTITUDE_RANGE_MSL</a></li>
+</ul>
+</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="slv.emissions.html">slv.emissions</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.emissions.point_sources.html">slv.emissions.point_sources</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.emissions.point_sources.load_point_sources.html">slv.emissions.point_sources.load_point_sources</a></li>
@@ -517,6 +520,7 @@
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.provenance.config_json.html">slv.inversion.provenance.config_json</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.provenance.package_versions.html">slv.inversion.provenance.package_versions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.provenance.record.html">slv.inversion.provenance.record</a></li>
+<li class="toctree-l4"><a class="reference internal" href="slv.inversion.provenance.recorded_fields.html">slv.inversion.provenance.recorded_fields</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.provenance.to_json.html">slv.inversion.provenance.to_json</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.provenance.version_columns.html">slv.inversion.provenance.version_columns</a></li>
 </ul>
@@ -733,10 +737,13 @@ cache”).</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="slv.inversion.provenance.record.html#slv.inversion.provenance.record" title="slv.inversion.provenance.record"><code class="xref py py-obj docutils literal notranslate"><span class="pre">record</span></code></a></p></td>
 <td><p>Return the record of a run: the package versions and the config, all strings.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="slv.inversion.provenance.to_json.html#slv.inversion.provenance.to_json" title="slv.inversion.provenance.to_json"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_json</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="slv.inversion.provenance.recorded_fields.html#slv.inversion.provenance.recorded_fields" title="slv.inversion.provenance.recorded_fields"><code class="xref py py-obj docutils literal notranslate"><span class="pre">recorded_fields</span></code></a></p></td>
+<td><p>Every field of <code class="docutils literal notranslate"><span class="pre">config</span></code> by name, except the tiler (see <a class="reference internal" href="slv.inversion.provenance.config_json.html#slv.inversion.provenance.config_json" title="slv.inversion.provenance.config_json"><code class="xref py py-func docutils literal notranslate"><span class="pre">config_json()</span></code></a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="slv.inversion.provenance.to_json.html#slv.inversion.provenance.to_json" title="slv.inversion.provenance.to_json"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_json</span></code></a></p></td>
 <td><p>Recursively convert a value to a JSON-serializable form.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="slv.inversion.provenance.version_columns.html#slv.inversion.provenance.version_columns" title="slv.inversion.provenance.version_columns"><code class="xref py py-obj docutils literal notranslate"><span class="pre">version_columns</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="slv.inversion.provenance.version_columns.html#slv.inversion.provenance.version_columns" title="slv.inversion.provenance.version_columns"><code class="xref py py-obj docutils literal notranslate"><span class="pre">version_columns</span></code></a></p></td>
 <td><p>Return <a class="reference internal" href="slv.inversion.provenance.package_versions.html#slv.inversion.provenance.package_versions" title="slv.inversion.provenance.package_versions"><code class="xref py py-func docutils literal notranslate"><span class="pre">package_versions()</span></code></a> keyed <code class="docutils literal notranslate"><span class="pre">&lt;package&gt;_version</span></code>, as the sweep's columns.</p></td>
 </tr>
 </tbody>

@@ -20,7 +20,7 @@ slv.measurements.mobile.location
    OFF_TRACK
    POWER_OFF_V
    SMOOTH_MIN
-   LOCATION_SETS
+   ON_TRACK
 
 
 

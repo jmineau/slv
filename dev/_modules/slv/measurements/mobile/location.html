@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../../_static/documentation_options.js?v=506fde73"></script>
+    <script src="../../../../_static/documentation_options.js?v=fa369d9d"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev59+gea5a9b529" />
+  <meta name="docsearch:version" content="2026.11.3.dev60+g9dfc4aa6b" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -517,6 +517,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">shapely</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">uataq.filesystem</span><span class="w"> </span><span class="kn">import</span> <span class="n">cpu_count</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">GPS_BBOX</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.mobile.network</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">UTM12</span><span class="p">,</span>
     <span class="n">load_depot_footprint</span><span class="p">,</span>
@@ -554,8 +555,9 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_prep_gps</span><span class="p">(</span><span class="n">gps</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">:</span>
+    <span class="n">west</span><span class="p">,</span> <span class="n">south</span><span class="p">,</span> <span class="n">east</span><span class="p">,</span> <span class="n">north</span> <span class="o">=</span> <span class="n">GPS_BBOX</span>
     <span class="n">g</span> <span class="o">=</span> <span class="n">gps</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"Latitude_deg"</span><span class="p">,</span> <span class="s2">"Longitude_deg"</span><span class="p">])</span>
-    <span class="n">g</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="n">g</span><span class="o">.</span><span class="n">Latitude_deg</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mf">40.3</span><span class="p">,</span> <span class="mf">41.2</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">g</span><span class="o">.</span><span class="n">Longitude_deg</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="o">-</span><span class="mf">112.3</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.5</span><span class="p">)]</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="n">g</span><span class="o">.</span><span class="n">Latitude_deg</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">south</span><span class="p">,</span> <span class="n">north</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">g</span><span class="o">.</span><span class="n">Longitude_deg</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">west</span><span class="p">,</span> <span class="n">east</span><span class="p">)]</span>
     <span class="n">pts</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">(</span>
         <span class="n">gpd</span><span class="o">.</span><span class="n">points_from_xy</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">Longitude_deg</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">Latitude_deg</span><span class="p">),</span> <span class="n">crs</span><span class="o">=</span><span class="s2">"EPSG:4326"</span>
     <span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">UTM12</span><span class="p">)</span>
@@ -831,9 +833,11 @@
 <span class="c1">#: ``on_track`` reproduces the old route-buffer behaviour (minus shed multipath ejecta,</span>
 <span class="c1">#: plus pass-bys at the yards); ``outdoor`` adds minutes parked outside in a yard;</span>
 <span class="c1">#: ``all`` keeps everything, including indoor (shed) and unknown minutes.</span>
+<span class="n">ON_TRACK</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"route"</span><span class="p">,</span> <span class="s2">"line"</span><span class="p">,</span> <span class="s2">"stopped"</span><span class="p">)</span>
+<span class="n">OUTDOOR</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">ON_TRACK</span><span class="p">,</span> <span class="s2">"yard"</span><span class="p">)</span>
 <span class="n">LOCATION_SETS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"on_track"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"route"</span><span class="p">,</span> <span class="s2">"line"</span><span class="p">,</span> <span class="s2">"stopped"</span><span class="p">),</span>
-    <span class="s2">"outdoor"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"route"</span><span class="p">,</span> <span class="s2">"line"</span><span class="p">,</span> <span class="s2">"stopped"</span><span class="p">,</span> <span class="s2">"yard"</span><span class="p">),</span>
+    <span class="s2">"on_track"</span><span class="p">:</span> <span class="n">ON_TRACK</span><span class="p">,</span>
+    <span class="s2">"outdoor"</span><span class="p">:</span> <span class="n">OUTDOOR</span><span class="p">,</span>
     <span class="s2">"all"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">}</span>
 

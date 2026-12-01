@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=506fde73"></script>
+    <script src="../../../_static/documentation_options.js?v=fa369d9d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev59+gea5a9b529" />
+  <meta name="docsearch:version" content="2026.11.3.dev60+g9dfc4aa6b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -642,6 +642,20 @@
     <span class="k">return</span> <span class="nb">bool</span><span class="p">({</span><span class="s2">"site-packages"</span><span class="p">,</span> <span class="s2">"dist-packages"</span><span class="p">}</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">parts</span><span class="p">))</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_git_describe</span><span class="p">(</span><span class="n">cwd</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="n">flags</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``git describe &lt;flags&gt;`` in ``cwd``, or "" when git fails or is not installed."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+            <span class="p">[</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"-C"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">cwd</span><span class="p">),</span> <span class="s2">"describe"</span><span class="p">,</span> <span class="o">*</span><span class="n">flags</span><span class="p">],</span>
+            <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">SubprocessError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">""</span>
+    <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">if</span> <span class="n">out</span><span class="o">.</span><span class="n">returncode</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">""</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_pkg_version</span><span class="p">(</span><span class="n">import_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dist_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Release version of a package, for cache keying -- coarser than :func:`_pkg_rev`.</span>
@@ -666,24 +680,9 @@
             <span class="k">if</span> <span class="s2">"version"</span> <span class="ow">in</span> <span class="n">project</span><span class="p">:</span>
                 <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">project</span><span class="p">[</span><span class="s2">"version"</span><span class="p">])</span>
             <span class="k">if</span> <span class="s2">"version"</span> <span class="ow">in</span> <span class="n">project</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dynamic"</span><span class="p">,</span> <span class="p">[]):</span>
-                <span class="k">try</span><span class="p">:</span>
-                    <span class="n">out</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-                        <span class="p">[</span>
-                            <span class="s2">"git"</span><span class="p">,</span>
-                            <span class="s2">"-C"</span><span class="p">,</span>
-                            <span class="nb">str</span><span class="p">(</span><span class="n">pyproject</span><span class="o">.</span><span class="n">parent</span><span class="p">),</span>
-                            <span class="s2">"describe"</span><span class="p">,</span>
-                            <span class="s2">"--tags"</span><span class="p">,</span>
-                            <span class="s2">"--abbrev=0"</span><span class="p">,</span>
-                        <span class="p">],</span>
-                        <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-                        <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-                        <span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
-                    <span class="p">)</span>
-                    <span class="k">if</span> <span class="n">out</span><span class="o">.</span><span class="n">returncode</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">out</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
-                        <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"v"</span><span class="p">)</span>
-                <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">SubprocessError</span><span class="p">):</span>
-                    <span class="k">pass</span>
+                <span class="n">tag</span> <span class="o">=</span> <span class="n">_git_describe</span><span class="p">(</span><span class="n">pyproject</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span> <span class="s2">"--tags"</span><span class="p">,</span> <span class="s2">"--abbrev=0"</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">tag</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="n">tag</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"v"</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">_dist_version</span><span class="p">(</span><span class="n">dist_name</span><span class="p">)</span>
     <span class="k">except</span> <span class="n">PackageNotFoundError</span><span class="p">:</span>
@@ -716,26 +715,9 @@
 <span class="sd">    """</span>
     <span class="n">src</span> <span class="o">=</span> <span class="n">_source_dir</span><span class="p">(</span><span class="n">import_name</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">src</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">_is_installed</span><span class="p">(</span><span class="n">src</span><span class="p">):</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">out</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-                <span class="p">[</span>
-                    <span class="s2">"git"</span><span class="p">,</span>
-                    <span class="s2">"-C"</span><span class="p">,</span>
-                    <span class="nb">str</span><span class="p">(</span><span class="n">src</span><span class="p">),</span>
-                    <span class="s2">"describe"</span><span class="p">,</span>
-                    <span class="s2">"--tags"</span><span class="p">,</span>
-                    <span class="s2">"--always"</span><span class="p">,</span>
-                    <span class="s2">"--dirty"</span><span class="p">,</span>
-                    <span class="s2">"--abbrev=8"</span><span class="p">,</span>
-                <span class="p">],</span>
-                <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-                <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-                <span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="k">if</span> <span class="n">out</span><span class="o">.</span><span class="n">returncode</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">out</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
-                <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-        <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">SubprocessError</span><span class="p">):</span>
-            <span class="k">pass</span>
+        <span class="n">described</span> <span class="o">=</span> <span class="n">_git_describe</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="s2">"--tags"</span><span class="p">,</span> <span class="s2">"--always"</span><span class="p">,</span> <span class="s2">"--dirty"</span><span class="p">,</span> <span class="s2">"--abbrev=8"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">described</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">described</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"v</span><span class="si">{</span><span class="n">_dist_version</span><span class="p">(</span><span class="n">dist_name</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
     <span class="k">except</span> <span class="n">PackageNotFoundError</span><span class="p">:</span>
