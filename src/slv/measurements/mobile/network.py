@@ -16,7 +16,6 @@ from importlib.resources import files
 from importlib.resources.abc import Traversable
 from pathlib import Path
 
-import cartopy.crs as ccrs
 import geopandas as gpd
 import pandas as pd
 from lair.geo import points_along_line
@@ -89,7 +88,7 @@ def load_trax_lines(meters=False) -> gpd.GeoDataFrame:
     )
     if meters:
         # Convert to UTM zone 12 for meter units
-        lines = lines.to_crs(ccrs.UTM(12).proj4_init)
+        lines = lines.to_crs(UTM12)
     return lines
 
 
@@ -123,7 +122,7 @@ def load_trax_points(
         )
         # Round UTM coordinates to whole meters
         points = [Point(round(p.x), round(p.y)) for p in points]
-        points_df = gpd.GeoDataFrame(geometry=points, crs=ccrs.UTM(12).proj4_init)
+        points_df = gpd.GeoDataFrame(geometry=points, crs=UTM12)
 
         # Determine which TRAX lines pass through each buffered point
         buffered = points_df.copy()

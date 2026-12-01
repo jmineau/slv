@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from slv._time import naive_utc
 from slv.domain import UTC_OFFSET
 from slv.measurements import aggregate_obs, load_concentrations
 
@@ -77,12 +78,8 @@ def load_mobile_obs(
     )
     if list(df.index.names) != ["obs_location", "obs_time"]:
         df = df.set_index(["obs_location", "obs_time"])
-    t = pd.DatetimeIndex(df.index.get_level_values("obs_time"))
-    if t.tz is not None:
-        t = t.tz_convert("UTC").tz_localize(None)
-    t0, t1 = (pd.Timestamp(x) for x in time_range)
-    t0 = t0.tz_convert("UTC").tz_localize(None) if t0.tz is not None else t0
-    t1 = t1.tz_convert("UTC").tz_localize(None) if t1.tz is not None else t1
+    t = naive_utc(df.index.get_level_values("obs_time"))
+    t0, t1 = (naive_utc([x])[0] for x in time_range)
     keep = np.asarray((t >= t0) & (t < t1))
     if subset_hours is not None:
         keep &= np.asarray((t + pd.Timedelta(hours=utc_offset)).hour.isin(subset_hours))

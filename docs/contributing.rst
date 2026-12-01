@@ -22,7 +22,8 @@ Module layout
     src/slv/
       __init__.py        version metadata + get_data_dir(env_var) helper
       domain.py          SLV inversion domain constants (XMIN/XMAX/YMIN/YMAX,
-                         BBOX, EXTENT)
+                         BBOX, EXTENT) and the mobile GPS sanity bounds (GPS_BBOX,
+                         ALTITUDE_RANGE_MSL)
       basemap.py         SaltLake — cartopy map of the valley; chainable add_* layers
                          (population, trax, sites, mesowest, points, interstates, borders,
                          inventory, legend, locator_map, north_arrow). Data via load_* functions

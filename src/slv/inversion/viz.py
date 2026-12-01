@@ -610,6 +610,33 @@ def plot_desroziers(
     return fig, (ax1, ax2, ax3)
 
 
+def _rolling_mean_with_gaps(data, window, gap_threshold):
+    """
+    The centered rolling mean of a frame or series sorted by time, and its gaps.
+
+    A gap is a step between two times longer than ``gap_threshold``; the mean is NaN from
+    the middle of each gap to its end, which breaks a line drawn from it. Returns the mean
+    and the ``(start, end)`` of each gap.
+    """
+    times = data.index
+    gap_ends = times[times.to_series().diff() > pd.Timedelta(gap_threshold)]
+    gaps = [(times[times < end][-1], end) for end in gap_ends]
+    smoothed = data.rolling(window=window, center=True, min_periods=1).mean()
+    for start, end in gaps:
+        smoothed.loc[start + (end - start) / 2 : end] = np.nan
+    return smoothed, gaps
+
+
+def _set_percentile_ylim(ax, values) -> None:
+    """y-limits from the 1st and 99th percentiles, so outliers do not flatten the rest."""
+    values = np.asarray(values, dtype=float).ravel()
+    values = values[~np.isnan(values)]
+    if len(values) > 0:
+        p01, p99 = np.percentile(values, [1, 99])
+        margin = (p99 - p01) * 0.1
+        ax.set_ylim(p01 - margin, p99 + margin)
+
+
 def plot_obs(
     post: Posterior,
     location: Hashable | list | None = None,
@@ -673,7 +700,6 @@ def plot_obs(
         locations = [location]
 
     colors = ["black", "red", "blue"]
-    gap = pd.Timedelta(gap_threshold)
     axes = []
     for loc in locations:
         df = data.xs(loc, level=location_level).sort_index()
@@ -690,17 +716,9 @@ def plot_obs(
                 legend=False,
             )
 
-        # The gaps in the times; the rolling means are NaN from the middle of each gap
-        # to its end, which breaks the lines
-        times = df.index
-        gap_ends = times[times.to_series().diff() > gap]
-        smoothed = df.rolling(window=rolling_window, center=True, min_periods=1).mean()
-        for gap_end in gap_ends:
-            gap_start = times[times < gap_end][-1]
-            smoothed.loc[gap_start + (gap_end - gap_start) / 2 : gap_end] = np.nan
+        smoothed, gaps = _rolling_mean_with_gaps(df, rolling_window, gap_threshold)
         smoothed.plot(ax=ax, linewidth=1.5, color=colors, legend=False)
-        for gap_end in gap_ends:
-            gap_start = times[times < gap_end][-1]
+        for gap_start, gap_end in gaps:
             ax.axvspan(gap_start, gap_end, color="grey", alpha=0.15)
 
         # The legend shows the rolling means only
@@ -708,17 +726,11 @@ def plot_obs(
             Line2D([], [], color=c, linewidth=1.5, label=label)
             for c, label in zip(colors, df.columns, strict=False)
         ]
-        if len(gap_ends) > 0:
+        if gaps:
             handles.append(Patch(facecolor="grey", alpha=0.15, label="no data"))
         ax.legend(handles=handles)
 
-        # y-limits from the 1st and 99th percentiles, so outliers do not flatten the rest
-        values = df.to_numpy().ravel()
-        values = values[~np.isnan(values)]
-        if len(values) > 0:
-            p01, p99 = np.percentile(values, [1, 99])
-            margin = (p99 - p01) * 0.1
-            ax.set_ylim(p01 - margin, p99 + margin)
+        _set_percentile_ylim(ax, df.to_numpy())
 
         ax.set(title=f"concentration at {loc}", ylabel="concentration", xlabel="time")
         fig.autofmt_xdate()
@@ -758,7 +770,6 @@ def plot_residuals(
     residuals = (posterior - obs).dropna()
 
     locations = residuals.index.get_level_values(location_dim).unique()
-    gap_td = pd.Timedelta(gap_threshold)
 
     fig, ax = plt.subplots()
 
@@ -779,19 +790,7 @@ def plot_residuals(
                 color=color,
             )
 
-        # Detect gaps
-        times = loc_resid.index.sort_values()
-        diffs = times.to_series().diff()
-        gap_starts = times[diffs > gap_td]
-
-        # Smoothed line with gaps broken
-        smoothed = loc_resid.rolling(
-            window=rolling_window, center=True, min_periods=1
-        ).mean()
-        for gap_start in gap_starts:
-            gap_begin = times[times < gap_start][-1]
-            mid = gap_begin + (gap_start - gap_begin) / 2
-            smoothed.loc[mid:gap_start] = np.nan
+        smoothed, _ = _rolling_mean_with_gaps(loc_resid, rolling_window, gap_threshold)
 
         ax.plot(
             smoothed.index,
@@ -804,13 +803,7 @@ def plot_residuals(
     ax.axhline(0, color="black", linewidth=0.8, linestyle="--")
     ax.legend()
 
-    # Percentile-based y-limits
-    all_vals = residuals.to_numpy(dtype=float)
-    all_vals = all_vals[~np.isnan(all_vals)]
-    if len(all_vals) > 0:
-        p01, p99 = np.percentile(all_vals, [1, 99])
-        margin = (p99 - p01) * 0.1
-        ax.set_ylim(p01 - margin, p99 + margin)
+    _set_percentile_ylim(ax, residuals.to_numpy())
 
     ax.set(
         title="Concentration Residuals (posterior $-$ observed)",

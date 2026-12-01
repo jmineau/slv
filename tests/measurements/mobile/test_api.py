@@ -52,9 +52,7 @@ STEPS = {
         "apply_dropout_rule apply_low_pressure_rule apply_pressure_rule "
         "apply_slope_guard dropout_times recover_hot_rows"
     ),
-    "receptor_obs": (
-        "CROSSING_STATES DWELL_STATES inlet_lag_seconds trax_receptor_observations"
-    ),
+    "receptor_obs": "inlet_lag_seconds trax_receptor_observations",
     "receptors": (
         "LINE_LETTERS RECEPTOR_COLUMNS build_dwell_receptors build_trax_receptors "
         "filter_receptor_hours find_dwells find_segment_crossings label_dwell_site "

@@ -200,6 +200,20 @@ def _is_installed(src: Path) -> bool:
     return bool({"site-packages", "dist-packages"} & set(src.parts))
 
 
+def _git_describe(cwd: Path, *flags: str) -> str:
+    """``git describe <flags>`` in ``cwd``, or "" when git fails or is not installed."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(cwd), "describe", *flags],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return out.stdout.strip() if out.returncode == 0 else ""
+
+
 def _pkg_version(import_name: str, dist_name: str) -> str:
     """
     Release version of a package, for cache keying -- coarser than :func:`_pkg_rev`.
@@ -224,24 +238,9 @@ def _pkg_version(import_name: str, dist_name: str) -> str:
             if "version" in project:
                 return str(project["version"])
             if "version" in project.get("dynamic", []):
-                try:
-                    out = subprocess.run(
-                        [
-                            "git",
-                            "-C",
-                            str(pyproject.parent),
-                            "describe",
-                            "--tags",
-                            "--abbrev=0",
-                        ],
-                        capture_output=True,
-                        text=True,
-                        timeout=5,
-                    )
-                    if out.returncode == 0 and out.stdout.strip():
-                        return out.stdout.strip().removeprefix("v")
-                except (OSError, subprocess.SubprocessError):
-                    pass
+                tag = _git_describe(pyproject.parent, "--tags", "--abbrev=0")
+                if tag:
+                    return tag.removeprefix("v")
     try:
         return _dist_version(dist_name)
     except PackageNotFoundError:
@@ -274,26 +273,9 @@ def _pkg_rev(import_name: str, dist_name: str) -> str:
     """
     src = _source_dir(import_name)
     if src is not None and not _is_installed(src):
-        try:
-            out = subprocess.run(
-                [
-                    "git",
-                    "-C",
-                    str(src),
-                    "describe",
-                    "--tags",
-                    "--always",
-                    "--dirty",
-                    "--abbrev=8",
-                ],
-                capture_output=True,
-                text=True,
-                timeout=5,
-            )
-            if out.returncode == 0 and out.stdout.strip():
-                return out.stdout.strip()
-        except (OSError, subprocess.SubprocessError):
-            pass
+        described = _git_describe(src, "--tags", "--always", "--dirty", "--abbrev=8")
+        if described:
+            return described
     try:
         return f"v{_dist_version(dist_name)}"
     except PackageNotFoundError:

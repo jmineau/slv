@@ -77,7 +77,12 @@ from joblib import Parallel, delayed
 from slv._files import replacing
 from slv.inversion import pipelines
 from slv.inversion.config import InversionConfig
-from slv.inversion.provenance import VERSION_COLUMNS, to_json, version_columns
+from slv.inversion.provenance import (
+    VERSION_COLUMNS,
+    recorded_fields,
+    to_json,
+    version_columns,
+)
 from slv.inversion.report import domain_totals, fit_metrics
 
 #: A pipeline: the function that solves one config, as :func:`~slv.inversion.pipelines.run`.
@@ -637,17 +642,12 @@ class Sweep:
             for cfg, pipeline in self.configs:
                 if config_id(cfg) in known:
                     continue
-                fields = {
-                    f.name: getattr(cfg, f.name)
-                    for f in dataclasses.fields(cfg)
-                    if f.name != "tiler"
-                }
                 grid.append(
                     {
                         "index": len(grid),
                         "config_id": config_id(cfg),
                         "pipeline": f"{pipeline.__module__}.{pipeline.__qualname__}",
-                        "fields": to_json(fields),
+                        "fields": to_json(recorded_fields(cfg)),
                     }
                 )
             with replacing(path) as tmp:
