@@ -31,11 +31,9 @@ def group_dir() -> Path:
 
 
 def __getattr__(name: str) -> Path:
-    # GROUP_DIR / USER_DIR resolve when first used, not at import, so the package
-    # imports without the CHPC data roots set (CI, docs builds); scripts that
+    # USER_DIR resolves when first used, not at import, so the package imports without
+    # the CHPC data roots set (CI, docs builds); scripts that
     # `from slv.measurements.mobile.network import USER_DIR` keep working.
-    if name == "GROUP_DIR":
-        return group_dir()
     if name == "USER_DIR":
         return get_data_dir("SLV_USER_DATA_DIR")
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

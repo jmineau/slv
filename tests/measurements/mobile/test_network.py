@@ -62,9 +62,7 @@ def test_data_roots_resolve_on_use(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="SLV_USER_DATA_DIR"):
         network.USER_DIR  # noqa: B018
     monkeypatch.setenv("SLV_USER_DATA_DIR", str(tmp_path))
-    monkeypatch.setenv("LINGROUP_DATA_DIR", str(tmp_path / "group"))
     assert tmp_path == network.USER_DIR
-    assert tmp_path / "group" == network.GROUP_DIR
     with pytest.raises(AttributeError):
         network.NOT_A_DIR  # noqa: B018
 

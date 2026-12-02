@@ -124,7 +124,7 @@ def aggregate_obs(
                     inst_expected = {}
                     for inst_name in stationary["instrument"].unique():
                         inst_cls = instruments.REGISTRY[inst_name]
-                        if hasattr(inst_cls, "samples_per_hour"):
+                        if inst_cls.samples_per_hour is not None:
                             inst_expected[inst_name] = (
                                 inst_cls.samples_per_hour * freq_hours
                             )

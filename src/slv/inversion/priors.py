@@ -45,7 +45,6 @@ def get_slv_prior(
             flux_freq=flux_freq,
             bbox=bbox,
             units=units,
-            return_regridder=False,
             **kwargs,
         )
     elif prior.lower() == "edgar":
@@ -58,7 +57,6 @@ def get_slv_prior(
             flux_freq=flux_freq,
             bbox=bbox,
             units=units,
-            return_regridder=False,
             **kwargs,
         )
     elif prior.lower() == "constant":
@@ -143,13 +141,12 @@ def build_constant_prior(out_grid, flux_times, value=0.0, units=None):
     return grid_da.to_series()
 
 
-def _on_flux_grid(inv, out_grid, flux_times, flux_freq, bbox, units, return_regridder):
+def _on_flux_grid(inv, out_grid, flux_times, flux_freq, bbox, units):
     """
     A lair inventory as the prior: clipped, in ``units``, summed over sectors,
     conservatively regridded to ``out_grid``, resampled to ``flux_freq`` when that is
     coarser than the inventory's step, and aligned to ``flux_times`` (a finer request
-    repeats its period). Returns the Series, and the regridder with
-    ``return_regridder``.
+    repeats its period). Returns the Series.
     """
     if bbox:
         inv = inv.clip(bbox=bbox)
@@ -159,8 +156,7 @@ def _on_flux_grid(inv, out_grid, flux_times, flux_freq, bbox, units, return_regr
 
     import xesmf as xe  # conda-forge only; lazy
 
-    regridder = xe.Regridder(total, out_grid, method="conservative")
-    inventory = regridder(total)
+    inventory = xe.Regridder(total, out_grid, method="conservative")(total)
     inventory.name = "flux"
     inventory.attrs["units"] = total.attrs["units"]
 
@@ -173,10 +169,7 @@ def _on_flux_grid(inv, out_grid, flux_times, flux_freq, bbox, units, return_regr
             if target_step > inv_step:
                 inventory = inventory.resample(time=flux_freq).mean()
 
-    prior = align_to_flux_times(inventory, flux_times).to_series()
-    if return_regridder:
-        return prior, regridder
-    return prior
+    return align_to_flux_times(inventory, flux_times).to_series()
 
 
 def load_epa_prior(
@@ -186,7 +179,6 @@ def load_epa_prior(
     bbox=None,
     units=None,
     express=False,
-    return_regridder=False,
 ):
     """
     EPA gridded CH4 inventory (v2) regridded to ``out_grid`` and aligned to ``flux_times``.
@@ -213,12 +205,10 @@ def load_epa_prior(
         Convert to these units (e.g. ``"umol/m2/s"``).
     express : bool
         Keep the annual rates (True, paper 1) instead of scaling by month (False).
-    return_regridder : bool
-        Also return the ``xesmf.Regridder``.
 
     Returns
     -------
-    pd.Series or (pd.Series, xesmf.Regridder)
+    pd.Series
         The prior flux named ``"flux"``.
     """
     # Both options read EPA's express product, the one paper 1 used: the 2012-2018 base
@@ -229,9 +219,7 @@ def load_epa_prior(
     # scales only the sectors EPA says can be extrapolated.
     epa = inventories.EPAv2(express=True, scale_by_month=not express)
 
-    return _on_flux_grid(
-        epa, out_grid, flux_times, flux_freq, bbox, units, return_regridder
-    )
+    return _on_flux_grid(epa, out_grid, flux_times, flux_freq, bbox, units)
 
 
 def load_edgar_prior(
@@ -240,7 +228,6 @@ def load_edgar_prior(
     flux_freq=None,
     bbox=None,
     units=None,
-    return_regridder=False,
 ):
     """
     EDGAR v8 annual CH4 prior -- the sensitivity alternative to the EPA prior.
@@ -251,6 +238,4 @@ def load_edgar_prior(
     """
     edgar = inventories.EDGARv8("CH4", time_step="annual")
 
-    return _on_flux_grid(
-        edgar, out_grid, flux_times, flux_freq, bbox, units, return_regridder
-    )
+    return _on_flux_grid(edgar, out_grid, flux_times, flux_freq, bbox, units)

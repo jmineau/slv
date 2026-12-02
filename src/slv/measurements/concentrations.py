@@ -165,7 +165,7 @@ def load_concentrations(
                 continue
 
             # Load data based on organization and instrument
-            lvl = "calibrated" if getattr(instr_class, "calibrated", True) else "qaqc"
+            lvl = "calibrated" if instr_class.calibrated else "qaqc"
 
             # --- UATAQ ---
             if org == "UATAQ":

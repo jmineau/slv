@@ -153,7 +153,6 @@ def project_jacobian(
     location_mapper: dict[str, str] | None = None,
     workers: int | None = None,
     threshold: float | None = 1e-15,
-    sparse: bool = True,
 ) -> Operator | None:
     """
     One STILT project's flux Jacobian, from ``stilt.Project.jacobian``.
@@ -199,9 +198,8 @@ def project_jacobian(
     )
     cells = [n for n in J.columns.names if n != "time"]
     cols = J.columns.reorder_levels([*cells, "time"])
-    kept = sp.csr_array(data)
     return Operator(
-        kept if sparse else kept.toarray(),
+        sp.csr_array(data),
         Space({"concentration": rows}),
         Space({"flux": cols}),
         name="jacobian",
@@ -236,9 +234,7 @@ def get_prior(config: InversionConfig) -> pd.Series:
     """The prior flux (umol/m2/s) on the config's grid and flux times, named ``"prior"``."""
     from slv.inversion.priors import get_slv_prior
 
-    # get_slv_prior asks its loaders for no regridder, so it returns the Series; the
-    # loaders' return type is not typed per return_regridder
-    prior: pd.Series = get_slv_prior(  # pyrefly: ignore[bad-assignment]
+    prior = get_slv_prior(
         prior=config.prior,
         out_grid=config.grid,
         flux_times=config.flux_times,
@@ -343,7 +339,6 @@ def _project_jacobian(
         config.flux_time_bins,
         location_mapper=location_mapper,
         workers=config.num_processes,
-        sparse=config.sparse_jacobian,
     )
 
 
@@ -529,14 +524,11 @@ def footprint_hours(config: InversionConfig) -> int:
     return hours
 
 
-def filter_state_space(
-    config: InversionConfig, obs: pd.Series, prior: pd.Series
-) -> tuple[pd.Series, pd.Series]:
+def filter_state_space(config: InversionConfig, obs: pd.Series) -> pd.Series:
     """
-    Trim obs and prior to ``config.time_range``.
+    Trim the obs to ``config.time_range``, ``tend`` exclusive.
 
-    Objects loaded from a wide-range cache are sliced to the run's time window before
-    anything is built from them. The obs within one footprint length
+    The readers include the obs at ``tend``. The obs within one footprint length
     (:func:`footprint_hours`) after ``tstart`` are dropped too: the footprint's hours
     before ``tstart`` have no flux interval and are left out of the Jacobian, so such an
     obs would lose part of its sensitivity and fit the first interval to a model that
@@ -554,10 +546,7 @@ def filter_state_space(
             f"  Dropping {int((in_range & ~kept).sum())} obs before {first} "
             "(tstart plus the footprint length)"
         )
-    obs = obs[kept]
-    prior_times = prior.index.get_level_values("time")
-    prior = prior[(prior_times >= tstart) & (prior_times < tend)]
-    return obs, prior
+    return obs[kept]
 
 
 def _drop_sparse_intervals(config: InversionConfig, obs: pd.Series) -> pd.Series:
@@ -593,8 +582,9 @@ def get_bias(config: InversionConfig, obs_space: Space) -> tuple[Vector, Operato
     The intervals are ``config.bias_time_bins`` (the flux intervals unless
     ``config.bias_freq`` is set). ``None`` or ``"time"``: one per interval, shared by
     every site; ``"site"``: per interval and site; ``"site_group"``: per interval and
-    site organization. A mobile receptor belongs to its mobile site (:func:`obs_sites`,
-    after ``config.location_site_map``). Only groups with obs get an offset; each is
+    site organization. A mobile receptor belongs to its mobile site (:func:`obs_sites`).
+    The obs locations are the Jacobian's rows, already named by site where
+    ``config.location_site_map`` maps them. Only groups with obs get an offset; each is
     labeled by its interval's start (``obs_time``) and its site (``obs_location``) or
     organization (``site_group``). Built every run from the obs, which change with the
     obs filters the cache key leaves out; its prior std is :func:`get_bias_std`.
@@ -611,8 +601,7 @@ def get_bias(config: InversionConfig, obs_space: Space) -> tuple[Vector, Operato
     if grouping in ("site", "site_group"):
         locations = obs_space.select("concentration").get_level_values("obs_location")
         unique = locations.unique()
-        mapper = config.location_site_map or {}
-        sites = obs_sites(config, unique.map(lambda loc: mapper.get(loc, loc)))
+        sites = obs_sites(config, unique)
         if grouping == "site":
             by.append(pd.Series(sites, index=unique, name="obs_location"))
         else:
@@ -726,7 +715,7 @@ def build_problem(config: InversionConfig) -> Problem:
 
     step_start = time.perf_counter()
     print("Optionally, filtering state space...")
-    obs, prior = filter_state_space(config, obs, full_prior)
+    obs = filter_state_space(config, obs)
     print(
         f"Optionally, state space filtered in {time.perf_counter() - step_start:.2f}s"
     )
@@ -734,10 +723,10 @@ def build_problem(config: InversionConfig) -> Problem:
     step_start = time.perf_counter()
     print("Building forward operator...")
     jacobian = get_flux_jacobian(config, obs)
-    check_state_cells(prior.index, jacobian.cols.index)
+    check_state_cells(full_prior.index, jacobian.cols.index)
     print(f"Forward operator built in {time.perf_counter() - step_start:.2f}s")
 
-    prior = prior.set_axis(rounded(prior.index))
+    prior = full_prior.set_axis(rounded(full_prior.index))
     step_start = time.perf_counter()
     print("Building prior error covariance...")
     prior_error = get_prior_error(config, prior)

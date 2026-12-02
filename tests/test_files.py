@@ -31,7 +31,7 @@ def test_a_cache_entry_that_fails_to_pickle_is_not_left_behind(tmp_path):
         cache = tmp_path
         cache_overwrite = []
 
-    @fips_cache("unpicklable")
+    @fips_cache("obs")
     def build(config):
         return lambda: None  # a lambda cannot be pickled
 
