@@ -25,14 +25,14 @@ Module layout
                          BBOX, EXTENT) and the mobile GPS sanity bounds (GPS_BBOX,
                          ALTITUDE_RANGE_MSL)
       basemap.py         SaltLake — cartopy map of the valley; chainable add_* layers
-                         (population, trax, sites, mesowest, points, interstates, borders,
-                         inventory, legend, locator_map, north_arrow). Data via load_* functions
+                         (population, trax, sites, mesowest, points, point_sources, legend,
+                         locator_map, north_arrow). Data via load_* functions
                          ($SLV_SPATIAL_DIR group data; $SLV_USER_DATA_DIR census ACS 2022 +
                          mesowest/); tiles="terrain" = Stadia stamen_terrain ($STADIA_API_KEY,
                          network when drawn; attribution added). cached_tiler builds any
                          cartopy tiler with a disk cache (see its docstring). Tests:
                          tests/test_basemap.py, synthetic data, no network.
-                         (tiler, inventory, borders, TRAX, sites, ...)
+                         (tiler, TRAX, sites, ...)
       measurements/
         __init__.py      re-exports aggregate_obs, load_concentrations,
                          get_site_coordinates, load_site_config
@@ -46,7 +46,7 @@ Module layout
           network.py     TRAX lines/points, storage yards (JRRSC and MRSC both
                          packaged), shed footprints, filter_near_routes (dissolved
                          buffers - no duplicates on shared track), get_geodf, UTM12;
-                         group_dir() and the GROUP_DIR / USER_DIR attributes resolve the data
+                         group_dir() and the USER_DIR attribute resolve the data
                          roots on use (module __getattr__) -- keep slv importable without
                          the CHPC env vars, CI relies on it
           gps.py         thin uataq wrappers: read_lin_gps (lin gps qaqc; uataq names

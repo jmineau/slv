@@ -5,7 +5,6 @@ slv.measurements.instruments.Instrument
 
 .. autoclass:: Instrument
    :no-members:
-   :show-inheritance:
 
 
 

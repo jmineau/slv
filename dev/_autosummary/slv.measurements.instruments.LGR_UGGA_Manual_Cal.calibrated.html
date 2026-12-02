@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>slv.basemap.load_borders &#8212; Salt Lake Valley py dev</title>
+    <title>slv.measurements.instruments.LGR_UGGA_Manual_Cal.calibrated &#8212; Salt Lake Valley py dev</title>
   
   
   
@@ -41,12 +41,12 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=4a4731be"></script>
+    <script src="../_static/documentation_options.js?v=3665fd6d"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/slv.basemap.load_borders';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/slv.measurements.instruments.LGR_UGGA_Manual_Cal.calibrated';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/slv/switcher.json';
@@ -57,13 +57,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="slv.basemap.load_interstates" href="slv.basemap.load_interstates.html" />
-    <link rel="prev" title="slv.basemap.cached_tiler" href="slv.basemap.cached_tiler.html" />
+    <link rel="next" title="slv.measurements.instruments.LGR_UGGA_Manual_Cal.name" href="slv.measurements.instruments.LGR_UGGA_Manual_Cal.name.html" />
+    <link rel="prev" title="slv.measurements.instruments.LGR_UGGA_Manual_Cal" href="slv.measurements.instruments.LGR_UGGA_Manual_Cal.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev61+g5830882f2" />
+  <meta name="docsearch:version" content="2026.11.3.dev62+g062ec0dfc" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -72,7 +72,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Salt Lake Valley py">
-  <meta property="og:title" content="slv.basemap.load_borders">
+  <meta property="og:title" content="slv.measurements.instruments.LGR_UGGA_Manual_Cal.calibrated">
   <meta property="og:description" content="Salt Lake Valley python modules">
 
   </head>
@@ -399,21 +399,16 @@
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="slv.html">slv</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="slv.get_data_dir.html">slv.get_data_dir</a></li>
-<li class="toctree-l2 current active has-children"><a class="reference internal" href="slv.basemap.html">slv.basemap</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 has-children"><a class="reference internal" href="slv.basemap.html">slv.basemap</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.TRAX_COLORS.html">slv.basemap.TRAX_COLORS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html">slv.basemap.POINT_SOURCE_COLORS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.STADIA_ATTRIBUTION.html">slv.basemap.STADIA_ATTRIBUTION</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.cached_tiler.html">slv.basemap.cached_tiler</a></li>
-<li class="toctree-l3 current active"><a aria-current="page" class="current reference internal" href="#">slv.basemap.load_borders</a></li>
-<li class="toctree-l3"><a class="reference internal" href="slv.basemap.load_interstates.html">slv.basemap.load_interstates</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.load_mesowest.html">slv.basemap.load_mesowest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.load_population.html">slv.basemap.load_population</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.stadia_tiles.html">slv.basemap.stadia_tiles</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.basemap.SaltLake.html">slv.basemap.SaltLake</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.SaltLake.fig.html">slv.basemap.SaltLake.fig</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.basemap.SaltLake.add_borders.html">slv.basemap.SaltLake.add_borders</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.basemap.SaltLake.add_interstates.html">slv.basemap.SaltLake.add_interstates</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.basemap.SaltLake.add_inventory.html">slv.basemap.SaltLake.add_inventory</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.SaltLake.add_legend.html">slv.basemap.SaltLake.add_legend</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.SaltLake.add_locator_map.html">slv.basemap.SaltLake.add_locator_map</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.SaltLake.add_mesowest.html">slv.basemap.SaltLake.add_mesowest</a></li>
@@ -568,7 +563,7 @@
 </details></li>
 </ul>
 </details></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="slv.measurements.html">slv.measurements</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="slv.measurements.html">slv.measurements</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.measurements.aggregate.html">slv.measurements.aggregate</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.aggregate.aggregate_obs.html">slv.measurements.aggregate.aggregate_obs</a></li>
 </ul>
@@ -576,20 +571,17 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.measurements.background.html">slv.measurements.background</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.background.lair_gml_dir.html">slv.measurements.background.lair_gml_dir</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.background.user_gml_dir.html">slv.measurements.background.user_gml_dir</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.measurements.background.CarbonTrackerCH4.html">slv.measurements.background.CarbonTrackerCH4</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.background.GMLDiscrete.html">slv.measurements.background.GMLDiscrete</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.measurements.background.UATAQCH4.html">slv.measurements.background.UATAQCH4</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.measurements.background.UTAFlask.html">slv.measurements.background.UTAFlask</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.measurements.concentrations.html">slv.measurements.concentrations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.concentrations.load_concentrations.html">slv.measurements.concentrations.load_concentrations</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="slv.measurements.instruments.html">slv.measurements.instruments</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 current active has-children"><a class="reference internal" href="slv.measurements.instruments.html">slv.measurements.instruments</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.instruments.Instrument.html">slv.measurements.instruments.Instrument</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.instruments.LGR_UGGA.html">slv.measurements.instruments.LGR_UGGA</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.measurements.instruments.LGR_UGGA_Manual_Cal.html">slv.measurements.instruments.LGR_UGGA_Manual_Cal</a></li>
+<li class="toctree-l4 current active"><a class="reference internal" href="slv.measurements.instruments.LGR_UGGA_Manual_Cal.html">slv.measurements.instruments.LGR_UGGA_Manual_Cal</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.instruments.Picarro_G2307.html">slv.measurements.instruments.Picarro_G2307</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.measurements.instruments.Picarro_G2401.html">slv.measurements.instruments.Picarro_G2401</a></li>
 </ul>
@@ -684,9 +676,15 @@
     <li class="breadcrumb-item"><a href="slv.html" class="nav-link">slv</a></li>
     
     
-    <li class="breadcrumb-item"><a href="slv.basemap.html" class="nav-link">slv.basemap</a></li>
+    <li class="breadcrumb-item"><a href="slv.measurements.html" class="nav-link">slv.measurements</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">slv.basemap.load_borders</span></li>
+    
+    <li class="breadcrumb-item"><a href="slv.measurements.instruments.html" class="nav-link">slv.measurements.instruments</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="slv.measurements.instruments.LGR_UGGA_Manual_Cal.html" class="nav-link">slv.measurements.instruments.LGR_UGGA_Manual_Cal</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">slv.measurements.instruments.LGR_UGGA_Manual_Cal.calibrated</span></li>
   </ul>
 </nav>
 </div>
@@ -703,19 +701,12 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="slv-basemap-load-borders">
-<h1>slv.basemap.load_borders<a class="headerlink" href="#slv-basemap-load-borders" title="Link to this heading">#</a></h1>
-<dl class="py function">
-<dt class="sig sig-object py" id="slv.basemap.load_borders">
-<span class="sig-prename descclassname"><span class="pre">slv.basemap.</span></span><span class="sig-name descname"><span class="pre">load_borders</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'county'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bbox</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(-112.25,</span> <span class="pre">40.4,</span> <span class="pre">-111.62,</span> <span class="pre">40.95)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/basemap.html#load_borders"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.basemap.load_borders" title="Link to this definition">#</a></dt>
-<dd><p>2022 Census state or county boundaries from
-<code class="docutils literal notranslate"><span class="pre">$SLV_SPATIAL_DIR/administrative</span></code>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></span></p>
-</dd>
-</dl>
-</dd></dl>
+  <section id="slv-measurements-instruments-lgr-ugga-manual-cal-calibrated">
+<h1>slv.measurements.instruments.LGR_UGGA_Manual_Cal.calibrated<a class="headerlink" href="#slv-measurements-instruments-lgr-ugga-manual-cal-calibrated" title="Link to this heading">#</a></h1>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="slv.measurements.instruments.LGR_UGGA_Manual_Cal.calibrated">
+<span class="sig-prename descclassname"><span class="pre">LGR_UGGA_Manual_Cal.</span></span><span class="sig-name descname"><span class="pre">calibrated</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#slv.measurements.instruments.LGR_UGGA_Manual_Cal.calibrated" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
 
 </section>
 
@@ -730,20 +721,20 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="slv.basemap.cached_tiler.html"
+       href="slv.measurements.instruments.LGR_UGGA_Manual_Cal.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">slv.basemap.cached_tiler</p>
+        <p class="prev-next-title">slv.measurements.instruments.LGR_UGGA_Manual_Cal</p>
       </div>
     </a>
     <a class="right-next"
-       href="slv.basemap.load_interstates.html"
+       href="slv.measurements.instruments.LGR_UGGA_Manual_Cal.name.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">slv.basemap.load_interstates</p>
+        <p class="prev-next-title">slv.measurements.instruments.LGR_UGGA_Manual_Cal.name</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -766,14 +757,14 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#slv.basemap.load_borders"><code class="docutils literal notranslate"><span class="pre">load_borders()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#slv.measurements.instruments.LGR_UGGA_Manual_Cal.calibrated"><code class="docutils literal notranslate"><span class="pre">LGR_UGGA_Manual_Cal.calibrated</span></code></a></li>
 </ul>
   </nav></div>
 
   <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../_sources/_autosummary/slv.basemap.load_borders.rst.txt">
+    <a href="../_sources/_autosummary/slv.measurements.instruments.LGR_UGGA_Manual_Cal.calibrated.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>

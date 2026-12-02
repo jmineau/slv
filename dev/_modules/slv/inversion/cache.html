@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=4a4731be"></script>
+    <script src="../../../_static/documentation_options.js?v=3665fd6d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev61+g5830882f2" />
+  <meta name="docsearch:version" content="2026.11.3.dev62+g062ec0dfc" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -536,7 +536,6 @@
     <span class="o">|</span> <span class="n">_PRIOR_DEPS</span>
     <span class="o">|</span> <span class="p">{</span>
         <span class="s2">"stilt_project"</span><span class="p">,</span>
-        <span class="s2">"sparse_jacobian"</span><span class="p">,</span>
         <span class="s2">"variant"</span><span class="p">,</span>
         <span class="c1"># num_processes intentionally excluded: a computational knob</span>
         <span class="c1"># that does not change the Jacobian result.</span>
@@ -560,7 +559,6 @@
     <span class="o">|</span> <span class="p">{</span>
         <span class="s2">"mdm_components"</span><span class="p">,</span>
         <span class="s2">"stilt_project"</span><span class="p">,</span>
-        <span class="s2">"sparse_jacobian"</span><span class="p">,</span>
         <span class="s2">"variant"</span><span class="p">,</span>
         <span class="s2">"background"</span><span class="p">,</span>
         <span class="s2">"background_kwargs_key"</span><span class="p">,</span>
@@ -756,6 +754,11 @@
 <span class="sd">        (JSON-able), hashed into its key. The forward operator and the MDM use it for</span>
 <span class="sd">        the footprints they are built from (``_footprint_key`` in :mod:`slv.inversion.pipelines`).</span>
 
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        ``filename`` is not a key of :data:`DEFAULT_COMPONENT_DEPS`.</span>
+
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
 <span class="sd">    The decorated function takes the :class:`~slv.inversion.config.InversionConfig`</span>
@@ -790,6 +793,11 @@
 <span class="sd">    * ``[component, …]`` — overwrite specific components (all hashes for that component</span>
 <span class="sd">      are deleted and the component is recomputed fresh)</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">filename</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">DEFAULT_COMPONENT_DEPS</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">filename</span><span class="si">!r}</span><span class="s2"> is not a cached component; give it the config fields it "</span>
+            <span class="sa">f</span><span class="s2">"depends on in DEFAULT_COMPONENT_DEPS (known: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">DEFAULT_COMPONENT_DEPS</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">decorator</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
         <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
@@ -813,29 +821,22 @@
             <span class="n">fips_dir</span> <span class="o">=</span> <span class="n">cache_dir</span> <span class="o">/</span> <span class="s2">".fips"</span> <span class="o">/</span> <span class="n">_version_tag</span><span class="p">()</span>
 
             <span class="c1"># --- Content-addressed path ---</span>
-            <span class="n">fields</span> <span class="o">=</span> <span class="n">DEFAULT_COMPONENT_DEPS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">fields</span><span class="p">:</span>
-                <span class="n">h</span> <span class="o">=</span> <span class="n">_component_hash</span><span class="p">(</span>
-                    <span class="n">config</span><span class="p">,</span>
-                    <span class="n">fields</span><span class="p">,</span>
-                    <span class="n">DEFAULT_COMPONENT_PACKAGES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="p">()),</span>
-                    <span class="n">DEFAULT_COMPONENT_REVISIONS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">filename</span><span class="p">),</span>
-                    <span class="kc">None</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">key</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">),</span>
-                <span class="p">)</span>
-                <span class="n">component_dir</span> <span class="o">=</span> <span class="n">fips_dir</span> <span class="o">/</span> <span class="n">filename</span>
-                <span class="n">path</span> <span class="o">=</span> <span class="n">component_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2">.pkl"</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="c1"># Fallback: flat file for components not listed in DEFAULT_COMPONENT_DEPS</span>
-                <span class="n">h</span> <span class="o">=</span> <span class="s2">"flat"</span>
-                <span class="n">component_dir</span> <span class="o">=</span> <span class="n">fips_dir</span>
-                <span class="n">path</span> <span class="o">=</span> <span class="n">fips_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">.pkl"</span>
+            <span class="n">h</span> <span class="o">=</span> <span class="n">_component_hash</span><span class="p">(</span>
+                <span class="n">config</span><span class="p">,</span>
+                <span class="n">DEFAULT_COMPONENT_DEPS</span><span class="p">[</span><span class="n">filename</span><span class="p">],</span>
+                <span class="n">DEFAULT_COMPONENT_PACKAGES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="p">()),</span>
+                <span class="n">DEFAULT_COMPONENT_REVISIONS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">filename</span><span class="p">),</span>
+                <span class="kc">None</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">key</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">),</span>
+            <span class="p">)</span>
+            <span class="n">component_dir</span> <span class="o">=</span> <span class="n">fips_dir</span> <span class="o">/</span> <span class="n">filename</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="n">component_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2">.pkl"</span>
 
             <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">should_overwrite</span><span class="p">:</span>
                 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loading cached </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2">] from </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
                     <span class="k">return</span> <span class="n">pickle</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 
-            <span class="k">if</span> <span class="n">should_overwrite</span> <span class="ow">and</span> <span class="n">fields</span> <span class="ow">and</span> <span class="n">component_dir</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">should_overwrite</span> <span class="ow">and</span> <span class="n">component_dir</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
                 <span class="c1"># Remove all stale hashes for this component before recomputing</span>
                 <span class="n">stale</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">component_dir</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.pkl"</span><span class="p">))</span>
                 <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">stale</span><span class="p">:</span>

@@ -26,9 +26,6 @@ slv.basemap.SaltLake
 .. autosummary::
    :toctree:
 
-   ~SaltLake.add_borders
-   ~SaltLake.add_interstates
-   ~SaltLake.add_inventory
    ~SaltLake.add_legend
    ~SaltLake.add_locator_map
    ~SaltLake.add_mesowest

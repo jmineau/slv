@@ -44,7 +44,7 @@ used; a missing or empty one raises ``ValueError`` naming it.
    * - Variable
      - Used for
    * - ``SLV_SPATIAL_DIR``
-     - census block groups, roads and borders (:mod:`slv.basemap`)
+     - census block groups (:mod:`slv.basemap`)
    * - ``SLV_USER_DATA_DIR``
      - ACS population, MesoWest stations, TRAX obs and point caches, PCAP events; slv also
        writes what it builds and downloads here (the TRAX caches, NOAA GML files), so the

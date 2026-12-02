@@ -24,10 +24,7 @@ slv.measurements.background
    :toctree:
    :nosignatures:
 
-   CarbonTrackerCH4
    GMLDiscrete
-   UATAQCH4
-   UTAFlask
 
 
 

@@ -1,6 +1,0 @@
-slv.basemap.load\_borders
-=========================
-
-.. currentmodule:: slv.basemap
-
-.. autofunction:: load_borders

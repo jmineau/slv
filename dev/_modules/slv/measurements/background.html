@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=4a4731be"></script>
+    <script src="../../../_static/documentation_options.js?v=3665fd6d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev61+g5830882f2" />
+  <meta name="docsearch:version" content="2026.11.3.dev62+g062ec0dfc" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -447,47 +447,10 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">uataq</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair</span><span class="w"> </span><span class="kn">import</span> <span class="n">noaa</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair.background</span><span class="w"> </span><span class="kn">import</span> <span class="n">rolling_baseline</span><span class="p">,</span> <span class="n">thoning</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.background</span><span class="w"> </span><span class="kn">import</span> <span class="n">thoning</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_data_dir</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">slv.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">SLV_LAT</span><span class="p">,</span> <span class="n">SLV_LON</span><span class="p">,</span> <span class="n">UT_BBOX</span>
-
-
-<div class="viewcode-block" id="CarbonTrackerCH4">
-<a class="viewcode-back" href="../../../_autosummary/slv.measurements.background.CarbonTrackerCH4.html#slv.measurements.background.CarbonTrackerCH4">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">CarbonTrackerCH4</span><span class="p">(</span><span class="n">noaa</span><span class="o">.</span><span class="n">CarbonTrackerCH4</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    NOAA GML CarbonTracker CH4 subclass specifically for the SLV</span>
-<span class="sd">    """</span>
-
-<div class="viewcode-block" id="CarbonTrackerCH4.get_Utah_molefractions">
-<a class="viewcode-back" href="../../../_autosummary/slv.measurements.background.CarbonTrackerCH4.get_Utah_molefractions.html#slv.measurements.background.CarbonTrackerCH4.get_Utah_molefractions">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_Utah_molefractions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""CarbonTracker-CH4 mole fractions over Utah (``UT_BBOX``)."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">molefractions</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span>
-            <span class="n">longitude</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="n">UT_BBOX</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">UT_BBOX</span><span class="p">[</span><span class="mi">2</span><span class="p">]),</span>
-            <span class="n">latitude</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="n">UT_BBOX</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">UT_BBOX</span><span class="p">[</span><span class="mi">3</span><span class="p">]),</span>
-        <span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="CarbonTrackerCH4.get_SLV_molefractions">
-<a class="viewcode-back" href="../../../_autosummary/slv.measurements.background.CarbonTrackerCH4.get_SLV_molefractions.html#slv.measurements.background.CarbonTrackerCH4.get_SLV_molefractions">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_SLV_molefractions</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">calc_pressure</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        CarbonTracker-CH4 mole fractions in the grid column over the SLV; with</span>
-<span class="sd">        ``calc_pressure``, adds the pressure of each level.</span>
-<span class="sd">        """</span>
-        <span class="n">mf</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">molefractions</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">longitude</span><span class="o">=</span><span class="n">SLV_LON</span><span class="p">,</span> <span class="n">latitude</span><span class="o">=</span><span class="n">SLV_LAT</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">calc_pressure</span><span class="p">:</span>
-            <span class="n">mf</span> <span class="o">=</span> <span class="n">noaa</span><span class="o">.</span><span class="n">CarbonTrackerCH4</span><span class="o">.</span><span class="n">calc_molefractions_pressure</span><span class="p">(</span><span class="n">mf</span><span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">mf</span></div>
-</div>
-
 
 
 <div class="viewcode-block" id="user_gml_dir">
@@ -623,61 +586,6 @@
         <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span>  <span class="c1"># the value column (see `__init__`)</span>
         <span class="k">return</span> <span class="n">thoning</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">smooth_time</span><span class="o">=</span><span class="n">smooth_time</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
 </div>
-
-
-
-<div class="viewcode-block" id="UTAFlask">
-<a class="viewcode-back" href="../../../_autosummary/slv.measurements.background.UTAFlask.html#slv.measurements.background.UTAFlask">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">UTAFlask</span><span class="p">(</span><span class="n">GMLDiscrete</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    NOAA GML Flask Data for UTA site</span>
-<span class="sd">    """</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">specie</span><span class="o">=</span><span class="s2">"ch4"</span><span class="p">,</span> <span class="n">site</span><span class="o">=</span><span class="s2">"uta"</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
-
-
-
-<div class="viewcode-block" id="UATAQCH4">
-<a class="viewcode-back" href="../../../_autosummary/slv.measurements.background.UATAQCH4.html#slv.measurements.background.UATAQCH4">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">UATAQCH4</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    UATAQ Background Data</span>
-
-<span class="sd">    Index by site (``"hdp"``) for hourly CH4, or by ``"&lt;site&gt;_base"`` for its</span>
-<span class="sd">    rolling baseline.</span>
-<span class="sd">    """</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">=</span> <span class="p">{}</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_data</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_get_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
-        <span class="c1"># Parse key</span>
-        <span class="n">site</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">method</span> <span class="o">=</span> <span class="n">key</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"base"</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown method </span><span class="si">{</span><span class="n">method</span><span class="si">!r}</span><span class="s2"> in key </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">; use 'base'."</span><span class="p">)</span>
-
-        <span class="c1"># Get data</span>
-        <span class="k">if</span> <span class="n">site</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">:</span>
-            <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">[</span><span class="n">site</span><span class="p">]</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">data</span> <span class="o">=</span> <span class="n">uataq</span><span class="o">.</span><span class="n">get_obs</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="s2">"CH4"</span><span class="p">)[</span><span class="s2">"CH4d_ppm_cal"</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
-
-        <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"CH4"</span><span class="p">)</span>
-
-        <span class="c1"># Resample to hourly</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1h"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-
-        <span class="c1"># Apply method</span>
-        <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"base"</span><span class="p">:</span>
-            <span class="n">data</span> <span class="o">=</span> <span class="n">rolling_baseline</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">data</span></div>
 
 </pre></div>
 

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../../_static/documentation_options.js?v=4a4731be"></script>
+    <script src="../../../../_static/documentation_options.js?v=3665fd6d"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev61+g5830882f2" />
+  <meta name="docsearch:version" content="2026.11.3.dev62+g062ec0dfc" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -473,11 +473,9 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-    <span class="c1"># GROUP_DIR / USER_DIR resolve when first used, not at import, so the package</span>
-    <span class="c1"># imports without the CHPC data roots set (CI, docs builds); scripts that</span>
+    <span class="c1"># USER_DIR resolves when first used, not at import, so the package imports without</span>
+    <span class="c1"># the CHPC data roots set (CI, docs builds); scripts that</span>
     <span class="c1"># `from slv.measurements.mobile.network import USER_DIR` keep working.</span>
-    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"GROUP_DIR"</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">group_dir</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"USER_DIR"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">get_data_dir</span><span class="p">(</span><span class="s2">"SLV_USER_DATA_DIR"</span><span class="p">)</span>
     <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"module </span><span class="si">{</span><span class="vm">__name__</span><span class="si">!r}</span><span class="s2"> has no attribute </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>

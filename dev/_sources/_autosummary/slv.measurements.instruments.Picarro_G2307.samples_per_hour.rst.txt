@@ -1,0 +1,6 @@
+slv.measurements.instruments.Picarro\_G2307.samples\_per\_hour
+==============================================================
+
+.. currentmodule:: slv.measurements.instruments
+
+.. autoattribute:: Picarro_G2307.samples_per_hour

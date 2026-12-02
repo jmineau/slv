@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=4a4731be"></script>
+    <script src="../../../_static/documentation_options.js?v=3665fd6d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev61+g5830882f2" />
+  <meta name="docsearch:version" content="2026.11.3.dev62+g062ec0dfc" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -443,25 +443,32 @@
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Hashable</span><span class="p">,</span> <span class="n">Mapping</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">TypeVar</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeVar</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cartopy.mpl.geoaxes</span><span class="w"> </span><span class="kn">import</span> <span class="n">GeoAxes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips</span><span class="w"> </span><span class="kn">import</span> <span class="n">Covariance</span><span class="p">,</span> <span class="n">Posterior</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.geo</span><span class="w"> </span><span class="kn">import</span> <span class="n">PC</span><span class="p">,</span> <span class="n">add_latlon_ticks</span><span class="p">,</span> <span class="n">extent2bbox</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">slv.basemap</span><span class="w"> </span><span class="kn">import</span> <span class="n">POINT_SOURCE_COLORS</span><span class="p">,</span> <span class="n">SaltLake</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv.basemap</span><span class="w"> </span><span class="kn">import</span> <span class="n">SaltLake</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_mark</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">add_sites</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">,</span> <span class="n">site_color</span><span class="p">,</span> <span class="n">add_point_sources</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_mark</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">add_sites</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Draw the point sources and the sites on a map axes; returns its :class:`SaltLake`."""</span>
     <span class="n">m</span> <span class="o">=</span> <span class="n">SaltLake</span><span class="p">(</span><span class="n">extent2bbox</span><span class="p">(</span><span class="n">ax</span><span class="o">.</span><span class="n">get_extent</span><span class="p">(</span><span class="n">PC</span><span class="p">)),</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">add_sites</span> <span class="ow">and</span> <span class="n">sites</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">site_config</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">m</span><span class="o">.</span><span class="n">add_sites</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">site_color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Site"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">add_point_sources</span><span class="p">:</span>
-        <span class="n">m</span><span class="o">.</span><span class="n">add_point_sources</span><span class="p">(</span><span class="n">add_point_sources</span><span class="p">)</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">add_sites</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Site"</span><span class="p">)</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">add_point_sources</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">m</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_map_axes</span><span class="p">(</span><span class="n">tiler</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A new figure with one map axes in the tiler's projection."""</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">subplot_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"projection"</span><span class="p">:</span> <span class="n">tiler</span><span class="o">.</span><span class="n">crs</span><span class="p">})</span>
+    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">GeoAxes</span><span class="p">)</span>  <span class="c1"># the projection makes it one</span>
+    <span class="k">return</span> <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span>
 
 
 <div class="viewcode-block" id="plot_grid">
@@ -474,22 +481,12 @@
     <span class="n">add_sites</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">sites</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">site_config</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-    <span class="n">site_color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span>
-    <span class="n">add_point_sources</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-    <span class="n">subplot_kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Map the state grid's cells over tiles, with the sites and CH4 point sources.</span>
-
-<span class="sd">    ``add_point_sources`` maps point-source kind to colour (default: every kind, in the</span>
-<span class="sd">    Okabe-Ito palette); a falsy value leaves them off. Returns ``(fig, ax)``.</span>
+<span class="sd">    Returns ``(fig, ax)``.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">add_point_sources</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">add_point_sources</span> <span class="o">=</span> <span class="n">POINT_SOURCE_COLORS</span>
-    <span class="k">if</span> <span class="n">subplot_kwargs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">subplot_kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"figsize"</span><span class="p">:</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">)}</span>
-
-    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">subplot_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"projection"</span><span class="p">:</span> <span class="n">tiler</span><span class="o">.</span><span class="n">crs</span><span class="p">},</span> <span class="o">**</span><span class="n">subplot_kwargs</span><span class="p">)</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">_map_axes</span><span class="p">(</span><span class="n">tiler</span><span class="p">)</span>
 
     <span class="n">ax</span><span class="o">.</span><span class="n">set_extent</span><span class="p">(</span><span class="n">extent</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">PC</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">add_image</span><span class="p">(</span><span class="n">tiler</span><span class="p">,</span> <span class="n">zoom</span><span class="p">)</span>
@@ -504,7 +501,7 @@
         <span class="n">zorder</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="n">m</span> <span class="o">=</span> <span class="n">_mark</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">add_sites</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">,</span> <span class="n">site_color</span><span class="p">,</span> <span class="n">add_point_sources</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">_mark</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">add_sites</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">)</span>
 
     <span class="n">add_latlon_ticks</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">extent</span><span class="p">,</span> <span class="n">x_rotation</span><span class="o">=</span><span class="mi">45</span><span class="p">)</span>
 
@@ -547,15 +544,12 @@
     <span class="n">extent</span><span class="p">,</span>
     <span class="n">tiler</span><span class="p">,</span>
     <span class="n">zoom</span><span class="p">,</span>
-    <span class="n">subplot_kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Map the time-mean of a flux field (umol/m2/s, with a ``time`` dim) over tiles.</span>
 <span class="sd">    Returns ``(fig, ax)``.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">subplot_kwargs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">subplot_kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"figsize"</span><span class="p">:</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">)}</span>
-    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">subplot_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"projection"</span><span class="p">:</span> <span class="n">tiler</span><span class="o">.</span><span class="n">crs</span><span class="p">},</span> <span class="o">**</span><span class="n">subplot_kwargs</span><span class="p">)</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">_map_axes</span><span class="p">(</span><span class="n">tiler</span><span class="p">)</span>
 
     <span class="n">ax</span><span class="o">.</span><span class="n">set_extent</span><span class="p">(</span><span class="n">extent</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">PC</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">add_image</span><span class="p">(</span><span class="n">tiler</span><span class="p">,</span> <span class="n">zoom</span><span class="p">)</span>
@@ -616,9 +610,6 @@
     <span class="n">add_sites</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">sites</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">site_config</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-    <span class="n">site_color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span>
-    <span class="n">add_point_sources</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-    <span class="n">subplot_kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Map the time-mean of a flux field with the cells outside the state shaded.</span>
@@ -628,9 +619,7 @@
 <span class="sd">    the full prior (``"Reds"``) and the posterior filled in with the prior where the</span>
 <span class="sd">    state was filtered (``"coolwarm"``).</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">subplot_kwargs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">subplot_kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"figsize"</span><span class="p">:</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">)}</span>
-    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">subplot_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"projection"</span><span class="p">:</span> <span class="n">tiler</span><span class="o">.</span><span class="n">crs</span><span class="p">},</span> <span class="o">**</span><span class="n">subplot_kwargs</span><span class="p">)</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">_map_axes</span><span class="p">(</span><span class="n">tiler</span><span class="p">)</span>
 
     <span class="n">ax</span><span class="o">.</span><span class="n">set_extent</span><span class="p">(</span><span class="n">extent</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">PC</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">add_image</span><span class="p">(</span><span class="n">tiler</span><span class="p">,</span> <span class="n">zoom</span><span class="p">)</span>
@@ -646,9 +635,7 @@
 
     <span class="n">shade_removed_cells</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">retained_cells</span><span class="p">,</span> <span class="n">all_cells</span><span class="p">,</span> <span class="n">dx</span><span class="p">,</span> <span class="n">dy</span><span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">add_point_sources</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">add_point_sources</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"landfill"</span><span class="p">:</span> <span class="s2">"yellow"</span><span class="p">,</span> <span class="s2">"refinery"</span><span class="p">:</span> <span class="s2">"cyan"</span><span class="p">}</span>
-    <span class="n">_mark</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">add_sites</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">,</span> <span class="n">site_color</span><span class="p">,</span> <span class="n">add_point_sources</span><span class="p">)</span>
+    <span class="n">_mark</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">add_sites</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">)</span>
 
     <span class="n">add_latlon_ticks</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">extent</span><span class="p">,</span> <span class="n">x_rotation</span><span class="o">=</span><span class="mi">45</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">)</span>
@@ -798,23 +785,15 @@
     <span class="n">add_sites</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">sites</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">site_config</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-    <span class="n">site_color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span>
-    <span class="n">add_point_sources</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The prior / posterior flux maps (:func:`plot_flux_maps`), with sites and point</span>
-<span class="sd">    sources (default: landfills and refineries) added to every panel.</span>
+<span class="sd">    sources added to every panel.</span>
 <span class="sd">    """</span>
     <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plot_flux_maps</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">tiler</span><span class="o">=</span><span class="n">tiler</span><span class="p">,</span> <span class="n">tiler_zoom</span><span class="o">=</span><span class="n">zoom</span><span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">add_point_sources</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">add_point_sources</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"landfill"</span><span class="p">:</span> <span class="s2">"yellow"</span><span class="p">,</span>
-            <span class="s2">"refinery"</span><span class="p">:</span> <span class="s2">"cyan"</span><span class="p">,</span>
-        <span class="p">}</span>
-
     <span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
-        <span class="n">_mark</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">add_sites</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">,</span> <span class="n">site_color</span><span class="p">,</span> <span class="n">add_point_sources</span><span class="p">)</span></div>
+        <span class="n">_mark</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">add_sites</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">)</span></div>
 
 
 
@@ -828,12 +807,10 @@
     <span class="n">add_sites</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">sites</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">site_config</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-    <span class="n">site_color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span>
-    <span class="n">add_point_sources</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    One posterior flux map per flux time (8 per row). Returns the xarray</span>
-<span class="sd">    ``FacetGrid``.</span>
+<span class="sd">    One posterior flux map per flux time (8 per row), with sites and point sources.</span>
+<span class="sd">    Returns the xarray ``FacetGrid``.</span>
 <span class="sd">    """</span>
     <span class="n">facet</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)</span>
@@ -851,7 +828,7 @@
     <span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">facet</span><span class="o">.</span><span class="n">axs</span><span class="o">.</span><span class="n">flatten</span><span class="p">():</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_extent</span><span class="p">(</span><span class="n">extent</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">PC</span><span class="p">)</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">add_image</span><span class="p">(</span><span class="n">tiler</span><span class="p">,</span> <span class="n">zoom</span><span class="p">)</span>
-        <span class="n">_mark</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">add_sites</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">,</span> <span class="n">site_color</span><span class="p">,</span> <span class="n">add_point_sources</span><span class="p">)</span>
+        <span class="n">_mark</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">add_sites</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">facet</span></div>
 

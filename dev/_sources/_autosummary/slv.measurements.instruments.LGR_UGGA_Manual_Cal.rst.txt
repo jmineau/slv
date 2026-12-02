@@ -18,6 +18,7 @@ slv.measurements.instruments.LGR\_UGGA\_Manual\_Cal
    :toctree:
    :nosignatures:
 
+   ~LGR_UGGA_Manual_Cal.calibrated
    ~LGR_UGGA_Manual_Cal.name
    ~LGR_UGGA_Manual_Cal.pollutants
 
@@ -29,6 +30,6 @@ slv.measurements.instruments.LGR\_UGGA\_Manual\_Cal
 .. rubric:: Inherited
 
 
-From :class:`~.LGR_UGGA`: :py:obj:`~.LGR_UGGA.display_name`, :py:obj:`~.LGR_UGGA.sample_rate`
+From :class:`~.LGR_UGGA`: :py:obj:`~.LGR_UGGA.sample_rate`, :py:obj:`~.LGR_UGGA.samples_per_hour`
 
 

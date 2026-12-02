@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=4a4731be"></script>
+    <script src="../../../_static/documentation_options.js?v=3665fd6d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev61+g5830882f2" />
+  <meta name="docsearch:version" content="2026.11.3.dev62+g062ec0dfc" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -565,7 +565,7 @@
                     <span class="n">inst_expected</span> <span class="o">=</span> <span class="p">{}</span>
                     <span class="k">for</span> <span class="n">inst_name</span> <span class="ow">in</span> <span class="n">stationary</span><span class="p">[</span><span class="s2">"instrument"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">():</span>
                         <span class="n">inst_cls</span> <span class="o">=</span> <span class="n">instruments</span><span class="o">.</span><span class="n">REGISTRY</span><span class="p">[</span><span class="n">inst_name</span><span class="p">]</span>
-                        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">inst_cls</span><span class="p">,</span> <span class="s2">"samples_per_hour"</span><span class="p">):</span>
+                        <span class="k">if</span> <span class="n">inst_cls</span><span class="o">.</span><span class="n">samples_per_hour</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                             <span class="n">inst_expected</span><span class="p">[</span><span class="n">inst_name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
                                 <span class="n">inst_cls</span><span class="o">.</span><span class="n">samples_per_hour</span> <span class="o">*</span> <span class="n">freq_hours</span>
                             <span class="p">)</span>

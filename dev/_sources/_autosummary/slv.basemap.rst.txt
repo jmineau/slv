@@ -24,8 +24,6 @@ slv.basemap
    :nosignatures:
 
    cached_tiler
-   load_borders
-   load_interstates
    load_mesowest
    load_population
    stadia_tiles

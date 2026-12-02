@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=4a4731be"></script>
+    <script src="../../../_static/documentation_options.js?v=3665fd6d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev61+g5830882f2" />
+  <meta name="docsearch:version" content="2026.11.3.dev62+g062ec0dfc" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -637,8 +637,6 @@
 <span class="sd">        ``stilt_project`` must define it. ``None`` takes each project's one variant with a</span>
 <span class="sd">        footprint. The cache key sees this value, not what ``None`` resolved to, so set it</span>
 <span class="sd">        explicitly.</span>
-<span class="sd">    sparse_jacobian : bool</span>
-<span class="sd">        Keep the Jacobian sparse.</span>
 <span class="sd">    prior_base_std, prior_std_frac : float</span>
 <span class="sd">        Prior error std per cell, ``prior_base_std + prior_std_frac * prior`` (umol/m2/s).</span>
 <span class="sd">    prior_time_scale : str</span>
@@ -757,7 +755,6 @@
     <span class="c1"># with a footprint. The cache key sees only this value, not what None resolved to: set</span>
     <span class="c1"># it explicitly if a project may gain a second variant with a footprint.</span>
     <span class="n">variant</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">sparse_jacobian</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
 
     <span class="c1"># --- Prior Error Covariance (S_0) ---</span>
     <span class="n">prior_base_std</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.019</span>

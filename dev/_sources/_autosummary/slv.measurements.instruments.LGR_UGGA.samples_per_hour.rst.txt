@@ -1,6 +1,6 @@
-slv.measurements.instruments.Picarro\_G2307.display\_name
+slv.measurements.instruments.LGR\_UGGA.samples\_per\_hour
 =========================================================
 
 .. currentmodule:: slv.measurements.instruments
 
-.. autoattribute:: Picarro_G2307.display_name
+.. autoattribute:: LGR_UGGA.samples_per_hour

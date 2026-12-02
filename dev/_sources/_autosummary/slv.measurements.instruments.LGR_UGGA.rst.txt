@@ -18,10 +18,10 @@ slv.measurements.instruments.LGR\_UGGA
    :toctree:
    :nosignatures:
 
-   ~LGR_UGGA.display_name
    ~LGR_UGGA.name
    ~LGR_UGGA.pollutants
    ~LGR_UGGA.sample_rate
+   ~LGR_UGGA.samples_per_hour
 
 
 

@@ -1,6 +1,0 @@
-slv.basemap.load\_interstates
-=============================
-
-.. currentmodule:: slv.basemap
-
-.. autofunction:: load_interstates

@@ -18,7 +18,6 @@ slv.measurements.instruments.Picarro\_G2401
    :toctree:
    :nosignatures:
 
-   ~Picarro_G2401.display_name
    ~Picarro_G2401.name
    ~Picarro_G2401.pollutants
    ~Picarro_G2401.sample_rate
