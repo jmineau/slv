@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="_static/documentation_options.js?v=fa369d9d"></script>
+    <script src="_static/documentation_options.js?v=4a4731be"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev60+g9dfc4aa6b" />
+  <meta name="docsearch:version" content="2026.11.3.dev61+g5830882f2" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -647,6 +647,7 @@ and pipeline internals, in one place.</p>
   cache.py         component cache: DEFAULT_COMPONENT_DEPS sets, _component_hash,
                    _pkg_rev / _version_tag, fips_cache (pickles what the function returns),
                    file_key (an input file's path + size + mtime)
+  _once.py         one_run / once: what two steps of one build_problem both need is made once
   mdm.py           DEFAULT_MDM_CONFIG, get_mdm_comp_configs (mdm_config merged into the
                    defaults), mdm_components, get_modeldata_mismatch (cached; their sum
                    on the obs), multiplicative_scale, per_obs_std (subhour)
@@ -738,6 +739,12 @@ silently, leaving the MDM cache hash unchanged. A component’s parameters are c
 too: a misspelled one (<code class="docutils literal notranslate"><span class="pre">fracton</span></code>) raises instead of running the default.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">get_slv_observations</span></code> loads the TRAX route points only when a mobile site is in
 <code class="docutils literal notranslate"><span class="pre">sites</span></code>; tower-only runs need no TRAX data.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">build_problem</span></code> runs inside <code class="docutils literal notranslate"><span class="pre">_once.one_run</span></code>, and <code class="docutils literal notranslate"><span class="pre">once(key,</span> <span class="pre">make)</span></code> makes what two
+steps both need once: the tower CH4 record the obs and the within-hour std read
+(<code class="docutils literal notranslate"><span class="pre">data._load_tower_ch4</span></code>) and the PYSTILT project selection the footprint keys and the
+Jacobian read (<code class="docutils literal notranslate"><span class="pre">pipelines._select_simulations</span></code>, <code class="docutils literal notranslate"><span class="pre">_project_footprints</span></code>). Outside a run
+every call makes its own, so the <code class="docutils literal notranslate"><span class="pre">get_*</span></code> functions still work on their own. A new
+shared step needs a key that names every argument its result depends on.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">InversionConfig.stilt_project</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">SLV_STILT_DIR</span></code> if set and not empty, else
 <code class="docutils literal notranslate"><span class="pre">None</span></code>: the config still builds (docs examples, tests), and opening the projects
 (<code class="docutils literal notranslate"><span class="pre">stilt_projects</span></code>, the Jacobian build) raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> naming the variable.</p></li>

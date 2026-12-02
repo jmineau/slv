@@ -205,6 +205,7 @@ and pipeline internals, in one place.
       cache.py         component cache: DEFAULT_COMPONENT_DEPS sets, _component_hash,
                        _pkg_rev / _version_tag, fips_cache (pickles what the function returns),
                        file_key (an input file's path + size + mtime)
+      _once.py         one_run / once: what two steps of one build_problem both need is made once
       mdm.py           DEFAULT_MDM_CONFIG, get_mdm_comp_configs (mdm_config merged into the
                        defaults), mdm_components, get_modeldata_mismatch (cached; their sum
                        on the obs), multiplicative_scale, per_obs_std (subhour)
@@ -302,6 +303,12 @@ Notes on the pipeline
   too: a misspelled one (``fracton``) raises instead of running the default.
 - ``get_slv_observations`` loads the TRAX route points only when a mobile site is in
   ``sites``; tower-only runs need no TRAX data.
+- ``build_problem`` runs inside ``_once.one_run``, and ``once(key, make)`` makes what two
+  steps both need once: the tower CH4 record the obs and the within-hour std read
+  (``data._load_tower_ch4``) and the PYSTILT project selection the footprint keys and the
+  Jacobian read (``pipelines._select_simulations``, ``_project_footprints``). Outside a run
+  every call makes its own, so the ``get_*`` functions still work on their own. A new
+  shared step needs a key that names every argument its result depends on.
 - ``InversionConfig.stilt_project`` defaults to ``SLV_STILT_DIR`` if set and not empty, else
   ``None``: the config still builds (docs examples, tests), and opening the projects
   (``stilt_projects``, the Jacobian build) raises ``ValueError`` naming the variable.
