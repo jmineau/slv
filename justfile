@@ -38,7 +38,7 @@ test *args:
 
 # Run the tests with coverage (coverage.xml, junit.xml for Codecov)
 cov *args:
-    just test --cov --cov-report=term --cov-report=xml --junitxml=junit.xml -o junit_family=legacy "$@"
+    just test --durations=15 --cov --cov-report=term --cov-report=xml --junitxml=junit.xml -o junit_family=legacy "$@"
 
 # Build the HTML docs, running every example, failing on warnings
 build-docs:

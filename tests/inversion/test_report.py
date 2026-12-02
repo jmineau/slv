@@ -119,19 +119,14 @@ TIMES = ["2020-01-01", "2021-01-01", "2022-01-01"]
 
 
 @pytest.fixture
-def summing(monkeypatch):
-    """Totals as the sum over cells (no xesmf needed)."""
-    monkeypatch.setattr(
-        report,
-        "calculate_total_flux",
-        lambda config, fluxes, units=None: fluxes.groupby("time").sum(),
-    )
+def config(summing):
+    """The config the report tests summarize, its totals summed over the cells."""
     return InversionConfig(tstart="2020-01-01", tend="2023-01-01", flux_freq="YS")
 
 
-def test_summarize_prints_the_fit_totals_and_trend(summing, capsys):
+def test_summarize_prints_the_fit_totals_and_trend(config, capsys):
     post = solved(flux([1.0, 1.0, 1.0], TIMES))
-    report.summarize(summing, post)
+    report.summarize(config, post)
     out = capsys.readouterr().out
     assert "FLUX INVERSION SUMMARY REPORT" in out
     assert "State Vector Size (n):       6" in out
@@ -152,14 +147,14 @@ def test_summarize_prints_the_fit_totals_and_trend(summing, capsys):
     )
 
 
-def test_summarize_totals_cover_the_cells_left_out(summing, capsys):
+def test_summarize_totals_cover_the_cells_left_out(config, capsys):
     full = solved(flux([5.0, 5.0, 5.0], TIMES)).problem
     # the coverage filter left out lon -112.0, held at its prior of 5
     keep = full.prior.space.select("flux")
     keep = fips.Space({"flux": keep[keep.get_level_values("lon") == -111.9]})
     post = fips.solve(full.restrict(keep))
 
-    report.summarize(summing, post, full)
+    report.summarize(config, post, full)
 
     out = capsys.readouterr().out
     kept = post.estimate.to_series().groupby(level="time").sum()
@@ -284,11 +279,11 @@ class TestFitMetrics:
         assert fit["conc_rmse"].notna().all()
 
 
-def test_summarize_prints_the_bias_as_model_minus_obs_and_both_r2(summing, capsys):
+def test_summarize_prints_the_bias_as_model_minus_obs_and_both_r2(config, capsys):
     post, _ = fit_problem_solved(truth_scale=0.5)
     fit = report.fit_metrics(post)
 
-    report.summarize(summing, post)
+    report.summarize(config, post)
 
     out = capsys.readouterr().out
     assert (
@@ -306,13 +301,13 @@ def test_summarize_prints_the_bias_as_model_minus_obs_and_both_r2(summing, capsy
     assert "R^2 (Prior):" not in out and "Bayesian R^2" not in out
 
 
-def test_the_sweep_and_the_printed_report_give_the_same_bias(summing, capsys):
+def test_the_sweep_and_the_printed_report_give_the_same_bias(config, capsys):
     from slv.inversion import sweep
 
     post, _ = fit_problem_solved(truth_scale=0.5)  # the model is above the obs
 
-    row = sweep.collect_metrics(post, summing)
-    report.summarize(summing, post)
+    row = sweep.collect_metrics(post, config)
+    report.summarize(config, post)
 
     printed = capsys.readouterr().out
     for state, label in (("prior", "Prior):    "), ("posterior", "Posterior):")):

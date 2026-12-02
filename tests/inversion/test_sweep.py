@@ -420,16 +420,6 @@ def _flat_solved(freq):
     )
 
 
-@pytest.fixture
-def summing(monkeypatch):
-    """Totals as the sum over the cells (no xesmf needed)."""
-    monkeypatch.setattr(
-        report,
-        "calculate_total_flux",
-        lambda config, fluxes, units=None: fluxes.groupby(level="time").sum(),
-    )
-
-
 class TestCollectMetrics:
     def test_basic_metrics_present(self, summing):
         row = collect_metrics(_solved(), _cfg())
@@ -633,7 +623,9 @@ class TestSweepRun:
         }
         with patch.object(Sweep, "_run_single", return_value=fake_row):
             sweep.run(results_dir=tmp_path, n_jobs=1)
-        assert (tmp_path / "sweep_results.csv").exists()
+        rows = pd.read_csv(tmp_path / "sweep_results.csv")
+        assert len(rows) == 2 and set(rows["config_id"]) == {"abc123"}
+        assert rows["reduced_chi2"].tolist() == [0.95, 0.95]
 
     def test_grid_json_written(self, tmp_path):
         sweep = self._make_trivial_sweep(tmp_path / "cache")
@@ -684,6 +676,54 @@ class TestSweepRun:
 
         # Only the second config should have been run
         assert len(call_count) == 1
+
+    def test_config_ids_runs_only_those(self, tmp_path):
+        sweep = self._make_trivial_sweep(tmp_path / "cache")
+        second = config_id(sweep.configs[1][0])
+        ran = []
+
+        def fake_run(args):
+            ran.append(config_id(args[0]))
+            return {"config_id": ran[-1], "reduced_chi2": 1.0}
+
+        with patch.object(Sweep, "_run_single", side_effect=fake_run):
+            results = sweep.run(results_dir=tmp_path, n_jobs=1, config_ids=[second])
+        assert ran == [second] and results.df["config_id"].tolist() == [second]
+
+    def test_parallel_run_writes_every_config_s_row(self, tmp_path):
+        # n_jobs > 1 sends each config to a loky worker; a failing pipeline comes
+        # back as an error row, as in the sequential run
+        sweep = Sweep(
+            cache=str(tmp_path / "cache"),
+            pipeline=_failing_pipeline,
+            prior_base_std=[0.01, 0.02],
+        )
+        results = sweep.run(results_dir=tmp_path, n_jobs=2)
+        assert set(results.df["config_id"]) == {config_id(c) for c, _ in sweep.configs}
+        assert results.df["error"].tolist() == ["boom", "boom"]
+        assert (tmp_path / "errors.log").read_text().count("RuntimeError: boom") == 2
+
+    def test_a_grid_keeps_its_configs_first_and_new_ones_follow(self, tmp_path):
+        first = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.02, 0.01])
+        first.run(results_dir=tmp_path, n_jobs=0)
+        merged = Sweep(
+            cache=str(tmp_path / "cache"),
+            grid_path=tmp_path / "sweep_grid.json",
+            prior_base_std=[0.01, 0.03],  # 0.01 is already in the grid
+        )
+        assert [c.prior_base_std for c, _ in merged.configs] == [0.02, 0.01, 0.03]
+
+    def test_get_posterior_runs_the_config_s_pipeline(self, tmp_path):
+        sweep = Sweep(
+            cache=str(tmp_path / "cache"),
+            pipeline=_fake_pipeline,
+            prior_base_std=[0.01, 0.02],
+        )
+        cid = config_id(sweep.configs[1][0])
+        post = sweep.get_posterior(cid)
+        assert post.reduced_chi2 == pytest.approx(_solved().reduced_chi2)
+        with pytest.raises(ValueError, match="not found in sweep"):
+            sweep.get_posterior("nope")
 
     def test_n_jobs_zero_writes_grid_only(self, tmp_path):
         sweep = self._make_trivial_sweep(tmp_path / "cache")
@@ -768,6 +808,30 @@ class TestSweepResults:
         ).to_csv(path, index=False)
         sens = SweepResults(path).sensitivity()
         assert sens.empty and list(sens.columns) == ["param", "range", "best_value"]
+
+    def test_plot_chi2_scatters_each_run_against_the_parameter(self, tmp_path):
+        import matplotlib
+
+        matplotlib.use("Agg")
+        ax = SweepResults(self._make_csv(tmp_path)).plot_chi2("prior_base_std")
+        points = ax.collections[0].get_offsets()
+        assert sorted(map(tuple, points.tolist())) == [
+            (0.01, 0.95),
+            (0.01, 1.08),
+            (0.02, 1.5),
+        ]
+        assert ax.get_xlabel() == "prior_base_std"
+
+    def test_plot_sensitivity_has_a_bar_per_parameter(self, tmp_path):
+        import matplotlib
+
+        matplotlib.use("Agg")
+        r = SweepResults(self._make_csv(tmp_path))
+        ax = r.plot_sensitivity()
+        assert [t.get_text() for t in ax.get_yticklabels()] == ["prior_base_std"]
+        assert ax.patches[0].get_width() == pytest.approx(
+            r.sensitivity().loc[0, "range"]
+        )
 
     def test_a_config_run_twice_counts_once_with_its_latest_row(self, tmp_path):
         path = self._make_csv(tmp_path)

@@ -279,38 +279,38 @@ def _guard_day(slopes, day="2017-04-15"):
     return apply_slope_guard(df, 0.05).CH4.notna().to_numpy()
 
 
-def test_slope_guard_broken_median_keeps_the_rows_near_1():
-    """Most of the day is a dead reference, so its median is near 0: the rows near 1 stay."""
-    slopes = np.r_[np.full(200, -0.004), np.full(100, 1.006)]
-    kept = _guard_day(slopes)
-    assert kept.tolist() == [False] * 200 + [True] * 100
-
-
-def test_slope_guard_broken_median_drops_a_row_matching_it():
-    """A slope of 0.37 is a failed calibration even when the day's median is 0.37 too."""
-    slopes = np.r_[np.full(200, 0.37), np.full(100, 1.006)]
-    kept = _guard_day(slopes)
-    assert kept.tolist() == [False] * 200 + [True] * 100
-
-
-def test_slope_guard_broken_median_drops_a_bad_slope():
-    """A day on a ramp, no working calibration in it: judged against 1, nothing stays."""
-    slopes = np.r_[np.full(200, 0.03), np.full(100, 0.785)]
-    assert not _guard_day(slopes).any()
-
-
-def test_slope_guard_low_slope_on_a_sane_day_still_goes():
-    """A median near 1 is still the reference: 0.91 on a day at 0.99 goes, as in Aug 2020."""
-    slopes = np.r_[np.full(200, 0.99), np.full(100, 0.91)]
-    kept = _guard_day(slopes)
-    assert kept.tolist() == [True] * 200 + [False] * 100
-
-
-def test_slope_guard_low_median_inside_the_tolerance_stays_the_reference():
-    """A median 4.5 % from 1 is judged as before: rows near it stay, rows 5 % off it go."""
-    slopes = np.r_[np.full(200, 0.955), np.full(50, 0.948), np.full(50, 0.90)]
-    kept = _guard_day(slopes)
-    assert kept.tolist() == [True] * 250 + [False] * 50
+@pytest.mark.parametrize(
+    ("slopes", "kept"),
+    [
+        pytest.param(  # most of the day is a dead reference: median near 0
+            np.r_[np.full(200, -0.004), np.full(100, 1.006)],
+            [False] * 200 + [True] * 100,
+            id="broken-median-keeps-rows-near-1",
+        ),
+        pytest.param(  # 0.37 is a failed calibration even when it is the day's median
+            np.r_[np.full(200, 0.37), np.full(100, 1.006)],
+            [False] * 200 + [True] * 100,
+            id="broken-median-drops-a-row-matching-it",
+        ),
+        pytest.param(  # a day on a ramp, no working calibration: judged against 1
+            np.r_[np.full(200, 0.03), np.full(100, 0.785)],
+            [False] * 300,
+            id="broken-median-drops-a-bad-slope",
+        ),
+        pytest.param(  # a median near 1 is still the reference (Aug 2020)
+            np.r_[np.full(200, 0.99), np.full(100, 0.91)],
+            [True] * 200 + [False] * 100,
+            id="low-slope-on-a-sane-day-goes",
+        ),
+        pytest.param(  # a median 4.5 % from 1 stays the reference: rows 5 % off it go
+            np.r_[np.full(200, 0.955), np.full(50, 0.948), np.full(50, 0.90)],
+            [True] * 250 + [False] * 50,
+            id="low-median-inside-the-tolerance",
+        ),
+    ],
+)
+def test_slope_guard_judges_a_day_by_its_median(slopes, kept):
+    assert _guard_day(slopes).tolist() == kept
 
 
 def test_slope_guard_decides_each_day_on_its_own_median():
