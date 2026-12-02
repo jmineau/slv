@@ -22,8 +22,7 @@ def write_gml(gml_dir, value):
 def gml_dirs(tmp_path, monkeypatch):
     """A group copy and a user cache, and a download that writes into its target."""
     group, user = tmp_path / "group_gml", tmp_path / "user"
-    monkeypatch.setenv("LAIR_GML_DIR", str(group))  # lair main has no GML_DIR
-    monkeypatch.delattr(background.noaa, "GML_DIR", raising=False)
+    monkeypatch.setenv(background.noaa.GML_DIR_ENV, str(group))
     monkeypatch.setenv("SLV_USER_DATA_DIR", str(user))
     downloads = []
 
@@ -72,11 +71,10 @@ def test_gml_download_failure_says_to_fetch_on_a_login_node(gml_dirs, monkeypatc
         gml()
 
 
-def test_lair_gml_dir_falls_back_to_the_old_built_in(monkeypatch, tmp_path):
-    monkeypatch.delenv("LAIR_GML_DIR", raising=False)
-    monkeypatch.setattr(background.noaa, "GML_DIR", tmp_path, raising=False)
+def test_lair_gml_dir_reads_the_variable_and_is_none_without_it(monkeypatch, tmp_path):
+    monkeypatch.setenv(background.noaa.GML_DIR_ENV, str(tmp_path))
     assert background.lair_gml_dir() == tmp_path
-    monkeypatch.delattr(background.noaa, "GML_DIR")
+    monkeypatch.delenv(background.noaa.GML_DIR_ENV)
     assert background.lair_gml_dir() is None
 
 

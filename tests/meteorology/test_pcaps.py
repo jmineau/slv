@@ -4,8 +4,10 @@ import importlib
 import os
 import warnings
 
+import numpy as np
 import pandas as pd
 import pytest
+import xarray as xr
 
 from slv.meteorology import pcaps
 
@@ -52,7 +54,9 @@ def fake_soundings(monkeypatch):
         return _between(record, start, end)
 
     monkeypatch.setattr(pcaps, "get_soundings", fake_get_soundings)
-    monkeypatch.setattr(pcaps.lair.pcaps, "valleyheatdeficit", lambda s: s)
+    monkeypatch.setattr(
+        pcaps.lair.pcaps, "valleyheatdeficit", lambda s, integration_height: s
+    )
     return calls
 
 
@@ -233,7 +237,9 @@ def _stub_soundings(monkeypatch, record):
         return _between(record, start, end)
 
     monkeypatch.setattr(pcaps, "get_soundings", fake_get_soundings)
-    monkeypatch.setattr(pcaps.lair.pcaps, "valleyheatdeficit", lambda s: s)
+    monkeypatch.setattr(
+        pcaps.lair.pcaps, "valleyheatdeficit", lambda s, integration_height: s
+    )
     return calls
 
 
@@ -296,3 +302,32 @@ def test_a_cached_pcap_is_found_without_reading_soundings(pcap_jan_1_to_5, curat
     data = _hourly("2024-01-03", "2024-01-03 23:00")
     assert pcaps.filter_pcap_events(data).empty
     assert pcap_jan_1_to_5 == []
+
+
+def test_vhd_integrates_to_the_slv_height_as_lair_did_by_default(monkeypatch):
+    height = np.arange(1289.0, 3300.0, 10.0)
+    temperature = np.vstack(
+        [-5 - 2.0 * (height - 1289) / 1000, 0 - 6.5 * (height - 1289) / 1000]
+    )
+    pressure = np.tile(870 * np.exp(-(height - 1289) / 8000), (2, 1))
+    soundings = xr.Dataset(
+        {
+            "temperature": (("time", "height"), temperature),
+            "pressure": (("time", "height"), pressure),
+        },
+        coords={
+            "time": pd.to_datetime(["2024-01-15 00:00", "2024-01-15 12:00"]),
+            "height": height,
+        },
+        attrs={"elevation": 1289.0, "interpolation_interval": 10},
+    )
+    monkeypatch.setattr(pcaps, "get_soundings", lambda **kwargs: soundings)
+    seen = []
+    monkeypatch.setattr(
+        pcaps.lair.pcaps, "determine_pcap_events", lambda vhd, **kw: seen.append(vhd)
+    )
+    pcaps._determine_pcap_events((None, None), 1.0, 2)
+    assert pcaps.INTEGRATION_HEIGHT == 2200
+    pd.testing.assert_series_equal(
+        seen[0], pcaps.lair.pcaps.valleyheatdeficit(soundings)
+    )
