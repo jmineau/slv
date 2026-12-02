@@ -20,6 +20,7 @@ import scipy.sparse as sp
 from fips import Covariance, Independent, Operator, Posterior, Problem, Space, Vector
 
 from slv.inversion import provenance, report, viz
+from slv.inversion._once import once, one_run
 from slv.inversion.background import get_slv_background
 from slv.inversion.cache import fips_cache
 from slv.inversion.config import InversionConfig
@@ -298,17 +299,30 @@ def _footprint_key(
     obs_locations = set(obs.index.get_level_values("obs_location"))
     key: list[tuple[str | None, int] | dict[str, str]] = []
     for project in config.stilt_projects:
-        selected = _select_simulations(config, project, obs_locations)
-        if selected is None:
-            continue
-        proj, sel, _ = selected
-        folder = proj.output.folder("footprints", proj.variants[sel["variant"].iloc[0]])
-        count = int(proj.status(sel)["footprint"].sum())
-        print(f"  {project.name}: {count} of {len(sel)} receptors have a footprint")
-        key.append((None if folder is None else folder.name, count))
+        # the Jacobian and the MDM both ask, on the same obs locations, in one run
+        entry = once(
+            ("footprint_key", project, frozenset(obs_locations)),
+            lambda project=project: _project_footprints(config, project, obs_locations),
+        )
+        if entry is not None:
+            key.append(entry)
     if config.location_site_map:
         key.append(dict(config.location_site_map))
     return key
+
+
+def _project_footprints(
+    config: InversionConfig, project: Path, obs_locations: set
+) -> tuple[str | None, int] | None:
+    """One project's part of :func:`_footprint_key`, or None if no simulation matches."""
+    selected = _select_simulations(config, project, obs_locations)
+    if selected is None:
+        return None
+    proj, sel, _ = selected
+    folder = proj.output.folder("footprints", proj.variants[sel["variant"].iloc[0]])
+    count = int(proj.status(sel)["footprint"].sum())
+    print(f"  {project.name}: {count} of {len(sel)} receptors have a footprint")
+    return (None if folder is None else folder.name, count)
 
 
 def _project_jacobian(
@@ -340,7 +354,20 @@ def _select_simulations(
     The project, its simulations for the obs in ``obs_locations`` (the variant, the
     flux period, the ``subset_hours``) and the location mapper, or None if no
     simulation matches.
+
+    Opening the project and listing its simulations is done once per run for the same
+    project and locations: the footprint keys and the Jacobian share it.
     """
+    return once(
+        ("select_simulations", project, frozenset(obs_locations)),
+        lambda: _scan_project(config, project, obs_locations),
+    )
+
+
+def _scan_project(
+    config: InversionConfig, project: Path, obs_locations: set
+) -> tuple[Any, pd.DataFrame, dict[str, str]] | None:
+    """Open ``project`` and select its simulations (:func:`_select_simulations`)."""
     import stilt
 
     proj = stilt.Project(project)
@@ -658,6 +685,7 @@ def get_bias_std(config: InversionConfig, bias: Vector) -> float | pd.Series | N
     return pd.Series(std.reindex(starts).to_numpy(), index=labels, name="bias_std")
 
 
+@one_run()
 def build_problem(config: InversionConfig) -> Problem:
     """
     The fips problem for ``config``: every component loaded or built, then put together.

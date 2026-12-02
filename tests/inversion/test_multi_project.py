@@ -17,6 +17,7 @@ from fips.linalg import SparseOperator
 from stilt.footprint import Jacobian
 
 import slv.inversion.pipelines as pl
+from slv.inversion._once import one_run
 from slv.inversion.config import InversionConfig
 from slv.inversion.pipelines import stack_jacobians
 
@@ -389,6 +390,33 @@ def test_footprint_key_leaves_out_a_project_with_no_matching_sims(monkeypatch):
     cfg = _key_config()
     # only the map is left in the key
     assert pl._footprint_key(cfg, _obs(["wbb"], TIMES[:1])) == [cfg.location_site_map]
+
+
+def test_a_run_opens_each_project_once(monkeypatch):
+    # the Jacobian's key, the MDM's key and the Jacobian itself ask the same thing
+    import stilt
+
+    _fake_stilt(monkeypatch, {Path("/prod"): (["loc_a"], {"hrrr": True})})
+    make = stilt.Project
+    opened = []
+    monkeypatch.setattr(
+        stilt, "Project", lambda path: opened.append(path) or make(path)
+    )
+    config, obs = _key_config(), _obs(["wbb"], TIMES[:1])
+
+    def ask():
+        return pl._footprint_key(config, obs), pl._footprint_key(config, obs)
+
+    alone = ask()
+    pl._project_jacobian(config, Path("/prod"), {"wbb"})
+    assert len(opened) == 3
+    opened.clear()
+    with one_run():
+        assert ask() == alone
+        pl._project_jacobian(config, Path("/prod"), {"wbb"})
+        # other locations are another selection
+        pl._footprint_key(config, _obs(["ldf"], TIMES[:1]))
+    assert len(opened) == 2
 
 
 def test_jacobian_cache_key_follows_the_footprints(tmp_path, monkeypatch):

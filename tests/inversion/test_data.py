@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from slv.inversion import data as data_module
+from slv.inversion._once import one_run
 from slv.inversion.data import (
     _drop_spike_days,
     get_slv_observations,
@@ -124,6 +125,29 @@ def test_subhour_std_without_data_is_empty(monkeypatch):
     )
     out = get_slv_subhour_std(["wbb"], SITE_CONFIG, ("2024-06-01", "2024-06-02"))
     assert out.empty and out.index.names == ["obs_location", "obs_time"]
+
+
+def test_the_obs_and_the_subhour_std_read_the_record_once_per_run(
+    aggregated, monkeypatch
+):
+    reads = []
+
+    def load(**kwargs):
+        reads.append(kwargs)
+        return native_record()
+
+    monkeypatch.setattr(data_module, "load_concentrations", load)
+    args = (["wbb"], SITE_CONFIG, ("2024-06-01", "2024-06-11"))
+
+    alone = (get_slv_observations(*args), get_slv_subhour_std(*args))
+    assert len(reads) == 2  # outside a run each reads for itself
+    with one_run():
+        shared = (get_slv_observations(*args), get_slv_subhour_std(*args))
+        # other arguments are another record
+        get_slv_subhour_std(*args, subset_hours=[13])
+    assert len(reads) == 4
+    pd.testing.assert_frame_equal(shared[0], alone[0])
+    pd.testing.assert_series_equal(shared[1], alone[1])
 
 
 @pytest.mark.parametrize("sites", [["trx01"], []])
