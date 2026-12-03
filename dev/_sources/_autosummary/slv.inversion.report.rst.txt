@@ -5,6 +5,14 @@ slv.inversion.report
    :no-members:
 
 
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   METRIC_NAMES
+
 
 
 .. rubric:: Functions
@@ -21,6 +29,7 @@ slv.inversion.report
    plot_diagnostics
    plot_inputs
    plot_results
+   run_metrics
    summarize
    total_units
 

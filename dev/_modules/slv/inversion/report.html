@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=330f0e36"></script>
+    <script src="../../../_static/documentation_options.js?v=6e5a1146"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev79+g96b76a9eb" />
+  <meta name="docsearch:version" content="2026.11.3.dev80+gb211e9420" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -518,13 +518,15 @@
                   
   <h1>Source code for slv.inversion.report</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""</span>
-<span class="sd">Domain totals, the printed summary, Desroziers diagnostics and the plots of an SLV inversion.</span>
+<span class="sd">Domain totals, the fit metrics, the printed summary, Desroziers diagnostics and the plots of an SLV inversion.</span>
 
 <span class="sd">Each function takes the solved :class:`~fips.Posterior` (``post``) and, where the whole</span>
 <span class="sd">state is needed, the :class:`~fips.Problem` :func:`~slv.inversion.pipelines.build_problem`</span>
 <span class="sd">gave (``problem``): with the coverage filter on, ``post.problem`` holds only the kept</span>
 <span class="sd">cells.</span>
 <span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -674,7 +676,7 @@
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    The fit of the prior and the posterior to the observations, one row each.</span>
 
-<span class="sd">    The one place the sweep table (:func:`~slv.inversion.sweep.collect_metrics`) and</span>
+<span class="sd">    The one place the sweep table (:func:`run_metrics`) and</span>
 <span class="sd">    the printed report (:func:`summarize`) take their fit numbers from, so the two</span>
 <span class="sd">    always agree. The modeled concentration is :math:`H x + c`, with :math:`c` the</span>
 <span class="sd">    background (the problem's offset), and the residual is the modeled minus the</span>
@@ -718,7 +720,7 @@
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    summarize : Prints these numbers.</span>
-<span class="sd">    slv.inversion.sweep.collect_metrics : Puts them in the sweep table.</span>
+<span class="sd">    run_metrics : Puts them, with the totals, in the sweep table.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -775,6 +777,121 @@
             <span class="s2">"enh_corr2"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">enhancement</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">model</span> <span class="o">-</span> <span class="n">background</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">),</span>
         <span class="p">}</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">orient</span><span class="o">=</span><span class="s2">"index"</span><span class="p">)</span></div>
+
+
+
+<span class="c1">#: The numbers :func:`run_metrics` gives, in the order of the sweep table's columns.</span>
+<span class="n">METRIC_NAMES</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"reduced_chi2"</span><span class="p">,</span>
+    <span class="s2">"chi2_distance"</span><span class="p">,</span>
+    <span class="s2">"DOFS"</span><span class="p">,</span>
+    <span class="s2">"uncertainty_reduction"</span><span class="p">,</span>
+    <span class="s2">"prior_total_Gg_per_yr"</span><span class="p">,</span>
+    <span class="s2">"posterior_total_Gg_per_yr"</span><span class="p">,</span>
+    <span class="s2">"flux_change_pct"</span><span class="p">,</span>
+    <span class="s2">"prior_conc_rmse"</span><span class="p">,</span>
+    <span class="s2">"posterior_conc_rmse"</span><span class="p">,</span>
+    <span class="s2">"prior_conc_mean_bias"</span><span class="p">,</span>
+    <span class="s2">"posterior_conc_mean_bias"</span><span class="p">,</span>
+    <span class="s2">"prior_enh_r2"</span><span class="p">,</span>
+    <span class="s2">"posterior_enh_r2"</span><span class="p">,</span>
+    <span class="s2">"prior_enh_corr2"</span><span class="p">,</span>
+    <span class="s2">"posterior_enh_corr2"</span><span class="p">,</span>
+    <span class="s2">"n_obs"</span><span class="p">,</span>
+    <span class="s2">"n_state"</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<div class="viewcode-block" id="run_metrics">
+<a class="viewcode-back" href="../../../_autosummary/slv.inversion.report.run_metrics.html#slv.inversion.report.run_metrics">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_metrics</span><span class="p">(</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">post</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">,</span> <span class="n">problem</span><span class="p">:</span> <span class="n">Problem</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Every number a solved inversion reports, as one flat dict: the sweep table's metrics.</span>
+
+<span class="sd">    The primary target metric is ``reduced_chi2``, ideally close to 1.0, which</span>
+<span class="sd">    indicates the error covariances are well-specified; ``chi2_distance`` is its</span>
+<span class="sd">    distance from 1. ``DOFS`` and ``uncertainty_reduction`` are fips's.</span>
+
+<span class="sd">    The ``prior_*`` and ``posterior_*`` fit numbers are the rows of</span>
+<span class="sd">    :func:`fit_metrics`, the numbers :func:`summarize` prints: the root mean square</span>
+<span class="sd">    (``*_conc_rmse``) and the mean (``*_conc_mean_bias``, **model minus observed**,</span>
+<span class="sd">    positive when the model is above the observations) of the residual between the</span>
+<span class="sd">    modeled concentration (``H x + background``) and the observed one, in the units</span>
+<span class="sd">    of the observations; and two R² of the enhancement (observed concentration minus</span>
+<span class="sd">    background): ``*_enh_r2``, the enhancement-variance R² ``1 - SS_res/SS_tot`` that</span>
+<span class="sd">    paper 1 quotes, and ``*_enh_corr2``, the squared correlation, which ignores a</span>
+<span class="sd">    bias or a scale.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config :</span>
+<span class="sd">        :class:`~slv.inversion.config.InversionConfig` used for this run.</span>
+<span class="sd">    post :</span>
+<span class="sd">        The posterior the pipeline returned (:func:`~slv.inversion.pipelines.run`).</span>
+<span class="sd">    problem :</span>
+<span class="sd">        The whole problem the pipeline was given (``post.problem`` by default). The</span>
+<span class="sd">        domain totals (``prior_total_Gg_per_yr``, ``posterior_total_Gg_per_yr``,</span>
+<span class="sd">        ``flux_change_pct``) cover every cell of it, as :func:`summarize` does: with</span>
+<span class="sd">        the coverage filter on (``config.jacobian_coverage_percentile``), the cells</span>
+<span class="sd">        left out of the solve count at their prior. The totals are rates in Gg per</span>
+<span class="sd">        year (the mass emitted from ``tstart`` to ``tend`` over that period in years</span>
+<span class="sd">        of 365.25 days), so runs with another ``flux_freq`` or ``output_units``</span>
+<span class="sd">        compare. The fit numbers and ``n_state`` are of the problem that was solved,</span>
+<span class="sd">        ``post.problem``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict</span>
+<span class="sd">        The :data:`METRIC_NAMES`, and ``warning``. A metric that could not be</span>
+<span class="sd">        computed is ``None`` and the reason is in ``warning`` (``None`` when every</span>
+<span class="sd">        metric was computed).</span>
+<span class="sd">    """</span>
+    <span class="n">whole</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">problem</span> <span class="k">if</span> <span class="n">problem</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">problem</span>
+    <span class="n">problem</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">problem</span>
+    <span class="n">warnings</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="n">metrics</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">METRIC_NAMES</span><span class="p">)</span>
+    <span class="n">metrics</span> <span class="o">|=</span> <span class="p">{</span>
+        <span class="s2">"reduced_chi2"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">reduced_chi2</span><span class="p">),</span>
+        <span class="s2">"chi2_distance"</span><span class="p">:</span> <span class="nb">abs</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">reduced_chi2</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">),</span>
+        <span class="s2">"DOFS"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">dofs</span><span class="p">),</span>
+        <span class="s2">"uncertainty_reduction"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">uncertainty_reduction</span><span class="p">),</span>
+    <span class="p">}</span>
+
+    <span class="c1"># Domain-integrated flux totals over every cell, the left-out ones at their prior:</span>
+    <span class="c1"># one fixed unit, mass per year, so that no setting changes what the number means</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">total_prior</span><span class="p">,</span> <span class="n">total_posterior</span> <span class="o">=</span> <span class="n">domain_totals</span><span class="p">(</span>
+            <span class="n">config</span><span class="p">,</span> <span class="n">post</span><span class="p">,</span> <span class="n">whole</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"Gg/m2/s"</span>
+        <span class="p">)</span>
+        <span class="n">tstart</span><span class="p">,</span> <span class="n">tend</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">time_range</span>
+        <span class="n">years</span> <span class="o">=</span> <span class="p">(</span><span class="n">tend</span> <span class="o">-</span> <span class="n">tstart</span><span class="p">)</span> <span class="o">/</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mf">365.25</span><span class="p">)</span>
+        <span class="n">prior_total</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">total_prior</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">years</span><span class="p">)</span>
+        <span class="n">posterior_total</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">total_posterior</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">years</span><span class="p">)</span>
+        <span class="n">metrics</span><span class="p">[</span><span class="s2">"prior_total_Gg_per_yr"</span><span class="p">]</span> <span class="o">=</span> <span class="n">prior_total</span>
+        <span class="n">metrics</span><span class="p">[</span><span class="s2">"posterior_total_Gg_per_yr"</span><span class="p">]</span> <span class="o">=</span> <span class="n">posterior_total</span>
+        <span class="k">if</span> <span class="n">prior_total</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">metrics</span><span class="p">[</span><span class="s2">"flux_change_pct"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="p">(</span><span class="n">posterior_total</span> <span class="o">-</span> <span class="n">prior_total</span><span class="p">)</span> <span class="o">/</span> <span class="n">prior_total</span> <span class="o">*</span> <span class="mi">100</span>
+            <span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"flux totals failed: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="c1"># Fit to the observed concentrations, from the one helper the printed report uses</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">fit</span> <span class="o">=</span> <span class="n">fit_metrics</span><span class="p">(</span><span class="n">post</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">state</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">index</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">state</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">metrics</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">state</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">metrics</span><span class="p">[</span><span class="s2">"n_obs"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">obs</span><span class="p">))</span>
+        <span class="n">metrics</span><span class="p">[</span><span class="s2">"n_state"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="p">)</span>  <span class="c1"># flux and bias states, as DOFS counts</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"concentration fit failed: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">metrics</span><span class="p">[</span><span class="s2">"warning"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">warnings</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">metrics</span></div>
 
 
 

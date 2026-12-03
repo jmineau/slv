@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=330f0e36"></script>
+    <script src="../_static/documentation_options.js?v=6e5a1146"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,12 +59,12 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="slv.inversion.report.domain_totals" href="slv.inversion.report.domain_totals.html" />
-    <link rel="prev" title="slv.inversion.report.summarize" href="slv.inversion.report.summarize.html" />
+    <link rel="prev" title="slv.inversion.report.run_metrics" href="slv.inversion.report.run_metrics.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev79+g96b76a9eb" />
+  <meta name="docsearch:version" content="2026.11.3.dev80+gb211e9420" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -556,6 +556,7 @@
 <li class="toctree-l1"><a class="reference internal" href="slv.inversion.pipelines.build_problem.html">slv.inversion.pipelines.build_problem</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.inversion.pipelines.run.html">slv.inversion.pipelines.run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.inversion.report.summarize.html">slv.inversion.report.summarize</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slv.inversion.report.run_metrics.html">slv.inversion.report.run_metrics</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">slv.inversion.report.fit_metrics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.inversion.report.domain_totals.html">slv.inversion.report.domain_totals</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="slv.inversion.sweep.Sweep.html">slv.inversion.sweep.Sweep</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -702,6 +703,7 @@
 </ul>
 </details></li>
 <li class="toctree-l3 current active has-children"><a class="reference internal" href="slv.inversion.report.html">slv.inversion.report</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.METRIC_NAMES.html">slv.inversion.report.METRIC_NAMES</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.calculate_total_flux.html">slv.inversion.report.calculate_total_flux</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.desroziers_diagnostic.html">slv.inversion.report.desroziers_diagnostic</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.domain_totals.html">slv.inversion.report.domain_totals</a></li>
@@ -710,6 +712,7 @@
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.plot_diagnostics.html">slv.inversion.report.plot_diagnostics</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.plot_inputs.html">slv.inversion.report.plot_inputs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.plot_results.html">slv.inversion.report.plot_results</a></li>
+<li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.run_metrics.html">slv.inversion.report.run_metrics</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.summarize.html">slv.inversion.report.summarize</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.total_units.html">slv.inversion.report.total_units</a></li>
 </ul>
@@ -876,7 +879,7 @@
 <dt class="sig sig-object py" id="slv.inversion.report.fit_metrics">
 <span class="sig-prename descclassname"><span class="pre">slv.inversion.report.</span></span><span class="sig-name descname"><span class="pre">fit_metrics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">post</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/report.html#fit_metrics"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.report.fit_metrics" title="Link to this definition">#</a></dt>
 <dd><p>The fit of the prior and the posterior to the observations, one row each.</p>
-<p>The one place the sweep table (<a class="reference internal" href="slv.inversion.sweep.collect_metrics.html#slv.inversion.sweep.collect_metrics" title="slv.inversion.sweep.collect_metrics"><code class="xref py py-func docutils literal notranslate"><span class="pre">collect_metrics()</span></code></a>) and
+<p>The one place the sweep table (<a class="reference internal" href="slv.inversion.report.run_metrics.html#slv.inversion.report.run_metrics" title="slv.inversion.report.run_metrics"><code class="xref py py-func docutils literal notranslate"><span class="pre">run_metrics()</span></code></a>) and
 the printed report (<a class="reference internal" href="slv.inversion.report.summarize.html#slv.inversion.report.summarize" title="slv.inversion.report.summarize"><code class="xref py py-func docutils literal notranslate"><span class="pre">summarize()</span></code></a>) take their fit numbers from, so the two
 always agree. The modeled concentration is <span class="math notranslate nohighlight">\(H x + c\)</span>, with <span class="math notranslate nohighlight">\(c\)</span> the
 background (the problem’s offset), and the residual is the modeled minus the
@@ -923,7 +926,7 @@ concentration scores the background’s fit, not the state’s. Both are
 <dl class="simple">
 <dt><a class="reference internal" href="slv.inversion.report.summarize.html#slv.inversion.report.summarize" title="slv.inversion.report.summarize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">summarize</span></code></a></dt><dd><p>Prints these numbers.</p>
 </dd>
-<dt><a class="reference internal" href="slv.inversion.sweep.collect_metrics.html#slv.inversion.sweep.collect_metrics" title="slv.inversion.sweep.collect_metrics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.inversion.sweep.collect_metrics</span></code></a></dt><dd><p>Puts them in the sweep table.</p>
+<dt><a class="reference internal" href="slv.inversion.report.run_metrics.html#slv.inversion.report.run_metrics" title="slv.inversion.report.run_metrics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_metrics</span></code></a></dt><dd><p>Puts them, with the totals, in the sweep table.</p>
 </dd>
 </dl>
 </div>
@@ -975,12 +978,12 @@ an enhancement R² below its squared correlation of 1:</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="slv.inversion.report.summarize.html"
+       href="slv.inversion.report.run_metrics.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">slv.inversion.report.summarize</p>
+        <p class="prev-next-title">slv.inversion.report.run_metrics</p>
       </div>
     </a>
     <a class="right-next"

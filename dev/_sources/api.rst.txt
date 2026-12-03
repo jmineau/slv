@@ -81,6 +81,7 @@ Inversion
    slv.inversion.pipelines.build_problem
    slv.inversion.pipelines.run
    slv.inversion.report.summarize
+   slv.inversion.report.run_metrics
    slv.inversion.report.fit_metrics
    slv.inversion.report.domain_totals
    slv.inversion.sweep.Sweep

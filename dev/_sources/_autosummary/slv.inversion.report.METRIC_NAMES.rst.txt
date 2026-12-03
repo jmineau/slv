@@ -1,0 +1,6 @@
+slv.inversion.report.METRIC\_NAMES
+==================================
+
+.. currentmodule:: slv.inversion.report
+
+.. autodata:: METRIC_NAMES

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=330f0e36"></script>
+    <script src="../_static/documentation_options.js?v=6e5a1146"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,13 +57,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="slv.inversion.report.calculate_total_flux" href="slv.inversion.report.calculate_total_flux.html" />
+    <link rel="next" title="slv.inversion.report.METRIC_NAMES" href="slv.inversion.report.METRIC_NAMES.html" />
     <link rel="prev" title="slv.inversion.provenance.version_columns" href="slv.inversion.provenance.version_columns.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev79+g96b76a9eb" />
+  <meta name="docsearch:version" content="2026.11.3.dev80+gb211e9420" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -555,6 +555,7 @@
 <li class="toctree-l1"><a class="reference internal" href="slv.inversion.pipelines.build_problem.html">slv.inversion.pipelines.build_problem</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.inversion.pipelines.run.html">slv.inversion.pipelines.run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.inversion.report.summarize.html">slv.inversion.report.summarize</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slv.inversion.report.run_metrics.html">slv.inversion.report.run_metrics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.inversion.report.fit_metrics.html">slv.inversion.report.fit_metrics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.inversion.report.domain_totals.html">slv.inversion.report.domain_totals</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="slv.inversion.sweep.Sweep.html">slv.inversion.sweep.Sweep</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -701,6 +702,7 @@
 </ul>
 </details></li>
 <li class="toctree-l3 current active has-children"><a aria-current="page" class="current reference internal" href="#">slv.inversion.report</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.METRIC_NAMES.html">slv.inversion.report.METRIC_NAMES</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.calculate_total_flux.html">slv.inversion.report.calculate_total_flux</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.desroziers_diagnostic.html">slv.inversion.report.desroziers_diagnostic</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.domain_totals.html">slv.inversion.report.domain_totals</a></li>
@@ -709,6 +711,7 @@
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.plot_diagnostics.html">slv.inversion.report.plot_diagnostics</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.plot_inputs.html">slv.inversion.report.plot_inputs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.plot_results.html">slv.inversion.report.plot_results</a></li>
+<li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.run_metrics.html">slv.inversion.report.run_metrics</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.summarize.html">slv.inversion.report.summarize</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.inversion.report.total_units.html">slv.inversion.report.total_units</a></li>
 </ul>
@@ -877,11 +880,20 @@
                   
   <section id="module-slv.inversion.report">
 <span id="slv-inversion-report"></span><h1>slv.inversion.report<a class="headerlink" href="#module-slv.inversion.report" title="Link to this heading">#</a></h1>
-<p>Domain totals, the printed summary, Desroziers diagnostics and the plots of an SLV inversion.</p>
+<p>Domain totals, the fit metrics, the printed summary, Desroziers diagnostics and the plots of an SLV inversion.</p>
 <p>Each function takes the solved <code class="xref py py-class docutils literal notranslate"><span class="pre">Posterior</span></code> (<code class="docutils literal notranslate"><span class="pre">post</span></code>) and, where the whole
 state is needed, the <code class="xref py py-class docutils literal notranslate"><span class="pre">Problem</span></code> <a class="reference internal" href="slv.inversion.pipelines.build_problem.html#slv.inversion.pipelines.build_problem" title="slv.inversion.pipelines.build_problem"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_problem()</span></code></a>
 gave (<code class="docutils literal notranslate"><span class="pre">problem</span></code>): with the coverage filter on, <code class="docutils literal notranslate"><span class="pre">post.problem</span></code> holds only the kept
 cells.</p>
+<p class="rubric">Attributes</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="slv.inversion.report.METRIC_NAMES.html#slv.inversion.report.METRIC_NAMES" title="slv.inversion.report.METRIC_NAMES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">METRIC_NAMES</span></code></a></p></td>
+<td><p>The numbers <a class="reference internal" href="slv.inversion.report.run_metrics.html#slv.inversion.report.run_metrics" title="slv.inversion.report.run_metrics"><code class="xref py py-func docutils literal notranslate"><span class="pre">run_metrics()</span></code></a> gives, in the order of the sweep table's columns.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
@@ -909,10 +921,13 @@ cells.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="slv.inversion.report.plot_results.html#slv.inversion.report.plot_results" title="slv.inversion.report.plot_results"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_results</span></code></a></p></td>
 <td><p>Plot the posterior fluxes, the full-domain posterior (with the coverage filter on), domain totals over time, modelled vs observed concentrations, residuals, and background and bias.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="slv.inversion.report.summarize.html#slv.inversion.report.summarize" title="slv.inversion.report.summarize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">summarize</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="slv.inversion.report.run_metrics.html#slv.inversion.report.run_metrics" title="slv.inversion.report.run_metrics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_metrics</span></code></a></p></td>
+<td><p>Every number a solved inversion reports, as one flat dict: the sweep table's metrics.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="slv.inversion.report.summarize.html#slv.inversion.report.summarize" title="slv.inversion.report.summarize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">summarize</span></code></a></p></td>
 <td><p>Print the fit of the solve, then prior and posterior domain totals.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="slv.inversion.report.total_units.html#slv.inversion.report.total_units" title="slv.inversion.report.total_units"><code class="xref py py-obj docutils literal notranslate"><span class="pre">total_units</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="slv.inversion.report.total_units.html#slv.inversion.report.total_units" title="slv.inversion.report.total_units"><code class="xref py py-obj docutils literal notranslate"><span class="pre">total_units</span></code></a></p></td>
 <td><p>Unit of <a class="reference internal" href="slv.inversion.report.calculate_total_flux.html#slv.inversion.report.calculate_total_flux" title="slv.inversion.report.calculate_total_flux"><code class="xref py py-func docutils literal notranslate"><span class="pre">calculate_total_flux()</span></code></a>: it integrates each flux interval over its cells and its duration, so the mass part of <code class="docutils literal notranslate"><span class="pre">output_units</span></code> per interval.</p></td>
 </tr>
 </tbody>
@@ -940,11 +955,11 @@ cells.</p>
       </div>
     </a>
     <a class="right-next"
-       href="slv.inversion.report.calculate_total_flux.html"
+       href="slv.inversion.report.METRIC_NAMES.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">slv.inversion.report.calculate_total_flux</p>
+        <p class="prev-next-title">slv.inversion.report.METRIC_NAMES</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
