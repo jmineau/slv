@@ -23,7 +23,7 @@ Module layout
       __init__.py        version metadata and get_data_dir(env_var)
       domain.py          the inversion domain (XMIN/XMAX/YMIN/YMAX, BBOX, EXTENT) and GPS bounds
       basemap.py         SaltLake, the valley map with chainable add_* layers, and its loaders
-      measurements/      tower concentrations, aggregation, background, sites, instruments, pollutants
+      measurements/      tower concentrations, aggregation, sites, instruments, pollutants
         mobile/          TRAX and the Wyoming mobile lab (its docstring lists each module)
       emissions/         the CH4 point sources
       meteorology/       MesoWest stations and PCAP events (import the submodules explicitly)
@@ -68,7 +68,7 @@ and pipeline internals, in one place.
       priors.py        the prior fluxes
       covariances.py   the prior error and MDM covariances
       data.py          the tower and TRAX obs and their within-hour std
-      background.py    the background CH4: rolling baseline, NOAA GML or CT-STILT
+      background.py    the background CH4: rolling baseline, NOAA GML (GMLDiscrete) or CT-STILT
       report.py        every number a run reports (run_metrics: domain totals, fit
                        metrics), summarize and the report figures
       viz.py           flux maps and obs time series

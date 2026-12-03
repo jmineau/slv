@@ -1,4 +1,4 @@
-"""Tests for the inversion background: mobile (TRAX) sites, and the CT-STILT CSV in the cache key."""
+"""Tests for the inversion background: mobile (TRAX) sites, the CT-STILT CSV in the cache key, and GMLDiscrete."""
 
 import os
 
@@ -213,3 +213,94 @@ def test_ct_stilt_background_rebuilt_when_the_csv_is_rewritten(tmp_path):
     _write_ct(csv, [1.80, 1.81, 1.82], 1_000_000_001_000_000_000)
     assert background() == [1.8, 1.81, 1.82]
     assert len(list((tmp_path / "cache").glob(".fips/*/constant/*.pkl"))) == 2
+
+
+# GMLDiscrete, with the NOAA download stubbed
+
+GML_FILE = "ch4_mbo_surface-pfp_1_ccgg_event.txt"
+
+
+def write_gml(gml_dir, value):
+    d = gml_dir / "ch4" / "pfp"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / GML_FILE).write_text(
+        "# synthetic NOAA GML event file\n"
+        "site_code datetime value qcflag latitude longitude\n"
+        f"MBO 2024-06-01T12:00:00Z {value} ... 43.98 -121.69\n"
+        f"MBO 2024-06-02T12:00:00Z {value} .X. 43.98 -121.69\n"  # rejected flag
+    )
+
+
+@pytest.fixture
+def gml_dirs(tmp_path, monkeypatch):
+    """A group copy and a user cache, and a download that writes into its target."""
+    group, user = tmp_path / "group_gml", tmp_path / "user"
+    monkeypatch.setenv(bg.noaa.GML_DIR_ENV, str(group))
+    monkeypatch.setenv("SLV_USER_DATA_DIR", str(user))
+    downloads = []
+
+    def fake_download(self):
+        downloads.append(self.gml_dir)
+        write_gml(self.gml_dir, 3000.0)
+
+    monkeypatch.setattr(bg.noaa.GMLData, "download", fake_download)
+    return group, user / "gml", downloads
+
+
+def gml(**kwargs):
+    return bg.GMLDiscrete("ch4", "mbo", sample_type="pfp", **kwargs)
+
+
+def test_gml_reads_the_group_copy_without_downloading(gml_dirs):
+    group, _, downloads = gml_dirs
+    write_gml(group, 1950.0)
+    g = gml()
+    assert downloads == [] and g.gml_dir == group
+    assert g.data.tolist() == [1950.0]  # the flagged sample is dropped
+
+
+def test_gml_user_cache_wins_over_the_group_copy(gml_dirs):
+    group, user, downloads = gml_dirs
+    write_gml(group, 1950.0)
+    write_gml(user, 1960.0)
+    assert gml().data.tolist() == [1960.0] and downloads == []
+
+
+def test_gml_downloads_into_the_user_cache_never_the_group(gml_dirs):
+    group, user, downloads = gml_dirs
+    assert gml().data.tolist() == [3000.0]
+    assert downloads == [user] and not group.exists()
+    write_gml(group, 1950.0)
+    gml(refresh=True)  # refresh re-downloads, again into the user cache
+    assert downloads == [user, user]
+
+
+def test_gml_download_failure_says_to_fetch_on_a_login_node(gml_dirs, monkeypatch):
+    def offline(self):
+        raise OSError("Network is unreachable")
+
+    monkeypatch.setattr(bg.noaa.GMLData, "download", offline)
+    with pytest.raises(RuntimeError, match="login node"):
+        gml()
+
+
+def test_lair_gml_dir_reads_the_variable_and_is_none_without_it(monkeypatch, tmp_path):
+    monkeypatch.setenv(bg.noaa.GML_DIR_ENV, str(tmp_path))
+    assert bg.lair_gml_dir() == tmp_path
+    monkeypatch.delenv(bg.noaa.GML_DIR_ENV)
+    assert bg.lair_gml_dir() is None
+
+
+def test_gml_with_an_empty_user_dir_variable_reads_the_group_copy(
+    gml_dirs, monkeypatch
+):
+    group, _, downloads = gml_dirs
+    write_gml(group, 1950.0)
+    monkeypatch.setenv("SLV_USER_DATA_DIR", "")
+    assert gml().data.tolist() == [1950.0] and downloads == []
+
+
+def test_gml_without_a_user_dir_and_no_group_copy(gml_dirs, monkeypatch):
+    monkeypatch.delenv("SLV_USER_DATA_DIR")
+    with pytest.raises(ValueError, match="SLV_USER_DATA_DIR"):
+        gml()
