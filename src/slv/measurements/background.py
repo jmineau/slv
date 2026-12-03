@@ -94,7 +94,7 @@ class GMLDiscrete(noaa.GMLData):
                 if probe.filepath.exists():
                     return d
         if user is None:
-            raise OSError(
+            raise ValueError(
                 f"No NOAA GML file for {specie} at {site} in {lair_gml_dir()}; set "
                 "SLV_USER_DATA_DIR so it can be downloaded there."
             )

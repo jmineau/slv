@@ -22,7 +22,7 @@ def variances(component):
 
 
 def test_organization_std_needs_the_obs_site():
-    with pytest.raises(KeyError):
+    with pytest.raises(ValueError, match="not in site_config"):
         build_mdm_error(
             "instr", OBS_INDEX, std={"UATAQ": 0.1, "DAQ": 0.3}, site_config=SITE_CONFIG
         )

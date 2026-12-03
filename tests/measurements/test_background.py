@@ -89,5 +89,5 @@ def test_gml_with_an_empty_user_dir_variable_reads_the_group_copy(
 
 def test_gml_without_a_user_dir_and_no_group_copy(gml_dirs, monkeypatch):
     monkeypatch.delenv("SLV_USER_DATA_DIR")
-    with pytest.raises(OSError, match="SLV_USER_DATA_DIR"):
+    with pytest.raises(ValueError, match="SLV_USER_DATA_DIR"):
         gml()

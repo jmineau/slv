@@ -140,7 +140,7 @@ def stadia_tiles(style="stamen_terrain") -> cimgt.StadiaMapsTiles:
     """
     key = os.environ.get("STADIA_API_KEY")
     if not key:
-        raise OSError("Set $STADIA_API_KEY to use Stadia Maps tiles.")
+        raise ValueError("Set $STADIA_API_KEY to use Stadia Maps tiles.")
     return cached_tiler(cimgt.StadiaMapsTiles, apikey=key, style=style)
 
 

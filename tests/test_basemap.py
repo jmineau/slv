@@ -86,7 +86,7 @@ def test_population_selects_by_lonlat_bbox_whatever_the_files_crs(data_dirs, crs
 
 def test_stadia_tiles_need_a_key(monkeypatch):
     monkeypatch.delenv("STADIA_API_KEY", raising=False)
-    with pytest.raises(OSError, match="STADIA_API_KEY"):
+    with pytest.raises(ValueError, match="STADIA_API_KEY"):
         SaltLake(tiles="terrain")
 
 
