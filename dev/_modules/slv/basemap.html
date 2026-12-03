@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=a3b840af"></script>
+    <script src="../../_static/documentation_options.js?v=8b657c4f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev72+g60b1cdb2d" />
+  <meta name="docsearch:version" content="2026.11.3.dev74+gfd1b89e30" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -565,6 +565,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_data_dir</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">MAP_BBOX</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.emissions.point_sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_point_sources</span><span class="p">,</span> <span class="n">markers</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv.meteorology.mesowest</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_station_metadata</span>
 
 <span class="n">PC</span> <span class="o">=</span> <span class="n">ccrs</span><span class="o">.</span><span class="n">PlateCarree</span><span class="p">()</span>
 
@@ -615,28 +616,6 @@
     <span class="n">land_km2</span> <span class="o">=</span> <span class="n">bg</span><span class="p">[</span><span class="s2">"ALAND"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">bg</span><span class="p">[</span><span class="s2">"ALAND"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="mf">1e6</span>
     <span class="n">bg</span><span class="p">[</span><span class="s2">"density_km2"</span><span class="p">]</span> <span class="o">=</span> <span class="n">bg</span><span class="p">[</span><span class="s2">"population"</span><span class="p">]</span> <span class="o">/</span> <span class="n">land_km2</span>
     <span class="k">return</span> <span class="n">bg</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="s2">"EPSG:4326"</span><span class="p">)</span></div>
-
-
-
-<div class="viewcode-block" id="load_mesowest">
-<a class="viewcode-back" href="../../_autosummary/slv.basemap.load_mesowest.html#slv.basemap.load_mesowest">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">load_mesowest</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="s2">"ACTIVE"</span><span class="p">,</span> <span class="n">networks</span><span class="o">=</span><span class="p">(</span><span class="s2">"UUNET"</span><span class="p">,))</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    MesoWest stations (``$SLV_USER_DATA_DIR/mesowest``), optionally filtered by</span>
-<span class="sd">    ``Status`` and ``Mesonet``; ``None`` keeps all.</span>
-<span class="sd">    """</span>
-    <span class="n">csv</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">get_data_dir</span><span class="p">(</span><span class="s2">"SLV_USER_DATA_DIR"</span><span class="p">)</span>
-        <span class="o">/</span> <span class="s2">"mesowest/MesoWest_Utah_stations_20221017.csv"</span>
-    <span class="p">)</span>
-    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">csv</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">status</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"Status"</span><span class="p">]</span> <span class="o">==</span> <span class="n">status</span><span class="o">.</span><span class="n">upper</span><span class="p">()]</span>
-    <span class="k">if</span> <span class="n">networks</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"Mesonet"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">networks</span><span class="p">)]</span>
-    <span class="k">return</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span>
-        <span class="n">df</span><span class="p">,</span> <span class="n">geometry</span><span class="o">=</span><span class="n">gpd</span><span class="o">.</span><span class="n">points_from_xy</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">Longitude</span><span class="p">,</span> <span class="n">df</span><span class="o">.</span><span class="n">Latitude</span><span class="p">),</span> <span class="n">crs</span><span class="o">=</span><span class="s2">"EPSG:4326"</span>
-    <span class="p">)</span></div>
 
 
 
@@ -1007,10 +986,10 @@
 <a class="viewcode-back" href="../../_autosummary/slv.basemap.SaltLake.add_mesowest.html#slv.basemap.SaltLake.add_mesowest">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">add_mesowest</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stations</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"MesoWest"</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        MesoWest stations as crosses; ``stations`` defaults to active UUNET stations</span>
-<span class="sd">        (:func:`load_mesowest`).</span>
+<span class="sd">        MesoWest stations as crosses; ``stations`` defaults to the stations slv has</span>
+<span class="sd">        hourly data for (:func:`slv.meteorology.mesowest.load_station_metadata`).</span>
 <span class="sd">        """</span>
-        <span class="n">gdf</span> <span class="o">=</span> <span class="n">load_mesowest</span><span class="p">()</span> <span class="k">if</span> <span class="n">stations</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">stations</span>
+        <span class="n">gdf</span> <span class="o">=</span> <span class="n">load_station_metadata</span><span class="p">()</span> <span class="k">if</span> <span class="n">stations</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">stations</span>
         <span class="n">style</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"marker"</span><span class="p">:</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">:</span> <span class="mi">60</span><span class="p">,</span> <span class="s2">"linewidths"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">add_points</span><span class="p">(</span><span class="n">gdf</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">style</span> <span class="o">|</span> <span class="n">kwargs</span><span class="p">))</span></div>
 

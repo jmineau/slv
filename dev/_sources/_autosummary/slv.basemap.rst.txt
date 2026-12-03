@@ -24,7 +24,6 @@ slv.basemap
    :nosignatures:
 
    cached_tiler
-   load_mesowest
    load_population
    stadia_tiles
 

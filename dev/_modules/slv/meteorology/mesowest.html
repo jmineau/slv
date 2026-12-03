@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=a3b840af"></script>
+    <script src="../../../_static/documentation_options.js?v=8b657c4f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev72+g60b1cdb2d" />
+  <meta name="docsearch:version" content="2026.11.3.dev74+gfd1b89e30" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -585,10 +585,17 @@
 <a class="viewcode-back" href="../../../_autosummary/slv.meteorology.mesowest.load_station_metadata.html#slv.meteorology.mesowest.load_station_metadata">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">load_station_metadata</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Station code, name, latitude, longitude and elevation for the archived stations.</span>
+<span class="sd">    Station code, name, latitude, longitude, elevation and network for the archived</span>
+<span class="sd">    stations.</span>
 
-<span class="sd">    Indexed by ``station_code``. Only stations with an hourly file are returned, so</span>
-<span class="sd">    the table can be used directly to pick a station to read.</span>
+<span class="sd">    Indexed by ``station_code``, with columns ``station_name``, ``latitude``,</span>
+<span class="sd">    ``longitude``, ``elevation_ft`` and ``network`` (e.g. ``"UUNET"``, ``"UTAH DOT"``;</span>
+<span class="sd">    NaN for a station only the fixed pull has, which names no network). Only stations</span>
+<span class="sd">    with an hourly file are returned, so the table can be used directly to pick a</span>
+<span class="sd">    station to read, or filtered to map some of them::</span>
+
+<span class="sd">        meta = load_station_metadata()</span>
+<span class="sd">        SaltLake().add_mesowest(meta[meta.network == "UTAH DOT"])</span>
 <span class="sd">    """</span>
     <span class="n">meta</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">mesowest_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"stations_metadata.csv"</span><span class="p">)</span>
     <span class="n">meta</span> <span class="o">=</span> <span class="n">meta</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
@@ -597,12 +604,21 @@
             <span class="s2">"LON"</span><span class="p">:</span> <span class="s2">"longitude"</span><span class="p">,</span>
             <span class="s2">"ELEVATION.ft"</span><span class="p">:</span> <span class="s2">"elevation_ft"</span><span class="p">,</span>
         <span class="p">}</span>
-    <span class="p">)</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">network</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>  <span class="c1"># the fixed pull names no network</span>
     <span class="n">ours</span> <span class="o">=</span> <span class="n">mesowest_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"synoptic"</span> <span class="o">/</span> <span class="s2">"stations.csv"</span>
     <span class="k">if</span> <span class="n">ours</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>  <span class="c1"># stations the fixed pull never had; ours wins where both do</span>
         <span class="n">extra</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">ours</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
             <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"stid"</span><span class="p">:</span> <span class="s2">"station_code"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"station_name"</span><span class="p">}</span>
-        <span class="p">)[[</span><span class="s2">"station_code"</span><span class="p">,</span> <span class="s2">"station_name"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"elevation_ft"</span><span class="p">]]</span>
+        <span class="p">)[</span>
+            <span class="p">[</span>
+                <span class="s2">"station_code"</span><span class="p">,</span>
+                <span class="s2">"station_name"</span><span class="p">,</span>
+                <span class="s2">"latitude"</span><span class="p">,</span>
+                <span class="s2">"longitude"</span><span class="p">,</span>
+                <span class="s2">"elevation_ft"</span><span class="p">,</span>
+                <span class="s2">"network"</span><span class="p">,</span>
+            <span class="p">]</span>
+        <span class="p">]</span>
         <span class="n">meta</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">extra</span><span class="p">,</span> <span class="n">meta</span><span class="p">])</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"station_code"</span><span class="p">)</span>
     <span class="n">available</span> <span class="o">=</span> <span class="p">{</span>
         <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_hourly.parquet"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>

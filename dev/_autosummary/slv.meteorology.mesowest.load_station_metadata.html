@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=a3b840af"></script>
+    <script src="../_static/documentation_options.js?v=8b657c4f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev72+g60b1cdb2d" />
+  <meta name="docsearch:version" content="2026.11.3.dev74+gfd1b89e30" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -585,7 +585,6 @@
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html">slv.basemap.POINT_SOURCE_COLORS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.STADIA_ATTRIBUTION.html">slv.basemap.STADIA_ATTRIBUTION</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.cached_tiler.html">slv.basemap.cached_tiler</a></li>
-<li class="toctree-l3"><a class="reference internal" href="slv.basemap.load_mesowest.html">slv.basemap.load_mesowest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.load_population.html">slv.basemap.load_population</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.stadia_tiles.html">slv.basemap.stadia_tiles</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.basemap.SaltLake.html">slv.basemap.SaltLake</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -875,9 +874,17 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="slv.meteorology.mesowest.load_station_metadata">
 <span class="sig-prename descclassname"><span class="pre">slv.meteorology.mesowest.</span></span><span class="sig-name descname"><span class="pre">load_station_metadata</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/meteorology/mesowest.html#load_station_metadata"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.meteorology.mesowest.load_station_metadata" title="Link to this definition">#</a></dt>
-<dd><p>Station code, name, latitude, longitude and elevation for the archived stations.</p>
-<p>Indexed by <code class="docutils literal notranslate"><span class="pre">station_code</span></code>. Only stations with an hourly file are returned, so
-the table can be used directly to pick a station to read.</p>
+<dd><p>Station code, name, latitude, longitude, elevation and network for the archived
+stations.</p>
+<p>Indexed by <code class="docutils literal notranslate"><span class="pre">station_code</span></code>, with columns <code class="docutils literal notranslate"><span class="pre">station_name</span></code>, <code class="docutils literal notranslate"><span class="pre">latitude</span></code>,
+<code class="docutils literal notranslate"><span class="pre">longitude</span></code>, <code class="docutils literal notranslate"><span class="pre">elevation_ft</span></code> and <code class="docutils literal notranslate"><span class="pre">network</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;UUNET&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;UTAH</span> <span class="pre">DOT&quot;</span></code>;
+NaN for a station only the fixed pull has, which names no network). Only stations
+with an hourly file are returned, so the table can be used directly to pick a
+station to read, or filtered to map some of them:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">meta</span> <span class="o">=</span> <span class="n">load_station_metadata</span><span class="p">()</span>
+<span class="n">SaltLake</span><span class="p">()</span><span class="o">.</span><span class="n">add_mesowest</span><span class="p">(</span><span class="n">meta</span><span class="p">[</span><span class="n">meta</span><span class="o">.</span><span class="n">network</span> <span class="o">==</span> <span class="s2">"UTAH DOT"</span><span class="p">])</span>
+</pre></div>
+</div>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span></p>

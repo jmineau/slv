@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=a3b840af"></script>
+    <script src="../_static/documentation_options.js?v=8b657c4f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev72+g60b1cdb2d" />
+  <meta name="docsearch:version" content="2026.11.3.dev74+gfd1b89e30" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -585,7 +585,6 @@
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html">slv.basemap.POINT_SOURCE_COLORS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.STADIA_ATTRIBUTION.html">slv.basemap.STADIA_ATTRIBUTION</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.cached_tiler.html">slv.basemap.cached_tiler</a></li>
-<li class="toctree-l3"><a class="reference internal" href="slv.basemap.load_mesowest.html">slv.basemap.load_mesowest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.load_population.html">slv.basemap.load_population</a></li>
 <li class="toctree-l3"><a class="reference internal" href="slv.basemap.stadia_tiles.html">slv.basemap.stadia_tiles</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.basemap.SaltLake.html">slv.basemap.SaltLake</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -918,13 +917,10 @@ methods only plot, so any of them also takes data you pass in.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="slv.basemap.cached_tiler.html#slv.basemap.cached_tiler" title="slv.basemap.cached_tiler"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cached_tiler</span></code></a></p></td>
 <td><p>A cartopy tiler that caches its tiles on disk, safe to build in several processes at the same moment.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="slv.basemap.load_mesowest.html#slv.basemap.load_mesowest" title="slv.basemap.load_mesowest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_mesowest</span></code></a></p></td>
-<td><p>MesoWest stations (<code class="docutils literal notranslate"><span class="pre">$SLV_USER_DATA_DIR/mesowest</span></code>), optionally filtered by <code class="docutils literal notranslate"><span class="pre">Status</span></code> and <code class="docutils literal notranslate"><span class="pre">Mesonet</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> keeps all.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="slv.basemap.load_population.html#slv.basemap.load_population" title="slv.basemap.load_population"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_population</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="slv.basemap.load_population.html#slv.basemap.load_population" title="slv.basemap.load_population"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_population</span></code></a></p></td>
 <td><p>Block-group population and density (people km⁻², over land area).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="slv.basemap.stadia_tiles.html#slv.basemap.stadia_tiles" title="slv.basemap.stadia_tiles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stadia_tiles</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="slv.basemap.stadia_tiles.html#slv.basemap.stadia_tiles" title="slv.basemap.stadia_tiles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stadia_tiles</span></code></a></p></td>
 <td><p>A Stadia Maps tiler (<code class="docutils literal notranslate"><span class="pre">$STADIA_API_KEY</span></code>), cached on disk by cartopy.</p></td>
 </tr>
 </tbody>
