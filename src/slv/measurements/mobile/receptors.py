@@ -8,7 +8,7 @@ way, ``lair.geo.points_along_line`` on the UTA line network (:func:`load_trax_po
 shared track is one row of points (:func:`load_trax_network_points`); a crossing on one
 line releases only from that line's points of the segment (:func:`release_points`).
 Every time the train crosses a segment
-(:func:`find_segment_crossings`) it gets one PYSTILT ``MultiPointReceptor`` that releases
+(:func:`find_segment_crossings`) it gets one PYSTILT ``MultiPointRelease`` that releases
 particles from all of the segment's 50-m points at the median crossing time
 (:func:`build_trax_receptors`). PYSTILT spreads ``numpar`` evenly over the release points
 and writes their mean footprint, so the 50-m footprints come out already aggregated to
@@ -26,7 +26,7 @@ terminus between runs or parked on a yard track, which is 39 % of the CH4 rows a
 plus 31 % of the crossing time at the termini. Sitting still at a known outdoor position is
 a stationary measurement, so :func:`find_dwells` picks those periods out (the train stays
 within ``radius`` for at least ``min_duration``) and :func:`build_dwell_receptors` turns each
-hour of one into a single :class:`~stilt.PointReceptor` at the dwell's median position.
+hour of one into a single :class:`~stilt.PointRelease` at the dwell's median position.
 Indoor shed air is excluded upstream by loading fixes with ``location="outdoor"``.
 
 Both builders release **when the air was sampled** -- a crossing at its median fix time, a
@@ -59,9 +59,9 @@ from slv.measurements.mobile.network import (
 
 #: Letters of the TRAX lines as :func:`load_trax_points` tags them (bit i of a line mask).
 LINE_LETTERS = "RGBS"
-#: Column order of a PYSTILT receptor CSV (``r_idx`` groups rows into one receptor).
+#: Column order of a PYSTILT releases CSV (``group`` groups rows into one receptor).
 RECEPTOR_COLUMNS = [
-    "r_idx",
+    "group",
     "time",
     "longitude",
     "latitude",
@@ -465,9 +465,9 @@ def build_dwell_receptors(
     is an hour by default, exactly as the towers are treated; the release time follows the
     data rather than the bin edge because the train may only be there for part of it.
 
-    ``r_idx`` is ``dwell_<dwell>_<YYYYMMDDHH of the bin>``, which
+    ``group`` is ``dwell_<dwell>_<YYYYMMDDHH of the bin>``, which
     :mod:`.receptor_obs` parses back into a one-hour sample window, so ``freq`` must be
-    exactly an hour: a shorter bin would give two receptors one ``r_idx``, and a longer
+    exactly an hour: a shorter bin would give two receptors one ``group``, and a longer
     one would release the footprint at the median of the whole bin while the obs
     averages only its first hour.
 
@@ -477,7 +477,7 @@ def build_dwell_receptors(
     step = pd.date_range("2000-01-01", periods=2, freq=freq)
     if step[1] - step[0] != pd.Timedelta(hours=1):
         raise ValueError(
-            f"freq={freq!r}: dwell receptors are hourly (the r_idx names the hour, and "
+            f"freq={freq!r}: dwell receptors are hourly (the group names the hour, and "
             "receptor_obs averages the obs over that hour)."
         )
     if dwells.empty:
@@ -515,7 +515,7 @@ def build_dwell_receptors(
     rec["time"] = time
     rec = filter_receptor_hours(rec, hours, utc_offset)
     rec = rec.drop_duplicates(["longitude", "latitude", "time"]).reset_index(drop=True)
-    rec["r_idx"] = [
+    rec["group"] = [
         f"dwell_{int(d)}_{b:%Y%m%d%H}" for d, b in zip(rec.dwell, rec.bin, strict=True)
     ]
     rec["altitude"] = float(altitude)
@@ -554,7 +554,7 @@ def build_trax_receptors(
     """
     PYSTILT receptor table (:data:`RECEPTOR_COLUMNS`) from a crossings table.
 
-    One ``r_idx`` (= ``crossing``) per crossing that drove at least ``min_coverage`` of its
+    One ``group`` (= ``crossing``) per crossing that drove at least ``min_coverage`` of its
     release geometry along the route (and at least ``min_span_m`` of it in metres, if set),
     with one row per 50-m point of the segment on the crossing's line
     (:func:`release_points`; every such point, not only those with a fix, so a
@@ -606,7 +606,7 @@ def build_trax_receptors(
         c[["crossing", "segment", "lines", "time"]]
         .merge(rel, on=["segment", "lines"], how="inner")
         .sort_values(["crossing", "point"])
-        .rename(columns={"crossing": "r_idx"})
+        .rename(columns={"crossing": "group"})
     )
     rec["altitude"] = float(altitude)
     rec["altitude_ref"] = altitude_ref

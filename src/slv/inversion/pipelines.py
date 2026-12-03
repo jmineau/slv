@@ -179,7 +179,7 @@ def project_jacobian(
     if threshold is not None:
         data.data[np.abs(data.data) < threshold] = 0.0
         data.eliminate_zeros()
-    receptors = np.asarray(J.receptors)
+    receptors = np.asarray(J.releases)
     if J.empty:
         print(f"  {len(J.empty)} receptors have an empty footprint; kept as zero rows")
         zeros = sp.csr_array((len(J.empty), data.shape[1]), dtype=data.dtype)
@@ -190,7 +190,7 @@ def project_jacobian(
     if not len(receptors):
         return None
 
-    info = sel.drop_duplicates("receptor").set_index("receptor").loc[receptors]
+    info = sel.drop_duplicates("release").set_index("release").loc[receptors]
     mapper = location_mapper or {}
     locations = [mapper.get(lid, lid) for lid in info["location"].astype(str)]
     rows = pd.MultiIndex.from_arrays(
@@ -315,7 +315,7 @@ def _project_footprints(
     if selected is None:
         return None
     proj, sel, _ = selected
-    folder = proj.output.folder("footprints", proj.variants[sel["variant"].iloc[0]])
+    folder = proj.output.folder("footprint", proj.variants[sel["variant"].iloc[0]])
     count = int(proj.status(sel)["footprint"].sum())
     print(f"  {project.name}: {count} of {len(sel)} receptors have a footprint")
     return (None if folder is None else folder.name, count)

@@ -42,7 +42,7 @@ dependencies = [
 [project.optional-dependencies]
 inversion = [
     "fips[viz]>=0.2.0b2",
-    "pystilt>=0.1.0a28",  # a met of local files is its folder (no file_format, file_tres)
+    "pystilt>=0.1.0a31",  # releases: read_releases, Jacobian.releases, the `group` column
     "joblib>=1.5.3",
     "seaborn",
     "tqdm",

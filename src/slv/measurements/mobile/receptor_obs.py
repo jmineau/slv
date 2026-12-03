@@ -5,7 +5,7 @@ The inversion joins a Jacobian row to an observation on ``(obs_location, obs_tim
 mobile receptor ``obs_location`` is the receptor's PYSTILT ``location_id`` (it has no site
 name to map to) and ``obs_time`` is its release time. So every observation here is built
 from the receptor it belongs to, and keyed with the *same* identifiers the simulations were
-given -- the receptors are read back with :func:`stilt.read_receptors`, the function the
+given -- the receptors are read back with :func:`stilt.read_releases`, the function the
 batch workers use, so the keys cannot drift from the footprints.
 
 Two receptor types (see :mod:`.receptors`):
@@ -83,23 +83,23 @@ def inlet_lag_seconds(
 
 def _receptor_keys(receptors_csv: str | Path) -> pd.DataFrame:
     """
-    ``r_idx``, ``obs_location`` and ``obs_time`` for every receptor in a PYSTILT CSV,
-    computed by :func:`stilt.read_receptors` exactly as the batch workers compute them.
+    ``group``, ``obs_location`` and ``obs_time`` for every receptor in a PYSTILT CSV,
+    computed by :func:`stilt.read_releases` exactly as the batch workers compute them.
     """
     import stilt
 
-    recs = stilt.read_receptors(receptors_csv)
-    order = pd.read_csv(
-        receptors_csv, usecols=["r_idx"], dtype={"r_idx": str}
-    ).r_idx.unique()
+    recs = stilt.read_releases(receptors_csv)
+    order = pd.read_csv(receptors_csv, usecols=["group"], dtype={"group": str})[
+        "group"
+    ].unique()
     if len(order) != len(recs):
         raise ValueError(
-            f"{receptors_csv}: {len(order)} r_idx values but {len(recs)} receptors -- "
-            "the receptor CSV and read_receptors disagree on grouping."
+            f"{receptors_csv}: {len(order)} group values but {len(recs)} receptors -- "
+            "the receptor CSV and read_releases disagree on grouping."
         )
     return pd.DataFrame(
         {
-            "r_idx": order,
+            "group": order,
             "obs_location": [str(r.location_id) for r in recs],
             "obs_time": pd.DatetimeIndex([r.time for r in recs]),
             "kind": ["dwell" if _DWELL_RE.match(k) else "crossing" for k in order],
@@ -117,7 +117,7 @@ def _windows(
     cross = keys.kind == "crossing"
     if cross.any():
         c = crossings.set_index(crossings["crossing"].astype(str))
-        ids = keys.loc[cross, "r_idx"]
+        ids = keys.loc[cross, "group"]
         found = ids.isin(c.index)
         hit = ids[found]
         t0.loc[hit.index] = pd.to_datetime(c.loc[hit, "t_start"]).to_numpy()
@@ -130,7 +130,7 @@ def _windows(
     if dwell.any():
         dw = dwells.set_index(dwells["dwell"].astype(int))
         dw_start, dw_end = dw["t_start"], dw["t_end"]
-        for i, r in keys.loc[dwell, "r_idx"].items():
+        for i, r in keys.loc[dwell, "group"].items():
             m = _DWELL_RE.match(r)
             if m is None:  # kind came from this same pattern, so this cannot happen
                 continue
@@ -182,7 +182,7 @@ def trax_receptor_observations(
     Returns
     -------
     DataFrame indexed ``(obs_location, obs_time)`` -- the inversion's observation key -- with
-    ``CH4`` [ppm, window mean], ``ch4_std``, ``n``, ``kind``, ``r_idx``, ``lag_s``,
+    ``CH4`` [ppm, window mean], ``ch4_std``, ``n``, ``kind``, ``group``, ``lag_s``,
     ``lag_source`` and ``frac_uncalibrated``.
     """
     keys = _receptor_keys(receptors_csv)
@@ -234,7 +234,7 @@ def trax_receptor_observations(
                 float(vals.std(ddof=1)) if len(vals) > 1 else np.nan,
                 len(vals),
                 keys.kind.iat[i],
-                keys.r_idx.iat[i],
+                keys["group"].iat[i],
                 float(lag_s[i]),
                 lag_src[i],
                 float(uncal[ia:ib][ok].mean()),
@@ -249,7 +249,7 @@ def trax_receptor_observations(
             "ch4_std",
             "n",
             "kind",
-            "r_idx",
+            "group",
             "lag_s",
             "lag_source",
             "frac_uncalibrated",

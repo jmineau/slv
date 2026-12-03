@@ -132,7 +132,7 @@ def test_one_observation_per_receptor_keyed_like_the_simulations(tmp_path):
         f, cr, pd.DataFrame(columns=["dwell"]), _ch4_from_fixes(fixes, 2.0)
     )
 
-    recs = stilt.read_receptors(f)
+    recs = stilt.read_releases(f)
     keys = {(str(r.location_id), pd.Timestamp(r.time)) for r in recs}
     assert set(obs.index) == keys  # the inversion join key, exactly
     assert len(obs) == len(recs)
@@ -164,10 +164,10 @@ def test_crossing_mean_is_over_its_own_window(tmp_path):
         f, cr, pd.DataFrame(columns=["dwell"]), _ch4_from_fixes(fixes, ramp)
     )
     c = cr.set_index(cr.crossing.astype(str))
-    for r_idx, row in obs.set_index("r_idx").iterrows():
+    for group, row in obs.set_index("group").iterrows():
         mid = (
-            c.loc[r_idx, "t_start"]
-            + (c.loc[r_idx, "t_end"] - c.loc[r_idx, "t_start"]) / 2
+            c.loc[group, "t_start"]
+            + (c.loc[group, "t_end"] - c.loc[group, "t_start"]) / 2
         )
         assert (
             pytest.approx(2.0 + (mid - t0).total_seconds() * 1e-4, abs=2e-4) == row.CH4
@@ -242,7 +242,7 @@ def test_dwell_observation_covers_its_hour(tmp_path):
     )
     obs = trax_receptor_observations(f, pd.DataFrame(columns=["crossing"]), d, ch4)
     assert (obs.kind == "dwell").all()
-    assert len(obs) == len(rec.r_idx.unique())
+    assert len(obs) == len(rec["group"].unique())
     # every dwell observation averages one clock hour, and it is that receptor's hour
-    for r_idx, row in obs.set_index("r_idx").iterrows():
-        assert float(r_idx[-2:]) == row.CH4
+    for group, row in obs.set_index("group").iterrows():
+        assert float(group[-2:]) == row.CH4
