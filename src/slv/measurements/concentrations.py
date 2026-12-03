@@ -16,6 +16,20 @@ from slv.measurements.sites import load_site_config
 from slv.meteorology.pcaps import filter_pcap_events
 
 
+def _filter_times(
+    obs: pd.DataFrame, subset_hours: list[int] | None, filter_pcaps: bool
+) -> pd.DataFrame:
+    """
+    The rows of ``obs`` in ``subset_hours`` (local standard time, its ``Time_local``)
+    and, with ``filter_pcaps``, outside PCAP events, as :func:`load_concentrations` keeps them.
+    """
+    if subset_hours is not None:
+        obs = obs[obs["Time_local"].dt.hour.isin(subset_hours)]
+    if filter_pcaps and not obs.empty:
+        obs = filter_pcap_events(obs.set_index("Time_UTC")).reset_index()
+    return obs
+
+
 def load_concentrations(
     pollutants: list[str] | str,
     orgs: list[str] | str | None = None,
@@ -320,13 +334,7 @@ def load_concentrations(
     # local standard time (``utc_offset`` hours from UTC; the column keeps its MST name)
     obs["Time_local"] = obs.Time_UTC + pd.Timedelta(hours=utc_offset)
 
-    if subset_hours is not None:
-        # Filter to specified hours of day (MOUNTAIN STANDARD TIME)
-        obs = obs[obs["Time_local"].dt.hour.isin(subset_hours)]
-
-    if filter_pcaps and not obs.empty:
-        # Filter out PCAP events
-        obs = filter_pcap_events(obs.set_index("Time_UTC")).reset_index()
+    obs = _filter_times(obs, subset_hours, filter_pcaps)
 
     # Keep only requested columns
     column_order = (

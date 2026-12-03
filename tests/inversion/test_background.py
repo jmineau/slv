@@ -7,6 +7,8 @@ import pandas as pd
 import pytest
 
 from slv.inversion import background as bg
+from slv.inversion import data
+from slv.measurements import concentrations
 from slv.measurements.sites import load_site_config
 
 SITE_CONFIG = load_site_config()
@@ -28,7 +30,8 @@ def loaded(monkeypatch):
             for s in sites
         )
 
-    monkeypatch.setattr(bg, "load_concentrations", fake_load)
+    monkeypatch.setattr(data, "load_concentrations", fake_load)
+    monkeypatch.setattr(concentrations, "filter_pcap_events", lambda d: d)
     monkeypatch.setattr(bg, "aggregate_obs", lambda data, **kwargs: data)
     return calls
 

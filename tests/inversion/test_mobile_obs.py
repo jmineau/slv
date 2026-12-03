@@ -8,6 +8,7 @@ import pandas as pd
 
 from slv.inversion.config import InversionConfig
 from slv.inversion.data import get_slv_observations, load_mobile_obs
+from slv.measurements import concentrations
 
 
 def _mobile_obs():
@@ -169,6 +170,7 @@ def test_subhour_std_does_not_load_mobile_sites(monkeypatch):
         )
 
     monkeypatch.setattr(data_module, "load_concentrations", fake_load)
+    monkeypatch.setattr(concentrations, "filter_pcap_events", lambda d: d)
     site_config = load_site_config()
     tr = ("2024-06-01", "2024-06-02")
 
@@ -200,6 +202,7 @@ def test_obs_hour_window_uses_the_configured_utc_offset(monkeypatch):
         )
 
     monkeypatch.setattr(data_module, "load_concentrations", fake_load)
+    monkeypatch.setattr(concentrations, "filter_pcap_events", lambda d: d)
     monkeypatch.setattr(data_module, "aggregate_obs", lambda obs, **kwargs: obs)
     site_config = load_site_config()
     tr = ("2024-06-01", "2024-06-02")
