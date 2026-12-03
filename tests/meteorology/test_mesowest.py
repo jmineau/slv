@@ -52,6 +52,7 @@ def archive(monkeypatch, tmp_path):
             "longitude": [-112.01, -111.8],
             "elevation_ft": [4300.0, 4500.0],
             "network_id": ["9", "153"],
+            "network": ["UUNET", "UTAH DOT"],
         }
     ).to_csv(root / "synoptic" / "stations.csv", index=False)
     pd.DataFrame(
@@ -88,6 +89,12 @@ def test_metadata_lists_stations_from_both_archives(archive):
     assert set(meta.index) == {"FIX1", "BOTH", "NEW"}
     assert meta.loc["NEW", "latitude"] == pytest.approx(40.8)  # only in our pull
     assert meta.loc["BOTH", "station_name"] == "b (synoptic)"  # ours wins
+
+
+def test_metadata_network_is_nan_where_unknown(archive):
+    network = mesowest.load_station_metadata()["network"]
+    assert network["NEW"] == "UTAH DOT" and network["BOTH"] == "UUNET"
+    assert pd.isna(network["FIX1"])  # the fixed pull names no network
 
 
 def test_missing_station_raises(archive):
