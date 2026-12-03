@@ -12,11 +12,26 @@ the Salt Lake Valley: the SLV domain and basemap, tower and TRAX light-rail
 measurements, and the Bayesian CH4 flux inversion.
 
 .. toctree::
-   :maxdepth: 2
-   :caption: Contents:
+   :maxdepth: 1
+   :caption: Getting started
 
    installation
-   usage
+   quickstart
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Guides
+
+   guides/measurements
+   guides/trax
+   guides/inversion
+   guides/bias-and-provenance
+   guides/sweeps
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Reference
+
    api
    contributing
 

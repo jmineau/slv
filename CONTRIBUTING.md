@@ -24,7 +24,7 @@ the orientation file it should read.
    pixi install
    ```
 
-   `uv sync --no-dev` installs slv alone (add `--extra inversion` for `fips[flux]`
+   `uv sync --no-dev` installs slv alone (add `--extra inversion` for `fips[viz]`
    and `pystilt`); `pixi run pytest` runs the tests in the pixi environment
    (`.pixi/envs/default`). The base install is enough for `domain`, `basemap`,
    `measurements` and `emissions`; the `inversion` extra is what unlocks

@@ -13,35 +13,14 @@ Salt Lake Valley python modules
 
 ## Installation
 
-### Standard (uv or pip)
-
 ```bash
 git clone https://github.com/jmineau/slv.git
 cd slv
-uv sync  # or: pip install -e .
+uv sync  # or: pip install -e ".[inversion]"
 ```
 
-To include the inversion module:
-
-```bash
-uv sync --extra inversion  # or: pip install -e ".[inversion]"
-```
-
-`uv sync` also installs the `dev` group (tests, linting, docs), which includes the
-inversion extra.
-
-### With `xesmf` (EPA / EDGAR priors)
-
-The EPA and EDGAR priors are regridded with `xesmf`, which needs a compiled ESMF
-library from conda-forge. [pixi](https://pixi.sh) installs it beside everything
-else, from `pixi.lock`:
-
-```bash
-git clone https://github.com/jmineau/slv.git
-cd slv
-pixi install     # builds .pixi/envs/default
-pixi run python  # or: pixi shell
-```
+The [installation guide](https://jmineau.github.io/slv/stable/installation.html) covers
+the pixi environment (needed for the EPA and EDGAR priors) and the data locations.
 
 ## Usage
 
@@ -59,21 +38,12 @@ m = (SaltLake(tiles="terrain")          # Stadia stamen_terrain; needs $STADIA_A
 m.fig.savefig("slv.png", dpi=300)
 ```
 
-A methane inversion (builds the Jacobian from the PYSTILT footprints; run it through
-SLURM, in the pixi environment: the default prior needs `xesmf`, and on Python 3.14 a
-script needs an `if __name__ == "__main__":` guard, see the
-[usage guide](https://jmineau.github.io/slv/stable/usage.html#a-methane-inversion)):
-
-```python
-from slv.inversion import InversionConfig, run
-
-config = InversionConfig(tstart="2016-01-01", tend="2024-01-01", flux_freq="MS",
-                         sites=["wbb"], variant="hrrr", cache="./cache")
-post = run(config)  # a fips Posterior: post.estimate, post.variances, post.cov(W)
-```
-
-The [usage guide](https://jmineau.github.io/slv/stable/usage.html) also covers loading
-measurements, hyperparameter sweeps and building TRAX receptors.
+The [quickstart](https://jmineau.github.io/slv/stable/quickstart.html) runs without any
+data, and the guides cover
+[measurements](https://jmineau.github.io/slv/stable/guides/measurements.html),
+[TRAX receptors](https://jmineau.github.io/slv/stable/guides/trax.html),
+[running an inversion](https://jmineau.github.io/slv/stable/guides/inversion.html) and
+[sweeps](https://jmineau.github.io/slv/stable/guides/sweeps.html).
 
 ## Documentation
 
