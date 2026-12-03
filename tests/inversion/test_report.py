@@ -316,6 +316,13 @@ def test_the_sweep_and_the_printed_report_give_the_same_bias(config, capsys):
         assert f"(%s {bias:.4f}" % label in printed
 
 
+def test_run_metrics_names_every_metric_in_the_sweep_table_s_order(config):
+    post, _ = fit_problem_solved(truth_scale=0.5)
+    metrics = report.run_metrics(config, post)
+    assert list(metrics) == [*report.METRIC_NAMES, "warning"]
+    assert metrics["n_obs"] == len(post.problem.obs)
+
+
 # --------------------------------------------------------------------------- mobile obs
 
 

@@ -1,11 +1,13 @@
 """
-Domain totals, the printed summary, Desroziers diagnostics and the plots of an SLV inversion.
+Domain totals, the fit metrics, the printed summary, Desroziers diagnostics and the plots of an SLV inversion.
 
 Each function takes the solved :class:`~fips.Posterior` (``post``) and, where the whole
 state is needed, the :class:`~fips.Problem` :func:`~slv.inversion.pipelines.build_problem`
 gave (``problem``): with the coverage filter on, ``post.problem`` holds only the kept
 cells.
 """
+
+from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -138,7 +140,7 @@ def fit_metrics(post: Posterior) -> pd.DataFrame:
     r"""
     The fit of the prior and the posterior to the observations, one row each.
 
-    The one place the sweep table (:func:`~slv.inversion.sweep.collect_metrics`) and
+    The one place the sweep table (:func:`run_metrics`) and
     the printed report (:func:`summarize`) take their fit numbers from, so the two
     always agree. The modeled concentration is :math:`H x + c`, with :math:`c` the
     background (the problem's offset), and the residual is the modeled minus the
@@ -182,7 +184,7 @@ def fit_metrics(post: Posterior) -> pd.DataFrame:
     See Also
     --------
     summarize : Prints these numbers.
-    slv.inversion.sweep.collect_metrics : Puts them in the sweep table.
+    run_metrics : Puts them, with the totals, in the sweep table.
 
     Examples
     --------
@@ -239,6 +241,118 @@ def fit_metrics(post: Posterior) -> pd.DataFrame:
             "enh_corr2": float(enhancement.corr(model - background) ** 2),
         }
     return pd.DataFrame.from_dict(rows, orient="index")
+
+
+#: The numbers :func:`run_metrics` gives, in the order of the sweep table's columns.
+METRIC_NAMES = (
+    "reduced_chi2",
+    "chi2_distance",
+    "DOFS",
+    "uncertainty_reduction",
+    "prior_total_Gg_per_yr",
+    "posterior_total_Gg_per_yr",
+    "flux_change_pct",
+    "prior_conc_rmse",
+    "posterior_conc_rmse",
+    "prior_conc_mean_bias",
+    "posterior_conc_mean_bias",
+    "prior_enh_r2",
+    "posterior_enh_r2",
+    "prior_enh_corr2",
+    "posterior_enh_corr2",
+    "n_obs",
+    "n_state",
+)
+
+
+def run_metrics(
+    config: InversionConfig, post: Posterior, problem: Problem | None = None
+) -> dict[str, Any]:
+    """
+    Every number a solved inversion reports, as one flat dict: the sweep table's metrics.
+
+    The primary target metric is ``reduced_chi2``, ideally close to 1.0, which
+    indicates the error covariances are well-specified; ``chi2_distance`` is its
+    distance from 1. ``DOFS`` and ``uncertainty_reduction`` are fips's.
+
+    The ``prior_*`` and ``posterior_*`` fit numbers are the rows of
+    :func:`fit_metrics`, the numbers :func:`summarize` prints: the root mean square
+    (``*_conc_rmse``) and the mean (``*_conc_mean_bias``, **model minus observed**,
+    positive when the model is above the observations) of the residual between the
+    modeled concentration (``H x + background``) and the observed one, in the units
+    of the observations; and two R² of the enhancement (observed concentration minus
+    background): ``*_enh_r2``, the enhancement-variance R² ``1 - SS_res/SS_tot`` that
+    paper 1 quotes, and ``*_enh_corr2``, the squared correlation, which ignores a
+    bias or a scale.
+
+    Parameters
+    ----------
+    config :
+        :class:`~slv.inversion.config.InversionConfig` used for this run.
+    post :
+        The posterior the pipeline returned (:func:`~slv.inversion.pipelines.run`).
+    problem :
+        The whole problem the pipeline was given (``post.problem`` by default). The
+        domain totals (``prior_total_Gg_per_yr``, ``posterior_total_Gg_per_yr``,
+        ``flux_change_pct``) cover every cell of it, as :func:`summarize` does: with
+        the coverage filter on (``config.jacobian_coverage_percentile``), the cells
+        left out of the solve count at their prior. The totals are rates in Gg per
+        year (the mass emitted from ``tstart`` to ``tend`` over that period in years
+        of 365.25 days), so runs with another ``flux_freq`` or ``output_units``
+        compare. The fit numbers and ``n_state`` are of the problem that was solved,
+        ``post.problem``.
+
+    Returns
+    -------
+    dict
+        The :data:`METRIC_NAMES`, and ``warning``. A metric that could not be
+        computed is ``None`` and the reason is in ``warning`` (``None`` when every
+        metric was computed).
+    """
+    whole = post.problem if problem is None else problem
+    problem = post.problem
+    warnings = []
+
+    metrics: dict[str, Any] = dict.fromkeys(METRIC_NAMES)
+    metrics |= {
+        "reduced_chi2": float(post.reduced_chi2),
+        "chi2_distance": abs(float(post.reduced_chi2) - 1.0),
+        "DOFS": float(post.dofs),
+        "uncertainty_reduction": float(post.uncertainty_reduction),
+    }
+
+    # Domain-integrated flux totals over every cell, the left-out ones at their prior:
+    # one fixed unit, mass per year, so that no setting changes what the number means
+    try:
+        total_prior, total_posterior = domain_totals(
+            config, post, whole, units="Gg/m2/s"
+        )
+        tstart, tend = config.time_range
+        years = (tend - tstart) / pd.Timedelta(days=365.25)
+        prior_total = float(total_prior.sum() / years)
+        posterior_total = float(total_posterior.sum() / years)
+        metrics["prior_total_Gg_per_yr"] = prior_total
+        metrics["posterior_total_Gg_per_yr"] = posterior_total
+        if prior_total != 0:
+            metrics["flux_change_pct"] = (
+                (posterior_total - prior_total) / prior_total * 100
+            )
+    except Exception as exc:
+        warnings.append(f"flux totals failed: {exc!r}")
+
+    # Fit to the observed concentrations, from the one helper the printed report uses
+    try:
+        fit = fit_metrics(post)
+        for state in fit.index:
+            for name, value in fit.loc[state].items():
+                metrics[f"{state}_{name}"] = float(value)
+        metrics["n_obs"] = int(len(problem.obs))
+        metrics["n_state"] = len(problem.prior)  # flux and bias states, as DOFS counts
+    except Exception as exc:
+        warnings.append(f"concentration fit failed: {exc!r}")
+
+    metrics["warning"] = "; ".join(warnings) or None
+    return metrics
 
 
 def _trend(series: pd.Series):

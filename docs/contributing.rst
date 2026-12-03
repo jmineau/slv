@@ -69,7 +69,8 @@ and pipeline internals, in one place.
       covariances.py   the prior error and MDM covariances
       data.py          the tower and TRAX obs and their within-hour std
       background.py    the background CH4: rolling baseline, NOAA GML or CT-STILT
-      report.py        domain totals, fit metrics, summarize and the report figures
+      report.py        every number a run reports (run_metrics: domain totals, fit
+                       metrics), summarize and the report figures
       viz.py           flux maps and obs time series
       sweep.py         Sweep / run_sweep_job / SweepResults: hyperparameter sweeps
       provenance.py    the package versions and config a result records

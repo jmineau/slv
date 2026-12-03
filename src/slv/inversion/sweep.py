@@ -83,7 +83,7 @@ from slv.inversion.provenance import (
     to_json,
     version_columns,
 )
-from slv.inversion.report import domain_totals, fit_metrics
+from slv.inversion.report import METRIC_NAMES, run_metrics
 
 #: A pipeline: the function that solves one config, as :func:`~slv.inversion.pipelines.run`.
 Pipeline = Callable[[InversionConfig], Posterior]
@@ -121,23 +121,7 @@ _RESULT_COLUMNS = (
     "error",
     "warning",
     "runtime_seconds",
-    "reduced_chi2",
-    "chi2_distance",
-    "DOFS",
-    "uncertainty_reduction",
-    "prior_total_Gg_per_yr",
-    "posterior_total_Gg_per_yr",
-    "flux_change_pct",
-    "prior_conc_rmse",
-    "posterior_conc_rmse",
-    "prior_conc_mean_bias",
-    "posterior_conc_mean_bias",
-    "prior_enh_r2",
-    "posterior_enh_r2",
-    "prior_enh_corr2",
-    "posterior_enh_corr2",
-    "n_obs",
-    "n_state",
+    *METRIC_NAMES,
     *VERSION_COLUMNS,
 )
 
@@ -705,21 +689,10 @@ def collect_metrics(
     problem: Problem | None = None,
 ) -> dict[str, Any]:
     """
-    Extract goodness-of-fit and flux metrics from a solved inversion.
+    The results-table row of a solved inversion: its id, its metrics and its config.
 
-    The primary target metric is ``reduced_chi2`` — ideally close to 1.0,
-    which indicates the error covariances are well-specified.
-
-    The ``prior_*`` and ``posterior_*`` fit columns are the rows of
-    :func:`~slv.inversion.report.fit_metrics`, the numbers
-    :func:`~slv.inversion.report.summarize` prints: the root mean square
-    (``*_conc_rmse``) and the mean (``*_conc_mean_bias``, **model minus
-    observed**, positive when the model is above the observations) of the
-    residual between the modeled concentration (``H x + background``) and the
-    observed one, in the units of the observations; and two R² of the
-    enhancement (observed concentration minus background): ``*_enh_r2``, the
-    enhancement-variance R² ``1 - SS_res/SS_tot`` that paper 1 quotes, and
-    ``*_enh_corr2``, the squared correlation, which ignores a bias or a scale.
+    The metrics are :func:`~slv.inversion.report.run_metrics`'s; the row adds the
+    ``config_id``, the package versions and the ``cfg_*`` columns.
 
     Parameters
     ----------
@@ -731,15 +704,8 @@ def collect_metrics(
         Config field names to capture as ``cfg_*`` columns in the output row.
         If *None*, all non-scientific fields are excluded and the rest included.
     problem :
-        The whole problem the pipeline was given (``post.problem`` by default). The
-        domain totals (``prior_total_Gg_per_yr``, ``posterior_total_Gg_per_yr``,
-        ``flux_change_pct``) cover every cell of it, as
-        :func:`~slv.inversion.report.summarize` does: with the coverage filter on
-        (``config.jacobian_coverage_percentile``), the cells left out of the solve
-        count at their prior. The totals are rates in Gg per year (the mass emitted
-        from ``tstart`` to ``tend`` over that period in years of 365.25 days), so runs
-        with another ``flux_freq`` or ``output_units`` compare. The fit columns and ``n_state`` are of the problem
-        that was solved, ``post.problem``.
+        The whole problem the pipeline was given (``post.problem`` by default); the
+        domain totals cover every cell of it (:func:`~slv.inversion.report.run_metrics`).
 
     Returns
     -------
@@ -747,65 +713,13 @@ def collect_metrics(
     could not be computed is left empty and the reason is in the ``warning`` column;
     the run still counts as done (``error`` stays empty).
     """
-    whole = post.problem if problem is None else problem
-    problem = post.problem
-
-    metrics: dict[str, Any] = dict.fromkeys(_RESULT_COLUMNS)
-    metrics |= {
-        "config_id": config_id(config),
-        **version_columns(),
-        # Primary chi² metric — target ≈ 1.0
-        "reduced_chi2": float(post.reduced_chi2),
-        "chi2_distance": abs(float(post.reduced_chi2) - 1.0),
-        # Supplementary fit metrics
-        "DOFS": float(post.dofs),
-        "uncertainty_reduction": float(post.uncertainty_reduction),
-    }
-
-    # Domain-integrated flux totals over every cell, the left-out ones at their prior:
-    # one fixed unit, mass per year, so that no setting changes what the number means
-    try:
-        total_prior, total_posterior = domain_totals(
-            config, post, whole, units="Gg/m2/s"
-        )
-        tstart, tend = config.time_range
-        years = (tend - tstart) / pd.Timedelta(days=365.25)
-        prior_total = float(total_prior.sum() / years)
-        posterior_total = float(total_posterior.sum() / years)
-        metrics["prior_total_Gg_per_yr"] = prior_total
-        metrics["posterior_total_Gg_per_yr"] = posterior_total
-        if prior_total != 0:
-            metrics["flux_change_pct"] = (
-                (posterior_total - prior_total) / prior_total * 100
-            )
-        else:
-            metrics["flux_change_pct"] = None
-    except Exception as exc:
-        _warn(metrics, f"flux totals failed: {exc!r}")
-        metrics["prior_total_Gg_per_yr"] = metrics["posterior_total_Gg_per_yr"] = None
-        metrics["flux_change_pct"] = None
-
-    # Fit to the observed concentrations, from the one helper the printed report uses
-    try:
-        fit = fit_metrics(post)
-        for state in fit.index:
-            for name, value in fit.loc[state].items():
-                metrics[f"{state}_{name}"] = float(value)
-        metrics["n_obs"] = int(len(problem.obs))
-        metrics["n_state"] = len(problem.prior)  # flux and bias states, as DOFS counts
-    except Exception as exc:
-        _warn(metrics, f"concentration fit failed: {exc!r}")
-
-    # Capture swept config field values as cfg_* columns
-    metrics.update(_cfg_columns(config, swept_params))
-
-    return metrics
-
-
-def _warn(metrics: dict[str, Any], message: str) -> None:
-    """Log ``message`` and add it to the row's ``warning`` column."""
-    logger.warning("[%s] collect_metrics: %s", metrics["config_id"], message)
-    metrics["warning"] = "; ".join(filter(None, [metrics.get("warning"), message]))
+    row: dict[str, Any] = dict.fromkeys(_RESULT_COLUMNS)
+    row |= {"config_id": config_id(config), **version_columns()}
+    row |= run_metrics(config, post, problem)
+    if row["warning"]:
+        logger.warning("[%s] collect_metrics: %s", row["config_id"], row["warning"])
+    row.update(_cfg_columns(config, swept_params))
+    return row
 
 
 # ---------------------------------------------------------------------------
