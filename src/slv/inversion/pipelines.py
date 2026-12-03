@@ -429,7 +429,7 @@ def _resolve_variant(config: InversionConfig, proj, project: Path) -> str:
                 "name a variant every project has, or be None."
             )
         return variant
-    with_footprint = [n for n, v in variants.items() if v.footprint is not None]
+    with_footprint = [n for n, v in variants.items() if "footprint" in v.stages]
     if len(with_footprint) != 1:
         raise ValueError(
             f"The STILT project {project} has {len(with_footprint)} variants with a "

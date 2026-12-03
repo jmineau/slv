@@ -207,7 +207,7 @@ class _FakeProject:
             }
         )
         self.variants = {
-            n: SimpleNamespace(footprint=object() if has else None)
+            n: SimpleNamespace(stages={"footprint": object()} if has else {})
             for n, has in variants.items()
         }
 

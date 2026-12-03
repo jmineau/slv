@@ -417,7 +417,8 @@ def test_footprint_hours_is_the_longest_backward_run(monkeypatch):
 
     def fake_project(path):
         variant = SimpleNamespace(
-            footprint=object(), transport=SimpleNamespace(n_hours=hours[str(path)])
+            stages={"footprint": object()},
+            transport=SimpleNamespace(n_hours=hours[str(path)]),
         )
         return SimpleNamespace(variants={"hrrr": variant})
 
@@ -533,7 +534,7 @@ def test_auto_location_map_is_not_written_to_config(monkeypatch):
                     "location": "loc_a",
                 }
             ),
-            variants={"hrrr": SimpleNamespace(footprint=object())},
+            variants={"hrrr": SimpleNamespace(stages={"footprint": object()})},
         )
 
     def fake_project_jacobian(project, sel, target, bins, **kwargs):
