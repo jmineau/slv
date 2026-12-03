@@ -3,24 +3,20 @@ name: Tests
 on:
   push:
     branches: [main]
-  # Every base branch, so a pull request stacked on another is checked too. `edited`
-  # covers a base change (the pull request it was stacked on merged); the jobs skip other edits
-  # (give a job you add the same `if:`).
+  # Every base branch, so a pull request stacked on another is checked too. A base change
+  # alone starts no run: rebase a stacked pull request once the one below it merges.
   pull_request:
-    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  # A skipped edit run gets its own group, so it cancels no real run.
-  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edit' || '' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
-    if: github.event.action != 'edited' || github.event.changes.base
     name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -70,7 +66,6 @@ jobs:
   # skips the tests that need it. This job runs the whole suite in the pixi
   # environment (`[tool.pixi]` in pyproject.toml, locked in pixi.lock).
   pixi:
-    if: github.event.action != 'edited' || github.event.changes.base
     name: pixi env (with xesmf)
     runs-on: ubuntu-latest
 
