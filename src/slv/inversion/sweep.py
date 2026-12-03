@@ -542,7 +542,7 @@ class Sweep:
             print(f"Targeting {len(target_ids)} specific config IDs")
 
         pending = [
-            (cfg, pipeline, str(results_dir), swept_params, n_jobs > 1)
+            (cfg, pipeline, str(results_dir), swept_params, n_jobs != 1)
             for cfg, pipeline in self.configs
             if config_id(cfg) not in done_ids
             and (target_ids is None or config_id(cfg) in target_ids)
@@ -761,7 +761,6 @@ def collect_metrics(
         "DOFS": float(post.dofs),
         "uncertainty_reduction": float(post.uncertainty_reduction),
     }
-    prior_fluxes = problem.prior.to_series("flux").rename("prior")
 
     # Domain-integrated flux totals over every cell, the left-out ones at their prior:
     # one fixed unit, mass per year, so that no setting changes what the number means
@@ -793,7 +792,7 @@ def collect_metrics(
             for name, value in fit.loc[state].items():
                 metrics[f"{state}_{name}"] = float(value)
         metrics["n_obs"] = int(len(problem.obs))
-        metrics["n_state"] = int(len(prior_fluxes))
+        metrics["n_state"] = len(problem.prior)  # flux and bias states, as DOFS counts
     except Exception as exc:
         _warn(metrics, f"concentration fit failed: {exc!r}")
 

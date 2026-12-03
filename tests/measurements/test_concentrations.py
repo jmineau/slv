@@ -31,25 +31,33 @@ def fake_uataq(monkeypatch):
 
 def test_org_without_instruments_skipped(fake_uataq):
     # uta (NOAA GML) has no instruments in site_config.csv
-    with pytest.raises(ValueError, match="No data loaded"):
+    with (
+        pytest.warns(UserWarning, match="No instruments configured"),
+        pytest.raises(ValueError, match="No data loaded"),
+    ):
         load_concentrations("CH4", orgs="NOAA GML")
 
 
 def test_site_without_instruments_skipped(fake_uataq):
-    obs = load_concentrations("CH4", sites=["arc", "wbb"])
+    with pytest.warns(UserWarning, match="No instruments configured for site arc"):
+        obs = load_concentrations("CH4", sites=["arc", "wbb"])
     assert set(obs["site"]) == {"wbb"}
 
 
 def test_missing_pollutant_column_skipped(fake_uataq):
     # Calibrated lgr_ugga files have no H2O; CH4 should still load
-    obs = load_concentrations(["CH4", "H2O"], sites="wbb")
+    with pytest.warns(UserWarning, match="No H2O column"):
+        obs = load_concentrations(["CH4", "H2O"], sites="wbb")
     assert "CH4" in obs.columns
     assert "H2O" not in obs.columns
     assert len(obs) == 4
 
 
 def test_only_missing_pollutant_raises_no_data(fake_uataq):
-    with pytest.raises(ValueError, match="No data loaded"):
+    with (
+        pytest.warns(UserWarning, match="No H2O column"),
+        pytest.raises(ValueError, match="No data loaded"),
+    ):
         load_concentrations("H2O", sites="wbb")
 
 
@@ -60,14 +68,16 @@ def test_time_local_uses_domain_offset(fake_uataq):
     pd.testing.assert_series_equal(obs["Time_local"], expected, check_names=False)
 
 
-def test_wyoming_lab_points_to_its_own_reader(fake_uataq, capsys):
-    with pytest.raises(ValueError, match="No data loaded"):
+def test_wyoming_lab_points_to_its_own_reader(fake_uataq):
+    with (
+        pytest.warns(UserWarning, match="slv.measurements.mobile.wyoming"),
+        pytest.raises(ValueError, match="No data loaded"),
+    ):
         load_concentrations("CH4", sites="wyo")
-    assert "slv.measurements.mobile.wyoming" in capsys.readouterr().out
 
 
 def test_unknown_site_raises_naming_it(fake_uataq):
-    with pytest.raises(KeyError, match="wbbb"):
+    with pytest.raises(ValueError, match="wbbb"):
         load_concentrations("CH4", sites=["wbb", "wbbb"])
 
 
@@ -138,7 +148,9 @@ def test_mobile_site_is_merged_with_its_gps_and_gets_its_location(monkeypatch):
         return obs.assign(Latitude_deg=40.7, Longitude_deg=-111.9, Altitude_msl=1300.0)
 
     monkeypatch.setattr(concentrations, "merge_with_gps", fake_merge)
-    obs = load_concentrations("CH4", sites=["trx01", "wbb"], mobile_kwargs={"x": 1})
+    # the fake qaqc files have no raw CH4 column, so lgr_ugga_manual_cal is skipped
+    with pytest.warns(UserWarning, match="lgr_ugga_manual_cal"):
+        obs = load_concentrations("CH4", sites=["trx01", "wbb"], mobile_kwargs={"x": 1})
 
     assert seen["site"] == "trx01" and seen["org"] == "UATAQ" and seen["x"] == 1
     mobile = obs[obs.site == "trx01"]

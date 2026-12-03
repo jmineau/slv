@@ -40,8 +40,9 @@ def load_concentrations(
     ``$SLV_DAQ_DIR``. Concentration columns are renamed to the pollutant name and
     cleaned (:func:`~slv.measurements.pollutants.normalize_pollutant`). Mobile sites are
     merged with their GPS (:func:`~slv.measurements.mobile.merge_with_gps`). An
-    instrument whose files are missing or unreadable is skipped with a warning; any other
-    error in a reader is raised.
+    site or instrument that cannot be read (no instruments, an unknown instrument, files
+    missing or unreadable, no data) is skipped with a ``UserWarning``; any other error in
+    a reader is raised.
 
     Parameters
     ----------
@@ -83,9 +84,8 @@ def load_concentrations(
     Raises
     ------
     ValueError
-        Neither ``sites`` nor ``orgs`` is given, or nothing loaded.
-    KeyError
-        A site is not in ``site_config``.
+        Neither ``sites`` nor ``orgs`` is given, a site is not in ``site_config``, or
+        nothing loaded.
     """
     if site_config is None:
         site_config = load_site_config()
@@ -108,7 +108,7 @@ def load_concentrations(
         sites = [s.lower() for s in sites]
         unknown = [s for s in sites if s not in site_config.index]
         if unknown:
-            raise KeyError(
+            raise ValueError(
                 f"Sites {unknown} are not in site_config; known sites: "
                 f"{sorted(site_config.index.unique())}"
             )
@@ -136,13 +136,16 @@ def load_concentrations(
         org = config["organization"]
         site_type = config["type"]
         if org == "UWY":
-            print(
+            warnings.warn(
                 f"{site}: the Wyoming mobile lab is not loaded here; read its files "
-                "with slv.measurements.mobile.wyoming. Skipping."
+                "with slv.measurements.mobile.wyoming. Skipping.",
+                stacklevel=2,
             )
             continue
         if pd.isna(config["instruments"]):
-            print(f"No instruments configured for site {site}. Skipping.")
+            warnings.warn(
+                f"No instruments configured for site {site}. Skipping.", stacklevel=2
+            )
             continue
         instrument_list = config["instruments"].split()
 
@@ -151,7 +154,10 @@ def load_concentrations(
             # Find instrument class
             instr_class = instruments.REGISTRY.get(instr_name)
             if instr_class is None:
-                print(f"Instrument {instr_name} not recognized for site {site}.")
+                warnings.warn(
+                    f"Instrument {instr_name} not recognized for site {site}. Skipping.",
+                    stacklevel=2,
+                )
                 continue
 
             # Check if instrument supports any of the requested pollutants
@@ -159,8 +165,10 @@ def load_concentrations(
                 pol for pol in pollutants if pol in instr_class.pollutants
             ]
             if not supported_pollutants:
-                print(
-                    f"Instrument {instr_name} does not support any requested pollutants for site {site}."
+                warnings.warn(
+                    f"Instrument {instr_name} does not support any requested "
+                    f"pollutants for site {site}. Skipping.",
+                    stacklevel=2,
                 )
                 continue
 
@@ -218,13 +226,18 @@ def load_concentrations(
                 df["ID_H2CO"] = df["ID_CH4"]
 
             else:
-                print(
-                    f"Unknown org/instrument combo for site {site}: {org}/{instr_name}"
+                warnings.warn(
+                    f"Unknown org/instrument combo for site {site}: {org}/{instr_name}. "
+                    "Skipping.",
+                    stacklevel=2,
                 )
                 continue
 
             if df.empty:
-                print(f"No data for {site} instrument {instr_name}. Skipping.")
+                warnings.warn(
+                    f"No data for {site} instrument {instr_name}. Skipping.",
+                    stacklevel=2,
+                )
                 continue
 
             df["Time_UTC"] = pd.to_datetime(df["Time_UTC"])
@@ -239,9 +252,10 @@ def load_concentrations(
                 if conc_col in df.columns:
                     df = df.rename(columns={conc_col: pol})
                 if pol not in df.columns:
-                    print(
+                    warnings.warn(
                         f"No {pol} column in {lvl} data for {site} instrument "
-                        f"{instr_name}. Skipping {pol}."
+                        f"{instr_name}. Skipping {pol}.",
+                        stacklevel=2,
                     )
                     continue
                 df[pol] = normalize_pollutant(df, pol, pol_range, pol_flags)

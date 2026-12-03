@@ -10,7 +10,7 @@ import fips
 import numpy as np
 import pandas as pd
 import pytest
-from fips import Independent, Operator, Problem, Vector
+from fips import Covariance, Independent, Operator, Problem, Vector
 
 from slv.inversion import pipelines, provenance, report, sweep
 from slv.inversion.cache import (
@@ -439,6 +439,40 @@ class TestCollectMetrics:
         assert row["DOFS"] == pytest.approx(post.dofs)
         assert row["n_obs"] == 4 and row["n_state"] == 4
 
+    def test_n_state_counts_the_bias_states(self, summing):
+        # the whole state, as DOFS counts it: two flux cells and one bias offset
+        cells = pd.MultiIndex.from_product(
+            [pd.to_datetime(["2023-01-01"]), [40.5], [-112.0, -111.9]],
+            names=["time", "lat", "lon"],
+        )
+        obs_index = pd.MultiIndex.from_arrays(
+            [["wbb"] * 3, pd.date_range("2023-01-05", periods=3, freq="5D")],
+            names=["obs_location", "obs_time"],
+        )
+        bias = pd.Index(["wbb"], name="obs_location")
+        H = np.random.default_rng(0).random((3, 2))
+        problem = Problem(
+            prior=Vector.from_blocks(
+                {"flux": pd.Series(1.0, cells), "bias": pd.Series(0.0, bias)}
+            ),
+            prior_cov=Covariance.block_diag(
+                flux=Independent().with_std(0.5), bias=Independent().with_std(0.1)
+            ),
+            obs=Vector.from_series(
+                pd.Series([2.1, 2.3, 2.2], obs_index), block="concentration"
+            ),
+            obs_cov=Independent().with_std(0.05),
+            forward=Operator.from_blocks(
+                {
+                    ("concentration", "flux"): pd.DataFrame(H, obs_index, cells),
+                    ("concentration", "bias"): pd.DataFrame(1.0, obs_index, bias),
+                }
+            ),
+            offset=1.9,
+        )
+        row = collect_metrics(fips.solve(problem), _solved_cfg())
+        assert row["n_state"] == 3
+
     def test_flux_totals(self, summing):
         post = _solved()
         row = collect_metrics(post, _solved_cfg())
@@ -702,6 +736,23 @@ class TestSweepRun:
         assert set(results.df["config_id"]) == {config_id(c) for c, _ in sweep.configs}
         assert results.df["error"].tolist() == ["boom", "boom"]
         assert (tmp_path / "errors.log").read_text().count("RuntimeError: boom") == 2
+
+    def test_all_cores_suppresses_each_run_s_output(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        # n_jobs=-1 is parallel too; the workers run in this process here
+        monkeypatch.setattr(
+            "slv.inversion.sweep.Parallel",
+            lambda **kw: lambda tasks: [f(*a, **k) for f, a, k in tasks],
+        )
+        sweep = Sweep(
+            cache=str(tmp_path / "cache"),
+            pipeline=_failing_pipeline,
+            prior_base_std=[0.01, 0.02],
+        )
+        results = sweep.run(results_dir=tmp_path, n_jobs=-1)
+        assert results.df["error"].tolist() == ["boom", "boom"]
+        assert "Error: boom" not in capsys.readouterr().out
 
     def test_a_grid_keeps_its_configs_first_and_new_ones_follow(self, tmp_path):
         first = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.02, 0.01])

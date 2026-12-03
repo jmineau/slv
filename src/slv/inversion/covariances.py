@@ -177,6 +177,10 @@ def build_mdm_error(
             # Look up std for each observation by organization
             std_values = []
             for loc in locations:
+                if loc not in site_config.index:
+                    raise ValueError(
+                        f"Site {loc!r} is not in site_config (component '{name}')"
+                    )
                 org = site_config.at[loc, "organization"]
                 try:
                     std_val = std[org]
