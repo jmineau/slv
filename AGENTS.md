@@ -183,7 +183,7 @@ first line. `just build-docs` runs everything, as CI does.
   parse site instead (`covariances.normalize_duration`).
 - Tests: `tests/conftest.py` points `SLV_STILT_DIR` at an empty tmp dir, so a test that
   reaches the Jacobian build without stubbing `_project_jacobian` fails fast instead
-  of scanning the paper-1 project. The pipeline functions are tested on a made-up
+  of scanning the project the machine's `SLV_STILT_DIR` names. The pipeline functions are tested on a made-up
   inversion: `tests/inversion/conftest.py`'s `synthetic` fixture stubs the loaders and
   makes a config; viz tests stub `GeoAxes.add_image` so no tiles are fetched; the TRAX loaders run
   on a synthetic two-line network (`tests/measurements/mobile/test_network.py`); tests of
