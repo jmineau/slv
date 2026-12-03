@@ -41,6 +41,11 @@ def prior_series() -> pd.Series:
     return pd.Series(values.astype(np.float32), index=index, name="flux")
 
 
+def flux_index(lats=LATS, lons=LONS) -> pd.MultiIndex:
+    """The prior's cells, (time, lat, lon), without the float noise."""
+    return pd.MultiIndex.from_product([TIMES, lats, lons], names=["time", "lat", "lon"])
+
+
 def jacobian() -> Operator:
     """
     The Jacobian as get_flux_jacobian gives it: receptor rows, (lon, lat, time) columns.

@@ -1,8 +1,5 @@
-"""Tests for the inversion pipeline: the component cache, the bias block and the problem."""
+"""Tests for the inversion pipeline: the bias block and the problem."""
 
-import shutil
-import subprocess
-import sys
 from types import SimpleNamespace
 
 import numpy as np
@@ -11,7 +8,6 @@ import pytest
 from fips import Operator, Problem, Space
 
 from slv.inversion import mdm, pipelines
-from slv.inversion.cache import _pkg_rev, _version_tag, fips_cache
 from slv.inversion.config import InversionConfig
 from slv.inversion.coverage import check_state_cells
 from slv.inversion.pipelines import build_problem, get_bias, get_bias_std, obs_sites
@@ -23,178 +19,10 @@ from .conftest import (
     NO_FOOTPRINT,
     OBS_INDEX,
     TIMES,
+    flux_index,
     jacobian,
     prior_series,
 )
-
-# ---------------------------------------------------------------------------
-# fips_cache decorator
-# ---------------------------------------------------------------------------
-
-
-class TestFipsCache:
-    """Test caching behaviour of the fips_cache decorator."""
-
-    @staticmethod
-    def component(calls):
-        @fips_cache("obs")
-        def compute(config):
-            calls.append(1)
-            return {"value": 99}
-
-        return compute
-
-    def test_caching_disabled_always_calls_the_function(self):
-        calls = []
-        compute = self.component(calls)
-        config = InversionConfig(cache=False)
-        compute(config)
-        compute(config)
-        assert len(calls) == 2
-
-    def test_first_call_saves_cache(self, tmp_path):
-        self.component([])(InversionConfig(cache=str(tmp_path)))
-        # components live under .fips/<fips+pystilt version tag>/<component>/<hash>.pkl
-        assert (
-            len(list((tmp_path / ".fips" / _version_tag() / "obs").glob("*.pkl"))) == 1
-        )
-
-    def test_an_unknown_component_is_refused(self):
-        with pytest.raises(ValueError, match="DEFAULT_COMPONENT_DEPS"):
-            fips_cache("test_data")
-
-    def test_second_call_loads_from_cache(self, tmp_path):
-        calls = []
-        compute = self.component(calls)
-        assert compute(InversionConfig(cache=str(tmp_path))) == {"value": 99}
-        assert compute(InversionConfig(cache=str(tmp_path))) == {"value": 99}
-        assert len(calls) == 1
-
-    @pytest.mark.parametrize(
-        ("overwrite", "calls"),
-        [("all", 2), (["obs"], 2), ("obs", 2), (["other_data"], 1)],
-    )
-    def test_cache_overwrite(self, tmp_path, overwrite, calls):
-        seen = []
-        compute = self.component(seen)
-        config = InversionConfig(cache=str(tmp_path), cache_overwrite=overwrite)
-        compute(config)
-        compute(config)
-        assert len(seen) == calls
-
-
-def test_package_release_rekeys_obs_but_not_the_jacobian(tmp_path, monkeypatch):
-    import slv.inversion.cache as cache
-
-    @fips_cache("obs")
-    def get_obs(config):
-        return "obs"
-
-    @fips_cache("forward_operator")
-    def get_fo(config):
-        return "fo"
-
-    def files(component):
-        return sorted((tmp_path / ".fips").glob(f"*/{component}/*.pkl"))
-
-    config = InversionConfig(cache=str(tmp_path))
-    monkeypatch.setattr(cache, "_release", lambda p: "2026.12.2")
-    get_obs(config)
-    get_fo(config)
-    monkeypatch.setattr(cache, "_release", lambda p: "2026.12.3")  # a new lair release
-    get_obs(config)
-    get_fo(config)
-    assert len(files("obs")) == 2
-    assert len(files("forward_operator")) == 1
-
-
-def test_filter_pcaps_rekeys_the_obs_but_not_the_jacobian():
-    # the Jacobian has a row for every receptor of the obs' locations, whichever obs the
-    # filter keeps, so toggling it must not rebuild the Jacobian
-    from slv.inversion.cache import DEFAULT_COMPONENT_DEPS, _component_hash
-
-    on, off = InversionConfig(filter_pcaps=True), InversionConfig(filter_pcaps=False)
-    for component, rekeyed in [
-        ("obs", True),
-        ("constant", True),
-        ("modeldata_mismatch", True),
-        ("forward_operator", False),
-    ]:
-        deps = DEFAULT_COMPONENT_DEPS[component]
-        assert (_component_hash(on, deps) != _component_hash(off, deps)) is rekeyed
-
-
-def test_a_cached_operator_loads_as_it_was(tmp_path):
-    @fips_cache("forward_operator")
-    def get_fo(config):
-        return jacobian()
-
-    config = InversionConfig(cache=str(tmp_path))
-    built, loaded = get_fo(config), get_fo(config)
-    assert loaded is not built
-    assert loaded.rows == built.rows and loaded.cols == built.cols
-    np.testing.assert_array_equal(loaded.dense(), built.dense())
-
-
-# ---------------------------------------------------------------------------
-# Cache version tag: _pkg_rev
-# ---------------------------------------------------------------------------
-
-
-def _git(cwd, *args):
-    subprocess.run(
-        ["git", "-C", str(cwd), "-c", "user.name=t", "-c", "user.email=t@t", *args],
-        check=True,
-        capture_output=True,
-    )
-
-
-def _repo_with_package(root, pkg_parent, name, tag):
-    """A git repo at *root* holding package *name* under *pkg_parent*, tagged *tag*."""
-    pkg = pkg_parent / name
-    pkg.mkdir(parents=True)
-    (pkg / "__init__.py").write_text("")
-    _git(root, "init", "-q")
-    _git(root, "add", "-A")
-    _git(root, "commit", "-qm", "init")
-    _git(root, "tag", tag)
-
-
-@pytest.mark.skipif(shutil.which("git") is None, reason="git not available")
-class TestPkgRev:
-    def test_installed_copy_ignores_enclosing_repo(self, tmp_path, monkeypatch):
-        # slv's own .venv sits inside the slv repo: git must not answer for fips there.
-        site = tmp_path / ".venv" / "lib" / "python3.12" / "site-packages"
-        _repo_with_package(tmp_path, site, "slvtest_installed_pkg", "v9.9.9")
-        monkeypatch.syspath_prepend(str(site))
-        try:
-            assert _pkg_rev("slvtest_installed_pkg", "slvtest-installed-pkg") == (
-                "unknown"
-            )
-        finally:
-            sys.modules.pop("slvtest_installed_pkg", None)
-
-    def test_installed_release_is_named_as_its_tag(self, tmp_path, monkeypatch):
-        # A release names one cache folder, installed (metadata "9.9.9") or checked
-        # out (git describe "v9.9.9").
-        site = tmp_path / ".venv" / "lib" / "python3.12" / "site-packages"
-        _repo_with_package(tmp_path, site, "slvtest_release_pkg", "v0.0.1")
-        monkeypatch.syspath_prepend(str(site))
-        monkeypatch.setattr("slv.inversion.cache._dist_version", lambda name: "9.9.9")
-        try:
-            assert _pkg_rev("slvtest_release_pkg", "slvtest-release-pkg") == "v9.9.9"
-        finally:
-            sys.modules.pop("slvtest_release_pkg", None)
-
-    def test_source_checkout_uses_git_describe(self, tmp_path, monkeypatch):
-        src = tmp_path / "src"
-        _repo_with_package(tmp_path, src, "slvtest_checkout_pkg", "v1.2.3")
-        monkeypatch.syspath_prepend(str(src))
-        try:
-            assert _pkg_rev("slvtest_checkout_pkg", "slvtest-checkout-pkg") == "v1.2.3"
-        finally:
-            sys.modules.pop("slvtest_checkout_pkg", None)
-
 
 # ---------------------------------------------------------------------------
 # The bias block
@@ -346,10 +174,6 @@ class TestDailySharedBias:
 # ---------------------------------------------------------------------------
 # State cells: prior vs Jacobian columns
 # ---------------------------------------------------------------------------
-
-
-def flux_index(lats=LATS, lons=LONS):
-    return pd.MultiIndex.from_product([TIMES, lats, lons], names=["time", "lat", "lon"])
 
 
 def jacobian_columns(lats=LATS, lons=LONS):
@@ -685,81 +509,6 @@ def test_get_obs_passes_the_config_to_the_loader(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# Multiplicative MDM scales
-# ---------------------------------------------------------------------------
-
-
-def test_scale_on_prior_matches_by_label():
-    J = jacobian()
-    prior = prior_series()
-    prior.index = flux_index()  # the Jacobian's own cells, in another level order
-    obs = pd.Series(1.0, index=OBS_INDEX)
-    cells = J.cols.select("flux")
-    x = prior.reorder_levels(cells.names).reindex(cells).to_numpy()
-    expected = np.abs(J.dense() @ x)
-    positional = np.abs(J.dense() @ prior.to_numpy())
-    assert not np.allclose(expected, positional)  # the orders really differ here
-
-    got = mdm.multiplicative_scale(
-        obs, "prior", prior=prior, jacobian=J, constant=pd.Series(dtype=float)
-    )
-    receptors = J.rows.select("concentration")
-    on_obs = pd.Series(expected, index=receptors).reindex(OBS_INDEX).fillna(0.0)
-    np.testing.assert_allclose(got, on_obs.to_numpy())
-
-
-def test_scale_on_prior_matches_labels_that_differ_in_the_last_digit():
-    # prior_series() carries 1e-9 of noise in its latitudes, as a regrid leaves
-    J = jacobian()
-    obs = pd.Series(2.0, index=OBS_INDEX.drop(NO_FOOTPRINT))
-    got = mdm.multiplicative_scale(
-        obs, "prior", prior=prior_series(), jacobian=J, constant=pd.Series(dtype=float)
-    )
-    exact = prior_series()
-    exact.index = flux_index()
-    want = mdm.multiplicative_scale(
-        obs, "prior", prior=exact, jacobian=J, constant=pd.Series(dtype=float)
-    )
-    assert (want > 0).all()
-    np.testing.assert_allclose(got, want)
-
-
-def test_scale_on_prior_raises_when_no_prior_cell_matches():
-    prior = prior_series()
-    prior.index = prior.index.set_levels(prior.index.levels[1] + 1.0, level="lat")
-    with pytest.raises(ValueError, match="No prior cell matches"):
-        mdm.multiplicative_scale(
-            pd.Series(1.0, index=OBS_INDEX),
-            "prior",
-            prior=prior,
-            jacobian=jacobian(),
-            constant=pd.Series(dtype=float),
-        )
-
-
-def test_scale_on_the_footprint_is_zero_without_one():
-    J = jacobian()
-    obs = pd.Series(1.0, index=OBS_INDEX)
-    got = mdm.multiplicative_scale(
-        obs, "footprint", prior=prior_series(), jacobian=J, constant=pd.Series()
-    )
-    rows = np.abs(J.dense()).sum(axis=1) * float(np.mean(prior_series().values))
-    expected = pd.Series(rows, index=J.rows.select("concentration")).reindex(OBS_INDEX)
-    np.testing.assert_allclose(got, expected.fillna(0.0).to_numpy())
-    assert got[OBS_INDEX.get_loc(NO_FOOTPRINT)] == 0.0
-
-
-def test_scale_on_obs_is_the_enhancement():
-    obs = pd.Series(2.0, index=OBS_INDEX)
-    constant = pd.Series(1.9, index=OBS_INDEX.drop(NO_BACKGROUND))
-    got = mdm.multiplicative_scale(
-        obs, "obs", prior=prior_series(), jacobian=jacobian(), constant=constant
-    )
-    expected = np.where(OBS_INDEX == NO_BACKGROUND, 0.0, 0.1)
-    np.testing.assert_allclose(got, expected)
-
-
-# ---------------------------------------------------------------------------
 # get_flux_jacobian leaves the config alone
 # ---------------------------------------------------------------------------
 
@@ -879,53 +628,3 @@ def test_total_units_are_mass_per_interval():
 
     config = InversionConfig(tstart="2016-01-01", tend="2024-01-01", flux_freq="QS")
     assert total_units(config) == "Gg per QS interval"
-
-
-# ---------------------------------------------------------------------------
-# Package releases in the component cache keys
-# ---------------------------------------------------------------------------
-
-
-def _checkout(root, name, pyproject):
-    """An editable-style checkout: <root>/pyproject.toml and <root>/src/<name>/."""
-    (root / "src" / name).mkdir(parents=True)
-    (root / "src" / name / "__init__.py").write_text("")
-    (root / "pyproject.toml").write_text(pyproject)
-    return root / "src"
-
-
-class TestPkgVersion:
-    def test_static_pyproject_version(self, tmp_path, monkeypatch):
-        from slv.inversion.cache import _pkg_version
-
-        src = _checkout(
-            tmp_path, "slvtest_static_pkg", '[project]\nname = "x"\nversion = "1.2.3"\n'
-        )
-        monkeypatch.syspath_prepend(str(src))
-        try:
-            assert _pkg_version("slvtest_static_pkg", "x") == "1.2.3"
-        finally:
-            sys.modules.pop("slvtest_static_pkg", None)
-
-    @pytest.mark.skipif(shutil.which("git") is None, reason="git not available")
-    def test_scm_version_is_the_latest_tag(self, tmp_path, monkeypatch):
-        # a setuptools-scm checkout: the release is the latest tag, not the commit
-        from slv.inversion.cache import _pkg_version
-
-        src = _checkout(
-            tmp_path,
-            "slvtest_scm_pkg",
-            '[project]\nname = "x"\ndynamic = ["version"]\n',
-        )
-        _git(tmp_path, "init", "-q")
-        _git(tmp_path, "add", "-A")
-        _git(tmp_path, "commit", "-qm", "init")
-        _git(tmp_path, "tag", "v2026.12.3")
-        (tmp_path / "later.txt").write_text("after the release")
-        _git(tmp_path, "add", "-A")
-        _git(tmp_path, "commit", "-qm", "work after the release")
-        monkeypatch.syspath_prepend(str(src))
-        try:
-            assert _pkg_version("slvtest_scm_pkg", "x") == "2026.12.3"
-        finally:
-            sys.modules.pop("slvtest_scm_pkg", None)

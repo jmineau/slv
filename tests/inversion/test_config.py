@@ -1,4 +1,4 @@
-"""Tests for InversionConfig and MDM component configuration."""
+"""Tests for InversionConfig."""
 
 from pathlib import Path
 
@@ -9,87 +9,7 @@ import pytest
 from cartopy.io.img_tiles import GoogleTiles
 
 from slv.inversion.config import InversionConfig
-from slv.inversion.mdm import DEFAULT_MDM_CONFIG, get_mdm_comp_configs
-
-# ---------------------------------------------------------------------------
-# get_mdm_comp_configs
-# ---------------------------------------------------------------------------
-
-
-class TestGetMdmCompConfigs:
-    def test_returns_all_default_components(self):
-        components = get_mdm_comp_configs({})
-        assert len(components) == len(DEFAULT_MDM_CONFIG)
-
-    def test_component_order_matches_defaults(self):
-        components = get_mdm_comp_configs({})
-        assert [c["name"] for c in components] == list(DEFAULT_MDM_CONFIG.keys())
-
-    def test_default_values_are_preserved(self):
-        components = get_mdm_comp_configs({})
-        for comp in components:
-            defaults = DEFAULT_MDM_CONFIG[comp["name"]]
-            for key, val in defaults.items():
-                assert comp[key] == val
-
-    def test_override_single_std(self):
-        components = get_mdm_comp_configs({"part": {"std": 0.001}})
-        part = next(c for c in components if c["name"] == "part")
-        assert part["std"] == 0.001
-
-    def test_override_does_not_affect_other_keys_in_same_component(self):
-        components = get_mdm_comp_configs({"part": {"std": 0.001}})
-        part = next(c for c in components if c["name"] == "part")
-        assert part["correlated"] == DEFAULT_MDM_CONFIG["part"]["correlated"]
-
-    def test_override_does_not_affect_other_components(self):
-        components = get_mdm_comp_configs({"part": {"std": 0.001}})
-        instr = next(c for c in components if c["name"] == "instr")
-        assert instr["std"] == DEFAULT_MDM_CONFIG["instr"]["std"]
-
-    def test_override_multiple_components(self):
-        components = get_mdm_comp_configs(
-            {"part": {"std": 0.001}, "bg": {"scale": "10d"}}
-        )
-        part = next(c for c in components if c["name"] == "part")
-        bg = next(c for c in components if c["name"] == "bg")
-        assert part["std"] == 0.001
-        assert bg["scale"] == "10d"
-        assert bg["std"] == DEFAULT_MDM_CONFIG["bg"]["std"]
-
-    @pytest.mark.parametrize(
-        "config, bad",
-        [
-            ({"transport": {"fracton": 0.1}}, "fracton"),
-            ({"bg": {"sclae": "1d"}}, "sclae"),
-            ({"bg": {"shraed": True}}, "shraed"),
-            ({"part": {"fraction": 0.1}}, "fraction"),  # part is not multiplicative
-            ({"part": {"new_key": "foo"}}, "new_key"),
-        ],
-    )
-    def test_unknown_parameter_raises_naming_it(self, config, bad):
-        with pytest.raises(
-            ValueError, match=rf"component '\w+' has no parameter.*{bad}"
-        ):
-            get_mdm_comp_configs(config)
-        with pytest.raises(ValueError, match=bad):
-            InversionConfig(mdm_config=config)
-
-    def test_parameters_of_each_component_type_are_accepted(self):
-        get_mdm_comp_configs(
-            {
-                "transport": {"fraction": 0.5, "scale_on": "obs", "scale": "1d"},
-                "subhour": {"fraction": 1.0},
-                "bg": {
-                    "std": 0.02,
-                    "interday": False,
-                    "correlated": True,
-                    "shared": True,
-                },
-                "aggr": {"multiplicative": True, "fraction": 1.0},
-            }
-        )
-
+from slv.inversion.mdm import DEFAULT_MDM_CONFIG
 
 # ---------------------------------------------------------------------------
 # InversionConfig — basic defaults
