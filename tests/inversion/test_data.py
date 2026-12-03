@@ -6,6 +6,7 @@ mobile obs and the empty sub-hour std.
 import pandas as pd
 import pytest
 
+from slv.inversion import background as bg
 from slv.inversion import data as data_module
 from slv.inversion._once import one_run
 from slv.inversion.data import (
@@ -14,6 +15,7 @@ from slv.inversion.data import (
     get_slv_subhour_std,
     load_mobile_obs,
 )
+from slv.measurements import concentrations
 from slv.measurements.sites import load_site_config
 
 SITE_CONFIG = load_site_config()
@@ -28,7 +30,8 @@ def native_record(days=10, spiky_day=3, site="wbb"):
             if d == spiky_day and i == 2:
                 ch4 += 0.5
             t = pd.Timestamp("2024-06-01 20:00") + pd.Timedelta(days=d, minutes=minute)
-            rows.append({"Time_UTC": t, "site": site, "CH4": ch4})
+            local = t - pd.Timedelta(hours=7)
+            rows.append({"Time_UTC": t, "Time_local": local, "site": site, "CH4": ch4})
     return pd.DataFrame(rows)
 
 
@@ -75,6 +78,7 @@ def aggregated(monkeypatch):
     monkeypatch.setattr(
         data_module, "load_concentrations", lambda **kwargs: native_record()
     )
+    monkeypatch.setattr(concentrations, "filter_pcap_events", lambda d: d)
     monkeypatch.setattr(data_module, "aggregate_obs", fake_aggregate)
     return seen
 
@@ -127,9 +131,8 @@ def test_subhour_std_without_data_is_empty(monkeypatch):
     assert out.empty and out.index.names == ["obs_location", "obs_time"]
 
 
-def test_the_obs_and_the_subhour_std_read_the_record_once_per_run(
-    aggregated, monkeypatch
-):
+def test_one_run_reads_the_tower_record_once(aggregated, monkeypatch):
+    # the obs, the sub-hour std and the rolling background each read it on their own
     reads = []
 
     def load(**kwargs):
@@ -137,17 +140,28 @@ def test_the_obs_and_the_subhour_std_read_the_record_once_per_run(
         return native_record()
 
     monkeypatch.setattr(data_module, "load_concentrations", load)
+    monkeypatch.setattr(bg, "aggregate_obs", lambda obs, **kwargs: obs)
     args = (["wbb"], SITE_CONFIG, ("2024-06-01", "2024-06-11"))
 
-    alone = (get_slv_observations(*args), get_slv_subhour_std(*args))
-    assert len(reads) == 2  # outside a run each reads for itself
+    def every_reader():
+        return (
+            get_slv_observations(*args),
+            get_slv_subhour_std(*args),
+            get_slv_subhour_std(*args, subset_hours=[13]),  # 20 UTC is 13 MST
+            get_slv_subhour_std(*args, subset_hours=[14]),
+            bg.get_rolling_background(*args, min_periods=1),
+        )
+
+    alone = every_reader()
+    assert len(reads) == 5  # outside a run each reads for itself
     with one_run():
-        shared = (get_slv_observations(*args), get_slv_subhour_std(*args))
-        # other arguments are another record
-        get_slv_subhour_std(*args, subset_hours=[13])
-    assert len(reads) == 4
-    pd.testing.assert_frame_equal(shared[0], alone[0])
-    pd.testing.assert_series_equal(shared[1], alone[1])
+        shared = every_reader()
+        get_slv_subhour_std(["hdp"], *args[1:])  # other sites are another record
+    assert len(reads) == 7
+    assert "subset_hours" not in reads[-1] and "filter_pcaps" not in reads[-1]
+    assert len(shared[2]) == 10 and shared[3].empty  # each caller keeps its own hours
+    for a, b in zip(alone, shared, strict=True):
+        pd.testing.assert_series_equal(pd.Series(b.squeeze()), pd.Series(a.squeeze()))
 
 
 @pytest.mark.parametrize("sites", [["trx01"], []])

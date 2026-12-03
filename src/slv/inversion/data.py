@@ -9,6 +9,7 @@ from slv._time import naive_utc
 from slv.domain import UTC_OFFSET
 from slv.inversion._once import once
 from slv.measurements import aggregate_obs, load_concentrations
+from slv.measurements.concentrations import _filter_times
 
 
 def split_sites(
@@ -21,6 +22,13 @@ def split_sites(
         if s in site_config.index and site_config.at[s, "type"] == "mobile"
     ]
     return [s for s in sites if s not in mobile], mobile
+
+
+def _hourly_std(obs: pd.DataFrame) -> pd.Series:
+    """The std of each site's native CH4 within each hour, indexed ``(site, hour)``."""
+    hour = pd.to_datetime(obs["Time_UTC"]).dt.floor("h").to_numpy()
+    keys = [obs["site"].to_numpy(), hour]
+    return obs["CH4"].groupby(keys).std().rename_axis(["site", "hour"])
 
 
 def _drop_spike_days(obs: pd.DataFrame, percentile: float) -> pd.DataFrame:
@@ -36,22 +44,16 @@ def _drop_spike_days(obs: pd.DataFrame, percentile: float) -> pd.DataFrame:
     """
     if obs.empty:
         return obs
-    t = pd.to_datetime(obs["Time_UTC"])
-    g = pd.DataFrame(
-        {
-            "site": obs["site"].to_numpy(),
-            "ch4": obs["CH4"].to_numpy(),
-            "hour": t.dt.floor("h").to_numpy(),
-            "day": t.dt.floor("D").to_numpy(),
-        }
-    )
-    hour_std = g.groupby(["site", "day", "hour"])["ch4"].std()
-    daily_spike = hour_std.groupby(level=["site", "day"]).mean()
-    thr = daily_spike.groupby(level="site").transform(lambda s: s.quantile(percentile))
+    hour_std = _hourly_std(obs)
+    sites = hour_std.index.get_level_values("site")
+    days = pd.DatetimeIndex(hour_std.index.get_level_values("hour")).floor("D")
+    daily_spike = hour_std.groupby([sites, days]).mean()
+    thr = daily_spike.groupby(level=0).transform(lambda s: s.quantile(percentile))
     flagged = daily_spike.index[daily_spike > thr]
     if len(flagged) == 0:
         return obs
-    keep = ~pd.MultiIndex.from_arrays([g["site"], g["day"]]).isin(flagged)
+    day = pd.to_datetime(obs["Time_UTC"]).dt.floor("D")
+    keep = ~pd.MultiIndex.from_arrays([obs["site"], day]).isin(flagged)
     return obs[keep]
 
 
@@ -103,29 +105,32 @@ def _load_tower_ch4(
     num_processes: int,
     utc_offset: int,
 ) -> pd.DataFrame:
-    """The native CH4 record of ``sites``, read once per run for the obs and the sub-hour std."""
+    """
+    The native CH4 record of ``sites`` in ``subset_hours``, without PCAP events if
+    ``filter_pcaps``.
+
+    One run reads every hour once (the obs, the sub-hour std and the rolling background
+    share it) and each caller keeps its own hours and events.
+    """
     key = (
         "tower_ch4",
         tuple(sites),
         repr(time_range),
-        None if subset_hours is None else tuple(subset_hours),
-        filter_pcaps,
         utc_offset,
         id(site_config),  # num_processes changes only how fast it is read
     )
-    return once(
+    record = once(
         key,
         lambda: load_concentrations(
             pollutants=["CH4"],
             sites=sites,
             time_range=time_range,
             site_config=site_config,
-            subset_hours=subset_hours,
-            filter_pcaps=filter_pcaps,
             num_processes=num_processes,
             utc_offset=utc_offset,
         ),
     )
+    return _filter_times(record, subset_hours, filter_pcaps)
 
 
 def get_slv_observations(
@@ -253,12 +258,6 @@ def get_slv_subhour_std(
     )
     if obs.empty:
         return _empty_subhour_std()
-    t = pd.to_datetime(obs["Time_UTC"])
-    tmp = pd.DataFrame(
-        {
-            "obs_location": obs["site"].to_numpy(),  # stationary: obs_location == site
-            "obs_time": t.dt.floor("h").to_numpy(),
-            "ch4": obs["CH4"].to_numpy(),
-        }
-    )
-    return tmp.groupby(["obs_location", "obs_time"])["ch4"].std().rename("subhour_std")
+    # stationary: obs_location == site
+    std = _hourly_std(obs).rename_axis(["obs_location", "obs_time"])
+    return std.rename("subhour_std")

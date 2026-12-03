@@ -153,8 +153,9 @@ Notes on the pipeline
 - A mobile site's obs come only from ``config.mobile_obs`` (``load_mobile_obs``);
   ``get_slv_observations`` raises without it. Tower-only runs need no TRAX data.
 - ``build_problem`` runs inside ``_once.one_run``, and ``once(key, make)`` makes what two
-  steps both need once: the tower CH4 record the obs and the within-hour std read
-  (``data._load_tower_ch4``) and the PYSTILT project selection the footprint keys and the
+  steps both need once: the tower CH4 record the obs, the within-hour std and the rolling
+  background read (``data._load_tower_ch4`` reads every hour; each keeps its own hours and
+  PCAP filter) and the PYSTILT project selection the footprint keys and the
   Jacobian read (``pipelines._select_simulations``, ``_project_footprints``). Outside a run
   every call makes its own, so the ``get_*`` functions still work on their own. A new
   shared step needs a key that names every argument its result depends on.

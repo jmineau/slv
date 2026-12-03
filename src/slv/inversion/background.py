@@ -3,9 +3,10 @@
 import pandas as pd
 from lair.background import rolling_baseline
 
+from slv.domain import UTC_OFFSET
 from slv.inversion.covariances import normalize_duration
-from slv.inversion.data import split_sites
-from slv.measurements import aggregate_obs, load_concentrations
+from slv.inversion.data import _load_tower_ch4, split_sites
+from slv.measurements import aggregate_obs
 from slv.measurements.background import GMLDiscrete
 
 
@@ -76,13 +77,15 @@ def get_rolling_background(
                 f"No stationary sites in {sites} for the rolling background; set "
                 'background_kwargs={"background_sites": [...]} to choose baseline sites.'
             )
-    data = load_concentrations(
-        pollutants=["CH4"],
-        sites=list(background_sites),
-        site_config=site_config,
-        time_range=time_range,
-        num_processes=num_processes,
-        filter_pcaps=filter_pcaps,
+    # the obs' record, every hour of it, when the sites are the same (one read per run)
+    data = _load_tower_ch4(
+        list(background_sites),
+        site_config,
+        time_range,
+        None,
+        filter_pcaps,
+        num_processes,
+        UTC_OFFSET,
     )
     data = aggregate_obs(data, freq="1h", stationary_min_fraction=0.75)
     data = data.rename(columns={"Time_UTC": "obs_time"})
