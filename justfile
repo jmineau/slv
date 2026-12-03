@@ -32,9 +32,9 @@ type-check:
 docstr:
     uv run docstr-coverage src/slv --skip-magic --skip-init --fail-under 95
 
-# Run the tests in parallel (up to 8 workers; `-n 0` for serial), skipping network and slow ones
+# Run the tests in parallel (up to 8 workers, idle ones steal queued tests so a few slow tests do not pile up on one worker; `-n 0` for serial), skipping network and slow ones
 test *args:
-    uv run pytest -n auto --maxprocesses=8 -m "not network and not slow" "$@"
+    uv run pytest -n auto --maxprocesses=8 --dist worksteal -m "not network and not slow" "$@"
 
 # Run the tests with coverage (coverage.xml, junit.xml for Codecov)
 cov *args:

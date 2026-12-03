@@ -136,7 +136,8 @@ ipython_savefig_dir = "_build/savefig"
 # Intersphinx settings
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
-    # Assuming the project uses numpy and pandas; modify as needed
     "numpy": ("https://numpy.org/doc/stable/", None),
+    # The rest come from the `docs_intersphinx` Copier answer (name: docs URL);
+    # change them with `copier update --data docs_intersphinx=...`, not here.
     "pandas": ("https://pandas.pydata.org/docs/", None),
 }
