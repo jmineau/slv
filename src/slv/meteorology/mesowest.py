@@ -61,10 +61,17 @@ def _hourly_path(station_code: str):
 
 def load_station_metadata() -> pd.DataFrame:
     """
-    Station code, name, latitude, longitude and elevation for the archived stations.
+    Station code, name, latitude, longitude, elevation and network for the archived
+    stations.
 
-    Indexed by ``station_code``. Only stations with an hourly file are returned, so
-    the table can be used directly to pick a station to read.
+    Indexed by ``station_code``, with columns ``station_name``, ``latitude``,
+    ``longitude``, ``elevation_ft`` and ``network`` (e.g. ``"UUNET"``, ``"UTAH DOT"``;
+    NaN for a station only the fixed pull has, which names no network). Only stations
+    with an hourly file are returned, so the table can be used directly to pick a
+    station to read, or filtered to map some of them::
+
+        meta = load_station_metadata()
+        SaltLake().add_mesowest(meta[meta.network == "UTAH DOT"])
     """
     meta = pd.read_csv(mesowest_dir() / "stations_metadata.csv")
     meta = meta.rename(
@@ -73,12 +80,21 @@ def load_station_metadata() -> pd.DataFrame:
             "LON": "longitude",
             "ELEVATION.ft": "elevation_ft",
         }
-    )
+    ).assign(network=np.nan)  # the fixed pull names no network
     ours = mesowest_dir() / "synoptic" / "stations.csv"
     if ours.exists():  # stations the fixed pull never had; ours wins where both do
         extra = pd.read_csv(ours).rename(
             columns={"stid": "station_code", "name": "station_name"}
-        )[["station_code", "station_name", "latitude", "longitude", "elevation_ft"]]
+        )[
+            [
+                "station_code",
+                "station_name",
+                "latitude",
+                "longitude",
+                "elevation_ft",
+                "network",
+            ]
+        ]
         meta = pd.concat([extra, meta]).drop_duplicates("station_code")
     available = {
         p.name.replace("_hourly.parquet", "")
