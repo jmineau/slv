@@ -84,22 +84,6 @@ def test_population_selects_by_lonlat_bbox_whatever_the_files_crs(data_dirs, crs
     assert basemap.load_population(BBOX)["GEOID"].tolist() == ["a"]
 
 
-def test_load_mesowest_filters(data_dirs):
-    _, user = data_dirs
-    (user / "mesowest").mkdir(parents=True)
-    pd.DataFrame(
-        {
-            "Station ID": ["A", "B", "C"],
-            "Latitude": [40.7, 40.8, 40.6],
-            "Longitude": [-111.9, -111.8, -112.0],
-            "Mesonet": ["UUNET", "UUNET", "AIRU"],
-            "Status": ["ACTIVE", "INACTIVE", "ACTIVE"],
-        }
-    ).to_csv(user / "mesowest/MesoWest_Utah_stations_20221017.csv", index=False)
-    assert basemap.load_mesowest()["Station ID"].tolist() == ["A"]
-    assert len(basemap.load_mesowest(status=None, networks=None)) == 3
-
-
 def test_stadia_tiles_need_a_key(monkeypatch):
     monkeypatch.delenv("STADIA_API_KEY", raising=False)
     with pytest.raises(OSError, match="STADIA_API_KEY"):

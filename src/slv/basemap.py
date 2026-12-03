@@ -46,6 +46,7 @@ from shapely import box
 from slv import get_data_dir
 from slv.domain import MAP_BBOX
 from slv.emissions.point_sources import load_point_sources, markers
+from slv.meteorology.mesowest import load_station_metadata
 
 PC = ccrs.PlateCarree()
 
@@ -94,25 +95,6 @@ def load_population(bbox=MAP_BBOX) -> gpd.GeoDataFrame:
     land_km2 = bg["ALAND"].where(bg["ALAND"] > 0) / 1e6
     bg["density_km2"] = bg["population"] / land_km2
     return bg.to_crs("EPSG:4326")
-
-
-def load_mesowest(status="ACTIVE", networks=("UUNET",)) -> gpd.GeoDataFrame:
-    """
-    MesoWest stations (``$SLV_USER_DATA_DIR/mesowest``), optionally filtered by
-    ``Status`` and ``Mesonet``; ``None`` keeps all.
-    """
-    csv = (
-        get_data_dir("SLV_USER_DATA_DIR")
-        / "mesowest/MesoWest_Utah_stations_20221017.csv"
-    )
-    df = pd.read_csv(csv)
-    if status is not None:
-        df = df[df["Status"] == status.upper()]
-    if networks is not None:
-        df = df[df["Mesonet"].isin(networks)]
-    return gpd.GeoDataFrame(
-        df, geometry=gpd.points_from_xy(df.Longitude, df.Latitude), crs="EPSG:4326"
-    )
 
 
 def cached_tiler(tiles: type[_Tiler], **kwargs) -> _Tiler:
@@ -457,10 +439,10 @@ class SaltLake:
 
     def add_mesowest(self, stations=None, label="MesoWest", **kwargs):
         """
-        MesoWest stations as crosses; ``stations`` defaults to active UUNET stations
-        (:func:`load_mesowest`).
+        MesoWest stations as crosses; ``stations`` defaults to the stations slv has
+        hourly data for (:func:`slv.meteorology.mesowest.load_station_metadata`).
         """
-        gdf = load_mesowest() if stations is None else stations
+        gdf = load_station_metadata() if stations is None else stations
         style = {"marker": "x", "size": 60, "linewidths": 2}
         return self.add_points(gdf, label=label, **(style | kwargs))
 
