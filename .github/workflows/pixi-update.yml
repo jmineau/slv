@@ -3,8 +3,8 @@ name: Pixi update
 # Once a month, and on demand from the Actions tab, `pixi update` moves pixi.lock
 # to the newest versions pyproject.toml allows. When the lock changes, one pull
 # request (branch chore/pixi-update) carries it; the next run replaces that
-# branch, so there is never more than one. Dependabot has no pixi ecosystem and
-# updates uv.lock only (.github/dependabot.yml), so without this the two
+# branch, so there is never more than one. Dependabot has no pixi ecosystem, and
+# the Upgrade lock workflow only moves uv.lock, so without this the two
 # lockfiles drift apart.
 #
 # Pushes and pull requests made with the workflow's own token start no other
@@ -18,7 +18,7 @@ name: Pixi update
 # permissions > "Allow GitHub Actions to create and approve pull requests".
 on:
   schedule:
-    - cron: "17 6 2 * *"  # the 2nd of each month, after the monthly uv.lock update (the 1st)
+    - cron: "17 6 2 * *"  # the 2nd of each month, after the Upgrade lock workflow (the 1st)
   workflow_dispatch:
 
 permissions:
@@ -35,9 +35,9 @@ jobs:
   update:
     runs-on: ubuntu-latest
     permissions:
-      contents: write       # push the branch
+      contents: write  # push the branch
       pull-requests: write  # open or update the pull request
-      actions: write        # dispatch Tests on the branch
+      actions: write  # dispatch Tests on the branch
 
     steps:
       - uses: actions/checkout@v7
@@ -77,7 +77,7 @@ jobs:
           {
             echo "\`pixi update\` moved \`pixi.lock\` to the newest versions \`pyproject.toml\` allows ([workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)). Nothing else changes."
             echo
-            echo "The workflow started Tests on this branch, because a pull request opened with its own token starts no checks by itself. They appear below when they finish; the \`pixi env (with xesmf)\` job installs this lock with \`--locked\` and runs the whole suite. Merge when they pass. The next monthly run replaces this branch, so do not push to it."
+            echo "The workflow started Tests on this branch, because a pull request opened with its own token starts no checks by itself. They appear below when they finish; the \`pixi environment\` job installs this lock with \`--locked\` and runs the whole suite. Merge when they pass. The next monthly run replaces this branch, so do not push to it."
             echo
             echo '```'
             cat "$RUNNER_TEMP/changes.txt"
