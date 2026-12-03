@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=2577c8b2"></script>
+    <script src="../_static/documentation_options.js?v=f3fab1ea"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev68+g0ce972f85" />
+  <meta name="docsearch:version" content="2026.11.3.dev69+g0cd727975" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -614,13 +614,13 @@ before the crossings are found, so a parked train does not also count as a pass.
 <span class="n">dwell_receptors</span> <span class="o">=</span> <span class="n">build_dwell_receptors</span><span class="p">(</span><span class="n">fixes</span><span class="p">,</span> <span class="n">dwells</span><span class="p">,</span> <span class="n">hours</span><span class="o">=</span><span class="n">hours</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">receptors</span></code> and <code class="docutils literal notranslate"><span class="pre">dwell_receptors</span></code> are PYSTILT receptor tables. Save both, with the
+<p><code class="docutils literal notranslate"><span class="pre">receptors</span></code> and <code class="docutils literal notranslate"><span class="pre">dwell_receptors</span></code> are PYSTILT release tables (a project’s <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code>). Save both, with the
 <code class="docutils literal notranslate"><span class="pre">crossings</span></code> and <code class="docutils literal notranslate"><span class="pre">dwells</span></code> tables, in one folder per year: the tables that built the
 receptors are needed again in step 4.</p>
 </section>
 <section id="stilt">
 <h2>3. STILT<a class="headerlink" href="#stilt" title="Link to this heading">#</a></h2>
-<p>The receptor tables are the input of a PYSTILT run: one simulation per <code class="docutils literal notranslate"><span class="pre">r_idx</span></code>, with
+<p>The receptor tables are the input of a PYSTILT run: one simulation per <code class="docutils literal notranslate"><span class="pre">group</span></code>, with
 the footprints written into a PYSTILT project. Nothing in slv runs it; follow the
 PYSTILT documentation for the batch. The observations in the next step are matched to
 the footprints by the receptor’s location id and time, as PYSTILT reads them back, so

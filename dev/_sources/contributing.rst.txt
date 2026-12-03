@@ -116,15 +116,15 @@ Module layout
                          (runs of fixes on one segment, gap <= 10 min; `lines` = letters common
                          to the points hit), release_points (segment points on the crossing's
                          line — a junction segment holds several lines' arms), build_trax_receptors
-                         (one PYSTILT MultiPointReceptor per crossing at the median time;
+                         (one PYSTILT MultiPointRelease per crossing at the median time;
                          coverage measured along the route via s_<line>, duration filter),
                          find_dwells / build_dwell_receptors (parked-train point receptors,
-                         r_idx dwell_<d>_<YYYYMMDDHH>, freq >= 1h) / label_dwell_site (yard),
+                         group dwell_<d>_<YYYYMMDDHH>, freq >= 1h) / label_dwell_site (yard),
                          filter_receptor_hours (fixed UTC_OFFSET, standard-time hours)
           receptor_obs.py the CH4 observation for each TRAX receptor: trax_receptor_observations
                          (mean CH4 over a crossing's pass / a dwell's hour, window shifted by the
                          per-epoch inlet lag, keyed (obs_location, obs_time) via
-                         stilt.read_receptors so it matches the footprints exactly),
+                         stilt.read_releases so it matches the footprints exactly),
                          inlet_lag_seconds.
                          Consumed by InversionConfig.mobile_obs -> get_slv_observations
                          (load_mobile_obs); cache keys on mobile_obs_key (path+size+mtime).

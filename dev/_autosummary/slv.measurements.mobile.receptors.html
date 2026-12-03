@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=2577c8b2"></script>
+    <script src="../_static/documentation_options.js?v=f3fab1ea"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev68+g0ce972f85" />
+  <meta name="docsearch:version" content="2026.11.3.dev69+g0cd727975" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -889,7 +889,7 @@ way, <code class="docutils literal notranslate"><span class="pre">lair.geo.point
 shared track is one row of points (<a class="reference internal" href="slv.measurements.mobile.receptors.load_trax_network_points.html#slv.measurements.mobile.receptors.load_trax_network_points" title="slv.measurements.mobile.receptors.load_trax_network_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_network_points()</span></code></a>); a crossing on one
 line releases only from that line’s points of the segment (<a class="reference internal" href="slv.measurements.mobile.receptors.release_points.html#slv.measurements.mobile.receptors.release_points" title="slv.measurements.mobile.receptors.release_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">release_points()</span></code></a>).
 Every time the train crosses a segment
-(<a class="reference internal" href="slv.measurements.mobile.receptors.find_segment_crossings.html#slv.measurements.mobile.receptors.find_segment_crossings" title="slv.measurements.mobile.receptors.find_segment_crossings"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_segment_crossings()</span></code></a>) it gets one PYSTILT <code class="docutils literal notranslate"><span class="pre">MultiPointReceptor</span></code> that releases
+(<a class="reference internal" href="slv.measurements.mobile.receptors.find_segment_crossings.html#slv.measurements.mobile.receptors.find_segment_crossings" title="slv.measurements.mobile.receptors.find_segment_crossings"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_segment_crossings()</span></code></a>) it gets one PYSTILT <code class="docutils literal notranslate"><span class="pre">MultiPointRelease</span></code> that releases
 particles from all of the segment’s 50-m points at the median crossing time
 (<a class="reference internal" href="slv.measurements.mobile.receptors.build_trax_receptors.html#slv.measurements.mobile.receptors.build_trax_receptors" title="slv.measurements.mobile.receptors.build_trax_receptors"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_trax_receptors()</span></code></a>). PYSTILT spreads <code class="docutils literal notranslate"><span class="pre">numpar</span></code> evenly over the release points
 and writes their mean footprint, so the 50-m footprints come out already aggregated to
@@ -905,7 +905,7 @@ terminus between runs or parked on a yard track, which is 39 % of the CH4 rows a
 plus 31 % of the crossing time at the termini. Sitting still at a known outdoor position is
 a stationary measurement, so <a class="reference internal" href="slv.measurements.mobile.receptors.find_dwells.html#slv.measurements.mobile.receptors.find_dwells" title="slv.measurements.mobile.receptors.find_dwells"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_dwells()</span></code></a> picks those periods out (the train stays
 within <code class="docutils literal notranslate"><span class="pre">radius</span></code> for at least <code class="docutils literal notranslate"><span class="pre">min_duration</span></code>) and <a class="reference internal" href="slv.measurements.mobile.receptors.build_dwell_receptors.html#slv.measurements.mobile.receptors.build_dwell_receptors" title="slv.measurements.mobile.receptors.build_dwell_receptors"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_dwell_receptors()</span></code></a> turns each
-hour of one into a single <code class="xref py py-class docutils literal notranslate"><span class="pre">PointReceptor</span></code> at the dwell’s median position.
+hour of one into a single <code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code> at the dwell’s median position.
 Indoor shed air is excluded upstream by loading fixes with <code class="docutils literal notranslate"><span class="pre">location=&quot;outdoor&quot;</span></code>.</p>
 <p>Both builders release <strong>when the air was sampled</strong> – a crossing at its median fix time, a
 dwell hour at the median fix time inside that hour – rather than on the hour, and both
@@ -918,7 +918,7 @@ the rest later without rebuilding what it already has.</p>
 <td><p>Letters of the TRAX lines as <code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_points()</span></code> tags them (bit i of a line mask).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="slv.measurements.mobile.receptors.RECEPTOR_COLUMNS.html#slv.measurements.mobile.receptors.RECEPTOR_COLUMNS" title="slv.measurements.mobile.receptors.RECEPTOR_COLUMNS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RECEPTOR_COLUMNS</span></code></a></p></td>
-<td><p>Column order of a PYSTILT receptor CSV (<code class="docutils literal notranslate"><span class="pre">r_idx</span></code> groups rows into one receptor).</p></td>
+<td><p>Column order of a PYSTILT releases CSV (<code class="docutils literal notranslate"><span class="pre">group</span></code> groups rows into one receptor).</p></td>
 </tr>
 </tbody>
 </table>

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="_static/documentation_options.js?v=2577c8b2"></script>
+    <script src="_static/documentation_options.js?v=f3fab1ea"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev68+g0ce972f85" />
+  <meta name="docsearch:version" content="2026.11.3.dev69+g0cd727975" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -643,15 +643,15 @@ orientation file it should read.</p>
                      (runs of fixes on one segment, gap &lt;= 10 min; `lines` = letters common
                      to the points hit), release_points (segment points on the crossing's
                      line — a junction segment holds several lines' arms), build_trax_receptors
-                     (one PYSTILT MultiPointReceptor per crossing at the median time;
+                     (one PYSTILT MultiPointRelease per crossing at the median time;
                      coverage measured along the route via s_&lt;line&gt;, duration filter),
                      find_dwells / build_dwell_receptors (parked-train point receptors,
-                     r_idx dwell_&lt;d&gt;_&lt;YYYYMMDDHH&gt;, freq &gt;= 1h) / label_dwell_site (yard),
+                     group dwell_&lt;d&gt;_&lt;YYYYMMDDHH&gt;, freq &gt;= 1h) / label_dwell_site (yard),
                      filter_receptor_hours (fixed UTC_OFFSET, standard-time hours)
       receptor_obs.py the CH4 observation for each TRAX receptor: trax_receptor_observations
                      (mean CH4 over a crossing's pass / a dwell's hour, window shifted by the
                      per-epoch inlet lag, keyed (obs_location, obs_time) via
-                     stilt.read_receptors so it matches the footprints exactly),
+                     stilt.read_releases so it matches the footprints exactly),
                      inlet_lag_seconds.
                      Consumed by InversionConfig.mobile_obs -&gt; get_slv_observations
                      (load_mobile_obs); cache keys on mobile_obs_key (path+size+mtime).

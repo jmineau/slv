@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../../_static/documentation_options.js?v=2577c8b2"></script>
+    <script src="../../../../_static/documentation_options.js?v=f3fab1ea"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev68+g0ce972f85" />
+  <meta name="docsearch:version" content="2026.11.3.dev69+g0cd727975" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -527,7 +527,7 @@
 <span class="sd">shared track is one row of points (:func:`load_trax_network_points`); a crossing on one</span>
 <span class="sd">line releases only from that line's points of the segment (:func:`release_points`).</span>
 <span class="sd">Every time the train crosses a segment</span>
-<span class="sd">(:func:`find_segment_crossings`) it gets one PYSTILT ``MultiPointReceptor`` that releases</span>
+<span class="sd">(:func:`find_segment_crossings`) it gets one PYSTILT ``MultiPointRelease`` that releases</span>
 <span class="sd">particles from all of the segment's 50-m points at the median crossing time</span>
 <span class="sd">(:func:`build_trax_receptors`). PYSTILT spreads ``numpar`` evenly over the release points</span>
 <span class="sd">and writes their mean footprint, so the 50-m footprints come out already aggregated to</span>
@@ -545,7 +545,7 @@
 <span class="sd">plus 31 % of the crossing time at the termini. Sitting still at a known outdoor position is</span>
 <span class="sd">a stationary measurement, so :func:`find_dwells` picks those periods out (the train stays</span>
 <span class="sd">within ``radius`` for at least ``min_duration``) and :func:`build_dwell_receptors` turns each</span>
-<span class="sd">hour of one into a single :class:`~stilt.PointReceptor` at the dwell's median position.</span>
+<span class="sd">hour of one into a single :class:`~stilt.PointRelease` at the dwell's median position.</span>
 <span class="sd">Indoor shed air is excluded upstream by loading fixes with ``location="outdoor"``.</span>
 
 <span class="sd">Both builders release **when the air was sampled** -- a crossing at its median fix time, a</span>
@@ -578,9 +578,9 @@
 
 <span class="c1">#: Letters of the TRAX lines as :func:`load_trax_points` tags them (bit i of a line mask).</span>
 <span class="n">LINE_LETTERS</span> <span class="o">=</span> <span class="s2">"RGBS"</span>
-<span class="c1">#: Column order of a PYSTILT receptor CSV (``r_idx`` groups rows into one receptor).</span>
+<span class="c1">#: Column order of a PYSTILT releases CSV (``group`` groups rows into one receptor).</span>
 <span class="n">RECEPTOR_COLUMNS</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">"r_idx"</span><span class="p">,</span>
+    <span class="s2">"group"</span><span class="p">,</span>
     <span class="s2">"time"</span><span class="p">,</span>
     <span class="s2">"longitude"</span><span class="p">,</span>
     <span class="s2">"latitude"</span><span class="p">,</span>
@@ -1001,9 +1001,9 @@
 <span class="sd">    is an hour by default, exactly as the towers are treated; the release time follows the</span>
 <span class="sd">    data rather than the bin edge because the train may only be there for part of it.</span>
 
-<span class="sd">    ``r_idx`` is ``dwell_&lt;dwell&gt;_&lt;YYYYMMDDHH of the bin&gt;``, which</span>
+<span class="sd">    ``group`` is ``dwell_&lt;dwell&gt;_&lt;YYYYMMDDHH of the bin&gt;``, which</span>
 <span class="sd">    :mod:`.receptor_obs` parses back into a one-hour sample window, so ``freq`` must be</span>
-<span class="sd">    exactly an hour: a shorter bin would give two receptors one ``r_idx``, and a longer</span>
+<span class="sd">    exactly an hour: a shorter bin would give two receptors one ``group``, and a longer</span>
 <span class="sd">    one would release the footprint at the median of the whole bin while the obs</span>
 <span class="sd">    averages only its first hour.</span>
 
@@ -1013,7 +1013,7 @@
     <span class="n">step</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2000-01-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="n">freq</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">step</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">step</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"freq=</span><span class="si">{</span><span class="n">freq</span><span class="si">!r}</span><span class="s2">: dwell receptors are hourly (the r_idx names the hour, and "</span>
+            <span class="sa">f</span><span class="s2">"freq=</span><span class="si">{</span><span class="n">freq</span><span class="si">!r}</span><span class="s2">: dwell receptors are hourly (the group names the hour, and "</span>
             <span class="s2">"receptor_obs averages the obs over that hour)."</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="n">dwells</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
@@ -1051,7 +1051,7 @@
     <span class="n">rec</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">time</span>
     <span class="n">rec</span> <span class="o">=</span> <span class="n">filter_receptor_hours</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="n">hours</span><span class="p">,</span> <span class="n">utc_offset</span><span class="p">)</span>
     <span class="n">rec</span> <span class="o">=</span> <span class="n">rec</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">([</span><span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"time"</span><span class="p">])</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">rec</span><span class="p">[</span><span class="s2">"r_idx"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">rec</span><span class="p">[</span><span class="s2">"group"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
         <span class="sa">f</span><span class="s2">"dwell_</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">%Y%m%d%H</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">dwell</span><span class="p">,</span> <span class="n">rec</span><span class="o">.</span><span class="n">bin</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="p">]</span>
     <span class="n">rec</span><span class="p">[</span><span class="s2">"altitude"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">altitude</span><span class="p">)</span>
@@ -1096,7 +1096,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    PYSTILT receptor table (:data:`RECEPTOR_COLUMNS`) from a crossings table.</span>
 
-<span class="sd">    One ``r_idx`` (= ``crossing``) per crossing that drove at least ``min_coverage`` of its</span>
+<span class="sd">    One ``group`` (= ``crossing``) per crossing that drove at least ``min_coverage`` of its</span>
 <span class="sd">    release geometry along the route (and at least ``min_span_m`` of it in metres, if set),</span>
 <span class="sd">    with one row per 50-m point of the segment on the crossing's line</span>
 <span class="sd">    (:func:`release_points`; every such point, not only those with a fix, so a</span>
@@ -1148,7 +1148,7 @@
         <span class="n">c</span><span class="p">[[</span><span class="s2">"crossing"</span><span class="p">,</span> <span class="s2">"segment"</span><span class="p">,</span> <span class="s2">"lines"</span><span class="p">,</span> <span class="s2">"time"</span><span class="p">]]</span>
         <span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">rel</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="p">[</span><span class="s2">"segment"</span><span class="p">,</span> <span class="s2">"lines"</span><span class="p">],</span> <span class="n">how</span><span class="o">=</span><span class="s2">"inner"</span><span class="p">)</span>
         <span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"crossing"</span><span class="p">,</span> <span class="s2">"point"</span><span class="p">])</span>
-        <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"crossing"</span><span class="p">:</span> <span class="s2">"r_idx"</span><span class="p">})</span>
+        <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"crossing"</span><span class="p">:</span> <span class="s2">"group"</span><span class="p">})</span>
     <span class="p">)</span>
     <span class="n">rec</span><span class="p">[</span><span class="s2">"altitude"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">altitude</span><span class="p">)</span>
     <span class="n">rec</span><span class="p">[</span><span class="s2">"altitude_ref"</span><span class="p">]</span> <span class="o">=</span> <span class="n">altitude_ref</span>

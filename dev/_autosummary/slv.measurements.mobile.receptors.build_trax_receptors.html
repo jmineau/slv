@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=2577c8b2"></script>
+    <script src="../_static/documentation_options.js?v=f3fab1ea"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev68+g0ce972f85" />
+  <meta name="docsearch:version" content="2026.11.3.dev69+g0cd727975" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -876,7 +876,7 @@
 <dt class="sig sig-object py" id="slv.measurements.mobile.receptors.build_trax_receptors">
 <span class="sig-prename descclassname"><span class="pre">slv.measurements.mobile.receptors.</span></span><span class="sig-name descname"><span class="pre">build_trax_receptors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">crossings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">points</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_coverage</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_span_m</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_duration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'15min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">altitude</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">altitude_ref</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'agl'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_round</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hours</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">utc_offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-7</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/measurements/mobile/receptors.html#build_trax_receptors"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.measurements.mobile.receptors.build_trax_receptors" title="Link to this definition">#</a></dt>
 <dd><p>PYSTILT receptor table (<a class="reference internal" href="slv.measurements.mobile.receptors.RECEPTOR_COLUMNS.html#slv.measurements.mobile.receptors.RECEPTOR_COLUMNS" title="slv.measurements.mobile.receptors.RECEPTOR_COLUMNS"><code class="xref py py-data docutils literal notranslate"><span class="pre">RECEPTOR_COLUMNS</span></code></a>) from a crossings table.</p>
-<p>One <code class="docutils literal notranslate"><span class="pre">r_idx</span></code> (= <code class="docutils literal notranslate"><span class="pre">crossing</span></code>) per crossing that drove at least <code class="docutils literal notranslate"><span class="pre">min_coverage</span></code> of its
+<p>One <code class="docutils literal notranslate"><span class="pre">group</span></code> (= <code class="docutils literal notranslate"><span class="pre">crossing</span></code>) per crossing that drove at least <code class="docutils literal notranslate"><span class="pre">min_coverage</span></code> of its
 release geometry along the route (and at least <code class="docutils literal notranslate"><span class="pre">min_span_m</span></code> of it in metres, if set),
 with one row per 50-m point of the segment on the crossing’s line
 (<a class="reference internal" href="slv.measurements.mobile.receptors.release_points.html#slv.measurements.mobile.receptors.release_points" title="slv.measurements.mobile.receptors.release_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">release_points()</span></code></a>; every such point, not only those with a fix, so a

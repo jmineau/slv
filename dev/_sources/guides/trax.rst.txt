@@ -88,14 +88,14 @@ before the crossings are found, so a parked train does not also count as a pass.
    receptors = build_trax_receptors(crossings, points, hours=hours)
    dwell_receptors = build_dwell_receptors(fixes, dwells, hours=hours)
 
-``receptors`` and ``dwell_receptors`` are PYSTILT receptor tables. Save both, with the
+``receptors`` and ``dwell_receptors`` are PYSTILT release tables (a project's ``releases.csv``). Save both, with the
 ``crossings`` and ``dwells`` tables, in one folder per year: the tables that built the
 receptors are needed again in step 4.
 
 3. STILT
 --------
 
-The receptor tables are the input of a PYSTILT run: one simulation per ``r_idx``, with
+The receptor tables are the input of a PYSTILT run: one simulation per ``group``, with
 the footprints written into a PYSTILT project. Nothing in slv runs it; follow the
 PYSTILT documentation for the batch. The observations in the next step are matched to
 the footprints by the receptor's location id and time, as PYSTILT reads them back, so
