@@ -35,14 +35,6 @@ GPS_BBOX: tuple[float, float, float, float] = (
 #: Mirror Lake Highway, ~3290 m; Guardsman Pass ~2980 m) stay under the top.
 ALTITUDE_RANGE_MSL: tuple[float, float] = (1000.0, 3500.0)
 
-# --- Utah state bounds (for regional data subsetting) ---
-UT_BBOX: tuple[float, float, float, float] = (
-    -114.05190414404143,  # W
-    36.99790491333913,  # S
-    -109.04124972989729,  # E
-    42.0019276110661,  # N
-)
-
 # --- Time ---
 UTC_OFFSET: int = -7  # Mountain Standard Time (UTC-7); note: does not account for DST
 
