@@ -19,7 +19,7 @@ from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 from lair.geo import points_along_line
-from shapely import Point
+from shapely import MultiLineString, Point
 
 from slv import get_data_dir
 from slv._files import replacing
@@ -116,7 +116,9 @@ def load_trax_points(
         # Generate points along TRAX lines at specified spacing
         lines = load_trax_lines(meters=True)
         points = points_along_line(
-            lines.geometry, spacing=spacing, resolution_factor=resolution_factor
+            MultiLineString(list(lines.geometry)),
+            spacing=spacing,
+            resolution_factor=resolution_factor,
         )
         # Round UTM coordinates to whole meters
         points = [Point(round(p.x), round(p.y)) for p in points]
