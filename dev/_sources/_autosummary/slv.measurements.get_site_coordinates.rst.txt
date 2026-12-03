@@ -1,0 +1,6 @@
+﻿slv.measurements.get\_site\_coordinates
+=======================================
+
+.. currentmodule:: slv.measurements
+
+.. autofunction:: get_site_coordinates

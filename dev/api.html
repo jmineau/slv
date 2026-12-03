@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>API Reference &#8212; Salt Lake Valley py dev</title>
+    <title>API reference &#8212; Salt Lake Valley py dev</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="_static/documentation_options.js?v=46b59d13"></script>
+    <script src="_static/documentation_options.js?v=43c16646"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,13 +57,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="slv" href="_autosummary/slv.html" />
-    <link rel="prev" title="Usage" href="usage.html" />
+    <link rel="next" title="slv.domain" href="_autosummary/slv.domain.html" />
+    <link rel="prev" title="Sweeps" href="guides/sweeps.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev65+g87a323c3b" />
+  <meta name="docsearch:version" content="2026.11.3.dev66+gde0574680" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -72,7 +72,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Salt Lake Valley py">
-  <meta property="og:title" content="API Reference">
+  <meta property="og:title" content="API reference">
   <meta property="og:description" content="Salt Lake Valley python modules">
 
   </head>
@@ -158,25 +158,70 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="usage.html">
-    Usage
-  </a>
-</li>
-
-
-<li class="nav-item current active">
-  <a class="nav-link nav-internal" href="#" aria-current="page">
-    API Reference
+  <a class="nav-link nav-internal" href="quickstart.html">
+    Quickstart
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="contributing.html">
+  <a class="nav-link nav-internal" href="guides/measurements.html">
+    Measurements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guides/trax.html">
+    TRAX light-rail observations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guides/inversion.html">
+    Running an inversion
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="guides/bias-and-provenance.html">
+    Bias offsets and what a result records
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="guides/sweeps.html">
+    Sweeps
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="#" aria-current="page">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="contributing.html">
     Contributing
   </a>
 </li>
 
+                </ul>
+            </li>
+            
   </ul>
 </nav></div>
       
@@ -300,15 +345,50 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="usage.html">
-    Usage
+  <a class="nav-link nav-internal" href="quickstart.html">
+    Quickstart
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guides/measurements.html">
+    Measurements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guides/trax.html">
+    TRAX light-rail observations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guides/inversion.html">
+    Running an inversion
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guides/bias-and-provenance.html">
+    Bias offsets and what a result records
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guides/sweeps.html">
+    Sweeps
   </a>
 </li>
 
 
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="#" aria-current="page">
-    API Reference
+    API reference
   </a>
 </li>
 
@@ -397,6 +477,107 @@
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="_autosummary/slv.domain.html">slv.domain</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.domain.ALTITUDE_RANGE_MSL.html">slv.domain.ALTITUDE_RANGE_MSL</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.get_data_dir.html">slv.get_data_dir</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="_autosummary/slv.basemap.SaltLake.html">slv.basemap.SaltLake</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.basemap.SaltLake.fig.html">slv.basemap.SaltLake.fig</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.basemap.SaltLake.add_legend.html">slv.basemap.SaltLake.add_legend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.basemap.SaltLake.add_locator_map.html">slv.basemap.SaltLake.add_locator_map</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.basemap.SaltLake.add_mesowest.html">slv.basemap.SaltLake.add_mesowest</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.basemap.SaltLake.add_north_arrow.html">slv.basemap.SaltLake.add_north_arrow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.basemap.SaltLake.add_point_sources.html">slv.basemap.SaltLake.add_point_sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.basemap.SaltLake.add_points.html">slv.basemap.SaltLake.add_points</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.basemap.SaltLake.add_population.html">slv.basemap.SaltLake.add_population</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.basemap.SaltLake.add_sites.html">slv.basemap.SaltLake.add_sites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.basemap.SaltLake.add_trax.html">slv.basemap.SaltLake.add_trax</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.basemap.cached_tiler.html">slv.basemap.cached_tiler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.basemap.stadia_tiles.html">slv.basemap.stadia_tiles</a></li>
+</ul>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.load_concentrations.html">slv.measurements.load_concentrations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.aggregate_obs.html">slv.measurements.aggregate_obs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.load_site_config.html">slv.measurements.load_site_config</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.get_site_coordinates.html">slv.measurements.get_site_coordinates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.emissions.load_point_sources.html">slv.emissions.load_point_sources</a></li>
+</ul>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.obs.build_trax_obs.html">slv.measurements.mobile.obs.build_trax_obs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.obs.load_trax_obs.html">slv.measurements.mobile.obs.load_trax_obs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.obs.load_trax_fixes.html">slv.measurements.mobile.obs.load_trax_fixes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.gps.read_trax_gps.html">slv.measurements.mobile.gps.read_trax_gps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.gps.merge_with_gps.html">slv.measurements.mobile.gps.merge_with_gps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.location.classify_location.html">slv.measurements.mobile.location.classify_location</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.receptors.load_trax_network_points.html">slv.measurements.mobile.receptors.load_trax_network_points</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.receptors.find_segment_crossings.html">slv.measurements.mobile.receptors.find_segment_crossings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.receptors.build_trax_receptors.html">slv.measurements.mobile.receptors.build_trax_receptors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.receptors.find_dwells.html">slv.measurements.mobile.receptors.find_dwells</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.receptors.build_dwell_receptors.html">slv.measurements.mobile.receptors.build_dwell_receptors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.receptor_obs.trax_receptor_observations.html">slv.measurements.mobile.receptor_obs.trax_receptor_observations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.transects.build_network_transects.html">slv.measurements.mobile.transects.build_network_transects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.transects.build_trax_transects.html">slv.measurements.mobile.transects.build_trax_transects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.transects.load_network_transects.html">slv.measurements.mobile.transects.load_network_transects</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.measurements.mobile.transects.load_transects.html">slv.measurements.mobile.transects.load_transects</a></li>
+</ul>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.meteorology.mesowest.station_hourly.html">slv.meteorology.mesowest.station_hourly</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.meteorology.mesowest.load_station_metadata.html">slv.meteorology.mesowest.load_station_metadata</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.meteorology.mesowest.nearest_station.html">slv.meteorology.mesowest.nearest_station</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.meteorology.mesowest.wind_sector.html">slv.meteorology.mesowest.wind_sector</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.meteorology.pcaps.get_pcap_events.html">slv.meteorology.pcaps.get_pcap_events</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.meteorology.pcaps.filter_pcap_events.html">slv.meteorology.pcaps.filter_pcap_events</a></li>
+</ul>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.html">slv.inversion.config.InversionConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.background_kwargs_key.html">slv.inversion.config.InversionConfig.background_kwargs_key</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.bbox.html">slv.inversion.config.InversionConfig.bbox</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.bias_time_bins.html">slv.inversion.config.InversionConfig.bias_time_bins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.extent.html">slv.inversion.config.InversionConfig.extent</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.flux_time_bins.html">slv.inversion.config.InversionConfig.flux_time_bins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.flux_times.html">slv.inversion.config.InversionConfig.flux_times</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.grid.html">slv.inversion.config.InversionConfig.grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.grid_coords.html">slv.inversion.config.InversionConfig.grid_coords</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.map_extent.html">slv.inversion.config.InversionConfig.map_extent</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.mdm_components.html">slv.inversion.config.InversionConfig.mdm_components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.mobile_obs_key.html">slv.inversion.config.InversionConfig.mobile_obs_key</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.resolution.html">slv.inversion.config.InversionConfig.resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.site_config.html">slv.inversion.config.InversionConfig.site_config</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.state_grid.html">slv.inversion.config.InversionConfig.state_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.stilt_projects.html">slv.inversion.config.InversionConfig.stilt_projects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.subset_hours_utc.html">slv.inversion.config.InversionConfig.subset_hours_utc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.time_range.html">slv.inversion.config.InversionConfig.time_range</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.inversion.pipelines.build_problem.html">slv.inversion.pipelines.build_problem</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.inversion.pipelines.run.html">slv.inversion.pipelines.run</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.inversion.report.summarize.html">slv.inversion.report.summarize</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.inversion.report.fit_metrics.html">slv.inversion.report.fit_metrics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.inversion.report.domain_totals.html">slv.inversion.report.domain_totals</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="_autosummary/slv.inversion.sweep.Sweep.html">slv.inversion.sweep.Sweep</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.sweep.Sweep.get_posterior.html">slv.inversion.sweep.Sweep.get_posterior</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.sweep.Sweep.run.html">slv.inversion.sweep.Sweep.run</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="_autosummary/slv.inversion.sweep.SweepResults.html">slv.inversion.sweep.SweepResults</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.sweep.SweepResults.best.html">slv.inversion.sweep.SweepResults.best</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.sweep.SweepResults.failed.html">slv.inversion.sweep.SweepResults.failed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.sweep.SweepResults.plot_chi2.html">slv.inversion.sweep.SweepResults.plot_chi2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.sweep.SweepResults.plot_heatmap.html">slv.inversion.sweep.SweepResults.plot_heatmap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.sweep.SweepResults.plot_sensitivity.html">slv.inversion.sweep.SweepResults.plot_sensitivity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.sweep.SweepResults.reload.html">slv.inversion.sweep.SweepResults.reload</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.sweep.SweepResults.sensitivity.html">slv.inversion.sweep.SweepResults.sensitivity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.sweep.SweepResults.stability.html">slv.inversion.sweep.SweepResults.stability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.inversion.sweep.SweepResults.to_config.html">slv.inversion.sweep.SweepResults.to_config</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.inversion.sweep.run_sweep_job.html">slv.inversion.sweep.run_sweep_job</a></li>
+<li class="toctree-l1"><a class="reference internal" href="_autosummary/slv.inversion.provenance.record.html">slv.inversion.provenance.record</a></li>
+</ul>
+<ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="_autosummary/slv.html">slv</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.get_data_dir.html">slv.get_data_dir</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_autosummary/slv.basemap.html">slv.basemap</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -669,7 +850,7 @@
         <i class="fa-solid fa-home"></i>
       </a>
     </li>
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">API Reference</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">API reference</span></li>
   </ul>
 </nav>
 </div>
@@ -687,7 +868,180 @@
                 <article class="bd-article">
                   
   <section id="api-reference">
-<h1>API Reference<a class="headerlink" href="#api-reference" title="Link to this heading">#</a></h1>
+<h1>API reference<a class="headerlink" href="#api-reference" title="Link to this heading">#</a></h1>
+<p>The names a workflow uses, by topic. Every class and function has a page of its own;
+a class’s page lists its attributes and methods, each on a page of its own. The steps
+behind these names, the tables and the thresholds are in the modules, listed at the
+end.</p>
+<section id="domain-and-maps">
+<h2>Domain and maps<a class="headerlink" href="#domain-and-maps" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.domain.html#module-slv.domain" title="slv.domain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.domain</span></code></a></p></td>
+<td><p>Domain definitions for the Salt Lake Valley.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.get_data_dir.html#slv.get_data_dir" title="slv.get_data_dir"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.get_data_dir</span></code></a></p></td>
+<td><p>Return the directory stored in <em>env_var</em>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.basemap.SaltLake.html#slv.basemap.SaltLake" title="slv.basemap.SaltLake"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.basemap.SaltLake</span></code></a></p></td>
+<td><p>A cartopy map of the Salt Lake Valley.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.basemap.cached_tiler.html#slv.basemap.cached_tiler" title="slv.basemap.cached_tiler"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.basemap.cached_tiler</span></code></a></p></td>
+<td><p>A cartopy tiler that caches its tiles on disk, safe to build in several processes at the same moment.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.basemap.stadia_tiles.html#slv.basemap.stadia_tiles" title="slv.basemap.stadia_tiles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.basemap.stadia_tiles</span></code></a></p></td>
+<td><p>A Stadia Maps tiler (<code class="docutils literal notranslate"><span class="pre">$STADIA_API_KEY</span></code>), cached on disk by cartopy.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="measurements">
+<h2>Measurements<a class="headerlink" href="#measurements" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.measurements.load_concentrations.html#slv.measurements.load_concentrations" title="slv.measurements.load_concentrations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.load_concentrations</span></code></a></p></td>
+<td><p>Concentrations for the requested sites in one long table.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.measurements.aggregate_obs.html#slv.measurements.aggregate_obs" title="slv.measurements.aggregate_obs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.aggregate_obs</span></code></a></p></td>
+<td><p>Flexible aggregation for both stationary and mobile sites.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.measurements.load_site_config.html#slv.measurements.load_site_config" title="slv.measurements.load_site_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.load_site_config</span></code></a></p></td>
+<td><p>Loads the internal site_config.csv into a Pandas DataFrame.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.measurements.get_site_coordinates.html#slv.measurements.get_site_coordinates" title="slv.measurements.get_site_coordinates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.get_site_coordinates</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(longitude,</span> <span class="pre">latitude)</span></code> of <code class="docutils literal notranslate"><span class="pre">site_id</span></code> from <code class="docutils literal notranslate"><span class="pre">site_config.csv</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.emissions.load_point_sources.html#slv.emissions.load_point_sources" title="slv.emissions.load_point_sources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.emissions.load_point_sources</span></code></a></p></td>
+<td><p>The packaged SLV CH4 point sources.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="trax">
+<h2>TRAX<a class="headerlink" href="#trax" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.obs.build_trax_obs.html#slv.measurements.mobile.obs.build_trax_obs" title="slv.measurements.mobile.obs.build_trax_obs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.obs.build_trax_obs</span></code></a></p></td>
+<td><p>Build the georeferenced TRAX CH4 record from the pipeline levels.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.obs.load_trax_obs.html#slv.measurements.mobile.obs.load_trax_obs" title="slv.measurements.mobile.obs.load_trax_obs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.obs.load_trax_obs</span></code></a></p></td>
+<td><p>Load the cached TRAX CH4 record (<code class="docutils literal notranslate"><span class="pre">$SLV_USER_DATA_DIR/trax/obs.parquet</span></code>), building it if needed.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.obs.load_trax_fixes.html#slv.measurements.mobile.obs.load_trax_fixes" title="slv.measurements.mobile.obs.load_trax_fixes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.obs.load_trax_fixes</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Time_UTC</span></code>, <code class="docutils literal notranslate"><span class="pre">Latitude_deg</span></code>, <code class="docutils literal notranslate"><span class="pre">Longitude_deg</span></code> of the <code class="docutils literal notranslate"><span class="pre">location</span></code> rows of the cached TRAX record (<code class="docutils literal notranslate"><span class="pre">obs.parquet</span></code>), one row per distinct second, time-sorted.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.gps.read_trax_gps.html#slv.measurements.mobile.gps.read_trax_gps" title="slv.measurements.mobile.gps.read_trax_gps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.gps.read_trax_gps</span></code></a></p></td>
+<td><p>Best GPS source for classifying, by era: lin-group GPS before <code class="xref py py-data docutils literal notranslate"><span class="pre">HOREL_POST_PILOT</span></code>, horel logger (with battery/T/RH) after.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.gps.merge_with_gps.html#slv.measurements.mobile.gps.merge_with_gps" title="slv.measurements.mobile.gps.merge_with_gps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.gps.merge_with_gps</span></code></a></p></td>
+<td><p>Attach GPS positions to a mobile site's concentration records.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.location.classify_location.html#slv.measurements.mobile.location.classify_location" title="slv.measurements.mobile.location.classify_location"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.location.classify_location</span></code></a></p></td>
+<td><p>Classify each row of <code class="xref py py-func docutils literal notranslate"><span class="pre">location_features()</span></code> into one of <code class="xref py py-data docutils literal notranslate"><span class="pre">STATES</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.receptors.load_trax_network_points.html#slv.measurements.mobile.receptors.load_trax_network_points" title="slv.measurements.mobile.receptors.load_trax_network_points"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.receptors.load_trax_network_points</span></code></a></p></td>
+<td><p>The 50-m network points with their 2-km segment membership.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.receptors.find_segment_crossings.html#slv.measurements.mobile.receptors.find_segment_crossings" title="slv.measurements.mobile.receptors.find_segment_crossings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.receptors.find_segment_crossings</span></code></a></p></td>
+<td><p>Split the GPS record into crossings of the 2-km segments.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.receptors.build_trax_receptors.html#slv.measurements.mobile.receptors.build_trax_receptors" title="slv.measurements.mobile.receptors.build_trax_receptors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.receptors.build_trax_receptors</span></code></a></p></td>
+<td><p>PYSTILT receptor table (<code class="xref py py-data docutils literal notranslate"><span class="pre">RECEPTOR_COLUMNS</span></code>) from a crossings table.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.receptors.find_dwells.html#slv.measurements.mobile.receptors.find_dwells" title="slv.measurements.mobile.receptors.find_dwells"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.receptors.find_dwells</span></code></a></p></td>
+<td><p>Periods where the train stayed put: parked on a yard track or waiting at a terminus.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.receptors.build_dwell_receptors.html#slv.measurements.mobile.receptors.build_dwell_receptors" title="slv.measurements.mobile.receptors.build_dwell_receptors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.receptors.build_dwell_receptors</span></code></a></p></td>
+<td><p>PYSTILT receptor table (<code class="xref py py-data docutils literal notranslate"><span class="pre">RECEPTOR_COLUMNS</span></code>) for the dwell periods.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.receptor_obs.trax_receptor_observations.html#slv.measurements.mobile.receptor_obs.trax_receptor_observations" title="slv.measurements.mobile.receptor_obs.trax_receptor_observations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.receptor_obs.trax_receptor_observations</span></code></a></p></td>
+<td><p>One CH4 observation per STILT receptor, keyed for the inversion.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.transects.build_network_transects.html#slv.measurements.mobile.transects.build_network_transects" title="slv.measurements.mobile.transects.build_network_transects"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.transects.build_network_transects</span></code></a></p></td>
+<td><p>Build the <code class="docutils literal notranslate"><span class="pre">[transect,</span> <span class="pre">point]</span></code> matrix of one obs frame on the network points.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.transects.build_trax_transects.html#slv.measurements.mobile.transects.build_trax_transects" title="slv.measurements.mobile.transects.build_trax_transects"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.transects.build_trax_transects</span></code></a></p></td>
+<td><p>Build and write the network matrices, one NetCDF per calendar year.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.transects.load_network_transects.html#slv.measurements.mobile.transects.load_network_transects" title="slv.measurements.mobile.transects.load_network_transects"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.transects.load_network_transects</span></code></a></p></td>
+<td><p>The network transect matrices of <code class="docutils literal notranslate"><span class="pre">years</span></code> (all on disk by default), concatenated along <code class="docutils literal notranslate"><span class="pre">transect</span></code> with a fresh 0..N-1 index.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.measurements.mobile.transects.load_transects.html#slv.measurements.mobile.transects.load_transects" title="slv.measurements.mobile.transects.load_transects"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.measurements.mobile.transects.load_transects</span></code></a></p></td>
+<td><p>Concatenate the archived transect matrices for one TRAX line into an xarray Dataset.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="meteorology">
+<h2>Meteorology<a class="headerlink" href="#meteorology" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.meteorology.mesowest.station_hourly.html#slv.meteorology.mesowest.station_hourly" title="slv.meteorology.mesowest.station_hourly"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.meteorology.mesowest.station_hourly</span></code></a></p></td>
+<td><p>Hourly observations for one station, indexed by <code class="docutils literal notranslate"><span class="pre">Time_UTC</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.meteorology.mesowest.load_station_metadata.html#slv.meteorology.mesowest.load_station_metadata" title="slv.meteorology.mesowest.load_station_metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.meteorology.mesowest.load_station_metadata</span></code></a></p></td>
+<td><p>Station code, name, latitude, longitude and elevation for the archived stations.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.meteorology.mesowest.nearest_station.html#slv.meteorology.mesowest.nearest_station" title="slv.meteorology.mesowest.nearest_station"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.meteorology.mesowest.nearest_station</span></code></a></p></td>
+<td><p>The archived station closest to a point, as <code class="docutils literal notranslate"><span class="pre">(station_code,</span> <span class="pre">distance_km)</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.meteorology.mesowest.wind_sector.html#slv.meteorology.mesowest.wind_sector" title="slv.meteorology.mesowest.wind_sector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.meteorology.mesowest.wind_sector</span></code></a></p></td>
+<td><p>Compass sector label (N, NNE, ...) for a wind direction in degrees.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.meteorology.pcaps.get_pcap_events.html#slv.meteorology.pcaps.get_pcap_events" title="slv.meteorology.pcaps.get_pcap_events"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.meteorology.pcaps.get_pcap_events</span></code></a></p></td>
+<td><p>Determines PCAP events based on valley heat deficit from soundings.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.meteorology.pcaps.filter_pcap_events.html#slv.meteorology.pcaps.filter_pcap_events" title="slv.meteorology.pcaps.filter_pcap_events"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.meteorology.pcaps.filter_pcap_events</span></code></a></p></td>
+<td><p>Drop the rows of <code class="docutils literal notranslate"><span class="pre">data</span></code> that fall within a PCAP event.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="inversion">
+<h2>Inversion<a class="headerlink" href="#inversion" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.inversion.config.InversionConfig.html#slv.inversion.config.InversionConfig" title="slv.inversion.config.InversionConfig"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.inversion.config.InversionConfig</span></code></a></p></td>
+<td><p>Settings for one inversion (<a class="reference internal" href="_autosummary/slv.inversion.pipelines.run.html#slv.inversion.pipelines.run" title="slv.inversion.pipelines.run"><code class="xref py py-func docutils literal notranslate"><span class="pre">run()</span></code></a>).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.inversion.pipelines.build_problem.html#slv.inversion.pipelines.build_problem" title="slv.inversion.pipelines.build_problem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.inversion.pipelines.build_problem</span></code></a></p></td>
+<td><p>The fips problem for <code class="docutils literal notranslate"><span class="pre">config</span></code>: every component loaded or built, then put together.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.inversion.pipelines.run.html#slv.inversion.pipelines.run" title="slv.inversion.pipelines.run"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.inversion.pipelines.run</span></code></a></p></td>
+<td><p>Build the problem, solve it, summarize and plot.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.inversion.report.summarize.html#slv.inversion.report.summarize" title="slv.inversion.report.summarize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.inversion.report.summarize</span></code></a></p></td>
+<td><p>Print the fit of the solve, then prior and posterior domain totals.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.inversion.report.fit_metrics.html#slv.inversion.report.fit_metrics" title="slv.inversion.report.fit_metrics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.inversion.report.fit_metrics</span></code></a></p></td>
+<td><p>The fit of the prior and the posterior to the observations, one row each.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.inversion.report.domain_totals.html#slv.inversion.report.domain_totals" title="slv.inversion.report.domain_totals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.inversion.report.domain_totals</span></code></a></p></td>
+<td><p>Prior and posterior domain totals over every cell of <code class="docutils literal notranslate"><span class="pre">problem</span></code>, in <code class="docutils literal notranslate"><span class="pre">units</span></code> (<code class="docutils literal notranslate"><span class="pre">config.output_units</span></code> by default).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.inversion.sweep.Sweep.html#slv.inversion.sweep.Sweep" title="slv.inversion.sweep.Sweep"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.inversion.sweep.Sweep</span></code></a></p></td>
+<td><p>Object-oriented interface for parameter sweeps.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.inversion.sweep.SweepResults.html#slv.inversion.sweep.SweepResults" title="slv.inversion.sweep.SweepResults"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.inversion.sweep.SweepResults</span></code></a></p></td>
+<td><p>Wraps <code class="docutils literal notranslate"><span class="pre">sweep_results.csv</span></code> for post-sweep analysis.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.inversion.sweep.run_sweep_job.html#slv.inversion.sweep.run_sweep_job" title="slv.inversion.sweep.run_sweep_job"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.inversion.sweep.run_sweep_job</span></code></a></p></td>
+<td><p>Run a single config from a pre-serialised sweep grid (SLURM job arrays).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_autosummary/slv.inversion.provenance.record.html#slv.inversion.provenance.record" title="slv.inversion.provenance.record"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv.inversion.provenance.record</span></code></a></p></td>
+<td><p>Return the record of a run: the package versions and the config, all strings.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="modules">
+<h2>Modules<a class="headerlink" href="#modules" title="Link to this heading">#</a></h2>
+<p>Everything the package defines, a page per module.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/slv.html#module-slv" title="slv"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slv</span></code></a></p></td>
@@ -696,6 +1050,7 @@
 </tbody>
 </table>
 </div>
+</section>
 </section>
 
 
@@ -709,20 +1064,20 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="usage.html"
+       href="guides/sweeps.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Usage</p>
+        <p class="prev-next-title">Sweeps</p>
       </div>
     </a>
     <a class="right-next"
-       href="_autosummary/slv.html"
+       href="_autosummary/slv.domain.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">slv</p>
+        <p class="prev-next-title">slv.domain</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -736,6 +1091,23 @@
                 <dialog id="pst-secondary-sidebar-modal"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#domain-and-maps">Domain and maps</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#measurements">Measurements</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#trax">TRAX</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#meteorology">Meteorology</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inversion">Inversion</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#modules">Modules</a></li>
+</ul>
+  </nav></div>
 
   <div class="sidebar-secondary-item">
 

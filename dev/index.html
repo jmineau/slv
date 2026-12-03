@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="_static/documentation_options.js?v=46b59d13"></script>
+    <script src="_static/documentation_options.js?v=43c16646"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev65+g87a323c3b" />
+  <meta name="docsearch:version" content="2026.11.3.dev66+gde0574680" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -157,25 +157,70 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="usage.html">
-    Usage
+  <a class="nav-link nav-internal" href="quickstart.html">
+    Quickstart
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="guides/measurements.html">
+    Measurements
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="contributing.html">
+  <a class="nav-link nav-internal" href="guides/trax.html">
+    TRAX light-rail observations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guides/inversion.html">
+    Running an inversion
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="guides/bias-and-provenance.html">
+    Bias offsets and what a result records
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="guides/sweeps.html">
+    Sweeps
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="contributing.html">
     Contributing
   </a>
 </li>
 
+                </ul>
+            </li>
+            
   </ul>
 </nav></div>
       
@@ -301,15 +346,50 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="usage.html">
-    Usage
+  <a class="nav-link nav-internal" href="quickstart.html">
+    Quickstart
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guides/measurements.html">
+    Measurements
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guides/trax.html">
+    TRAX light-rail observations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guides/inversion.html">
+    Running an inversion
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guides/bias-and-provenance.html">
+    Bias offsets and what a result records
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guides/sweeps.html">
+    Sweeps
   </a>
 </li>
 
 
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="api.html">
-    API Reference
+    API reference
   </a>
 </li>
 
@@ -422,24 +502,32 @@ and <a class="reference external" href="https://github.com/jmineau/PYSTILT">PYST
 the Salt Lake Valley: the SLV domain and basemap, tower and TRAX light-rail
 measurements, and the Bayesian CH4 flux inversion.</p>
 <div class="toctree-wrapper compound">
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting started</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="installation.html#standard-uv-or-pip">Standard (uv or pip)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="installation.html#with-xesmf-epa-edgar-priors">With <code class="docutils literal notranslate"><span class="pre">xesmf</span></code> (EPA / EDGAR priors)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="installation.html#data-locations">Data locations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
 </ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="usage.html">Usage</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="usage.html#a-map-of-the-valley">A map of the valley</a></li>
-<li class="toctree-l2"><a class="reference internal" href="usage.html#measurements">Measurements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="usage.html#a-methane-inversion">A methane inversion</a></li>
-<li class="toctree-l2"><a class="reference internal" href="usage.html#sweeping-hyperparameters">Sweeping hyperparameters</a></li>
-<li class="toctree-l2"><a class="reference internal" href="usage.html#trax-receptors">TRAX receptors</a></li>
+</div>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="guides/measurements.html">Measurements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/trax.html">TRAX light-rail observations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/inversion.html">Running an inversion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/bias-and-provenance.html">Bias offsets and what a result records</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/sweeps.html">Sweeps</a></li>
 </ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="api.html">API Reference</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="_autosummary/slv.html">slv</a></li>
+</div>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api.html#domain-and-maps">Domain and maps</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#measurements">Measurements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#trax">TRAX</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#meteorology">Meteorology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#inversion">Inversion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#modules">Modules</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a><ul>
@@ -499,7 +587,9 @@ measurements, and the Bayesian CH4 flux inversion.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">Salt Lake Valley py</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">Salt Lake Valley py</a><ul class="pst-show_toc_level nav section-nav flex-column">
+</ul>
+</li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#indices-and-tables">Indices and tables</a></li>
 </ul>
 
