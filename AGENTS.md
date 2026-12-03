@@ -124,7 +124,7 @@ What each CI workflow does, the pixi job and the monthly `pixi update` are in
   downstream notebooks.
 - **Inversion cache keying** (`inversion/cache.py`; how the folder, version tag,
   release hashes and input-file keys work: `docs/contributing.rst`, "The component
-  cache"). Input files are keyed by what is in them, never by path alone. Caveats:
+  cache"). Input files are keyed by more than their path (path, size, mtime). Caveats:
   (1) slv's *own* rev is deliberately
   not in the key, so when you change slv component-building logic
   (obs/prior/mdm/constant) force a rebuild via `config.cache_overwrite`; a change to

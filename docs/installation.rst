@@ -57,7 +57,7 @@ used; a missing or empty one raises ``ValueError`` naming it.
    * - ``SLV_SOUNDINGS_DIR``
      - SLC soundings, for PCAP events (:mod:`slv.meteorology.pcaps`)
    * - ``SLV_STILT_DIR``
-     - the PYSTILT project with the footprints (default, also when empty: the CHPC paper-1 project)
+     - the PYSTILT project with the footprints, read when the Jacobian is built
    * - ``LAIR_INVENTORY_DIR``
      - the emission inventories behind the EPA and EDGAR priors; it is lair's variable,
        so slv has no ``SLV_`` one for it (missing, it raises ``ValueError``)

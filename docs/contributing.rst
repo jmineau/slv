@@ -20,136 +20,21 @@ Module layout
 ::
 
     src/slv/
-      __init__.py        version metadata + get_data_dir(env_var) helper
-      domain.py          SLV inversion domain constants (XMIN/XMAX/YMIN/YMAX,
-                         BBOX, EXTENT) and the mobile GPS sanity bounds (GPS_BBOX,
-                         ALTITUDE_RANGE_MSL)
-      basemap.py         SaltLake — cartopy map of the valley; chainable add_* layers
-                         (population, trax, sites, mesowest, points, point_sources, legend,
-                         locator_map, north_arrow). Data via load_* functions
-                         ($SLV_SPATIAL_DIR group data; $SLV_USER_DATA_DIR census ACS 2022;
-                         stations from meteorology.mesowest); tiles="terrain" = Stadia stamen_terrain ($STADIA_API_KEY,
-                         network when drawn; attribution added). cached_tiler builds any
-                         cartopy tiler with a disk cache (see its docstring). Tests:
-                         tests/test_basemap.py, synthetic data, no network.
-                         (tiler, TRAX, sites, ...)
-      measurements/
-        __init__.py      re-exports aggregate_obs, load_concentrations,
-                         get_site_coordinates, load_site_config
-        aggregate.py     observation aggregation helpers
-        background.py    background concentration logic
-        concentrations.py  load measurement concentrations
-        instruments.py   site/instrument metadata
-        mobile/          TRAX / mobile platform subpackage (one concern per module; the
-                         package __init__ re-exports only the workflow (its __all__), so
-                         the steps, tables and thresholds are imported from their modules)
-          network.py     TRAX lines/points, storage yards (JRRSC and MRSC both
-                         packaged), shed footprints, filter_near_routes (dissolved
-                         buffers - no duplicates on shared track), get_geodf, UTM12;
-                         group_dir() and the USER_DIR attribute resolve the data
-                         roots on use (module __getattr__) -- keep slv importable without
-                         the CHPC env vars, CI relies on it
-          gps.py         thin uataq wrappers: read_lin_gps (lin gps qaqc; uataq names
-                         the sat count N_Satellites -> renamed N_Sat), read_horel_cr1000
-                         (horel gps+cr1000 at lvl="raw" = the h5 files; the horel
-                         qaqc/final CSVs lack NSAT/RSTS), read_trax_gps (by era: lin
-                         before 2018-11-19, horel after, fill_gaps=True fills horel
-                         outages from the lin GPS), merge_with_gps (horel_fallback:
-                         rows the lin GPS never covered are georeferenced from the horel
-                         logger where the Pi clock checks out -- lin_clock_offset_by_day /
-                         clock_checked_days / fill_gps_gaps_with_horel; a row whose lin fix
-                         the altitude/route/yard filters dropped is no gap, and the horel
-                         positions pass the same filters; gps_source tags each row);
-                         read_lin_gps, read_horel_cr1000 and read_trax_gps take num_processes
-                         (the files are read on that many processes; build_trax_obs passes its
-                         own to the location step's GPS read); sort_by_time (time, then
-                         latitude, longitude, CH4: two readings can share a GPS second, and
-                         merge_with_gps, load_trax_fixes, find_segment_crossings,
-                         build_network_transects and trax_receptor_observations all sort with it,
-                         so their results do not depend on the order of tied rows)
-          location.py    per-minute indoor/outdoor classifier: depot (degraded GPS:
-                         scatter > 1 m, 15-min vote; or a standing minute
-                         thrown 30-300 m out of a yard with scatter > 1 m) / yard / line
-                         (pass-by within 300 m of a yard) / route / stopped / unknown
-                         (no fix, > 100 m off track, clean-fix ejecta); moving needs the
-                         minute medians to move (speed_est >= 1.5 m/s), not just a speed:
-                         shed multipath fakes 2-15 m/s; state_intervals, label_observations;
-                         location_features(num_processes=) measures every fix's distance to the
-                         track and the yards on that many threads (shapely releases the GIL;
-                         build_trax_obs passes its own num_processes); LOCATION_SETS,
-                         filter_location, label_trax_location (state/indoor/yard_name on an
-                         obs frame)
-          calibration.py cal_source tags + trax_uncalibrated_windows.csv handling;
-                         trax_epoch_offsets.csv (manual-cal era analyzer offsets vs UOU,
-                         -0.002..-0.024 ppm): epoch_offset_column stores them per row,
-                         apply_epoch_offset subtracts them and records them in
-                         epoch_offset_applied_ppm, zeroing epoch_offset_ppm, so a second
-                         application does nothing (load_trax_obs(epoch_offset=False) to
-                         test without, no rebuild needed)
-          obs.py         build_trax_obs (per-year chunks; slope guard on calibrated rows; every GPS fix + cal_source + low_pressure + state/indoor/
-                         yard_name) / load_trax_obs(location="on_track"|"outdoor"|"all")
-                         cached at $SLV_USER_DATA_DIR/trax/obs.parquet; load_trax_fixes (the GPS
-                         columns of obs.parquet only).
-                         load_trax_obs filters on the rows first (cal_source, low_pressure,
-                         location), then applies the epoch offset and builds the points for the
-                         rows kept only: the whole record is 105 M rows, about half on track.
-                         The build settings (slope_tol, low_pressure, ...) apply only when the
-                         cache is built: with the cache present, load_trax_obs raises if given
-                         one without rebuild=True (the file does not record its settings).
-          qc.py          the QC rules build_trax_obs applies (pressure, laser dropout, hot-row
-                         recovery, calibration slope) and their thresholds; the TRAX guide
-                         describes them
-          transects.py   transect matrices obs[transect, point]: build_network_transects
-                         (one matrix over the 50-m network points for all lines: per-epoch
-                         inlet lag -> snap 60 m -> line by windowed vote among the point's
-                         own letters (assign_lines) -> transits per line via
-                         lair.transects.split_transits -> cell means with terminus dwells
-                         trimmed), build_trax_transects (one NetCDF per year under
-                         $SLV_USER_DATA_DIR/trax/transects/network/), load_network_transects;
-                         load_transects reads the archived per-line matrices (to 2023-04,
-                         provenance only)
-          receptors.py   STILT receptors: load_trax_network_points (the 50-m
-                         points from load_trax_points(50) — same points_along_line generator
-                         as the 2-km points, so shared track is one row of points — each
-                         tagged with its nearest 2-km segment; cached points_50m_network.geojson),
-                         find_segment_crossings
-                         (runs of fixes on one segment, gap <= 10 min; `lines` = letters common
-                         to the points hit), release_points (segment points on the crossing's
-                         line — a junction segment holds several lines' arms), build_trax_receptors
-                         (one PYSTILT MultiPointRelease per crossing at the median time;
-                         coverage measured along the route via s_<line>, duration filter),
-                         find_dwells / build_dwell_receptors (parked-train point receptors,
-                         group dwell_<d>_<YYYYMMDDHH>, freq >= 1h) / label_dwell_site (yard),
-                         filter_receptor_hours (fixed UTC_OFFSET, standard-time hours)
-          receptor_obs.py the CH4 observation for each TRAX receptor: trax_receptor_observations
-                         (mean CH4 over a crossing's pass / a dwell's hour, window shifted by the
-                         per-epoch inlet lag, keyed (obs_location, obs_time) via
-                         stilt.read_releases so it matches the footprints exactly),
-                         inlet_lag_seconds.
-                         Consumed by InversionConfig.mobile_obs -> get_slv_observations
-                         (load_mobile_obs); cache keys on mobile_obs_key (path+size+mtime).
-          wyoming.py     Wyoming mobile lab (Aeris + met readers, ratios, wind-barb map)
-          jrrsc.geojson, mrsc.geojson (yards), trax_depots.geojson (sheds),
-          trax_uncalibrated_windows.csv  packaged data; the yard polygons ship with
-                         the package so nothing but UTA_TRAX.geojson comes from group data
-        pollutants.py    pollutant metadata
-        sites.py         site_config loader (load_site_config); get_site_coordinates resolver
-        site_config.csv  packaged data
-      emissions/
-        __init__.py      re-exports load_point_sources
-        point_sources.py  the CH4 point sources and their map markers (SaltLake.add_point_sources draws them)
-        ch4_point_sources.csv  packaged data
-      meteorology/
-        __init__.py      no imports: import the submodules explicitly
-                         (`from slv.meteorology import pcaps`)
-        mesowest.py      MesoWest surface observations for the SLV sites (hourly station
-                         archives under $SLV_USER_DATA_DIR/mesowest)
-        pcaps.py         SLV-specific PCAP wrappers
+      __init__.py        version metadata and get_data_dir(env_var)
+      domain.py          the inversion domain (XMIN/XMAX/YMIN/YMAX, BBOX, EXTENT) and GPS bounds
+      basemap.py         SaltLake, the valley map with chainable add_* layers, and its loaders
+      measurements/      tower concentrations, aggregation, background, sites, instruments, pollutants
+        mobile/          TRAX and the Wyoming mobile lab (its docstring lists each module)
+      emissions/         the CH4 point sources
+      meteorology/       MesoWest stations and PCAP events (import the submodules explicitly)
       inversion/         the inversion package, below
-      py.typed           ships type hints
     tests/               pytest
     docs/                Sphinx
     pixi.lock            the environment with xesmf, locked ([tool.pixi] in pyproject.toml)
+
+Packaged data (CSVs, GeoJSON) sits beside the module that reads it. Nothing reads a
+data root when it is imported (``USER_DIR`` and the loaders resolve theirs on use), so
+slv imports without the data environment variables, as CI needs.
 
 ``slv.__init__`` is intentionally small (just ``get_data_dir`` and the version
 metadata). The subpackages are the API surface:
@@ -174,44 +59,20 @@ and pipeline internals, in one place.
 ::
 
     src/slv/inversion/
-      __init__.py      re-exports InversionConfig, build_problem, run, Sweep,
-                       run_sweep_job, SweepResults
-      config.py        InversionConfig — dataclass config for an inversion;
-                       stilt_project_dir() ($SLV_STILT_DIR);
-                       state_grid (stilt Grid, domain snapped outward to whole cells) is
-                       the one definition of the flux cells, `grid` takes its axes
-      pipelines.py     the pipeline proper, as functions of the config: get_obs / get_prior /
-                       get_constant (pandas Series) / get_flux_jacobian (a fips Operator,
-                       receptor rows) / get_prior_error (cached components),
-                       filter_state_space (the time range), get_bias (fips.offset_block),
-                       obs_sites, build_location_site_map (STILT location ids to sites);
-                       build_problem(config) -> fips.Problem (labels rounded to
-                       LABEL_DECIMALS, the Jacobian placed on the obs, daily means by
-                       fips.aggregate.mean); run(config, problem=None) -> fips.Posterior
-      cache.py         component cache: DEFAULT_COMPONENT_DEPS sets, _component_hash,
-                       _pkg_rev / _version_tag, fips_cache (pickles what the function returns),
-                       file_key (an input file's path + size + mtime)
-      _once.py         one_run / once: what two steps of one build_problem both need is made once
-      mdm.py           DEFAULT_MDM_CONFIG, get_mdm_comp_configs (mdm_config merged into the
-                       defaults), mdm_components, get_modeldata_mismatch (cached; their sum
-                       on the obs), multiplicative_scale, per_obs_std (subhour)
-      coverage.py      check_state_cells, covered_state (the Jacobian coverage filter's
-                       cells; the problem of them is problem.restrict(keep))
-      report.py        domain totals (calculate_total_flux, fluxes_as_inventory), fit_metrics
-                       (RMSE, bias, R^2: the one source for summarize and the sweep table),
-                       summarize (prints), desroziers_diagnostic, plot_inputs/results/diagnostics
-      priors.py        prior flux construction
-      covariances.py   covariance models: build_prior_error (Kronecker factors),
-                       build_mdm_error (one MDM component)
-      data.py          inversion-time data loading
-      background.py    inversion background model
-      viz.py           inversion-specific plotting; plot_flux_maps (the
-                       prior/posterior/difference maps), plot_flux_with_coverage (one
-                       field, the cells outside the state shaded), plot_obs (obs, prior and
-                       posterior over time, one figure per location or site)
-      sweep.py         Sweep / run_sweep_job / SweepResults — hyperparam sweeps
-      provenance.py    package_versions / record: the versions and config that run
-                       stores as post.attrs and the sweep writes as <package>_version columns
+      config.py        InversionConfig, the dataclass every step reads; state_grid
+      pipelines.py     the get_* components, build_problem(config) and run(config)
+      cache.py         the component cache (fips_cache), below
+      _once.py         one_run / once: what two steps of one build_problem need is made once
+      mdm.py           the model-data mismatch components and their defaults
+      coverage.py      the state cells the Jacobian covers
+      priors.py        the prior fluxes
+      covariances.py   the prior error and MDM covariances
+      data.py          the tower and TRAX obs and their within-hour std
+      background.py    the background CH4: rolling baseline, NOAA GML or CT-STILT
+      report.py        domain totals, fit metrics, summarize and the report figures
+      viz.py           flux maps and obs time series
+      sweep.py         Sweep / run_sweep_job / SweepResults: hyperparameter sweeps
+      provenance.py    the package versions and config a result records
 
 What ``slv.inversion`` exports:
 
@@ -242,8 +103,9 @@ Components other than the Jacobian also hash the *release* of lair and uataq
 or latest git tag, else the installed version). A release, not an edit, rebuilds the
 obs, prior, MDM and constant.
 
-Input files are keyed by what is in them, never by path alone: ``mobile_obs_key`` and
-``background_kwargs_key`` (the CT-STILT ``csv_path``) are path + size + mtime
+Input files are keyed by more than their path, so one rebuilt in place re-keys:
+``mobile_obs_key`` and ``background_kwargs_key`` (the CT-STILT ``csv_path``) are path +
+size + mtime
 (``cache.file_key``), and the Jacobian and MDM pass ``fips_cache(..., key=...)`` the
 footprints they use (``_footprint_key``: per project, the footprint settings folder and
 how many selected receptors have a footprint, then ``location_site_map`` when it is
@@ -287,8 +149,8 @@ Notes on the pipeline
   else. Retired keys (``transport_pbl``, ``transport_wind``) used to be ignored
   silently, leaving the MDM cache hash unchanged. A component's parameters are checked
   too: a misspelled one (``fracton``) raises instead of running the default.
-- ``get_slv_observations`` loads the TRAX route points only when a mobile site is in
-  ``sites``; tower-only runs need no TRAX data.
+- A mobile site's obs come only from ``config.mobile_obs`` (``load_mobile_obs``);
+  ``get_slv_observations`` raises without it. Tower-only runs need no TRAX data.
 - ``build_problem`` runs inside ``_once.one_run``, and ``once(key, make)`` makes what two
   steps both need once: the tower CH4 record the obs and the within-hour std read
   (``data._load_tower_ch4``) and the PYSTILT project selection the footprint keys and the
@@ -364,4 +226,4 @@ Notes on the tests
 
 - The pixi env pins the no-MPI ESMF build (``build = "nompi*"``): with the MPICH build,
   the MPI start-up on ``import xesmf`` sometimes killed the whole pytest process (exit
-  143, no traceback), about half the runs until 2026-10-05.
+  143, no traceback), in about half the runs.
