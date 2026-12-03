@@ -42,7 +42,7 @@ dependencies = [
 [project.optional-dependencies]
 inversion = [
     "fips[viz]>=0.2.0b2",
-    "pystilt>=0.1.0a31",  # releases: read_releases, Jacobian.releases, the `group` column
+    "pystilt>=0.1.0a32",  # reads the current output layout: particle age and samt in seconds
     "joblib>=1.5.3",
     "seaborn",
     "tqdm",
