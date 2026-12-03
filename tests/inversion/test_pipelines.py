@@ -778,7 +778,7 @@ def test_auto_location_map_is_not_written_to_config(monkeypatch):
         return SimpleNamespace(
             simulations=pd.DataFrame(
                 {
-                    "receptor": ["r0"],
+                    "release": ["r0"],
                     "variant": "hrrr",
                     "time": [when],
                     "location": "loc_a",

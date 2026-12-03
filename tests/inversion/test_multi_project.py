@@ -200,7 +200,7 @@ class _FakeProject:
         self.path = Path(path)
         self.simulations = pd.DataFrame(
             {
-                "receptor": [f"r{i}" for i in range(len(locations))] * len(variants),
+                "release": [f"r{i}" for i in range(len(locations))] * len(variants),
                 "variant": [n for n in variants for _ in locations],
                 "time": [when] * len(locations) * len(variants),
                 "location": list(locations) * len(variants),
@@ -216,9 +216,7 @@ class _FakeProject:
     folder = "settings=hrrr-93278c"
 
     def status(self, sel):
-        have = (
-            True if self.footprints is None else sel["receptor"].isin(self.footprints)
-        )
+        have = True if self.footprints is None else sel["release"].isin(self.footprints)
         return sel.assign(footprint=have)
 
     @property
@@ -239,10 +237,10 @@ class _FakeProject:
             [time_bins.left, [-111.95], [40.65]], names=["time", "lon", "lat"]
         )
         # each receptor's row holds its place in the project plus one, so rows differ
-        order = list(self.simulations["receptor"])
-        numbers = [1.0 + order.index(r) for r in sel["receptor"]]
+        order = list(self.simulations["release"])
+        numbers = [1.0 + order.index(r) for r in sel["release"]]
         data = sparse.csr_matrix(np.outer(numbers, np.ones(len(columns))))
-        return Jacobian(data, pd.Index(sel["receptor"]), columns, [], [])
+        return Jacobian(data, pd.Index(sel["release"]), columns, [], [])
 
 
 def _fake_stilt(monkeypatch, projects):
@@ -548,7 +546,7 @@ def _stilt_jacobian(data, receptors, empty=(), missing=()):
     )
     return Jacobian(
         sparse.csr_matrix(np.asarray(data, dtype=float).reshape(-1, len(columns))),
-        pd.Index(receptors, name="receptor"),
+        pd.Index(receptors, name="release"),
         columns,
         list(empty),
         list(missing),
@@ -558,7 +556,7 @@ def _stilt_jacobian(data, receptors, empty=(), missing=()):
 def test_project_jacobian_labels_rows_by_location_and_time():
     sel = pd.DataFrame(
         {
-            "receptor": ["r0", "r1", "r2"],
+            "release": ["r0", "r1", "r2"],
             "variant": "hrrr",
             "time": TIMES[[0, 0, 1]],
             "location": ["loc_a", "multi_aaaaaaaaaa", "loc_a"],
@@ -589,7 +587,7 @@ def test_project_jacobian_gives_an_empty_footprint_a_zero_row(capsys):
     # zeros. r2 was never run: no row, and build_problem drops its obs.
     sel = pd.DataFrame(
         {
-            "receptor": ["r0", "r1", "r2"],
+            "release": ["r0", "r1", "r2"],
             "variant": "hrrr",
             "time": pd.date_range(TIMES[0], periods=3, freq="h"),
             "location": "loc_a",
@@ -608,7 +606,7 @@ def test_project_jacobian_gives_an_empty_footprint_a_zero_row(capsys):
 
 def test_project_jacobian_stays_sparse():
     sel = pd.DataFrame(
-        {"receptor": ["r0"], "variant": "hrrr", "time": TIMES[:1], "location": ["a"]}
+        {"release": ["r0"], "variant": "hrrr", "time": TIMES[:1], "location": ["a"]}
     )
     J = _stilt_jacobian([[1, 0, 0, 0]], ["r0"])
     H = pl.project_jacobian(
@@ -620,7 +618,7 @@ def test_project_jacobian_stays_sparse():
 
 def test_project_jacobian_with_no_footprint_is_none():
     sel = pd.DataFrame(
-        {"receptor": ["r0"], "variant": "hrrr", "time": TIMES[:1], "location": ["a"]}
+        {"release": ["r0"], "variant": "hrrr", "time": TIMES[:1], "location": ["a"]}
     )
     J = _stilt_jacobian([], [], missing=["r0"])
     project = SimpleNamespace(jacobian=lambda *a, **k: J)

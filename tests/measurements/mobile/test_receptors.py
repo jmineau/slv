@@ -94,13 +94,13 @@ def test_receptors_one_multipoint_per_crossing():
     cr = find_segment_crossings(_fixes(), pts)
     rec = build_trax_receptors(cr, pts, altitude=4.0)
     assert list(rec.columns) == RECEPTOR_COLUMNS
-    assert rec.groupby("r_idx").size().eq(40).all()
-    assert rec.groupby("r_idx").time.nunique().eq(1).all()
-    assert rec.r_idx.nunique() == 6
+    assert rec.groupby("group").size().eq(40).all()
+    assert rec.groupby("group").time.nunique().eq(1).all()
+    assert rec["group"].nunique() == 6
     assert (rec.altitude == 4.0).all() and (rec.altitude_ref == "agl").all()
     assert rec.time.dt.tz is not None and rec.time.dt.second.eq(0).all()
     # every point of the segment is present, whatever was hit
-    seg0 = rec[rec.r_idx == 0]
+    seg0 = rec[rec["group"] == 0]
     assert sorted(np.round(seg0.longitude, 6)) == sorted(
         np.round(TO_LONLAT.transform(pts.geometry.x[:40], pts.geometry.y[:40])[0], 6)
     )
@@ -132,7 +132,7 @@ def test_min_span_filters_and_duplicates_collapse():
         [cr, cr.assign(crossing=cr.crossing + 100)]
     )  # same segment+minute twice
     rec = build_trax_receptors(cr2, pts)
-    assert rec.r_idx.nunique() == 6
+    assert rec["group"].nunique() == 6
 
 
 def _junction_network():
@@ -156,7 +156,7 @@ def test_release_points_follow_the_train_line():
     assert len(cr) == 2 and (cr.lines == "R").all()
     rec = build_trax_receptors(cr, pts)
     assert (
-        rec.groupby("r_idx").size().eq(80).all()
+        rec.groupby("group").size().eq(80).all()
     )  # Red arm + trunk, never the Blue arm
     # a crossing that only touched the trunk releases from the trunk alone
     f2 = _fixes(length=5950.0)
@@ -164,7 +164,7 @@ def test_release_points_follow_the_train_line():
     f2 = f2[(f2.Longitude_deg >= lo - 1e-9) & (f2.Longitude_deg <= hi + 1e-9)]
     cr2 = find_segment_crossings(f2, pts)
     assert (cr2.lines == "RB").all()
-    assert build_trax_receptors(cr2, pts).groupby("r_idx").size().eq(40).all()
+    assert build_trax_receptors(cr2, pts).groupby("group").size().eq(40).all()
 
 
 def _parked(minutes=90, t0="2024-06-01 18:40:00", jitter=8.0, seed=0):
@@ -213,14 +213,14 @@ def test_dwell_receptors_are_hourly_points_at_the_sampled_time():
     assert list(rec.columns) == RECEPTOR_COLUMNS
     # 18:40-19:00 is 20 min (dropped), 19:00-20:00 full, 20:00-20:10 is 10 min (dropped)
     assert len(rec) == 1
-    assert rec.r_idx.iloc[0].startswith("dwell_0_")
+    assert rec["group"].iloc[0].startswith("dwell_0_")
     t = pd.Timestamp(rec.time.iloc[0])
     assert (
         pd.Timestamp("2024-06-01 19:25", tz="UTC")
         <= t
         <= pd.Timestamp("2024-06-01 19:35", tz="UTC")
     )
-    assert rec.groupby("r_idx").size().eq(1).all()  # a point receptor, not multipoint
+    assert rec.groupby("group").size().eq(1).all()  # a point receptor, not multipoint
     assert build_dwell_receptors(fixes, d, min_minutes=10).shape[0] == 3
 
 
@@ -254,11 +254,11 @@ def test_dwell_receptors_are_hourly_only():
 
     fixes = _parked()  # 18:40 -> 20:10 UTC
     d = find_dwells(fixes, min_duration="20min")
-    # the r_idx format existing STILT footprints and receptor_obs are keyed on
-    assert build_dwell_receptors(fixes, d).r_idx.tolist() == ["dwell_0_2024060119"]
+    # the group format existing STILT footprints and receptor_obs are keyed on
+    assert build_dwell_receptors(fixes, d)["group"].tolist() == ["dwell_0_2024060119"]
     same = build_dwell_receptors(fixes, d, freq="60min")
-    assert same.r_idx.tolist() == ["dwell_0_2024060119"]
-    # receptor_obs averages each dwell obs over the one hour its r_idx names
+    assert same["group"].tolist() == ["dwell_0_2024060119"]
+    # receptor_obs averages each dwell obs over the one hour its group names
     for freq, kwargs in (("30min", {"min_minutes": 10}), ("2h", {})):
         with pytest.raises(ValueError, match="hourly"):
             build_dwell_receptors(fixes, d, freq=freq, **kwargs)
