@@ -1,9 +1,6 @@
-import pickle
-
 import pytest
 
 from slv._files import replacing
-from slv.inversion.cache import fips_cache
 
 
 def test_a_failed_write_leaves_the_old_file(tmp_path):
@@ -24,17 +21,3 @@ def test_a_symlink_stays_a_link_to_the_new_file(tmp_path):
     with replacing(link) as tmp:
         tmp.write_text("new")
     assert link.is_symlink() and target.read_text() == "new"
-
-
-def test_a_cache_entry_that_fails_to_pickle_is_not_left_behind(tmp_path):
-    class Config:
-        cache = tmp_path
-        cache_overwrite = []
-
-    @fips_cache("obs")
-    def build(config):
-        return lambda: None  # a lambda cannot be pickled
-
-    with pytest.raises((pickle.PicklingError, AttributeError)):
-        build(Config())
-    assert not [p for p in tmp_path.rglob("*") if p.is_file()]

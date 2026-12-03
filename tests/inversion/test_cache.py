@@ -1,0 +1,345 @@
+"""Tests for slv.inversion.cache: the component keys, the fips_cache decorator, the version tag."""
+
+import pickle
+import shutil
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+
+from slv.inversion.cache import (
+    DEFAULT_COMPONENT_DEPS,
+    _component_hash,
+    _pkg_rev,
+    _pkg_version,
+    _version_tag,
+    fips_cache,
+)
+from slv.inversion.config import InversionConfig
+
+from .conftest import jacobian
+
+
+def _cfg(**overrides) -> InversionConfig:
+    """Build an InversionConfig with keyword overrides (no I/O)."""
+    return InversionConfig(**overrides)
+
+
+# ---------------------------------------------------------------------------
+# Component hashes
+# ---------------------------------------------------------------------------
+
+
+class TestComponentHash:
+    """The cache hash should depend only on the fields listed in COMPONENT_DEPS."""
+
+    def test_obs_hash_stable_for_irrelevant_change(self):
+        """Changing prior_base_std must NOT change the obs hash."""
+        c1 = _cfg(prior_base_std=0.01)
+        c2 = _cfg(prior_base_std=0.05)
+        fields = DEFAULT_COMPONENT_DEPS["obs"]
+        assert _component_hash(c1, fields) == _component_hash(c2, fields)
+
+    def test_obs_hash_changes_with_sites(self):
+        """Changing sites MUST change the obs hash."""
+        c1 = _cfg(sites=["wbb"])
+        c2 = _cfg(sites=["wbb", "hw"])
+        fields = DEFAULT_COMPONENT_DEPS["obs"]
+        assert _component_hash(c1, fields) != _component_hash(c2, fields)
+
+    def test_prior_error_hash_changes_with_prior_base_std(self):
+        """Changing prior_base_std MUST change the prior_error hash."""
+        c1 = _cfg(prior_base_std=0.01)
+        c2 = _cfg(prior_base_std=0.03)
+        fields = DEFAULT_COMPONENT_DEPS["prior_error"]
+        assert _component_hash(c1, fields) != _component_hash(c2, fields)
+
+    def test_prior_error_hash_stable_for_mdm_change(self):
+        """Changing mdm_config must NOT change the prior_error hash."""
+        c1 = _cfg(mdm_config={})
+        c2 = _cfg(mdm_config={"bg": {"std": 0.02}})
+        fields = DEFAULT_COMPONENT_DEPS["prior_error"]
+        assert _component_hash(c1, fields) == _component_hash(c2, fields)
+
+    def test_mdm_hash_changes_with_mdm_config(self):
+        """Changing mdm_config MUST change the modeldata_mismatch hash."""
+        c1 = _cfg(mdm_config={})
+        c2 = _cfg(mdm_config={"transport": {"fraction": 0.5}})
+        fields = DEFAULT_COMPONENT_DEPS["modeldata_mismatch"]
+        assert _component_hash(c1, fields) != _component_hash(c2, fields)
+
+    def test_mdm_hash_changes_only_when_bg_is_shared(self):
+        """Sharing the background error re-keys the MDM; the default does not name it."""
+        fields = DEFAULT_COMPONENT_DEPS["modeldata_mismatch"]
+        default = _cfg()
+        assert all("shared" not in c for c in default.mdm_components)
+        shared = _cfg(mdm_config={"bg": {"shared": True}})
+        assert _component_hash(default, fields) != _component_hash(shared, fields)
+
+    def test_forward_operator_hash_changes_with_time(self):
+        """Changing tend MUST change the forward_operator hash (obs & prior dep)."""
+        c1 = _cfg(tend="2023-01-01")
+        c2 = _cfg(tend="2024-01-01")
+        fields = DEFAULT_COMPONENT_DEPS["forward_operator"]
+        assert _component_hash(c1, fields) != _component_hash(c2, fields)
+
+    def test_hash_is_12_chars(self):
+        """Hash length must be exactly 12 hex chars."""
+        c = _cfg()
+        h = _component_hash(c, DEFAULT_COMPONENT_DEPS["obs"])
+        assert len(h) == 12
+        int(h, 16)  # must be valid hex
+
+
+def test_filter_pcaps_rekeys_the_obs_but_not_the_jacobian():
+    # the Jacobian has a row for every receptor of the obs' locations, whichever obs the
+    # filter keeps, so toggling it must not rebuild the Jacobian
+    on, off = InversionConfig(filter_pcaps=True), InversionConfig(filter_pcaps=False)
+    for component, rekeyed in [
+        ("obs", True),
+        ("constant", True),
+        ("modeldata_mismatch", True),
+        ("forward_operator", False),
+    ]:
+        deps = DEFAULT_COMPONENT_DEPS[component]
+        assert (_component_hash(on, deps) != _component_hash(off, deps)) is rekeyed
+
+
+# ---------------------------------------------------------------------------
+# The fips_cache decorator
+# ---------------------------------------------------------------------------
+
+
+class TestFipsCache:
+    """Hashed components live under ``<cache>/.fips/<version tag>/<component>/<hash>.pkl``."""
+
+    @staticmethod
+    def _component_files(cache_dir, component):
+        return list((cache_dir / ".fips" / _version_tag() / component).glob("*.pkl"))
+
+    @staticmethod
+    def _get_obs(calls):
+        @fips_cache("obs")
+        def get_obs(config):
+            calls.append(1)
+            return {"val": 42}
+
+        return get_obs
+
+    def test_caching_disabled_always_calls_and_writes_nothing(
+        self, tmp_path, monkeypatch
+    ):
+        monkeypatch.chdir(tmp_path)
+        calls = []
+        get_obs = self._get_obs(calls)
+        get_obs(_cfg())  # cache=False by default
+        get_obs(_cfg())
+        assert len(calls) == 2
+        assert not (tmp_path / ".fips").exists()
+
+    def test_cache_miss_saves_file(self, tmp_path):
+        result = self._get_obs([])(_cfg(cache=str(tmp_path)))
+        assert result == {"val": 42}
+        assert len(self._component_files(tmp_path, "obs")) == 1
+
+    def test_cache_hit_loads_file(self, tmp_path):
+        calls = []
+        get_obs = self._get_obs(calls)
+        assert get_obs(_cfg(cache=str(tmp_path))) == {"val": 42}
+        assert get_obs(_cfg(cache=str(tmp_path))) == {"val": 42}
+        assert len(calls) == 1
+
+    def test_an_unknown_component_is_refused(self):
+        with pytest.raises(ValueError, match="DEFAULT_COMPONENT_DEPS"):
+            fips_cache("test_data")
+
+    def test_two_configs_sharing_obs_deps_share_cache_file(self, tmp_path):
+        """Same sites/time → same obs hash → same cache file."""
+        get_obs = self._get_obs([])
+        get_obs(_cfg(cache=str(tmp_path), prior_base_std=0.01))
+        get_obs(_cfg(cache=str(tmp_path), prior_base_std=0.05))
+        assert len(self._component_files(tmp_path, "obs")) == 1
+
+    def test_different_sites_produce_different_cache_files(self, tmp_path):
+        get_obs = self._get_obs([])
+        get_obs(_cfg(cache=str(tmp_path), sites=["wbb"]))
+        get_obs(_cfg(cache=str(tmp_path), sites=["wbb", "hw"]))
+        assert len(self._component_files(tmp_path, "obs")) == 2
+
+    @pytest.mark.parametrize(
+        ("overwrite", "calls"),
+        [("all", 2), (["obs"], 2), ("obs", 2), (["other_data"], 1)],
+    )
+    def test_cache_overwrite(self, tmp_path, overwrite, calls):
+        seen = []
+        get_obs = self._get_obs(seen)
+        config = _cfg(cache=str(tmp_path), cache_overwrite=overwrite)
+        get_obs(config)
+        get_obs(config)
+        assert len(seen) == calls
+
+    def test_cache_overwrite_all_clears_component(self, tmp_path):
+        get_obs = self._get_obs([])
+        get_obs(_cfg(cache=str(tmp_path)))
+        assert len(self._component_files(tmp_path, "obs")) == 1
+        get_obs(_cfg(cache=str(tmp_path), cache_overwrite="all"))
+        # File count stays 1 (old file deleted, new one written)
+        assert len(self._component_files(tmp_path, "obs")) == 1
+
+
+def test_package_release_rekeys_obs_but_not_the_jacobian(tmp_path, monkeypatch):
+    import slv.inversion.cache as cache
+
+    @fips_cache("obs")
+    def get_obs(config):
+        return "obs"
+
+    @fips_cache("forward_operator")
+    def get_fo(config):
+        return "fo"
+
+    def files(component):
+        return sorted((tmp_path / ".fips").glob(f"*/{component}/*.pkl"))
+
+    config = InversionConfig(cache=str(tmp_path))
+    monkeypatch.setattr(cache, "_release", lambda p: "2026.12.2")
+    get_obs(config)
+    get_fo(config)
+    monkeypatch.setattr(cache, "_release", lambda p: "2026.12.3")  # a new lair release
+    get_obs(config)
+    get_fo(config)
+    assert len(files("obs")) == 2
+    assert len(files("forward_operator")) == 1
+
+
+def test_a_cached_operator_loads_as_it_was(tmp_path):
+    @fips_cache("forward_operator")
+    def get_fo(config):
+        return jacobian()
+
+    config = InversionConfig(cache=str(tmp_path))
+    built, loaded = get_fo(config), get_fo(config)
+    assert loaded is not built
+    assert loaded.rows == built.rows and loaded.cols == built.cols
+    np.testing.assert_array_equal(loaded.dense(), built.dense())
+
+
+def test_a_cache_entry_that_fails_to_pickle_is_not_left_behind(tmp_path):
+    class Config:
+        cache = tmp_path
+        cache_overwrite = []
+
+    @fips_cache("obs")
+    def build(config):
+        return lambda: None  # a lambda cannot be pickled
+
+    with pytest.raises((pickle.PicklingError, AttributeError)):
+        build(Config())
+    assert not [p for p in tmp_path.rglob("*") if p.is_file()]
+
+
+# ---------------------------------------------------------------------------
+# Cache version tag: _pkg_rev
+# ---------------------------------------------------------------------------
+
+
+def _git(cwd, *args):
+    subprocess.run(
+        ["git", "-C", str(cwd), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+        check=True,
+        capture_output=True,
+    )
+
+
+def _repo_with_package(root, pkg_parent, name, tag):
+    """A git repo at *root* holding package *name* under *pkg_parent*, tagged *tag*."""
+    pkg = pkg_parent / name
+    pkg.mkdir(parents=True)
+    (pkg / "__init__.py").write_text("")
+    _git(root, "init", "-q")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "init")
+    _git(root, "tag", tag)
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git not available")
+class TestPkgRev:
+    def test_installed_copy_ignores_enclosing_repo(self, tmp_path, monkeypatch):
+        # slv's own .venv sits inside the slv repo: git must not answer for fips there.
+        site = tmp_path / ".venv" / "lib" / "python3.12" / "site-packages"
+        _repo_with_package(tmp_path, site, "slvtest_installed_pkg", "v9.9.9")
+        monkeypatch.syspath_prepend(str(site))
+        try:
+            assert _pkg_rev("slvtest_installed_pkg", "slvtest-installed-pkg") == (
+                "unknown"
+            )
+        finally:
+            sys.modules.pop("slvtest_installed_pkg", None)
+
+    def test_installed_release_is_named_as_its_tag(self, tmp_path, monkeypatch):
+        # A release names one cache folder, installed (metadata "9.9.9") or checked
+        # out (git describe "v9.9.9").
+        site = tmp_path / ".venv" / "lib" / "python3.12" / "site-packages"
+        _repo_with_package(tmp_path, site, "slvtest_release_pkg", "v0.0.1")
+        monkeypatch.syspath_prepend(str(site))
+        monkeypatch.setattr("slv.inversion.cache._dist_version", lambda name: "9.9.9")
+        try:
+            assert _pkg_rev("slvtest_release_pkg", "slvtest-release-pkg") == "v9.9.9"
+        finally:
+            sys.modules.pop("slvtest_release_pkg", None)
+
+    def test_source_checkout_uses_git_describe(self, tmp_path, monkeypatch):
+        src = tmp_path / "src"
+        _repo_with_package(tmp_path, src, "slvtest_checkout_pkg", "v1.2.3")
+        monkeypatch.syspath_prepend(str(src))
+        try:
+            assert _pkg_rev("slvtest_checkout_pkg", "slvtest-checkout-pkg") == "v1.2.3"
+        finally:
+            sys.modules.pop("slvtest_checkout_pkg", None)
+
+
+# ---------------------------------------------------------------------------
+# Package releases in the component cache keys
+# ---------------------------------------------------------------------------
+
+
+def _checkout(root, name, pyproject):
+    """An editable-style checkout: <root>/pyproject.toml and <root>/src/<name>/."""
+    (root / "src" / name).mkdir(parents=True)
+    (root / "src" / name / "__init__.py").write_text("")
+    (root / "pyproject.toml").write_text(pyproject)
+    return root / "src"
+
+
+class TestPkgVersion:
+    def test_static_pyproject_version(self, tmp_path, monkeypatch):
+        src = _checkout(
+            tmp_path, "slvtest_static_pkg", '[project]\nname = "x"\nversion = "1.2.3"\n'
+        )
+        monkeypatch.syspath_prepend(str(src))
+        try:
+            assert _pkg_version("slvtest_static_pkg", "x") == "1.2.3"
+        finally:
+            sys.modules.pop("slvtest_static_pkg", None)
+
+    @pytest.mark.skipif(shutil.which("git") is None, reason="git not available")
+    def test_scm_version_is_the_latest_tag(self, tmp_path, monkeypatch):
+        # a setuptools-scm checkout: the release is the latest tag, not the commit
+        src = _checkout(
+            tmp_path,
+            "slvtest_scm_pkg",
+            '[project]\nname = "x"\ndynamic = ["version"]\n',
+        )
+        _git(tmp_path, "init", "-q")
+        _git(tmp_path, "add", "-A")
+        _git(tmp_path, "commit", "-qm", "init")
+        _git(tmp_path, "tag", "v2026.12.3")
+        (tmp_path / "later.txt").write_text("after the release")
+        _git(tmp_path, "add", "-A")
+        _git(tmp_path, "commit", "-qm", "work after the release")
+        monkeypatch.syspath_prepend(str(src))
+        try:
+            assert _pkg_version("slvtest_scm_pkg", "x") == "2026.12.3"
+        finally:
+            sys.modules.pop("slvtest_scm_pkg", None)
