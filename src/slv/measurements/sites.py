@@ -28,5 +28,5 @@ def get_site_coordinates(site_id: str) -> tuple[float, float]:
     if site_id not in df.index:
         raise ValueError(f"Site {site_id} not found in site_config.csv")
 
-    row = df.loc[site_id]
-    return float(row["longitude"]), float(row["latitude"])
+    lon, lat = df[["longitude", "latitude"]].loc[site_id].to_numpy(dtype=float)
+    return float(lon), float(lat)

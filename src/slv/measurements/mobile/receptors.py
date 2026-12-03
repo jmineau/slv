@@ -157,10 +157,10 @@ def load_trax_network_points(
     return pts if meters else pts.to_crs("EPSG:4326")
 
 
-def _line_geometries() -> dict[str, shapely.LineString]:
+def _line_geometries() -> dict[str, shapely.Geometry]:
     """UTA route geometry per line letter, in :data:`UTM12` (metres)."""
     lines = load_trax_lines().to_crs(UTM12)
-    return {str(r.line).upper(): r.geometry for r in lines.itertuples()}
+    return dict(zip(lines["line"].astype(str).str.upper(), lines.geometry, strict=True))
 
 
 def _posix_seconds(times) -> np.ndarray:
