@@ -587,16 +587,20 @@ def plot_desroziers(
     return fig, (ax1, ax2, ax3)
 
 
-def _rolling_mean_with_gaps(data, window, gap_threshold):
+# The shortest step between two obs times that the obs and residual plots shade as no data.
+_GAP = pd.Timedelta("7D")
+
+
+def _rolling_mean_with_gaps(data, window):
     """
     The centered rolling mean of a frame or series sorted by time, and its gaps.
 
-    A gap is a step between two times longer than ``gap_threshold``; the mean is NaN from
+    A gap is a step between two times longer than ``_GAP``; the mean is NaN from
     the middle of each gap to its end, which breaks a line drawn from it. Returns the mean
     and the ``(start, end)`` of each gap.
     """
     times = data.index
-    gap_ends = times[times.to_series().diff() > pd.Timedelta(gap_threshold)]
+    gap_ends = times[times.to_series().diff() > _GAP]
     gaps = [(times[times < end][-1], end) for end in gap_ends]
     smoothed = data.rolling(window=window, center=True, min_periods=1).mean()
     for start, end in gaps:
@@ -617,10 +621,8 @@ def _set_percentile_ylim(ax, values) -> None:
 def plot_obs(
     post: Posterior,
     location: Hashable | list | None = None,
-    location_level: str = "obs_location",
     site_of: Mapping | None = None,
     rolling_window: str | int = "30D",
-    gap_threshold: str = "7D",
     show_raw: bool = True,
 ) -> np.ndarray:
     """
@@ -628,8 +630,8 @@ def plot_obs(
 
     Three series over time: the observed concentrations, the posterior's modeled ones
     (``post.modeled_obs``) and the prior's (``problem.predict(problem.prior)``), each as
-    points and as a rolling mean. A gap in a location's times longer than
-    ``gap_threshold`` is shaded, and the rolling means break there.
+    points and as a rolling mean. A gap in a location's times longer than a week
+    is shaded, and the rolling means break there.
 
     Parameters
     ----------
@@ -637,16 +639,12 @@ def plot_obs(
         The solved inversion.
     location : label or list of labels, optional
         The location (or locations) to plot. By default, every location.
-    location_level : str, default 'obs_location'
-        The level of the obs' labels that holds the locations.
     site_of : mapping, optional
         The site of each ``obs_location`` label (see :func:`~slv.inversion.viz.by_site`);
         with it the locations are sites, one figure per site instead of one per
-        receptor. Needs ``location_level`` ``'obs_location'``.
+        receptor.
     rolling_window : str or int, default '30D'
         The window of the rolling means, as ``DataFrame.rolling`` takes it.
-    gap_threshold : str, default '7D'
-        The shortest gap between two times that is shaded as missing data.
     show_raw : bool, default True
         Whether to draw the points behind the rolling means.
 
@@ -670,7 +668,7 @@ def plot_obs(
     )
     data = by_site(data, site_of)
     if location is None:
-        locations = list(data.index.get_level_values(location_level).unique())
+        locations = list(data.index.get_level_values("obs_location").unique())
     elif isinstance(location, list):
         locations = location
     else:
@@ -679,7 +677,7 @@ def plot_obs(
     colors = ["black", "red", "blue"]
     axes = []
     for loc in locations:
-        df = data.xs(loc, level=location_level).sort_index()
+        df = data.xs(loc, level="obs_location").sort_index()
         df.columns.name = None
         fig, ax = plt.subplots()
         if show_raw:
@@ -693,7 +691,7 @@ def plot_obs(
                 legend=False,
             )
 
-        smoothed, gaps = _rolling_mean_with_gaps(df, rolling_window, gap_threshold)
+        smoothed, gaps = _rolling_mean_with_gaps(df, rolling_window)
         smoothed.plot(ax=ax, linewidth=1.5, color=colors, legend=False)
         for gap_start, gap_end in gaps:
             ax.axvspan(gap_start, gap_end, color="grey", alpha=0.15)
@@ -720,9 +718,7 @@ def plot_obs(
 def plot_residuals(
     post: Posterior,
     rolling_window="30D",
-    gap_threshold="7D",
     show_raw=True,
-    location_dim="obs_location",
     site_of=None,
 ):
     """
@@ -734,12 +730,8 @@ def plot_residuals(
         The solved inversion.
     rolling_window : str or int, default '30D'
         Rolling window for smoothed lines.
-    gap_threshold : str, default '7D'
-        Minimum gap duration to highlight as missing data.
     show_raw : bool, default True
         Whether to show raw residual points behind the smoothed lines.
-    location_dim : str, default 'obs_location'
-        Name of the location dimension in the data.
     site_of : mapping, optional
         The site of each ``obs_location`` label (see :func:`by_site`); one line per site
         instead of one per label.
@@ -748,7 +740,7 @@ def plot_residuals(
     posterior = by_site(post.modeled_obs.to_series("concentration"), site_of)
     residuals = (posterior - obs).dropna()
 
-    locations = residuals.index.get_level_values(location_dim).unique()
+    locations = residuals.index.get_level_values("obs_location").unique()
 
     fig, ax = plt.subplots()
 
@@ -769,7 +761,7 @@ def plot_residuals(
                 color=color,
             )
 
-        smoothed, _ = _rolling_mean_with_gaps(loc_resid, rolling_window, gap_threshold)
+        smoothed, _ = _rolling_mean_with_gaps(loc_resid, rolling_window)
 
         ax.plot(
             smoothed.index,
