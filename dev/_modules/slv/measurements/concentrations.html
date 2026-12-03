@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=8b657c4f"></script>
+    <script src="../../../_static/documentation_options.js?v=7dda6a79"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev74+gfd1b89e30" />
+  <meta name="docsearch:version" content="2026.11.3.dev75+geaa228e9b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -561,8 +561,9 @@
 <span class="sd">    ``$SLV_DAQ_DIR``. Concentration columns are renamed to the pollutant name and</span>
 <span class="sd">    cleaned (:func:`~slv.measurements.pollutants.normalize_pollutant`). Mobile sites are</span>
 <span class="sd">    merged with their GPS (:func:`~slv.measurements.mobile.merge_with_gps`). An</span>
-<span class="sd">    instrument whose files are missing or unreadable is skipped with a warning; any other</span>
-<span class="sd">    error in a reader is raised.</span>
+<span class="sd">    site or instrument that cannot be read (no instruments, an unknown instrument, files</span>
+<span class="sd">    missing or unreadable, no data) is skipped with a ``UserWarning``; any other error in</span>
+<span class="sd">    a reader is raised.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -604,9 +605,8 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        Neither ``sites`` nor ``orgs`` is given, or nothing loaded.</span>
-<span class="sd">    KeyError</span>
-<span class="sd">        A site is not in ``site_config``.</span>
+<span class="sd">        Neither ``sites`` nor ``orgs`` is given, a site is not in ``site_config``, or</span>
+<span class="sd">        nothing loaded.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">site_config</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">site_config</span> <span class="o">=</span> <span class="n">load_site_config</span><span class="p">()</span>
@@ -629,7 +629,7 @@
         <span class="n">sites</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sites</span><span class="p">]</span>
         <span class="n">unknown</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sites</span> <span class="k">if</span> <span class="n">s</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">site_config</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"Sites </span><span class="si">{</span><span class="n">unknown</span><span class="si">}</span><span class="s2"> are not in site_config; known sites: "</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">site_config</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
@@ -657,13 +657,16 @@
         <span class="n">org</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"organization"</span><span class="p">]</span>
         <span class="n">site_type</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">org</span> <span class="o">==</span> <span class="s2">"UWY"</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">: the Wyoming mobile lab is not loaded here; read its files "</span>
-                <span class="s2">"with slv.measurements.mobile.wyoming. Skipping."</span>
+                <span class="s2">"with slv.measurements.mobile.wyoming. Skipping."</span><span class="p">,</span>
+                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="k">continue</span>
         <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"instruments"</span><span class="p">]):</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No instruments configured for site </span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">. Skipping."</span><span class="p">)</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"No instruments configured for site </span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">. Skipping."</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span>
+            <span class="p">)</span>
             <span class="k">continue</span>
         <span class="n">instrument_list</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"instruments"</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
 
@@ -672,7 +675,10 @@
             <span class="c1"># Find instrument class</span>
             <span class="n">instr_class</span> <span class="o">=</span> <span class="n">instruments</span><span class="o">.</span><span class="n">REGISTRY</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">instr_name</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">instr_class</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Instrument </span><span class="si">{</span><span class="n">instr_name</span><span class="si">}</span><span class="s2"> not recognized for site </span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Instrument </span><span class="si">{</span><span class="n">instr_name</span><span class="si">}</span><span class="s2"> not recognized for site </span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">. Skipping."</span><span class="p">,</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                <span class="p">)</span>
                 <span class="k">continue</span>
 
             <span class="c1"># Check if instrument supports any of the requested pollutants</span>
@@ -680,8 +686,10 @@
                 <span class="n">pol</span> <span class="k">for</span> <span class="n">pol</span> <span class="ow">in</span> <span class="n">pollutants</span> <span class="k">if</span> <span class="n">pol</span> <span class="ow">in</span> <span class="n">instr_class</span><span class="o">.</span><span class="n">pollutants</span>
             <span class="p">]</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">supported_pollutants</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Instrument </span><span class="si">{</span><span class="n">instr_name</span><span class="si">}</span><span class="s2"> does not support any requested pollutants for site </span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">."</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Instrument </span><span class="si">{</span><span class="n">instr_name</span><span class="si">}</span><span class="s2"> does not support any requested "</span>
+                    <span class="sa">f</span><span class="s2">"pollutants for site </span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">. Skipping."</span><span class="p">,</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
                 <span class="p">)</span>
                 <span class="k">continue</span>
 
@@ -739,13 +747,18 @@
                 <span class="n">df</span><span class="p">[</span><span class="s2">"ID_H2CO"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"ID_CH4"</span><span class="p">]</span>
 
             <span class="k">else</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Unknown org/instrument combo for site </span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">org</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">instr_name</span><span class="si">}</span><span class="s2">"</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Unknown org/instrument combo for site </span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">org</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">instr_name</span><span class="si">}</span><span class="s2">. "</span>
+                    <span class="s2">"Skipping."</span><span class="p">,</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
                 <span class="p">)</span>
                 <span class="k">continue</span>
 
             <span class="k">if</span> <span class="n">df</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No data for </span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2"> instrument </span><span class="si">{</span><span class="n">instr_name</span><span class="si">}</span><span class="s2">. Skipping."</span><span class="p">)</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"No data for </span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2"> instrument </span><span class="si">{</span><span class="n">instr_name</span><span class="si">}</span><span class="s2">. Skipping."</span><span class="p">,</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                <span class="p">)</span>
                 <span class="k">continue</span>
 
             <span class="n">df</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">])</span>
@@ -760,9 +773,10 @@
                 <span class="k">if</span> <span class="n">conc_col</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
                     <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="n">conc_col</span><span class="p">:</span> <span class="n">pol</span><span class="p">})</span>
                 <span class="k">if</span> <span class="n">pol</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-                    <span class="nb">print</span><span class="p">(</span>
+                    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
                         <span class="sa">f</span><span class="s2">"No </span><span class="si">{</span><span class="n">pol</span><span class="si">}</span><span class="s2"> column in </span><span class="si">{</span><span class="n">lvl</span><span class="si">}</span><span class="s2"> data for </span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2"> instrument "</span>
-                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">instr_name</span><span class="si">}</span><span class="s2">. Skipping </span><span class="si">{</span><span class="n">pol</span><span class="si">}</span><span class="s2">."</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">instr_name</span><span class="si">}</span><span class="s2">. Skipping </span><span class="si">{</span><span class="n">pol</span><span class="si">}</span><span class="s2">."</span><span class="p">,</span>
+                        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
                     <span class="p">)</span>
                     <span class="k">continue</span>
                 <span class="n">df</span><span class="p">[</span><span class="n">pol</span><span class="p">]</span> <span class="o">=</span> <span class="n">normalize_pollutant</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">pol</span><span class="p">,</span> <span class="n">pol_range</span><span class="p">,</span> <span class="n">pol_flags</span><span class="p">)</span>

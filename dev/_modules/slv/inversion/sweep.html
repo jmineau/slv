@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=8b657c4f"></script>
+    <script src="../../../_static/documentation_options.js?v=7dda6a79"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev74+gfd1b89e30" />
+  <meta name="docsearch:version" content="2026.11.3.dev75+geaa228e9b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -1068,7 +1068,7 @@
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Targeting </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">target_ids</span><span class="p">)</span><span class="si">}</span><span class="s2"> specific config IDs"</span><span class="p">)</span>
 
         <span class="n">pending</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">pipeline</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">results_dir</span><span class="p">),</span> <span class="n">swept_params</span><span class="p">,</span> <span class="n">n_jobs</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">pipeline</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">results_dir</span><span class="p">),</span> <span class="n">swept_params</span><span class="p">,</span> <span class="n">n_jobs</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">pipeline</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">configs</span>
             <span class="k">if</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">done_ids</span>
             <span class="ow">and</span> <span class="p">(</span><span class="n">target_ids</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="ow">in</span> <span class="n">target_ids</span><span class="p">)</span>
@@ -1294,7 +1294,6 @@
         <span class="s2">"DOFS"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">dofs</span><span class="p">),</span>
         <span class="s2">"uncertainty_reduction"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">uncertainty_reduction</span><span class="p">),</span>
     <span class="p">}</span>
-    <span class="n">prior_fluxes</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"prior"</span><span class="p">)</span>
 
     <span class="c1"># Domain-integrated flux totals over every cell, the left-out ones at their prior:</span>
     <span class="c1"># one fixed unit, mass per year, so that no setting changes what the number means</span>
@@ -1326,7 +1325,7 @@
             <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">state</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
                 <span class="n">metrics</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">state</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
         <span class="n">metrics</span><span class="p">[</span><span class="s2">"n_obs"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">obs</span><span class="p">))</span>
-        <span class="n">metrics</span><span class="p">[</span><span class="s2">"n_state"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">prior_fluxes</span><span class="p">))</span>
+        <span class="n">metrics</span><span class="p">[</span><span class="s2">"n_state"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="p">)</span>  <span class="c1"># flux and bias states, as DOFS counts</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
         <span class="n">_warn</span><span class="p">(</span><span class="n">metrics</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"concentration fit failed: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
 

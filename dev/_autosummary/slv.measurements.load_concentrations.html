@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=8b657c4f"></script>
+    <script src="../_static/documentation_options.js?v=7dda6a79"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev74+gfd1b89e30" />
+  <meta name="docsearch:version" content="2026.11.3.dev75+geaa228e9b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -881,8 +881,9 @@ level (qaqc for instruments flagged uncalibrated): UATAQ sites through
 <code class="docutils literal notranslate"><span class="pre">$SLV_DAQ_DIR</span></code>. Concentration columns are renamed to the pollutant name and
 cleaned (<a class="reference internal" href="slv.measurements.pollutants.normalize_pollutant.html#slv.measurements.pollutants.normalize_pollutant" title="slv.measurements.pollutants.normalize_pollutant"><code class="xref py py-func docutils literal notranslate"><span class="pre">normalize_pollutant()</span></code></a>). Mobile sites are
 merged with their GPS (<code class="xref py py-func docutils literal notranslate"><span class="pre">merge_with_gps()</span></code>). An
-instrument whose files are missing or unreadable is skipped with a warning; any other
-error in a reader is raised.</p>
+site or instrument that cannot be read (no instruments, an unknown instrument, files
+missing or unreadable, no data) is skipped with a <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code>; any other error in
+a reader is raised.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -911,10 +912,8 @@ requested. Sorted by time and site.</p>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Neither <code class="docutils literal notranslate"><span class="pre">sites</span></code> nor <code class="docutils literal notranslate"><span class="pre">orgs</span></code> is given, or nothing loaded.</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – A site is not in <code class="docutils literal notranslate"><span class="pre">site_config</span></code>.</p></li>
-</ul>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Neither <code class="docutils literal notranslate"><span class="pre">sites</span></code> nor <code class="docutils literal notranslate"><span class="pre">orgs</span></code> is given, a site is not in <code class="docutils literal notranslate"><span class="pre">site_config</span></code>, or
+    nothing loaded.</p>
 </dd>
 </dl>
 </dd></dl>
