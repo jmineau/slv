@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=f07e810a"></script>
+    <script src="_static/documentation_options.js?v=667c46c5"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev81+g6372eced1" />
+  <meta name="docsearch:version" content="2026.11.3.dev82+g8567fef65" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -668,8 +668,9 @@ too: a misspelled one (<code class="docutils literal notranslate"><span class="p
 <li><p>A mobile site’s obs come only from <code class="docutils literal notranslate"><span class="pre">config.mobile_obs</span></code> (<code class="docutils literal notranslate"><span class="pre">load_mobile_obs</span></code>);
 <code class="docutils literal notranslate"><span class="pre">get_slv_observations</span></code> raises without it. Tower-only runs need no TRAX data.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">build_problem</span></code> runs inside <code class="docutils literal notranslate"><span class="pre">_once.one_run</span></code>, and <code class="docutils literal notranslate"><span class="pre">once(key,</span> <span class="pre">make)</span></code> makes what two
-steps both need once: the tower CH4 record the obs and the within-hour std read
-(<code class="docutils literal notranslate"><span class="pre">data._load_tower_ch4</span></code>) and the PYSTILT project selection the footprint keys and the
+steps both need once: the tower CH4 record the obs, the within-hour std and the rolling
+background read (<code class="docutils literal notranslate"><span class="pre">data._load_tower_ch4</span></code> reads every hour; each keeps its own hours and
+PCAP filter) and the PYSTILT project selection the footprint keys and the
 Jacobian read (<code class="docutils literal notranslate"><span class="pre">pipelines._select_simulations</span></code>, <code class="docutils literal notranslate"><span class="pre">_project_footprints</span></code>). Outside a run
 every call makes its own, so the <code class="docutils literal notranslate"><span class="pre">get_*</span></code> functions still work on their own. A new
 shared step needs a key that names every argument its result depends on.</p></li>
