@@ -135,9 +135,9 @@ class TestInversionConfigMdm:
 
 
 class TestInversionConfigTime:
-    def test_time_range_returns_timestamps(self):
+    def test_flux_window_returns_timestamps(self):
         config = InversionConfig(tstart="2020-01-01", tend="2021-01-01")
-        t0, t1 = config.time_range
+        t0, t1 = config.flux_window
         assert t0 == pd.Timestamp("2020-01-01")
         assert t1 == pd.Timestamp("2021-01-01")
 

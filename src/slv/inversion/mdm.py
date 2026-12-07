@@ -211,7 +211,7 @@ def per_obs_std(config: InversionConfig, obs: pd.Series, src: str) -> np.ndarray
     s = get_slv_subhour_std(
         sites=config.sites,
         site_config=config.site_config,
-        time_range=config.time_range,
+        time_range=config.flux_window,
         subset_hours=config.subset_hours,
         filter_pcaps=config.filter_pcaps,
         workers=config.workers,

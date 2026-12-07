@@ -510,8 +510,15 @@ class InversionConfig:
         ).to_list()
 
     @property
-    def time_range(self) -> tuple[pd.Timestamp, pd.Timestamp]:
-        """``(tstart, tend)`` as timestamps."""
+    def flux_window(self) -> tuple[pd.Timestamp, pd.Timestamp]:
+        """
+        ``(tstart, tend)`` as timestamps: the inversion's window, ``tend`` excluded.
+
+        The flux intervals are half-open, so the obs at ``tend`` belong to the next
+        window. uataq's readers include the end of a ``time_range``: given this window,
+        they return the obs at ``tend`` too, which
+        :func:`~slv.inversion.pipelines.filter_state_space` then drops.
+        """
         return (pd.Timestamp(self.tstart), pd.Timestamp(self.tend))
 
     @property
@@ -601,7 +608,7 @@ class InversionConfig:
         >>> [str(b.left.date()) for b in config.flux_time_bins]
         ['2016-01-01', '2017-01-01']
         """
-        return _whole_periods(*self.time_range, "flux_freq", self.flux_freq, "flux")
+        return _whole_periods(*self.flux_window, "flux_freq", self.flux_freq, "flux")
 
     @property
     def bias_time_bins(self) -> pd.IntervalIndex:
@@ -641,7 +648,9 @@ class InversionConfig:
         if self.bias_freq is None:
             bins = self.flux_time_bins
         else:
-            bins = _whole_periods(*self.time_range, "bias_freq", self.bias_freq, "bias")
+            bins = _whole_periods(
+                *self.flux_window, "bias_freq", self.bias_freq, "bias"
+            )
         to_utc = pd.Timedelta(hours=-self.utc_offset)
         left, right = pd.DatetimeIndex(bins.left), pd.DatetimeIndex(bins.right)
         return pd.IntervalIndex.from_arrays(

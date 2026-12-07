@@ -219,7 +219,7 @@ def get_obs(config: InversionConfig) -> pd.Series:
     data = get_slv_observations(
         sites=config.sites,
         site_config=config.site_config,
-        time_range=config.time_range,
+        time_range=config.flux_window,
         subset_hours=config.subset_hours,
         filter_pcaps=config.filter_pcaps,
         filter_spikes=config.filter_spikes,
@@ -493,7 +493,7 @@ def get_constant(config: InversionConfig, obs: pd.Series) -> pd.Series:
         obs_times=obs_times,
         sites=config.sites,
         site_config=config.site_config,
-        time_range=config.time_range,
+        time_range=config.flux_window,
         filter_pcaps=config.filter_pcaps,
         workers=config.workers,
         utc_offset=config.utc_offset,
@@ -529,7 +529,7 @@ def footprint_hours(config: InversionConfig) -> int:
 
 def filter_state_space(config: InversionConfig, obs: pd.Series) -> pd.Series:
     """
-    Trim the obs to ``config.time_range``, ``tend`` exclusive, in UTC and in local time.
+    Trim the obs to ``config.flux_window`` (``tend`` excluded), in UTC and in local time.
 
     The readers include the obs at ``tend``. An obs whose local day is outside the range
     (at 00 UTC on ``tstart`` with ``utc_offset=-8``, 16:00 the local day before) is
@@ -541,7 +541,7 @@ def filter_state_space(config: InversionConfig, obs: pd.Series) -> pd.Series:
     intervals (``config.min_obs_per_interval``) are dropped later, by
     :func:`build_problem`, once the obs without a background or a footprint are gone.
     """
-    tstart, tend = config.time_range
+    tstart, tend = config.flux_window
     obs_times = obs.index.get_level_values("obs_time")
     first = tstart + pd.Timedelta(hours=footprint_hours(config))
     local = local_time(obs_times, config.utc_offset)
