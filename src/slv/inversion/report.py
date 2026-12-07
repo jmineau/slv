@@ -12,9 +12,11 @@ from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from cartopy.io.img_tiles import GoogleTiles
 from fips import Posterior, Problem, Vector
 from lair import inventories
 
+from slv.basemap import cached_tiler
 from slv.inversion import viz
 from slv.inversion.config import InversionConfig
 
@@ -484,18 +486,38 @@ def _cells(vector: Vector) -> set:
     )
 
 
-def plot_inputs(config: InversionConfig, problem: Problem, solved: Problem) -> None:
+def _default_tiler() -> GoogleTiles:
+    """
+    Satellite tiles cached on disk: the maps' tiles when no ``tiler`` is given.
+
+    Built by :func:`slv.basemap.cached_tiler`, so that parallel tests, or sweep jobs
+    on one node that each draw their first map, do not fail in a race for cartopy's
+    cache folder.
+    """
+    return cached_tiler(GoogleTiles, style="satellite")
+
+
+def plot_inputs(
+    config: InversionConfig,
+    problem: Problem,
+    solved: Problem,
+    tiler=None,
+    zoom: int = 10,
+) -> None:
     """
     Plot the grid and sites, the obs time series and the prior fluxes.
 
     ``solved`` is the problem the solve gets: ``problem`` itself, or, with the coverage
-    filter on, its restriction to the covered cells (the others are shaded).
+    filter on, its restriction to the covered cells (the others are shaded). ``tiler``
+    is a cartopy tile source for the maps (satellite tiles by default) and ``zoom`` its
+    zoom level.
     """
+    tiler = _default_tiler() if tiler is None else tiler
     viz.plot_grid(
         config.grid,
         extent=config.map_extent,
-        tiler=config.tiler,
-        zoom=config.tiler_zoom,
+        tiler=tiler,
+        zoom=zoom,
         sites=config.sites,
         site_config=config.site_config,
     )
@@ -510,15 +532,13 @@ def plot_inputs(config: InversionConfig, problem: Problem, solved: Problem) -> N
             dx=config.dx,
             dy=config.dy,
             extent=config.map_extent,
-            tiler=config.tiler,
-            zoom=config.tiler_zoom,
+            tiler=tiler,
+            zoom=zoom,
             title="Prior Flux (shaded = unconstrained)",
             cmap="Reds",
         )
     else:
-        viz.plot_inventory(
-            prior, extent=config.map_extent, tiler=config.tiler, zoom=config.tiler_zoom
-        )
+        viz.plot_inventory(prior, extent=config.map_extent, tiler=tiler, zoom=zoom)
     plt.show()
 
 
@@ -530,16 +550,24 @@ def _site_of(config: InversionConfig, post: Posterior) -> dict:
     return dict(zip(locations, obs_sites(config, locations), strict=True))
 
 
-def plot_results(config: InversionConfig, post: Posterior, problem: Problem) -> None:
+def plot_results(
+    config: InversionConfig,
+    post: Posterior,
+    problem: Problem,
+    tiler=None,
+    zoom: int = 10,
+) -> None:
     """
     Plot the posterior fluxes, the full-domain posterior (with the coverage filter on),
     domain totals over time, modelled vs observed concentrations, residuals, and
-    background and bias.
+    background and bias. ``tiler`` and ``zoom`` are the maps' tiles, as in
+    :func:`plot_inputs`.
     """
+    tiler = _default_tiler() if tiler is None else tiler
     viz.plot_fluxes(
         post,
-        tiler=config.tiler,
-        zoom=config.tiler_zoom,
+        tiler=tiler,
+        zoom=zoom,
         add_sites=True,
         sites=config.sites,
         site_config=config.site_config,
@@ -554,8 +582,8 @@ def plot_results(config: InversionConfig, post: Posterior, problem: Problem) -> 
             dx=config.dx,
             dy=config.dy,
             extent=config.map_extent,
-            tiler=config.tiler,
-            zoom=config.tiler_zoom,
+            tiler=tiler,
+            zoom=zoom,
             title="Reconstructed Posterior (shaded = unconstrained)",
             cmap="coolwarm",
             sites=config.sites,
@@ -574,17 +602,23 @@ def plot_results(config: InversionConfig, post: Posterior, problem: Problem) -> 
 
 
 def plot_diagnostics(
-    config: InversionConfig, post: Posterior, problem: Problem
+    config: InversionConfig,
+    post: Posterior,
+    problem: Problem,
+    tiler=None,
+    zoom: int = 10,
 ) -> None:
     """
     Plot fluxes per time step, the Desroziers diagnostics and, with the coverage
-    filter on, the left-out cells' contribution to the obs.
+    filter on, the left-out cells' contribution to the obs. ``tiler`` and ``zoom`` are
+    the maps' tiles, as in :func:`plot_inputs`.
     """
+    tiler = _default_tiler() if tiler is None else tiler
     viz.plot_fluxes_by_timestep(
         post,
         extent=config.map_extent,
-        tiler=config.tiler,
-        zoom=config.tiler_zoom,
+        tiler=tiler,
+        zoom=zoom,
         add_sites=True,
         sites=config.sites,
         site_config=config.site_config,

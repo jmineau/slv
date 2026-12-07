@@ -1,5 +1,8 @@
 """Tests for the reports: Desroziers diagnostics, domain totals, the printed summary."""
 
+from pathlib import Path
+
+import cartopy
 import fips
 import matplotlib
 
@@ -9,6 +12,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
+from cartopy.io.img_tiles import GoogleTiles
 from fips import Independent, Operator, Problem, Vector
 
 from slv.inversion import report
@@ -408,3 +412,30 @@ def test_desroziers_groupby_takes_a_series_of_sites(trax):
     )
     out = report.desroziers_diagnostic(post, groupby=sites)
     assert list(out.index) == ["trx01", "wbb"]
+
+
+def test_default_tiles_survive_a_race_for_the_cache_folder(tmp_path, monkeypatch):
+    """
+    Another process makes cartopy's tile cache folder between cartopy's check for it
+    and its own ``mkdir``: two test workers, or two sweep jobs on one node, each
+    drawing its first map.
+    """
+    cache_dir = tmp_path / "cartopy_cache"
+    monkeypatch.setitem(cartopy.config, "cache_dir", cache_dir)
+    real_mkdir = Path.mkdir
+    raced = []
+
+    def mkdir_after_the_other_process(self, *args, **kwargs):
+        if not raced:
+            raced.append(self)
+            real_mkdir(self, parents=True, exist_ok=True)  # the other process wins
+        return real_mkdir(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "mkdir", mkdir_after_the_other_process)
+
+    tiler = report._default_tiler()
+
+    # The folder cartopy lost the race for was its tile cache, so the race was run.
+    assert raced and raced[0].is_relative_to(cache_dir)
+    assert isinstance(tiler, GoogleTiles)
+    assert tiler.cache_path == cache_dir

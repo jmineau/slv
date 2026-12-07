@@ -175,7 +175,7 @@ first line. `just build-docs` runs everything, as CI does.
 - Build a cached cartopy tiler with `basemap.cached_tiler(GoogleTiles, style=...)`,
   never with `cache=True`: two processes building one at the same moment (test workers,
   sweep jobs on one node) can fail with `FileExistsError` (the docstring says why).
-  `stadia_tiles` and `InversionConfig`'s default `tiler` both use it. It stays in
+  `stadia_tiles` and the report maps' default tiles (`report._default_tiler`) both use it. It stays in
   `slv.basemap`, which the base install has and which imports nothing from `slv.inversion`.
 - Never change a config field's default spelling (e.g. `"32d"`) or a
   `DEFAULT_COMPONENT_DEPS` set casually: both are hashed into cache keys (a forward_operator

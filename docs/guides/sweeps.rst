@@ -4,8 +4,8 @@ Sweeps
 :class:`~slv.inversion.sweep.Sweep` runs one inversion per combination of the listed
 values, sharing the cache, and collects the fit metrics. Any
 :class:`~slv.inversion.config.InversionConfig` field can be swept except those that do
-not change the result (the cache, the STILT project, ``workers``, the plot and
-tiler settings): a sweep over one raises ``ValueError``.
+not change the result (the cache, the STILT project, ``workers``, the plot
+settings): a sweep over one raises ``ValueError``.
 
 The grid
 --------
