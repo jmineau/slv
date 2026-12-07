@@ -38,7 +38,7 @@ all. These are the ones a run is about:
   daily mean is labeled by the UTC time its local day starts (07:00 at UTC-7).
 * ``cache`` and ``num_processes``: where components are cached, and how many
   workers read the obs and build the Jacobian. A second run that changes only, say,
-  ``prior_base_std`` reuses the obs and the Jacobian.
+  ``prior_base_std``, or the prior itself, reuses the obs and the Jacobian.
 
 .. ipython:: python
    :okwarning:

@@ -48,6 +48,15 @@ class TestComponentHash:
                 True,
             ),
             ("forward_operator", {"tend": "2023-01-01"}, {"tend": "2024-01-01"}, True),
+            # the Jacobian never reads the prior's values
+            ("forward_operator", {"prior": "epa"}, {"prior": "edgar"}, False),
+            (
+                "forward_operator",
+                {"prior_kwargs": {}},
+                {"prior_kwargs": {"express": True}},
+                False,
+            ),
+            ("prior", {"prior": "epa"}, {"prior": "edgar"}, True),
         ],
     )
     def test_the_hash_follows_the_fields_the_component_lists(
