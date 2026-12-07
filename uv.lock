@@ -4477,7 +4477,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "cartopy" },
-    { name = "fips", extras = ["viz"], marker = "extra == 'inversion'", specifier = ">=0.2.0b2" },
+    { name = "fips", extras = ["viz"], marker = "extra == 'inversion'", specifier = ">=0.2.0b2,<0.2.0b3" },
     { name = "geopandas" },
     { name = "joblib", marker = "extra == 'inversion'", specifier = ">=1.5.3" },
     { name = "lair", extras = ["geo", "science"], git = "https://github.com/jmineau/lair?rev=v2026.12.12" },
