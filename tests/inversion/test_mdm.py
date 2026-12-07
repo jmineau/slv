@@ -96,6 +96,11 @@ class TestGetMdmCompConfigs:
             }
         )
 
+    def test_unknown_scale_on_raises(self):
+        config = {"transport": {"scale_on": "footprints"}}
+        with pytest.raises(ValueError, match="scale_on='footprints'"):
+            InversionConfig(mdm_config=config)
+
     def test_unknown_mdm_component_is_rejected(self):
         """A retired/misspelled MDM key must fail loudly, not be ignored (and share a hash)."""
         with pytest.raises(ValueError, match="transport_pbl"):
@@ -150,6 +155,17 @@ def test_scale_on_prior_raises_when_no_prior_cell_matches():
             pd.Series(1.0, index=OBS_INDEX),
             "prior",
             prior=prior,
+            jacobian=jacobian(),
+            constant=pd.Series(dtype=float),
+        )
+
+
+def test_unknown_scale_on_is_not_read_as_prior():
+    with pytest.raises(ValueError, match="scale_on='footprints'"):
+        mdm.multiplicative_scale(
+            pd.Series(1.0, index=OBS_INDEX),
+            "footprints",
+            prior=prior_series(),
             jacobian=jacobian(),
             constant=pd.Series(dtype=float),
         )

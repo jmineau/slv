@@ -134,7 +134,6 @@ def get_ct_stilt_background(
     obs_times,
     csv_path,
     value_col: str = "ct_ch4_ppm",
-    **kwargs,
 ) -> pd.Series:
     """
     CarbonTracker-STILT endpoint background [ppm], joined to obs by UTC date.

@@ -75,6 +75,10 @@ DEFAULT_MDM_CONFIG = {
 }
 
 
+#: The values :func:`multiplicative_scale` takes for ``scale_on``.
+_SCALE_ON = ("footprint", "obs", "prior")
+
+
 def get_mdm_comp_configs(config: dict) -> list[dict]:
     """
     Build MDM components list from config dict, merging with defaults.
@@ -82,7 +86,8 @@ def get_mdm_comp_configs(config: dict) -> list[dict]:
     Raises ``ValueError`` for a component name that is not in
     :data:`DEFAULT_MDM_CONFIG`, and for a parameter a component does not take (a
     misspelled ``fraction``, or ``scale_on`` on a component that is not
-    ``multiplicative``): either would otherwise be ignored silently, and the MDM
+    ``multiplicative``), and for a ``scale_on`` other than ``"footprint"``,
+    ``"obs"`` or ``"prior"``: each would otherwise be ignored silently, and the MDM
     cache key would not change either. The parameters are those of
     :func:`~slv.inversion.covariances.build_mdm_error` plus ``multiplicative``,
     ``fraction`` and ``scale_on`` (a ``multiplicative`` component) or ``per_obs`` and
@@ -115,6 +120,14 @@ def get_mdm_comp_configs(config: dict) -> list[dict]:
             raise ValueError(
                 f"MDM component '{name}' has no parameter(s) {sorted(bad)}; "
                 f"valid: {sorted(allowed)}"
+            )
+        if (
+            params.get("multiplicative")
+            and params.get("scale_on", "footprint") not in _SCALE_ON
+        ):
+            raise ValueError(
+                f"MDM component '{name}' has scale_on={params['scale_on']!r}; "
+                f"valid: {list(_SCALE_ON)}"
             )
         merged_components.append({"name": name, **params})
     return merged_components
@@ -177,6 +190,8 @@ def multiplicative_scale(
         )
         bg = constant.reindex(key).to_numpy(dtype=float)
         return np.abs(np.nan_to_num(obs.to_numpy() - bg, nan=0.0))
+    if scale_on != "prior":
+        raise ValueError(f"scale_on={scale_on!r}; valid: {list(_SCALE_ON)}")
     # Match the prior to the Jacobian columns by label, not position: their level
     # orders differ (the EPA prior is (time, lat, lon), the Jacobian (lon, lat, time)).
     # The labels are rounded as build_problem rounds them: a regrid moves the last digits.

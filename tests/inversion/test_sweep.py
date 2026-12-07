@@ -714,6 +714,11 @@ class TestSweepResults:
         sens = SweepResults(path).sensitivity()
         assert sens.empty and list(sens.columns) == ["param", "range", "best_value"]
 
+    def test_sensitivity_refuses_an_unknown_metric(self, tmp_path):
+        r = SweepResults(self._make_csv(tmp_path))
+        with pytest.raises(ValueError, match="reduced_chi_2"):
+            r.sensitivity(metric="reduced_chi_2")
+
     def test_plot_chi2_scatters_each_run_against_the_parameter(self, tmp_path):
         import matplotlib
 
