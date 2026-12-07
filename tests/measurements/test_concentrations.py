@@ -7,6 +7,7 @@ import uataq
 from slv.domain import UTC_OFFSET
 from slv.measurements import concentrations
 from slv.measurements.concentrations import load_concentrations
+from slv.measurements.sites import load_site_config
 
 
 def fake_calibrated_lgr(site, instruments, **kwargs):
@@ -66,6 +67,16 @@ def test_time_local_uses_domain_offset(fake_uataq):
     assert UTC_OFFSET == -7
     expected = obs["Time_UTC"] - pd.Timedelta(hours=7)
     pd.testing.assert_series_equal(obs["Time_local"], expected, check_names=False)
+
+
+def test_non_numeric_column_warns_and_stays_text(fake_uataq):
+    site_config = load_site_config().astype({"latitude": object})
+    site_config.loc["wbb", "latitude"] = "n/a"
+    with pytest.warns(UserWarning, match="Could not convert column latitude"):
+        obs = load_concentrations(
+            "CH4", sites="wbb", include_location=True, site_config=site_config
+        )
+    assert obs["latitude"].eq("n/a").all()
 
 
 def test_wyoming_lab_points_to_its_own_reader(fake_uataq):
