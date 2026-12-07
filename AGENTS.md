@@ -178,7 +178,7 @@ first line. `just build-docs` runs everything, as CI does.
   `stadia_tiles` and `InversionConfig`'s default `tiler` both use it. It stays in
   `slv.basemap`, which the base install has and which imports nothing from `slv.inversion`.
 - Never change a config field's default spelling (e.g. `"32d"`) or a
-  `COMPONENT_DEPS` set casually: both are hashed into cache keys (a forward_operator
+  `DEFAULT_COMPONENT_DEPS` set casually: both are hashed into cache keys (a forward_operator
   key change means a full Jacobian rebuild) and sweep config_ids. Normalize at the
   parse site instead (`covariances.normalize_duration`).
 - Tests: `tests/conftest.py` points `SLV_STILT_DIR` at an empty tmp dir, so a test that

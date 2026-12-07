@@ -100,8 +100,8 @@ release names the same folder installed or checked out.
 caches after a grid change; ``coverage.check_state_cells``).
 
 Components other than the Jacobian also hash the *release* of lair and uataq
-(``COMPONENT_PACKAGES``, ``_release``: an editable checkout's static pyproject version
-or latest git tag, else the installed version). A release, not an edit, rebuilds the
+(``DEFAULT_COMPONENT_PACKAGES``, ``_release``: an editable checkout's static pyproject
+version or latest git tag, else the installed version). A release, not an edit, rebuilds the
 obs, prior, MDM and constant.
 
 Input files are keyed by more than their path, so one rebuilt in place re-keys:

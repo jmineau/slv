@@ -5,8 +5,9 @@ Bias offsets
 ------------
 
 An offset can be solved for with the fluxes: ``bias_std`` adds a bias block to the
-state, one offset per interval that has obs, which adds to every obs in its interval.
-The interval is the flux interval unless ``bias_freq`` says otherwise, and with the
+state, one offset per interval that has obs. The offset is added to the modeled value
+of every obs in its interval (its column in the forward operator is 1), so a positive
+offset means the model was low. The interval is the flux interval unless ``bias_freq`` says otherwise, and with the
 default ``bias_grouping`` the offset is shared by every site (``"site"`` and
 ``"site_group"`` give each site or organization its own). ``bias_std`` is one prior std
 for every offset, or a Series of std by interval start; the offsets are independent of

@@ -35,10 +35,10 @@ class GMLDiscrete(noaa.GMLData):
 
     The file is read from :func:`user_gml_dir` if it is there, else from lair's group copy
     (:func:`lair_gml_dir`); if neither has it (or ``refresh``) it is downloaded over FTP
-    into :func:`user_gml_dir`, never into the shared group directory. Compute nodes have
-    no outbound network, so fetch a new file once on a login node
-    (``GMLDiscrete("ch4", "mbo", sample_type="pfp", refresh=True)``). ``gml_dir`` pins
-    one directory instead.
+    into :func:`user_gml_dir`, never into the shared group directory. Where the FTP server
+    cannot be reached, fetch a new file once on a machine that can reach it
+    (``GMLDiscrete("ch4", "mbo", sample_type="pfp", refresh=True)``) and copy it into
+    :func:`user_gml_dir`. ``gml_dir`` pins one directory instead.
     """
 
     def __init__(
@@ -61,9 +61,10 @@ class GMLDiscrete(noaa.GMLData):
                 self.download()
             except Exception as e:  # ftplib / socket errors
                 raise RuntimeError(
-                    f"Could not download {self.filename} from NOAA GML ({e}). Compute "
-                    "nodes have no outbound network: fetch it once on a login node "
-                    f"with GMLDiscrete({specie!r}, {site!r}, ..., refresh=True)."
+                    f"Could not download {self.filename} from NOAA GML ({e}). Fetch it "
+                    "once on a machine that can reach NOAA's FTP server, with "
+                    f"GMLDiscrete({specie!r}, {site!r}, ..., refresh=True), and copy it "
+                    f"into {self.directory}."
                 ) from e
 
         # Drop bad data
