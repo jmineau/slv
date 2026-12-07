@@ -108,7 +108,7 @@ def aggregate_obs(
                         "latitude",
                         "longitude",
                         "height",
-                        "altitude",
+                        "altitude_msl",
                         "is_mobile",
                     ]
                     if c in stationary.columns and bool(stationary[c].notna().any())
@@ -193,7 +193,7 @@ def aggregate_obs(
             group_keys.extend(["site", "grid_lat", "grid_lon"])
         else:
             # No spatial binning — group on exact lat/lon
-            group_keys.extend(["site", "latitude", "longitude", "altitude"])
+            group_keys.extend(["site", "latitude", "longitude", "altitude_msl"])
 
         if by is not None or freq is not None:
             if by is not None:

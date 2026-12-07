@@ -61,7 +61,7 @@ def make_mobile(n_per_bin=5, n_bins=3, instrument="lgr_ugga"):
                     "is_mobile": True,
                     "latitude": lats[b] + rng.uniform(-0.001, 0.001),
                     "longitude": lons[b] + rng.uniform(-0.001, 0.001),
-                    "altitude": 1300.0,
+                    "altitude_msl": 1300.0,
                     "height": 2.0,
                     "CH4": 1.9 + 0.01 * i,
                 }
@@ -222,7 +222,7 @@ class TestMobileMinCount:
                     "is_mobile": True,
                     "latitude": 40.70,
                     "longitude": -111.90,
-                    "altitude": 0.0,
+                    "altitude_msl": 0.0,
                     "height": 2.0,
                     "CH4": 2.0,
                 }
@@ -237,7 +237,7 @@ class TestMobileMinCount:
                         "is_mobile": True,
                         "latitude": lat,
                         "longitude": lon,
-                        "altitude": 0.0,
+                        "altitude_msl": 0.0,
                         "height": 2.0,
                         "CH4": 2.0,
                     }
@@ -407,7 +407,7 @@ def test_mobile_points_match_by_distance_on_the_ground():
 
 def test_mobile_rows_without_an_altitude_are_kept():
     obs = make_mobile(n_per_bin=2, n_bins=2)
-    obs.loc[:1, "altitude"] = np.nan  # merge_with_gps keeps fixes with no altitude
+    obs.loc[:1, "altitude_msl"] = np.nan  # merge_with_gps keeps fixes with no altitude
     # every row has its own position, so each is its own group: none may go
     assert len(aggregate_obs(obs)) == len(obs)
     assert len(aggregate_obs(obs, freq="1h")) == len(obs)

@@ -156,6 +156,8 @@ def test_mobile_site_is_merged_with_its_gps_and_gets_its_location(monkeypatch):
     mobile = obs[obs.site == "trx01"]
     assert mobile.is_mobile.all() and (mobile.latitude == 40.7).all()
     assert (mobile.longitude == -111.9).all() and (mobile.height == 4).all()
+    # height above sea level is named so: a receptor's ``altitude`` is above ground
+    assert (mobile.altitude_msl == 1300.0).all() and "altitude" not in obs
     station = obs[obs.site == "wbb"]
     assert not station.is_mobile.any()
     assert (station.latitude == 40.766189).all()  # from site_config
