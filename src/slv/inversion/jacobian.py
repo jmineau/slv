@@ -150,7 +150,8 @@ def project_jacobian(
     One STILT project's flux Jacobian, from ``stilt.Project.jacobian``.
 
     ``sel`` is the rows of ``project.simulations`` to use, all of one variant. Each
-    footprint is summed onto ``target`` per flux bin. Rows are ``(obs_location,
+    footprint is summed onto ``target`` per flux bin (``flux_bins``, passed to PYSTILT as
+    its ``time_bins``). Rows are ``(obs_location,
     obs_time)``: the receptor's location id, renamed by ``location_mapper`` when it names a
     site, and its time; they are the one block ``concentration``. Columns are the target's
     cells and the bins' left edges (``(lon, lat, time)`` for a longitude/latitude grid), the
@@ -159,7 +160,7 @@ def project_jacobian(
     Every receptor with a footprint gets a row. One whose footprint is empty (all its
     particles left the domain) or misses the target gets a row of zeros: it saw no
     emissions, which is a real observation. A receptor with no footprint (not run yet, or
-    failed) gets no row, and :func:`build_problem` drops its obs. Returns None when no
+    failed) gets no row, and :func:`~slv.inversion.pipelines.build_problem` drops its obs. Returns None when no
     receptor has a footprint.
     """
     J = project.jacobian(sel, target, flux_bins, workers=workers)
@@ -171,18 +172,16 @@ def project_jacobian(
     if threshold is not None:
         data.data[np.abs(data.data) < threshold] = 0.0
         data.eliminate_zeros()
-    receptors = np.asarray(J.releases)
+    releases = np.asarray(J.releases)
     if J.empty:
         print(f"  {len(J.empty)} receptors have an empty footprint; kept as zero rows")
         zeros = sp.csr_array((len(J.empty), data.shape[1]), dtype=data.dtype)
         data = sp.vstack([data, zeros], format="csr")
-        receptors = np.concatenate(
-            [receptors, np.asarray(J.empty, dtype=receptors.dtype)]
-        )
-    if not len(receptors):
+        releases = np.concatenate([releases, np.asarray(J.empty, dtype=releases.dtype)])
+    if not len(releases):
         return None
 
-    info = sel.drop_duplicates("release").set_index("release").loc[receptors]
+    info = sel.drop_duplicates("release").set_index("release").loc[releases]
     mapper = location_mapper or {}
     locations = [mapper.get(lid, lid) for lid in info["location"].astype(str)]
     rows = pd.MultiIndex.from_arrays(

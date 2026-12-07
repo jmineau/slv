@@ -22,7 +22,7 @@ The builder is Mitchell et al. (2018)'s algorithm on the generic pieces in
    so calibration provenance, the epoch offsets and the location classifier all apply);
 2. each sample is moved to where its air was taken in, ``lag_s`` earlier along the track
    (:func:`lair.transects.lag_positions`), with the lag of its instrument epoch
-   (:func:`~slv.measurements.mobile.receptor_obs.inlet_lag_seconds`);
+   (:func:`~slv.measurements.mobile.release_obs.inlet_lag_seconds`);
 3. samples snap to the nearest network point (60 m, like the STILT crossings);
 4. the line the train is on is resolved per sample by a vote among the letters of its own
    point: the line with the most single-line points hit within ±30 min (:func:`assign_lines`);
@@ -192,7 +192,7 @@ def build_network_transects(
         needs ``point``, ``lines``, ``segment`` and the ``s_<line>`` columns).
     lag
         Inlet lag: ``None``, seconds, or the per-epoch table with ``start``/``end``/``lag_s``
-        (:func:`~slv.measurements.mobile.receptor_obs.inlet_lag_seconds`).
+        (:func:`~slv.measurements.mobile.release_obs.inlet_lag_seconds`).
     max_point_dist
         Snap radius to a network point [m]; farther samples are off-network.
     max_gap
@@ -225,7 +225,7 @@ def build_network_transects(
 
     from slv.measurements.mobile.gps import sort_by_time
     from slv.measurements.mobile.network import UTM12
-    from slv.measurements.mobile.receptor_obs import inlet_lag_seconds
+    from slv.measurements.mobile.release_obs import inlet_lag_seconds
 
     pts = points.to_crs(UTM12) if points.crs != UTM12 else points
     pts = pts.reset_index(drop=True)

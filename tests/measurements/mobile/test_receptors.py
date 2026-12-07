@@ -6,8 +6,8 @@ from pyproj import Transformer
 
 from slv.measurements.mobile.network import UTM12
 from slv.measurements.mobile.receptors import (
-    RECEPTOR_COLUMNS,
-    build_trax_receptors,
+    RELEASE_COLUMNS,
+    build_trax_releases,
     find_segment_crossings,
 )
 
@@ -56,8 +56,8 @@ def test_off_track_fixes_are_dropped():
 def test_receptors_one_multipoint_per_crossing():
     pts = route_network()
     cr = find_segment_crossings(route_fixes(), pts)
-    rec = build_trax_receptors(cr, pts, altitude=4.0)
-    assert list(rec.columns) == RECEPTOR_COLUMNS
+    rec = build_trax_releases(cr, pts, altitude=4.0)
+    assert list(rec.columns) == RELEASE_COLUMNS
     assert rec.groupby("group").size().eq(40).all()
     assert rec.groupby("group").time.nunique().eq(1).all()
     assert rec["group"].nunique() == 6
@@ -90,12 +90,12 @@ def test_crossings_do_not_depend_on_the_order_of_fixes_in_one_second():
 def test_min_span_filters_and_duplicates_collapse():
     pts = route_network()
     cr = find_segment_crossings(route_fixes(), pts)
-    assert build_trax_receptors(cr, pts, min_span_m=5000).empty
-    assert build_trax_receptors(cr, pts, min_coverage=1.01).empty
+    assert build_trax_releases(cr, pts, min_span_m=5000).empty
+    assert build_trax_releases(cr, pts, min_coverage=1.01).empty
     cr2 = pd.concat(
         [cr, cr.assign(crossing=cr.crossing + 100)]
     )  # same segment+minute twice
-    rec = build_trax_receptors(cr2, pts)
+    rec = build_trax_releases(cr2, pts)
     assert rec["group"].nunique() == 6
 
 
@@ -118,7 +118,7 @@ def test_release_points_follow_the_train_line():
     )  # out and back over the Red arm + trunk only (points 0-79)
     cr = find_segment_crossings(f, pts)
     assert len(cr) == 2 and (cr.lines == "R").all()
-    rec = build_trax_receptors(cr, pts)
+    rec = build_trax_releases(cr, pts)
     assert (
         rec.groupby("group").size().eq(80).all()
     )  # Red arm + trunk, never the Blue arm
@@ -128,7 +128,7 @@ def test_release_points_follow_the_train_line():
     f2 = f2[(f2.Longitude_deg >= lo - 1e-9) & (f2.Longitude_deg <= hi + 1e-9)]
     cr2 = find_segment_crossings(f2, pts)
     assert (cr2.lines == "RB").all()
-    assert build_trax_receptors(cr2, pts).groupby("group").size().eq(40).all()
+    assert build_trax_releases(cr2, pts).groupby("group").size().eq(40).all()
 
 
 def test_find_dwells_picks_out_the_parked_period():
@@ -154,12 +154,12 @@ def test_short_stop_is_not_a_dwell():
 
 
 def test_dwell_receptors_are_hourly_points_at_the_sampled_time():
-    from slv.measurements.mobile.receptors import build_dwell_receptors, find_dwells
+    from slv.measurements.mobile.receptors import build_dwell_releases, find_dwells
 
     fixes = parked_fixes()  # 18:40 -> 20:10 UTC
     d = find_dwells(fixes, min_duration="20min")
-    rec = build_dwell_receptors(fixes, d, min_minutes=30)
-    assert list(rec.columns) == RECEPTOR_COLUMNS
+    rec = build_dwell_releases(fixes, d, min_minutes=30)
+    assert list(rec.columns) == RELEASE_COLUMNS
     # 18:40-19:00 is 20 min (dropped), 19:00-20:00 full, 20:00-20:10 is 10 min (dropped)
     assert len(rec) == 1
     assert rec["group"].iloc[0].startswith("dwell_0_")
@@ -170,16 +170,16 @@ def test_dwell_receptors_are_hourly_points_at_the_sampled_time():
         <= pd.Timestamp("2024-06-01 19:35", tz="UTC")
     )
     assert rec.groupby("group").size().eq(1).all()  # a point receptor, not multipoint
-    assert build_dwell_receptors(fixes, d, min_minutes=10).shape[0] == 3
+    assert build_dwell_releases(fixes, d, min_minutes=10).shape[0] == 3
 
 
 def test_hours_window_selects_local_afternoon():
-    from slv.measurements.mobile.receptors import build_dwell_receptors, find_dwells
+    from slv.measurements.mobile.receptors import build_dwell_releases, find_dwells
 
     fixes = parked_fixes(minutes=240, t0="2024-06-01 16:00:00")  # 09:00-13:00 MST
     d = find_dwells(fixes, min_duration="20min")
-    allh = build_dwell_receptors(fixes, d, min_minutes=30)
-    aft = build_dwell_receptors(fixes, d, min_minutes=30, hours=range(12, 17))
+    allh = build_dwell_releases(fixes, d, min_minutes=30)
+    aft = build_dwell_releases(fixes, d, min_minutes=30, hours=range(12, 17))
     local = pd.DatetimeIndex(allh.time) - pd.Timedelta(hours=7)
     assert set(local.hour) == {9, 10, 11, 12}
     assert set((pd.DatetimeIndex(aft.time) - pd.Timedelta(hours=7)).hour) == {12}
@@ -189,33 +189,33 @@ def test_hours_window_selects_local_afternoon():
 def test_hours_window_also_applies_to_crossings():
     pts = route_network()
     cr = find_segment_crossings(route_fixes(t0="2024-06-01 18:00:00"), pts)  # 11:00 MST
-    assert build_trax_receptors(cr, pts, hours=range(12, 17)).empty
-    assert not build_trax_receptors(cr, pts, hours=[11]).empty
-    assert len(build_trax_receptors(cr, pts, hours=None)) == len(
-        build_trax_receptors(cr, pts)
+    assert build_trax_releases(cr, pts, hours=range(12, 17)).empty
+    assert not build_trax_releases(cr, pts, hours=[11]).empty
+    assert len(build_trax_releases(cr, pts, hours=None)) == len(
+        build_trax_releases(cr, pts)
     )
 
 
 def test_dwell_receptors_are_hourly_only():
     import pytest
 
-    from slv.measurements.mobile.receptors import build_dwell_receptors, find_dwells
+    from slv.measurements.mobile.receptors import build_dwell_releases, find_dwells
 
     fixes = parked_fixes()  # 18:40 -> 20:10 UTC
     d = find_dwells(fixes, min_duration="20min")
-    # the group format existing STILT footprints and receptor_obs are keyed on
-    assert build_dwell_receptors(fixes, d)["group"].tolist() == ["dwell_0_2024060119"]
-    same = build_dwell_receptors(fixes, d, freq="60min")
+    # the group format existing STILT footprints and release_obs are keyed on
+    assert build_dwell_releases(fixes, d)["group"].tolist() == ["dwell_0_2024060119"]
+    same = build_dwell_releases(fixes, d, freq="60min")
     assert same["group"].tolist() == ["dwell_0_2024060119"]
-    # receptor_obs averages each dwell obs over the one hour its group names
+    # release_obs averages each dwell obs over the one hour its group names
     for freq, kwargs in (("30min", {"min_minutes": 10}), ("2h", {})):
         with pytest.raises(ValueError, match="hourly"):
-            build_dwell_receptors(fixes, d, freq=freq, **kwargs)
+            build_dwell_releases(fixes, d, freq=freq, **kwargs)
 
 
 def test_empty_results_pass_through_without_crashing():
     from slv.measurements.mobile.receptors import (
-        build_dwell_receptors,
+        build_dwell_releases,
         find_dwells,
         label_dwell_site,
     )
@@ -226,7 +226,7 @@ def test_empty_results_pass_through_without_crashing():
     assert d.empty and "longitude" in d.columns and "t_start" in d.columns
     lab = label_dwell_site(d, pts)
     assert lab.empty and list(lab.columns) == ["segment", "yard_name"]
-    assert list(build_dwell_receptors(fixes, d).columns) == RECEPTOR_COLUMNS
+    assert list(build_dwell_releases(fixes, d).columns) == RELEASE_COLUMNS
 
     far = route_fixes()
     far["Latitude_deg"] += 0.05  # ~5 km off the track: no fix snaps to a point
@@ -234,8 +234,8 @@ def test_empty_results_pass_through_without_crashing():
     assert cr.empty
     assert pd.api.types.is_string_dtype(cr.lines)
     assert cr.n_segment_points.dtype == np.int64
-    rec = build_trax_receptors(cr, pts)
-    assert rec.empty and list(rec.columns) == RECEPTOR_COLUMNS
+    rec = build_trax_releases(cr, pts)
+    assert rec.empty and list(rec.columns) == RELEASE_COLUMNS
 
 
 def test_dwell_yard_label_uses_the_classifier_buffer():
@@ -274,8 +274,8 @@ def test_points_in_lonlat_and_utm_give_the_same_crossings_and_receptors():
     cr_lonlat = find_segment_crossings(fixes, lonlat)
     assert len(cr_utm) == 6
     pd.testing.assert_frame_equal(cr_lonlat, cr_utm)
-    rec_utm = build_trax_receptors(cr_utm, utm)
-    rec_lonlat = build_trax_receptors(cr_lonlat, lonlat)
+    rec_utm = build_trax_releases(cr_utm, utm)
+    rec_lonlat = build_trax_releases(cr_lonlat, lonlat)
     assert len(rec_utm) == 6 * 40
     pd.testing.assert_frame_equal(rec_lonlat, rec_utm)
     # the receptors sit on the line (about 40.72 N, 111.9 W), not at the equator
@@ -305,7 +305,7 @@ def test_points_with_no_crs_are_refused():
     with pytest.raises(ValueError, match="no CRS"):
         find_segment_crossings(route_fixes(), pts)
     with pytest.raises(ValueError, match="no CRS"):
-        build_trax_receptors(cr, pts)
+        build_trax_releases(cr, pts)
     with pytest.raises(ValueError, match="no CRS"):
         label_dwell_site(dwells, pts)
 
@@ -314,9 +314,9 @@ def test_receptor_altitude_is_the_site_config_inlet_height():
     """The STILT receptors and load_concentrations report one TRAX inlet height."""
     import inspect
 
-    from slv.measurements.mobile.receptors import build_dwell_receptors
+    from slv.measurements.mobile.receptors import build_dwell_releases
     from slv.measurements.sites import load_site_config
 
     height = float(load_site_config().loc["trx01", "height_agl"])
-    for f in (build_trax_receptors, build_dwell_receptors):
+    for f in (build_trax_releases, build_dwell_releases):
         assert inspect.signature(f).parameters["altitude"].default == height

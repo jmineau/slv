@@ -10,7 +10,7 @@ line releases only from that line's points of the segment (:func:`release_points
 Every time the train crosses a segment
 (:func:`find_segment_crossings`) it gets one PYSTILT ``MultiPointRelease`` that releases
 particles from all of the segment's 50-m points at the median crossing time
-(:func:`build_trax_receptors`). PYSTILT spreads ``numpar`` evenly over the release points
+(:func:`build_trax_releases`). PYSTILT spreads ``numpar`` evenly over the release points
 and writes their mean footprint, so the 50-m footprints come out already aggregated to
 the 2-km point. The CH4 value that pairs with a receptor is the mean over the same 50-m
 points during the crossing (i.e. the transect-matrix row averaged over the segment).
@@ -25,7 +25,7 @@ LGR data get no receptors.
 terminus between runs or parked on a yard track, which is 39 % of the CH4 rows at the yards
 plus 31 % of the crossing time at the termini. Sitting still at a known outdoor position is
 a stationary measurement, so :func:`find_dwells` picks those periods out (the train stays
-within ``radius`` for at least ``min_duration``) and :func:`build_dwell_receptors` turns each
+within ``radius`` for at least ``min_duration``) and :func:`build_dwell_releases` turns each
 hour of one into a single :class:`~stilt.PointRelease` at the dwell's median position.
 Indoor shed air is excluded upstream by loading fixes with ``location="outdoor"``.
 
@@ -60,7 +60,7 @@ from slv.measurements.mobile.network import (
 #: Letters of the TRAX lines as :func:`load_trax_points` tags them (bit i of a line mask).
 LINE_LETTERS = "RGBS"
 #: Column order of a PYSTILT releases CSV (``group`` groups rows into one receptor).
-RECEPTOR_COLUMNS = [
+RELEASE_COLUMNS = [
     "group",
     "time",
     "longitude",
@@ -445,7 +445,7 @@ def label_dwell_site(
     return out
 
 
-def build_dwell_receptors(
+def build_dwell_releases(
     fixes: pd.DataFrame,
     dwells: pd.DataFrame,
     freq: str = "1h",
@@ -456,7 +456,7 @@ def build_dwell_receptors(
     utc_offset: int = UTC_OFFSET,
 ) -> pd.DataFrame:
     """
-    PYSTILT receptor table (:data:`RECEPTOR_COLUMNS`) for the dwell periods.
+    PYSTILT receptor table (:data:`RELEASE_COLUMNS`) for the dwell periods.
 
     One single-point receptor per ``freq`` bin of each dwell that holds at least
     ``min_minutes`` *distinct minutes* of data (counting minutes, not fixes, so the rule
@@ -466,22 +466,22 @@ def build_dwell_receptors(
     data rather than the bin edge because the train may only be there for part of it.
 
     ``group`` is ``dwell_<dwell>_<YYYYMMDDHH of the bin>``, which
-    :mod:`.receptor_obs` parses back into a one-hour sample window, so ``freq`` must be
+    :mod:`.release_obs` parses back into a one-hour sample window, so ``freq`` must be
     exactly an hour: a shorter bin would give two receptors one ``group``, and a longer
     one would release the footprint at the median of the whole bin while the obs
     averages only its first hour.
 
     ``hours`` restricts output to those local-time hours (see
-    :func:`filter_receptor_hours`), e.g. ``range(12, 17)`` for the afternoon.
+    :func:`filter_release_hours`), e.g. ``range(12, 17)`` for the afternoon.
     """
     step = pd.date_range("2000-01-01", periods=2, freq=freq)
     if step[1] - step[0] != pd.Timedelta(hours=1):
         raise ValueError(
             f"freq={freq!r}: dwell receptors are hourly (the group names the hour, and "
-            "receptor_obs averages the obs over that hour)."
+            "release_obs averages the obs over that hour)."
         )
     if dwells.empty:
-        return pd.DataFrame(columns=RECEPTOR_COLUMNS)
+        return pd.DataFrame(columns=RELEASE_COLUMNS)
     t = naive_utc(fixes.Time_UTC)
     order = np.argsort(t.values)
     ts = t.values[order]
@@ -508,22 +508,22 @@ def build_dwell_receptors(
             agg.assign(dwell=d.dwell, longitude=d.longitude, latitude=d.latitude)
         )
     if not frames:
-        return pd.DataFrame(columns=RECEPTOR_COLUMNS)
+        return pd.DataFrame(columns=RELEASE_COLUMNS)
 
     rec = pd.concat(frames).reset_index(names="bin")
     time = pd.DatetimeIndex(rec.t_median).round("1min").tz_localize("UTC")
     rec["time"] = time
-    rec = filter_receptor_hours(rec, hours, utc_offset)
+    rec = filter_release_hours(rec, hours, utc_offset)
     rec = rec.drop_duplicates(["longitude", "latitude", "time"]).reset_index(drop=True)
     rec["group"] = [
         f"dwell_{int(d)}_{b:%Y%m%d%H}" for d, b in zip(rec.dwell, rec.bin, strict=True)
     ]
     rec["altitude"] = float(altitude)
     rec["altitude_ref"] = altitude_ref
-    return rec[RECEPTOR_COLUMNS]
+    return rec[RELEASE_COLUMNS]
 
 
-def filter_receptor_hours(
+def filter_release_hours(
     rec: pd.DataFrame, hours: Sequence[int] | None, utc_offset: int = UTC_OFFSET
 ) -> pd.DataFrame:
     """
@@ -539,7 +539,7 @@ def filter_receptor_hours(
     return rec[local.hour.isin(list(hours))]
 
 
-def build_trax_receptors(
+def build_trax_releases(
     crossings: pd.DataFrame,
     points: gpd.GeoDataFrame | None = None,
     min_coverage: float = 0.5,
@@ -552,7 +552,7 @@ def build_trax_receptors(
     utc_offset: int = UTC_OFFSET,
 ) -> pd.DataFrame:
     """
-    PYSTILT receptor table (:data:`RECEPTOR_COLUMNS`) from a crossings table.
+    PYSTILT receptor table (:data:`RELEASE_COLUMNS`) from a crossings table.
 
     One ``group`` (= ``crossing``) per crossing that drove at least ``min_coverage`` of its
     release geometry along the route (and at least ``min_span_m`` of it in metres, if set),
@@ -564,7 +564,7 @@ def build_trax_receptors(
     ``altitude`` is the roof inlet height in m AGL.
 
     ``hours`` restricts output to those local-time hours (see
-    :func:`filter_receptor_hours`). ``max_duration`` drops passes that are not traverses: at the five line termini the
+    :func:`filter_release_hours`). ``max_duration`` drops passes that are not traverses: at the five line termini the
     train dwells inside one segment between runs, so the pass can read 20 min or more and
     its median fix time is not the time it drove the track. ``None`` keeps them.
 
@@ -591,10 +591,10 @@ def build_trax_receptors(
     t = pd.DatetimeIndex(c.t_median)
     t = t.tz_localize("UTC") if t.tz is None else t.tz_convert("UTC")
     c["time"] = t.round(time_round)
-    c = filter_receptor_hours(c, hours, utc_offset)
+    c = filter_release_hours(c, hours, utc_offset)
     c = c.drop_duplicates(["segment", "lines", "time"])
     if c.empty:
-        return pd.DataFrame(columns=RECEPTOR_COLUMNS)
+        return pd.DataFrame(columns=RELEASE_COLUMNS)
     sets = [
         pts.loc[release_points(points, int(segment), str(lines))].assign(lines=lines)
         for segment, lines in c[["segment", "lines"]]
@@ -610,15 +610,15 @@ def build_trax_receptors(
     )
     rec["altitude"] = float(altitude)
     rec["altitude_ref"] = altitude_ref
-    return rec[RECEPTOR_COLUMNS].reset_index(drop=True)
+    return rec[RELEASE_COLUMNS].reset_index(drop=True)
 
 
 __all__ = [
     "LINE_LETTERS",
-    "RECEPTOR_COLUMNS",
-    "build_dwell_receptors",
-    "build_trax_receptors",
-    "filter_receptor_hours",
+    "RELEASE_COLUMNS",
+    "build_dwell_releases",
+    "build_trax_releases",
+    "filter_release_hours",
     "find_dwells",
     "find_segment_crossings",
     "label_dwell_site",

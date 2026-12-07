@@ -1,4 +1,4 @@
-"""Tests for slv.measurements.mobile.receptor_obs: observations paired to STILT receptors."""
+"""Tests for slv.measurements.mobile.release_obs: observations paired to STILT receptors."""
 
 import numpy as np
 import pandas as pd
@@ -8,15 +8,15 @@ from slv.measurements.mobile.calibration import (
     epoch_offset_column,
     select_uncalibrated,
 )
-from slv.measurements.mobile.receptor_obs import (
-    inlet_lag_seconds,
-    trax_receptor_observations,
-)
 from slv.measurements.mobile.receptors import (
-    build_dwell_receptors,
-    build_trax_receptors,
+    build_dwell_releases,
+    build_trax_releases,
     find_dwells,
     find_segment_crossings,
+)
+from slv.measurements.mobile.release_obs import (
+    inlet_lag_seconds,
+    trax_receptor_observations,
 )
 
 from .conftest import parked_fixes, route_fixes, route_network
@@ -80,7 +80,7 @@ def test_every_window_table_reads_end_the_same_way():
 
 def _write_crossing_receptors(tmp_path, fixes, pts):
     cr = find_segment_crossings(fixes, pts)
-    rec = build_trax_receptors(cr, pts)
+    rec = build_trax_releases(cr, pts)
     f = tmp_path / "receptors.csv"
     rec.to_csv(f, index=False)
     return f, cr
@@ -236,7 +236,7 @@ def test_dwell_observation_covers_its_hour(tmp_path):
         minutes=240, t0="2024-06-01 16:00:00"
     )  # parked 16:00-20:00 UTC
     d = find_dwells(fixes, min_duration="30min")
-    rec = build_dwell_receptors(fixes, d, min_minutes=30)
+    rec = build_dwell_releases(fixes, d, min_minutes=30)
     f = tmp_path / "receptors.csv"
     rec.to_csv(f, index=False)
     # CH4 = hour of day, so each dwell-hour's mean identifies which hour it averaged
