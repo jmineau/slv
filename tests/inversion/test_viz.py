@@ -135,7 +135,11 @@ def test_plot_fluxes_by_timestep_one_panel_per_time(tiler):
 
 def test_plot_flux_maps_prior_posterior_and_difference(tiler):
     fig, axes = viz.plot_flux_maps(flux_post(), tiler=tiler, tiler_zoom=10)
-    assert [ax.get_title() for ax in axes] == ["Prior", "Posterior", "Residual"]
+    assert [ax.get_title() for ax in axes] == [
+        "Prior",
+        "Posterior",
+        "Posterior - Prior",
+    ]
     assert len(tiler.calls) == 3
     fig, axes = viz.plot_flux_maps(flux_post(), time="std")
     assert len(axes) == 2

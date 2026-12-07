@@ -223,7 +223,7 @@ def get_obs(config: InversionConfig) -> pd.Series:
         subset_hours=config.subset_hours,
         filter_pcaps=config.filter_pcaps,
         filter_spikes=config.filter_spikes,
-        spike_percentile=config.spike_percentile,
+        spike_quantile=config.spike_quantile,
         num_processes=config.num_processes,
         mobile_obs=config.mobile_obs,
         utc_offset=config.utc_offset,

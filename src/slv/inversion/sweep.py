@@ -24,7 +24,7 @@ Quick start — single-node sweep
         ],
     )
     # 3 × 3 × 3 × 3 = 81 configs
-    results = sweep.run(results_dir="/scratch/my_sweep", n_jobs=8)
+    results = sweep.run(results_dir="/scratch/my_sweep", num_processes=8)
 
     best = results.best(tol=0.1)  # chi² ∈ [0.9, 1.1]
     results.plot_chi2("cfg_prior_base_std")
@@ -239,7 +239,7 @@ class Sweep:
             prior_base_std=[0.01, 0.02],
             gamma=[1.0, 3.0],
         )
-        results = sweep.run(results_dir="./my_sweep", n_jobs=40)
+        results = sweep.run(results_dir="./my_sweep", num_processes=40)
         post = sweep.get_posterior(results.best().iloc[0]["config_id"])
 
     **Resume/merge with existing grid:**
@@ -251,9 +251,9 @@ class Sweep:
             grid_path="./my_sweep/sweep_grid.json",  # Load existing
             prior_base_std=[0.03, 0.04],  # Add new configs
         )
-        results = sweep.run(results_dir="./my_sweep", n_jobs=40, resume=True)
+        results = sweep.run(results_dir="./my_sweep", num_processes=40, resume=True)
 
-    **SLURM job array:** :doc:`/guides/sweeps` has the recipe (``n_jobs=0`` writes the
+    **SLURM job array:** :doc:`/guides/sweeps` has the recipe (``num_processes=0`` writes the
     grid; :func:`run_sweep_job` runs one config of it in each task).
     """
 
@@ -392,7 +392,7 @@ class Sweep:
     def run(
         self,
         results_dir: str | Path,
-        n_jobs: int = 1,
+        num_processes: int = 1,
         swept_params: list[str] | None = None,
         resume: bool = True,
         config_ids: list[str] | None = None,
@@ -405,7 +405,7 @@ class Sweep:
         results_dir :
             Directory for results CSV and grid JSON. A grid already there keeps its
             configs at their indices; the ones it lacks are added after them.
-        n_jobs :
+        num_processes :
             Number of parallel workers (0 = write grid only, no runs).
         swept_params :
             Config fields to capture as columns. None = all scientific fields.
@@ -428,8 +428,8 @@ class Sweep:
         # Write grid for SLURM compatibility
         self._write_grid(grid_path)
 
-        if n_jobs == 0:
-            print("n_jobs=0: grid written, no runs executed.")
+        if num_processes == 0:
+            print("num_processes=0: grid written, no runs executed.")
             return SweepResults(csv_path)
 
         # Determine which configs still need to run
@@ -446,7 +446,7 @@ class Sweep:
             print(f"Targeting {len(target_ids)} specific config IDs")
 
         pending = [
-            (cfg, str(results_dir), swept_params, n_jobs != 1)
+            (cfg, str(results_dir), swept_params, num_processes != 1)
             for cfg in self.configs
             if config_id(cfg) not in done_ids
             and (target_ids is None or config_id(cfg) in target_ids)
@@ -457,8 +457,8 @@ class Sweep:
             return SweepResults(csv_path)
 
         # Run sweep (sequential or parallel)
-        if n_jobs == 1:
-            print("Running sweep sequentially (n_jobs=1)...")
+        if num_processes == 1:
+            print("Running sweep sequentially (num_processes=1)...")
             try:
                 from tqdm import tqdm
 
@@ -469,13 +469,13 @@ class Sweep:
                 _append_row(csv_path, self._run_single(args))
         else:
             print(
-                f"Running sweep in parallel (n_jobs={n_jobs}). "
+                f"Running sweep in parallel (num_processes={num_processes}). "
                 f"Output suppressed - check errors.log for failures."
             )
             # Use loky backend for robust nested parallelism; rows are written as each
             # run finishes, so one slow config does not hold back the others' rows
             rows = Parallel(
-                n_jobs=n_jobs, backend="loky", return_as="generator_unordered"
+                n_jobs=num_processes, backend="loky", return_as="generator_unordered"
             )(delayed(self._run_single)(args) for args in pending)
             try:
                 from tqdm import tqdm
@@ -691,7 +691,7 @@ def run_sweep_job(results_dir: str | Path, index: int | None = None) -> None:
     if not grid_path.exists():
         raise FileNotFoundError(
             f"sweep_grid.json not found at {grid_path}. "
-            "Call Sweep(...).run(results_dir, n_jobs=0) first to generate the grid."
+            "Call Sweep(...).run(results_dir, num_processes=0) first to generate the grid."
         )
 
     with open(grid_path) as fh:
@@ -768,7 +768,9 @@ class SweepResults:
     # ------------------------------------------------------------------
 
     def _reload(self) -> None:
-        if not self.path.exists():  # nothing run yet (e.g. a grid-only n_jobs=0 sweep)
+        if (
+            not self.path.exists()
+        ):  # nothing run yet (e.g. a grid-only num_processes=0 sweep)
             self.df = pd.DataFrame()
             return
         self.df = pd.read_csv(self.path, dtype={"config_id": str})

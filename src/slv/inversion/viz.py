@@ -315,7 +315,7 @@ def plot_flux_maps(post: Posterior, tiler=None, tiler_zoom=10, time="mean", **kw
             cbar_kwargs={"orientation": "horizontal", "label": "Posterior - Prior"},
             **kwargs,
         )
-        ax_res.set(title="Residual", xlabel=None, ylabel=None)
+        ax_res.set(title="Posterior - Prior", xlabel=None, ylabel=None)
     return fig, axes
 
 

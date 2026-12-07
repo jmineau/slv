@@ -31,15 +31,15 @@ The grid
 Running it
 ----------
 
-On one machine, ``run`` solves each config, in ``n_jobs`` parallel workers. This needs
+On one machine, ``run`` solves each config, in ``num_processes`` parallel workers. This needs
 the footprints, so it is not run when the docs build.
 
 .. code-block:: python
 
-   results = sweep.run(results_dir="./sweep", n_jobs=4)
+   results = sweep.run(results_dir="./sweep", num_processes=4)
    results.best()  # reduced chi^2 within 0.1 of 1
 
-A job array solves one config per task. ``n_jobs=0`` writes the grid
+A job array solves one config per task. ``num_processes=0`` writes the grid
 (``sweep_grid.json``) without running anything, and
 :func:`~slv.inversion.sweep.run_sweep_job` runs the config at index
 ``$SLURM_ARRAY_TASK_ID`` of it in each task (``run_sweep_job(results_dir, index=N)``
@@ -49,7 +49,7 @@ the array tasks of the first still read their own configs.
 
 .. code-block:: python
 
-   sweep.run(results_dir="./sweep", n_jobs=0)
+   sweep.run(results_dir="./sweep", num_processes=0)
 
 .. code-block:: bash
 

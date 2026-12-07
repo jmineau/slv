@@ -169,11 +169,12 @@ class InversionConfig:
     filter_pcaps : bool
         Drop obs during persistent cold-air pool events.
     filter_spikes : bool
-        Drop local days whose within-hour CH4 std is above ``spike_percentile``.
+        Drop local days whose within-hour CH4 std is above ``spike_quantile``.
         Superseded by the ``subhour`` MDM term, which keeps those days and down-weights
         them.
-    spike_percentile : float
-        Percentile threshold for ``filter_spikes``.
+    spike_quantile : float
+        Quantile, from 0 to 1, of each site's daily within-hour std above which
+        ``filter_spikes`` drops a day.
     background : str
         ``"rolling"`` (baseline from the stationary sites), ``"gml"`` or ``"ct_stilt"``.
     background_kwargs : dict
@@ -291,7 +292,7 @@ class InversionConfig:
     # cannot faithfully represent. Off by default; in the WBB inversion it takes
     # reduced chi^2 from ~2 to ~1.2.
     filter_spikes: bool = False
-    spike_percentile: float = 0.90  # within-hour-std percentile flagged as spiky
+    spike_quantile: float = 0.90  # within-hour-std quantile flagged as spiky
 
     background: str = "rolling"
     background_kwargs: dict = field(default_factory=dict)
