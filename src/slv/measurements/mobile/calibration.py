@@ -79,8 +79,7 @@ def load_trax_epoch_offsets(
     sit at -0.005 to +0.009 ppm, which is the method's own uncertainty). Values are
     -0.002 to -0.024 ppm; :func:`apply_epoch_offset` subtracts them.
 
-    Derived in ``measurements/trax/audit/`` (``checks/answers.py``); rebuild it there after
-    an analyzer swap or a rebuild of ``obs.parquet``.
+    Recompute the table after an analyzer swap or a rebuild of ``obs.parquet``.
     """
     return _read_windows("trax_epoch_offsets.csv", path, enabled_only)
 

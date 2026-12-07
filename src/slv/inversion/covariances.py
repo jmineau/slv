@@ -50,7 +50,7 @@ def build_prior_error(
         S_0 on the prior's labels, as the one block ``flux``, kept as Kronecker factors.
     """
     # The variances are computed in the prior's own dtype (float32 for the EPA prior)
-    # and square-rooted, as slv and fips 0.1 did, so paper 1's S_0 is unchanged.
+    # and square-rooted, as slv and fips 0.1 did, so S_0 is the same as theirs.
     variances = (base_std + std_frac * prior) ** 2
     # a Series on the prior's labels, which with_std lines up with the space
     std = pd.Series(np.sqrt(variances.to_numpy()), index=variances.index)

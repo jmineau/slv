@@ -71,6 +71,26 @@ def aggregate_obs(
     gives in a ``freq`` bin that a stationary bin must hold, as a fraction in (0, 1]:
     0.75 for 75 %. ``mobile_grid_res`` is the size of the mobile grid cells in
     degrees of latitude and longitude (0.01 is about 1 km), not meters.
+
+    Parameters
+    ----------
+    obs : pd.DataFrame
+        Obs as :func:`~slv.measurements.concentrations.load_concentrations` returns them.
+    by : str, list of str, or callable, optional
+        Group keys of your own, in place of ``freq``.
+    freq : str, optional
+        Pandas frequency of the time bins.
+    func : str
+        How each numeric column is combined within a group (``"mean"``, ``"median"``,
+        ...: any name :meth:`pandas.core.groupby.DataFrameGroupBy.agg` takes).
+    mobile_points : geopandas.GeoDataFrame, optional
+        Points that each mobile row is assigned to, the nearest one.
+    mobile_grid_res : float, optional
+        Size of the mobile grid cells, in degrees.
+    stationary_min_fraction : float, optional
+        Smallest share of an instrument's samples that a stationary ``freq`` bin must hold.
+    mobile_min_count : int, optional
+        Mobile groups with fewer rows than this are dropped before they are combined.
     """
     if by is not None and freq is not None:
         raise ValueError(

@@ -169,8 +169,7 @@ def fit_metrics(post: Posterior) -> pd.DataFrame:
             :math:`1 - \sum (e - m)^2 / \sum (e - \bar{e})^2`, with :math:`m` the
             modeled enhancement :math:`H x`. It penalizes a bias or a wrong scale
             (a model twice too large everywhere scores far below 1), and is negative
-            when the model fits worse than the mean enhancement. Paper 1 quotes this
-            one.
+            when the model fits worse than the mean enhancement.
         ``enh_corr2``
             The squared correlation of :math:`e` and :math:`m`. It ignores a bias
             and a scale (a model twice too large everywhere scores 1). For the
@@ -281,8 +280,8 @@ def run_metrics(
     positive when the model is above the observations) of the residual between the
     modeled concentration (``H x + background``) and the observed one, in the units
     of the observations; and two R² of the enhancement (observed concentration minus
-    background): ``*_enh_r2``, the enhancement-variance R² ``1 - SS_res/SS_tot`` that
-    paper 1 quotes, and ``*_enh_corr2``, the squared correlation, which ignores a
+    background): ``*_enh_r2``, the enhancement-variance R² ``1 - SS_res/SS_tot``, and
+    ``*_enh_corr2``, the squared correlation, which ignores a
     bias or a scale.
 
     Parameters

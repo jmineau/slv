@@ -1,7 +1,7 @@
 """
 STILT receptors for the TRAX record: one multipoint receptor per 2-km segment crossing.
 
-The paper-2 inversion samples TRAX CH4 at the staged 2-km network points
+An inversion of TRAX obs samples the TRAX CH4 at the staged 2-km network points
 (:func:`~slv.measurements.mobile.network.load_trax_points`). Each staged point owns a
 *segment*: the 50-m network points nearest to it. Both point sets are generated the same
 way, ``lair.geo.points_along_line`` on the UTA line network (:func:`load_trax_points`), so

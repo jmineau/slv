@@ -187,7 +187,7 @@ def load_epa_prior(
     so they hold the same annual emissions and differ only in seasonal timing. Sectors are
     summed and regridded conservatively (needs ``xesmf``). With ``express=False`` it is
     scaled by month: sectors with monthly scale factors vary by month, the rest hold their
-    annual rate. ``express=True`` keeps the annual rates (paper 1). A flux time after the
+    annual rate. ``express=True`` keeps the annual rates. A flux time after the
     inventory ends takes its last year (EPA 2020 for 2021-2023): the same month of 2020
     when scaled by month, see :func:`align_to_flux_times`.
 
@@ -204,14 +204,14 @@ def load_epa_prior(
     units : str, optional
         Convert to these units (e.g. ``"umol/m2/s"``).
     express : bool
-        Keep the annual rates (True, paper 1) instead of scaling by month (False).
+        Keep the annual rates (True) instead of scaling by month (False).
 
     Returns
     -------
     pd.Series
         The prior flux named ``"flux"``.
     """
-    # Both options read EPA's express product, the one paper 1 used: the 2012-2018 base
+    # Both options read EPA's express product: the 2012-2018 base
     # inventory revised, extended to 2020, plus the supplemental post-meter sector. The
     # base product (26 sectors, to 2018) is ~13% lower in the SLV, ~7.5 points of it
     # post-meter. express=False scales it by month: lair holds sectors without monthly

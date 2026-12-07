@@ -209,7 +209,7 @@ class TestLoadersAlignByPeriod:
     def test_epa_express_holds_2020_for_every_later_month(
         self, monkeypatch, identity_regrid
     ):
-        # paper 1's setup: annual rates, so 2021 and 2022 are 2020 in every month
+        # annual rates (express=True), so 2021 and 2022 are 2020 in every month
         monkeypatch.setattr(
             priors.inventories,
             "EPAv2",
@@ -342,7 +342,7 @@ def test_epa_monthly_uses_the_monthly_inventory_alone(monkeypatch, identity_regr
 
     def fake_epa(express=False, scale_by_month=False, **kwargs):
         assert scale_by_month, "the annual inventory is no longer needed"
-        assert express, "the monthly prior reads the express product, as paper 1 does"
+        assert express, "the monthly prior reads the express product"
         return _FakeInventory(monthly_ds)
 
     def fake_sum(ds):
