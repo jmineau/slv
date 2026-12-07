@@ -28,7 +28,7 @@ Quick start — single-node sweep
 
     best = results.best(tol=0.1)  # chi² ∈ [0.9, 1.1]
     results.plot_chi2("cfg_prior_base_std")
-    cfg, pipeline = results.to_config(best.iloc[0])
+    cfg = results.to_config(best.iloc[0])
 
 A job array runs one config per task: the Sweeps guide (``docs/guides/sweeps.rst``)
 has the recipe.
@@ -39,7 +39,6 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import hashlib
-import importlib
 import itertools
 import json
 import logging
@@ -47,7 +46,6 @@ import os
 import sys
 import time
 import traceback
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -67,18 +65,7 @@ from slv.inversion.provenance import (
 )
 from slv.inversion.report import METRIC_NAMES, run_metrics
 
-#: A pipeline: the function that solves one config, as :func:`~slv.inversion.pipelines.run`.
-Pipeline = Callable[[InversionConfig], Posterior]
-
 logger = logging.getLogger(__name__)
-
-#: Fields added after sweeps were run, left out of config_id while at their default, so
-#: a config that does not use them keeps the id it had before they existed.
-_LATER_FIELD_DEFAULTS: dict[str, Any] = {"bias_freq": None}
-
-#: Fields that no longer exist, still hashed into config_id at the value they always had,
-#: so that a sweep finished before they were deleted finds its configs by their old ids.
-_DELETED_FIELD_VALUES: dict[str, Any] = {"sparse_jacobian": True}
 
 # Fields excluded from config_id and swept_params capture (non-scientific)
 _NON_SCIENTIFIC_FIELDS = frozenset(
@@ -191,32 +178,22 @@ def _write_row(csv_path: Path, new: pd.DataFrame) -> None:
         )
 
 
-def _import_pipeline(name: str) -> Pipeline:
-    """The pipeline function a grid names by its dotted path (``module.function``)."""
-    module_path, func_name = name.rsplit(".", 1)
-    return getattr(importlib.import_module(module_path), func_name)
-
-
 def _config_from_fields(fields: dict[str, Any]) -> InversionConfig:
     """An :class:`InversionConfig` from a grid entry's ``fields`` (the tiler is not kept)."""
     valid = {f.name for f in dataclasses.fields(InversionConfig) if f.name != "tiler"}
     return InversionConfig(**{k: v for k, v in fields.items() if k in valid})
 
 
-def _solve(pipeline: Pipeline, config: InversionConfig) -> tuple[Posterior, Problem]:
+def _solve(config: InversionConfig) -> tuple[Posterior, Problem]:
     """
     Solve one config; return the posterior and the whole problem it was given.
 
-    The default pipeline, :func:`~slv.inversion.pipelines.run`, is handed the problem
+    :func:`~slv.inversion.pipelines.run` is handed the problem
     :func:`~slv.inversion.pipelines.build_problem` builds, so that the domain totals
     (:func:`collect_metrics`) count the cells the coverage filter holds at the prior.
-    Any other pipeline returns only its posterior, so its totals cover ``post.problem``.
     """
-    if pipeline is pipelines.run:
-        problem = pipelines.build_problem(config)
-        return pipelines.run(config, problem), problem
-    post = pipeline(config)
-    return post, post.problem
+    problem = pipelines.build_problem(config)
+    return pipelines.run(config, problem), problem
 
 
 # ---------------------------------------------------------------------------
@@ -229,19 +206,14 @@ def config_id(config: InversionConfig) -> str:
     Return a stable 16-char hex identifier for a config.
 
     Excludes non-scientific fields (cache paths, plotting flags, etc.) so that
-    changing only where to write outputs does not produce a new ID, and a field added
-    later while it is at its default (``_LATER_FIELD_DEFAULTS``), so that a config that
-    does not use it keeps the ID it had before.
+    changing only where to write outputs does not produce a new ID. Adding or removing
+    a config field changes every ID.
     """
     fields = {
         f.name: getattr(config, f.name)
         for f in dataclasses.fields(config)
         if f.name not in _NON_SCIENTIFIC_FIELDS
     }
-    for name, default in _LATER_FIELD_DEFAULTS.items():
-        if fields[name] == default:
-            del fields[name]
-    fields.update(_DELETED_FIELD_VALUES)
     serialized = json.dumps(to_json(fields), sort_keys=True)
     return hashlib.sha256(serialized.encode()).hexdigest()[:16]
 
@@ -288,7 +260,6 @@ class Sweep:
     def __init__(
         self,
         cache: str | Path,
-        pipeline: Pipeline = pipelines.run,
         base_config: InversionConfig | None = None,
         grid_path: str | Path | None = None,
         **sweep_kwargs: list[Any],
@@ -300,12 +271,6 @@ class Sweep:
         ----------
         cache :
             Cache directory for inversion components.
-        pipeline :
-            The function that solves one config (``InversionConfig -> Posterior``);
-            :func:`slv.inversion.pipelines.run` by default. It must be importable by
-            name (a module-level function), so the grid can name it. With another
-            pipeline the domain totals cover only the cells it solved
-            (``post.problem``): the sweep cannot see the cells it left out.
         base_config :
             Base configuration for all configs.
         grid_path :
@@ -327,12 +292,11 @@ class Sweep:
             project, each with its own ``results_dir``.
         """
         self.cache = Path(cache)
-        self.pipeline = pipeline
         self.base_config = base_config
         self.sweep_kwargs = sweep_kwargs
 
-        self.configs: list[tuple[InversionConfig, Pipeline]] = []
-        self._config_map: dict[str, tuple[InversionConfig, Pipeline]] = {}
+        self.configs: list[InversionConfig] = []
+        self._config_map: dict[str, InversionConfig] = {}
 
         self._build_configs(grid_path)
 
@@ -349,11 +313,9 @@ class Sweep:
 
                 for entry in grid:
                     cfg = _config_from_fields(entry["fields"])
-                    pipeline = _import_pipeline(entry["pipeline"])
-
                     cid = config_id(cfg)
-                    self.configs.append((cfg, pipeline))
-                    self._config_map[cid] = (cfg, pipeline)
+                    self.configs.append(cfg)
+                    self._config_map[cid] = cfg
                     existing_ids.add(cid)
 
                 print(f"Loaded {len(grid)} configs from {grid_path}")
@@ -412,8 +374,8 @@ class Sweep:
 
                 cid = config_id(cfg)
                 if cid not in existing_ids:
-                    self.configs.append((cfg, self.pipeline))
-                    self._config_map[cid] = (cfg, self.pipeline)
+                    self.configs.append(cfg)
+                    self._config_map[cid] = cfg
                     existing_ids.add(cid)
                     added += 1
 
@@ -474,7 +436,7 @@ class Sweep:
         done_ids: set[str] = set()
         if resume and csv_path.exists():
             done_ids = _done_ids(csv_path)
-            skipped = sum(1 for cfg, _ in self.configs if config_id(cfg) in done_ids)
+            skipped = sum(1 for cfg in self.configs if config_id(cfg) in done_ids)
             remaining = len(self.configs) - skipped
             print(f"Resuming: {skipped} already done, {remaining} remaining.")
 
@@ -484,8 +446,8 @@ class Sweep:
             print(f"Targeting {len(target_ids)} specific config IDs")
 
         pending = [
-            (cfg, pipeline, str(results_dir), swept_params, n_jobs != 1)
-            for cfg, pipeline in self.configs
+            (cfg, str(results_dir), swept_params, n_jobs != 1)
+            for cfg in self.configs
             if config_id(cfg) not in done_ids
             and (target_ids is None or config_id(cfg) in target_ids)
         ]
@@ -529,7 +491,7 @@ class Sweep:
 
     @staticmethod
     def _run_single(
-        args: tuple[InversionConfig, Pipeline, str, list[str] | None, bool],
+        args: tuple[InversionConfig, str, list[str] | None, bool],
     ) -> dict[str, Any]:
         """
         Run one inversion and return a metrics dict.
@@ -538,7 +500,7 @@ class Sweep:
         its traceback goes to ``errors.log`` in the results folder. Used by
         :meth:`Sweep.run` and :func:`run_sweep_job`.
         """
-        config, pipeline, results_dir, swept_params, suppress_output = args
+        config, results_dir, swept_params, suppress_output = args
         cid = config_id(config)
 
         # Suppress plots in sweep runs
@@ -551,9 +513,9 @@ class Sweep:
             # Suppress stdout/stderr when running in parallel
             if suppress_output:
                 with _suppress_output():
-                    post, problem = _solve(pipeline, config)
+                    post, problem = _solve(config)
             else:
-                post, problem = _solve(pipeline, config)
+                post, problem = _solve(config)
             row = collect_metrics(
                 post, config, swept_params=swept_params, problem=problem
             )
@@ -586,14 +548,13 @@ class Sweep:
         with locked(path):
             grid = json.loads(path.read_text()) if path.exists() else []
             known = {entry["config_id"] for entry in grid}
-            for cfg, pipeline in self.configs:
+            for cfg in self.configs:
                 if config_id(cfg) in known:
                     continue
                 grid.append(
                     {
                         "index": len(grid),
                         "config_id": config_id(cfg),
-                        "pipeline": f"{pipeline.__module__}.{pipeline.__qualname__}",
                         "fields": to_json(recorded_fields(cfg)),
                     }
                 )
@@ -611,7 +572,7 @@ class Sweep:
 
         Returns
         -------
-        The posterior the pipeline returns for that config.
+        The posterior :func:`~slv.inversion.pipelines.run` returns for that config.
 
         Raises
         ------
@@ -624,15 +585,14 @@ class Sweep:
                 f"Available IDs: {list(self._config_map.keys())[:10]}..."
             )
 
-        cfg, pipeline = self._config_map[config_id]
-        return pipeline(cfg)
+        return pipelines.run(self._config_map[config_id])
 
     def __len__(self) -> int:
         """Return number of configs in sweep."""
         return len(self.configs)
 
     def __repr__(self) -> str:
-        return f"Sweep({len(self)} configs, pipeline={self.pipeline.__name__})"
+        return f"Sweep({len(self)} configs)"
 
 
 # ---------------------------------------------------------------------------
@@ -655,14 +615,14 @@ def collect_metrics(
     Parameters
     ----------
     post :
-        The posterior the pipeline returned (:func:`~slv.inversion.pipelines.run`).
+        The posterior :func:`~slv.inversion.pipelines.run` returned.
     config :
         :class:`InversionConfig` used for this run.
     swept_params :
         Config field names to capture as ``cfg_*`` columns in the output row.
         If *None*, all non-scientific fields are excluded and the rest included.
     problem :
-        The whole problem the pipeline was given (``post.problem`` by default); the
+        The whole problem it was given (``post.problem`` by default); the
         domain totals cover every cell of it (:func:`~slv.inversion.report.run_metrics`).
 
     Returns
@@ -742,8 +702,6 @@ def run_sweep_job(results_dir: str | Path, index: int | None = None) -> None:
 
     entry = grid[index]
     cfg = _config_from_fields(entry["fields"])
-    pipeline = _import_pipeline(entry["pipeline"])
-
     cid = config_id(cfg)
     csv_path = results_dir / "sweep_results.csv"
 
@@ -753,7 +711,7 @@ def run_sweep_job(results_dir: str | Path, index: int | None = None) -> None:
         print(f"[{index}] {cid} already done — skipping.")
         return
 
-    row = Sweep._run_single((cfg, pipeline, str(results_dir), None, False))
+    row = Sweep._run_single((cfg, str(results_dir), None, False))
     _append_row(csv_path, row)
     status = "error" if row.get("error") else "ok"
     print(f"[{index}] {cid} → {status}")
@@ -798,7 +756,7 @@ class SweepResults:
         results.plot_heatmap("cfg_prior_base_std", "cfg_prior_std_frac")
 
         # Rehydrate best config for a reproduction run
-        cfg, pipeline = results.to_config(results.best().iloc[0])
+        cfg = results.to_config(results.best().iloc[0])
     """
 
     def __init__(self, path: str | Path):
@@ -1053,9 +1011,8 @@ class SweepResults:
     def to_config(
         self,
         row: pd.Series,
-        pipeline: Pipeline | None = None,
         cache: str | Path | None = None,
-    ) -> tuple[InversionConfig, Pipeline]:
+    ) -> InversionConfig:
         """
         Rebuild the :class:`InversionConfig` of a results row.
 
@@ -1069,14 +1026,12 @@ class SweepResults:
         ----------
         row :
             A row from :attr:`df` (e.g. ``results.best().iloc[0]``).
-        pipeline :
-            The pipeline function; the one the grid names by default.
         cache :
             Override cache path.  If *None*, keeps the original run's cache.
 
         Returns
         -------
-        ``(InversionConfig, pipeline)``: ``pipeline(config)`` runs it.
+        The :class:`InversionConfig`; :func:`~slv.inversion.pipelines.run` runs it.
 
         Raises
         ------
@@ -1105,4 +1060,4 @@ class SweepResults:
             )
         if cache is not None:
             cfg.cache = str(cache)
-        return cfg, pipeline or _import_pipeline(entry["pipeline"])
+        return cfg

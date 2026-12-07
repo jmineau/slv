@@ -54,7 +54,7 @@ class TestSweepConfigs:
             cache="/tmp/sweep",
             prior_base_std=[0.01, 0.02],
         )
-        stds = {cfg.prior_base_std for cfg, _ in sweep.configs}
+        stds = {cfg.prior_base_std for cfg in sweep.configs}
         assert stds == {0.01, 0.02}
 
     def test_cache_injected(self):
@@ -62,19 +62,7 @@ class TestSweepConfigs:
             cache="/tmp/my_cache",
             prior_base_std=[0.01],
         )
-        assert all(cfg.cache == "/tmp/my_cache" for cfg, _ in sweep.configs)
-
-    def test_pipeline_propagated(self):
-        sweep = Sweep(
-            cache="/tmp/sweep",
-            pipeline=_fake_pipeline,
-            prior_base_std=[0.01],
-        )
-        assert all(p is _fake_pipeline for _, p in sweep.configs)
-
-    def test_default_pipeline_is_run(self):
-        sweep = Sweep(cache="/tmp/sweep", prior_base_std=[0.01])
-        assert all(p is pipelines.run for _, p in sweep.configs)
+        assert all(cfg.cache == "/tmp/my_cache" for cfg in sweep.configs)
 
     def test_base_config_fields_inherited(self):
         base = InversionConfig(tstart="2020-01-01", tend="2021-01-01")
@@ -83,7 +71,7 @@ class TestSweepConfigs:
             base_config=base,
             prior_base_std=[0.01, 0.02],
         )
-        for cfg, _ in sweep.configs:
+        for cfg in sweep.configs:
             assert str(cfg.tstart) == "2020-01-01"
             assert str(cfg.tend) == "2021-01-01"
 
@@ -148,35 +136,6 @@ class TestConfigId:
         cid = config_id(InversionConfig())
         assert len(cid) == 16
         int(cid, 16)  # valid hex
-
-    def test_ids_of_existing_configs_are_unchanged(self):
-        # computed before bias_freq existed: a config that leaves it out keeps its id
-        # (the pre-#135 defaults written out, as an old sweep's grid holds them)
-        old = {"aggregate_obs": False, "min_obs_per_interval": 60}
-        assert config_id(InversionConfig(**old)) == "d5ab9713569b539c"
-        monthly_bias = InversionConfig(
-            bias_std=0.5,
-            bias_grouping="site",
-            tstart="2016-01-01",
-            tend="2024-01-01",
-            **old,
-        )
-        assert config_id(monthly_bias) == "4a3e1d0f5ae7c8aa"
-        assert config_id(InversionConfig(bias_freq="D")) != config_id(InversionConfig())
-        # from main before the version columns (dicts, a list, a string and a float)
-        richer = InversionConfig(
-            sites=["wbb", "trx01"],
-            mdm_config={"transport": {"fraction": 0.6}},
-            background_kwargs={"a": 1},
-            prior_time_scale="16d",
-            gamma=2.0,
-            tstart="2016-01-01",
-            tend="2024-01-01",
-            flux_freq="MS",
-            aggregate_obs="1D",
-            min_obs_per_interval=60,
-        )
-        assert config_id(richer) == "1aaf734f9acedc46"
 
     def test_id_does_not_see_the_package_versions(self, monkeypatch):
         # a sweep resumed on a newer release must still find its finished configs
@@ -509,7 +468,7 @@ class TestSweepRun:
 
     def test_resume_runs_a_failed_config_again(self, tmp_path):
         sweep = self._make_trivial_sweep(tmp_path / "cache")
-        cids = [config_id(cfg) for cfg, _ in sweep.configs]
+        cids = [config_id(cfg) for cfg in sweep.configs]
         pd.DataFrame({"config_id": cids, "error": ["MemoryError()", None]}).to_csv(
             tmp_path / "sweep_results.csv", index=False
         )
@@ -525,7 +484,7 @@ class TestSweepRun:
 
     def test_resume_skips_done_configs(self, tmp_path):
         sweep = self._make_trivial_sweep(tmp_path / "cache")
-        cid_first = config_id(sweep.configs[0][0])
+        cid_first = config_id(sweep.configs[0])
 
         # Pre-write first config as done
         pd.DataFrame(
@@ -546,7 +505,7 @@ class TestSweepRun:
 
     def test_config_ids_runs_only_those(self, tmp_path):
         sweep = self._make_trivial_sweep(tmp_path / "cache")
-        second = config_id(sweep.configs[1][0])
+        second = config_id(sweep.configs[1])
         ran = []
 
         def fake_run(args):
@@ -558,17 +517,18 @@ class TestSweepRun:
         assert ran == [second] and results.df["config_id"].tolist() == [second]
 
     def test_parallel_run_writes_every_config_s_row(self, tmp_path):
-        # n_jobs > 1 sends each config to a loky worker; a failing pipeline comes
-        # back as an error row, as in the sequential run
+        # n_jobs > 1 sends each config to a loky worker; a run that fails there (no
+        # such site, before any data is read) comes back as an error row, as in the
+        # sequential run
         sweep = Sweep(
             cache=str(tmp_path / "cache"),
-            pipeline=_failing_pipeline,
+            sites=[["nowhere"]],
             prior_base_std=[0.01, 0.02],
         )
         results = sweep.run(results_dir=tmp_path, n_jobs=2)
-        assert set(results.df["config_id"]) == {config_id(c) for c, _ in sweep.configs}
-        assert results.df["error"].tolist() == ["boom", "boom"]
-        assert (tmp_path / "errors.log").read_text().count("RuntimeError: boom") == 2
+        assert set(results.df["config_id"]) == {config_id(c) for c in sweep.configs}
+        assert results.df["error"].str.contains("nowhere").all()
+        assert (tmp_path / "errors.log").read_text().count("Config: ") == 2
 
     def test_all_cores_suppresses_each_run_s_output(
         self, tmp_path, monkeypatch, capsys
@@ -578,11 +538,8 @@ class TestSweepRun:
             "slv.inversion.sweep.Parallel",
             lambda **kw: lambda tasks: [f(*a, **k) for f, a, k in tasks],
         )
-        sweep = Sweep(
-            cache=str(tmp_path / "cache"),
-            pipeline=_failing_pipeline,
-            prior_base_std=[0.01, 0.02],
-        )
+        monkeypatch.setattr(pipelines, "build_problem", _failing_pipeline)
+        sweep = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02])
         results = sweep.run(results_dir=tmp_path, n_jobs=-1)
         assert results.df["error"].tolist() == ["boom", "boom"]
         assert "Error: boom" not in capsys.readouterr().out
@@ -595,15 +552,12 @@ class TestSweepRun:
             grid_path=tmp_path / "sweep_grid.json",
             prior_base_std=[0.01, 0.03],  # 0.01 is already in the grid
         )
-        assert [c.prior_base_std for c, _ in merged.configs] == [0.02, 0.01, 0.03]
+        assert [c.prior_base_std for c in merged.configs] == [0.02, 0.01, 0.03]
 
-    def test_get_posterior_runs_the_config_s_pipeline(self, tmp_path):
-        sweep = Sweep(
-            cache=str(tmp_path / "cache"),
-            pipeline=_fake_pipeline,
-            prior_base_std=[0.01, 0.02],
-        )
-        cid = config_id(sweep.configs[1][0])
+    def test_get_posterior_runs_the_config(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(pipelines, "run", _fake_pipeline)
+        sweep = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02])
+        cid = config_id(sweep.configs[1])
         post = sweep.get_posterior(cid)
         assert post.reduced_chi2 == pytest.approx(_solved().reduced_chi2)
         with pytest.raises(ValueError, match="not found in sweep"):
@@ -741,28 +695,31 @@ def _failing_pipeline(config, problem=None):
 
 class TestResultRows:
     @pytest.fixture
-    def sweep(self, tmp_path):
+    def sweep(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(pipelines, "build_problem", lambda c: _solved().problem)
         return Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02])
 
-    def _row(self, sweep, pipeline, tmp_path, i=0):
-        cfg = sweep.configs[i][0]
-        return sweep._run_single((cfg, pipeline, str(tmp_path), None, False))
+    def _row(self, sweep, monkeypatch, run, tmp_path, i=0):
+        monkeypatch.setattr(pipelines, "run", run)
+        return sweep._run_single((sweep.configs[i], str(tmp_path), None, False))
 
-    def test_success_and_error_rows_share_columns(self, sweep, tmp_path, summing):
-        ok = self._row(sweep, _fake_pipeline, tmp_path)
-        err = self._row(sweep, _failing_pipeline, tmp_path)
+    def test_success_and_error_rows_share_columns(
+        self, sweep, monkeypatch, tmp_path, summing
+    ):
+        ok = self._row(sweep, monkeypatch, _fake_pipeline, tmp_path)
+        err = self._row(sweep, monkeypatch, _failing_pipeline, tmp_path)
         assert list(ok) == list(err)
         assert ok["error"] is None and err["error"] == "boom"
         assert isinstance(ok["runtime_seconds"], float)
         assert isinstance(err["runtime_seconds"], float)
 
     @pytest.mark.parametrize("first", ["ok", "error"])
-    def test_mixed_rows_read_back(self, sweep, tmp_path, first, summing):
+    def test_mixed_rows_read_back(self, sweep, monkeypatch, tmp_path, first, summing):
         # Rows are appended by position: an error row after a success row used to
         # make read_csv fail, and one before it shifted the metrics into `error`.
         rows = {
-            "ok": self._row(sweep, _fake_pipeline, tmp_path, 0),
-            "error": self._row(sweep, _failing_pipeline, tmp_path, 1),
+            "ok": self._row(sweep, monkeypatch, _fake_pipeline, tmp_path, 0),
+            "error": self._row(sweep, monkeypatch, _failing_pipeline, tmp_path, 1),
         }
         csv_path = tmp_path / "sweep_results.csv"
         for key in (first, "error" if first == "ok" else "ok"):
@@ -785,7 +742,7 @@ class TestResultRows:
         )
         sweep = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01])
 
-        row = sweep._run_single((config, pipelines.run, str(tmp_path), None, True))
+        row = sweep._run_single((config, str(tmp_path), None, True))
 
         assert row["error"] is None
         assert row["n_state"] == 2  # one of the two cells left out in each month
@@ -855,11 +812,10 @@ def test_run_sweep_job_rows_read_back(tmp_path, monkeypatch, summing):
     swp = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02])
     swp.run(results_dir=tmp_path, n_jobs=0)
     grid = json.loads((tmp_path / "sweep_grid.json").read_text())
-    assert grid[0]["pipeline"] == "slv.inversion.pipelines.run"
+    assert "pipeline" not in grid[0]
 
-    # the grid names the pipeline, which is looked up when the job runs
     monkeypatch.setenv("SLURM_ARRAY_TASK_ID", "0")
-    # the default pipeline is handed the problem the sweep builds
+    # run is handed the problem the sweep builds
     monkeypatch.setattr(pipelines, "build_problem", lambda config: _solved().problem)
     monkeypatch.setattr(pipelines, "run", _fake_pipeline)
     run_sweep_job(tmp_path)
@@ -1013,8 +969,8 @@ def test_numpy_values_come_back_from_the_grid_as_numbers(tmp_path):
     loaded = Sweep(
         cache=str(tmp_path / "cache"), grid_path=tmp_path / "sweep_grid.json"
     )
-    assert [cfg.min_obs_per_interval for cfg, _ in loaded.configs] == [30, 60]
-    assert all(cfg.filter_spikes is False for cfg, _ in loaded.configs)
+    assert [cfg.min_obs_per_interval for cfg in loaded.configs] == [30, 60]
+    assert all(cfg.filter_spikes is False for cfg in loaded.configs)
 
 
 def test_to_config_rebuilds_each_row_s_config_from_the_grid(tmp_path):
@@ -1027,15 +983,14 @@ def test_to_config_rebuilds_each_row_s_config_from_the_grid(tmp_path):
     )
     swp.run(results_dir=tmp_path, n_jobs=0)
     path = tmp_path / "sweep_results.csv"
-    for cfg, _ in swp.configs:
+    for cfg in swp.configs:
         row = {"config_id": config_id(cfg), "reduced_chi2": 1.0}
         _append_row(path, row | sweep._cfg_columns(cfg, ["aggregate_obs"]))
 
     results = SweepResults(path)
     for _, row in results.df.iterrows():
-        cfg, pipeline = results.to_config(row, cache=tmp_path / "other")
+        cfg = results.to_config(row, cache=tmp_path / "other")
         assert config_id(cfg) == row["config_id"]
-        assert pipeline is pipelines.run
         assert cfg.sites == ["wbb", "hdp"] and cfg.min_obs_per_interval == 30
         assert cfg.aggregate_obs in (False, "1D")
         assert cfg.cache == str(tmp_path / "other")
@@ -1051,9 +1006,9 @@ def test_a_second_sweep_adds_its_configs_to_the_grid(tmp_path):
     assert [e["fields"]["prior_base_std"] for e in grid] == [0.01, 0.02]
     assert [e["index"] for e in grid] == [0, 1]
     path = tmp_path / "sweep_results.csv"
-    _append_row(path, {"config_id": config_id(a.configs[0][0]), "reduced_chi2": 1.0})
+    _append_row(path, {"config_id": config_id(a.configs[0]), "reduced_chi2": 1.0})
     results = SweepResults(path)
-    cfg, _ = results.to_config(results.df.iloc[0])
+    cfg = results.to_config(results.df.iloc[0])
     assert cfg.prior_base_std == 0.01
 
 

@@ -142,9 +142,9 @@ Notes on the pipeline
   background, prior, mdm_config and domain; setting any field drops the cached derived
   values. Setting ``bias_std`` (at construction or later) checks it and turns a dict or
   Series into a float Series by interval start, so a sweep grid's JSON gives it back.
-- ``sweep.config_id`` leaves out a field in ``_LATER_FIELD_DEFAULTS`` while it is at its
-  default (``bias_freq``), so a config that does not use a field added later keeps the
-  id it had; add a new scientific field there with its default.
+- ``sweep.config_id`` hashes every scientific field by name, so adding, renaming or
+  removing a config field changes every id: a sweep resumed after such a change runs
+  its configs again.
 - ``InversionConfig.mdm_config`` keys must be names in ``DEFAULT_MDM_CONFIG`` (part,
   instr, aggr, subhour, bg, transport); ``get_mdm_comp_configs`` raises on anything
   else. Retired keys (``transport_pbl``, ``transport_wind``) used to be ignored
