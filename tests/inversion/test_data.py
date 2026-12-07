@@ -164,6 +164,28 @@ def test_one_run_reads_the_tower_record_once(aggregated, monkeypatch):
         pd.testing.assert_series_equal(pd.Series(b.squeeze()), pd.Series(a.squeeze()))
 
 
+def test_one_run_reads_the_tower_record_once_at_another_utc_offset(
+    aggregated, monkeypatch
+):
+    reads = []
+
+    def load(**kwargs):
+        reads.append(kwargs["utc_offset"])
+        return native_record()
+
+    monkeypatch.setattr(data_module, "load_concentrations", load)
+    monkeypatch.setattr(bg, "aggregate_obs", lambda obs, **kwargs: obs)
+    args = (["wbb"], SITE_CONFIG, ("2024-06-01", "2024-06-11"))
+    with one_run():
+        get_slv_observations(*args, utc_offset=-8)
+        shifted = bg.get_rolling_background(*args, min_periods=1, utc_offset=-8)
+    assert reads == [-8]
+    # the baseline uses every hour: the offset changes nothing in it
+    pd.testing.assert_series_equal(
+        shifted, bg.get_rolling_background(*args, min_periods=1)
+    )
+
+
 @pytest.mark.parametrize("sites", [["trx01"], []])
 def test_subhour_std_skips_mobile_sites(monkeypatch, sites):
     monkeypatch.setattr(data_module, "load_concentrations", _must_not_load)

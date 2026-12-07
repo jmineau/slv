@@ -494,6 +494,7 @@ def get_constant(config: InversionConfig, obs: pd.Series) -> pd.Series:
         time_range=config.time_range,
         filter_pcaps=config.filter_pcaps,
         num_processes=config.num_processes,
+        utc_offset=config.utc_offset,
         **config.background_kwargs,
     )
 
