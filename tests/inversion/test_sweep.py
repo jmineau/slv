@@ -919,6 +919,38 @@ def test_run_sweep_job_index_argument_and_no_command_line(
     ]
 
 
+def test_run_sweep_job_skips_a_config_that_is_done(tmp_path, monkeypatch, summing):
+    # a resubmitted array must not run its finished configs again
+    Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02]).run(
+        results_dir=tmp_path, n_jobs=0
+    )
+    calls = []
+
+    def counting(config, problem=None):
+        calls.append(config)
+        return _solved()
+
+    monkeypatch.setattr(pipelines, "build_problem", lambda config: _solved().problem)
+    monkeypatch.setattr(pipelines, "run", counting)
+    run_sweep_job(tmp_path, index=0)
+    run_sweep_job(tmp_path, index=0)
+    assert len(calls) == 1
+    assert len(pd.read_csv(tmp_path / "sweep_results.csv")) == 1
+
+
+def test_run_sweep_job_index_past_the_grid_raises(tmp_path):
+    Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02]).run(
+        results_dir=tmp_path, n_jobs=0
+    )
+    with pytest.raises(IndexError, match="grid has 2 entries"):
+        run_sweep_job(tmp_path, index=2)
+
+
+def test_run_sweep_job_without_a_grid_raises(tmp_path):
+    with pytest.raises(FileNotFoundError, match="n_jobs=0"):
+        run_sweep_job(tmp_path, index=0)
+
+
 def test_grid_only_sweep_returns_empty_results(tmp_path):
     sweep = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02])
     results = sweep.run(results_dir=tmp_path, n_jobs=0)

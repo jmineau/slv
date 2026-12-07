@@ -281,6 +281,37 @@ def test_the_prior_error_is_kept_as_kronecker_factors(synthetic):
     np.testing.assert_allclose(problem.prior_cov.variances.values, std**2, rtol=1e-6)
 
 
+def test_the_prior_error_correlation_decays_with_time_and_distance(synthetic):
+    # unit variances, so the covariance is the correlation: exp(-d / scale) in time
+    # (days) and in great-circle km, each its own scale
+    cfg = synthetic(
+        prior_base_std=1.0,
+        prior_std_frac=0.0,
+        prior_time_scale="10d",
+        prior_spatial_scale=20.0,
+    )
+    prior = prior_series()
+    S = np.asarray(pipelines.get_prior_error(cfg, prior).dense())
+    cells = prior.index  # (time, lat, lon): 8 cells, January's four then February's
+    assert cells[0][1:] == cells[4][1:] and cells[0][0] != cells[4][0]
+
+    def km(a, b):
+        lat1, lon1, lat2, lon2 = np.radians([a[1], a[2], b[1], b[2]])
+        h = (
+            np.sin((lat2 - lat1) / 2) ** 2
+            + np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
+        )
+        return 2 * 6371.0 * np.arcsin(np.sqrt(h))
+
+    def corr(i, j):
+        days = abs((cells[i][0] - cells[j][0]).days)
+        return np.exp(-days / 10) * np.exp(-km(cells[i], cells[j]) / 20.0)
+
+    for i, j in [(0, 4), (0, 1), (0, 2), (0, 7)]:  # time, east, north, both
+        np.testing.assert_allclose(S[i, j], corr(i, j), rtol=1e-3)
+    assert S[0, 4] < 0.05 and S[0, 1] > 0.6  # the scales are not swapped
+
+
 def test_the_bias_block_joins_the_state(synthetic):
     problem = build_problem(synthetic(bias_std=0.0))
     assert problem.prior.space.names == ("flux", "bias")
@@ -385,11 +416,17 @@ def test_the_obs_are_averaged_to_days(synthetic):
 def test_filter_state_space_keeps_only_the_time_range():
     cfg = config(tstart="2020-01-01", tend="2020-03-01", min_obs_per_interval=1)
     times = pd.to_datetime(
-        ["2019-12-31 20:00", "2020-01-05 20:00", "2020-02-05 20:00", "2020-03-01 20:00"]
+        [
+            "2019-12-31 20:00",
+            "2020-01-05 20:00",
+            "2020-02-05 20:00",
+            "2020-03-01 00:00",  # tend itself: the flux intervals end just before it
+            "2020-03-01 20:00",
+        ]
     )
     obs = pd.Series(
-        [1.0, 2.0, 3.0, 4.0],
-        index=obs_space(["wbb"] * 4, times).select("concentration"),
+        [1.0, 2.0, 3.0, 4.0, 5.0],
+        index=obs_space(["wbb"] * 5, times).select("concentration"),
     )
     assert pipelines.filter_state_space(cfg, obs).tolist() == [2.0, 3.0]
 
@@ -464,9 +501,9 @@ def test_build_problem_counts_the_obs_that_are_left(synthetic, capsys):
     assert len(problem.obs.space.select("concentration")) == 4
 
 
-def test_filter_state_space_counts_an_obs_at_midnight_in_its_own_month():
-    # the flux intervals are closed on the left; the filter's own bins were closed on
-    # the right, so the 01-01 obs fell in no bin and the 02-01 one counted for January
+def test_drop_sparse_intervals_counts_an_obs_at_midnight_in_its_own_month():
+    # the flux intervals are closed on the left: the 01-01 obs is January's and the
+    # 02-01 one February's, so each month has two and none is dropped
     cfg = config(tstart="2020-01-01", tend="2020-03-01", min_obs_per_interval=2)
     times = pd.to_datetime(
         ["2020-01-01 00:00", "2020-01-05 20:00", "2020-02-01 00:00", "2020-02-05 20:00"]
@@ -475,8 +512,7 @@ def test_filter_state_space_counts_an_obs_at_midnight_in_its_own_month():
         [1.0, 2.0, 3.0, 4.0],
         index=obs_space(["wbb"] * 4, times).select("concentration"),
     )
-    obs = pipelines.filter_state_space(cfg, obs)
-    assert obs.tolist() == [1.0, 2.0, 3.0, 4.0]
+    assert pipelines._drop_sparse_intervals(cfg, obs).tolist() == [1.0, 2.0, 3.0, 4.0]
 
 
 def test_get_obs_passes_the_config_to_the_loader(monkeypatch):
