@@ -147,7 +147,10 @@ class InversionConfig:
         Hours from UTC to local standard time, for ``subset_hours``.
     subset_hours : list of int
         Local hours of obs to keep, each 0 to 23 (default 12-16, a well-mixed afternoon
-        boundary layer).
+        boundary layer). They must fall within one UTC day (``ValueError`` otherwise):
+        the daily mean, the MDM's day split, daily bias offsets and ``filter_spikes``
+        group obs by UTC day, so hours that cross midnight UTC would split one local
+        day in two. At ``utc_offset=-7`` the latest local hour is 16.
     xmin, xmax, ymin, ymax : float
         Domain in degrees (default :mod:`slv.domain`). Snapped outward to whole cells,
         see :attr:`state_grid`.
@@ -363,6 +366,14 @@ class InversionConfig:
         if any(not 0 <= h <= 23 for h in self.subset_hours):
             raise ValueError(
                 f"subset_hours={self.subset_hours!r}; each hour must be 0 to 23"
+            )
+        # the daily mean, the MDM's day split, daily bias offsets and spike days group
+        # on the UTC day, which would split one local afternoon in two
+        if len({(h - self.utc_offset) // 24 for h in self.subset_hours}) > 1:
+            raise ValueError(
+                f"subset_hours={self.subset_hours!r} at utc_offset={self.utc_offset} "
+                f"are UTC hours {self.subset_hours_utc}, which cross midnight UTC; "
+                "obs are grouped by UTC day, so choose hours within one UTC day"
             )
 
     #: Derived values cached on first access; setting any field drops them, so a config

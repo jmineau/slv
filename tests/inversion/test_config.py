@@ -76,9 +76,20 @@ class TestChecksAtConstruction:
         with pytest.raises(ValueError, match="subset_hours.*0 to 23"):
             InversionConfig(subset_hours=hours)
 
-    @pytest.mark.parametrize("hours", [[0], [23], list(range(24))])
-    def test_subset_hours_valid_values(self, hours):
-        InversionConfig(subset_hours=hours)
+    @pytest.mark.parametrize(
+        ("hours", "offset"),
+        [([0], -7), ([23], -7), (list(range(17)), -7), (list(range(24)), 0)],
+    )
+    def test_subset_hours_valid_values(self, hours, offset):
+        InversionConfig(subset_hours=hours, utc_offset=offset)
+
+    @pytest.mark.parametrize(
+        ("hours", "offset"), [([12, 13, 14, 15, 16], -8), ([16, 17], -7)]
+    )
+    def test_subset_hours_across_utc_midnight_raise(self, hours, offset):
+        # one local afternoon on two UTC days would be split by the daily grouping
+        with pytest.raises(ValueError, match="cross midnight UTC"):
+            InversionConfig(subset_hours=hours, utc_offset=offset)
 
 
 class TestBiasStd:
