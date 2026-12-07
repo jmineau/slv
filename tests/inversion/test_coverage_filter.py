@@ -6,13 +6,14 @@ from fips import Covariance, Independent, Operator, Problem, Space, Vector
 
 from slv.inversion.coverage import covered_state
 
+from .conftest import obs_index
+
 TIMES = pd.DatetimeIndex(["2020-01-01", "2020-02-01"])
 LATS = [40.5, 40.6]
 LONS = [-112.0, -111.9]
 WEAK = (40.5, -112.0)  # (lat, lon) of the cell the obs barely see
-OBS_INDEX = pd.MultiIndex.from_arrays(
-    [["wbb"] * 3, pd.to_datetime(["2020-01-05", "2020-01-20", "2020-02-05"])],
-    names=["obs_location", "obs_time"],
+OBS_INDEX = obs_index(
+    ["wbb"] * 3, pd.to_datetime(["2020-01-05", "2020-01-20", "2020-02-05"])
 )
 
 

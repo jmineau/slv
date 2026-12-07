@@ -14,12 +14,11 @@ from fips import Independent, Operator, Problem, Vector
 from slv.inversion import report
 from slv.inversion.config import InversionConfig
 
-OBS_INDEX = pd.MultiIndex.from_arrays(
-    [
-        ["wbb", "wbb", "hdp", "hdp"],
-        pd.to_datetime(["2020-01-05", "2020-02-05", "2020-01-05", "2020-02-05"]),
-    ],
-    names=["obs_location", "obs_time"],
+from .conftest import obs_index
+
+OBS_INDEX = obs_index(
+    ["wbb", "wbb", "hdp", "hdp"],
+    pd.to_datetime(["2020-01-05", "2020-02-05", "2020-01-05", "2020-02-05"]),
 )
 
 
@@ -166,10 +165,7 @@ def test_summarize_totals_cover_the_cells_left_out(config, capsys):
 # fit_metrics and the printed fit (#57)
 # ---------------------------------------------------------------------------
 
-FIT_OBS_INDEX = pd.MultiIndex.from_arrays(
-    [["wbb"] * 4, pd.date_range("2020-01-05", periods=4)],
-    names=["obs_location", "obs_time"],
-)
+FIT_OBS_INDEX = obs_index(["wbb"] * 4, pd.date_range("2020-01-05", periods=4))
 FIT_CELLS = pd.MultiIndex.from_product(
     [pd.to_datetime(["2020-01-01"]), [40.5], [-112.0, -111.9]],
     names=["time", "lat", "lon"],

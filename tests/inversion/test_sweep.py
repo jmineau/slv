@@ -28,14 +28,11 @@ from slv.inversion.sweep import (
     run_sweep_job,
 )
 
+from .conftest import obs_index
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
-
-def _cfg(**overrides) -> InversionConfig:
-    """Build an InversionConfig with keyword overrides (no I/O)."""
-    return InversionConfig(**overrides)
 
 
 # ---------------------------------------------------------------------------
@@ -80,7 +77,7 @@ class TestSweepConfigs:
         assert all(p is pipelines.run for _, p in sweep.configs)
 
     def test_base_config_fields_inherited(self):
-        base = _cfg(tstart="2020-01-01", tend="2021-01-01")
+        base = InversionConfig(tstart="2020-01-01", tend="2021-01-01")
         sweep = Sweep(
             cache="/tmp/sweep",
             base_config=base,
@@ -132,23 +129,23 @@ class TestSweepConfigs:
 
 class TestConfigId:
     def test_same_config_same_id(self):
-        c1 = _cfg(prior_base_std=0.019)
-        c2 = _cfg(prior_base_std=0.019)
+        c1 = InversionConfig(prior_base_std=0.019)
+        c2 = InversionConfig(prior_base_std=0.019)
         assert config_id(c1) == config_id(c2)
 
     def test_different_config_different_id(self):
-        c1 = _cfg(prior_base_std=0.01)
-        c2 = _cfg(prior_base_std=0.02)
+        c1 = InversionConfig(prior_base_std=0.01)
+        c2 = InversionConfig(prior_base_std=0.02)
         assert config_id(c1) != config_id(c2)
 
     def test_cache_path_does_not_affect_id(self):
         """Changing only the cache path must not change the scientific ID."""
-        c1 = _cfg(cache="/scratch/a")
-        c2 = _cfg(cache="/scratch/b")
+        c1 = InversionConfig(cache="/scratch/a")
+        c2 = InversionConfig(cache="/scratch/b")
         assert config_id(c1) == config_id(c2)
 
     def test_id_is_16_chars(self):
-        cid = config_id(_cfg())
+        cid = config_id(InversionConfig())
         assert len(cid) == 16
         int(cid, 16)  # valid hex
 
@@ -156,8 +153,8 @@ class TestConfigId:
         # computed before bias_freq existed: a config that leaves it out keeps its id
         # (the pre-#135 defaults written out, as an old sweep's grid holds them)
         old = {"aggregate_obs": False, "min_obs_per_interval": 60}
-        assert config_id(_cfg(**old)) == "d5ab9713569b539c"
-        monthly_bias = _cfg(
+        assert config_id(InversionConfig(**old)) == "d5ab9713569b539c"
+        monthly_bias = InversionConfig(
             bias_std=0.5,
             bias_grouping="site",
             tstart="2016-01-01",
@@ -165,9 +162,9 @@ class TestConfigId:
             **old,
         )
         assert config_id(monthly_bias) == "4a3e1d0f5ae7c8aa"
-        assert config_id(_cfg(bias_freq="D")) != config_id(_cfg())
+        assert config_id(InversionConfig(bias_freq="D")) != config_id(InversionConfig())
         # from main before the version columns (dicts, a list, a string and a float)
-        richer = _cfg(
+        richer = InversionConfig(
             sites=["wbb", "trx01"],
             mdm_config={"transport": {"fraction": 0.6}},
             background_kwargs={"a": 1},
@@ -183,9 +180,9 @@ class TestConfigId:
 
     def test_id_does_not_see_the_package_versions(self, monkeypatch):
         # a sweep resumed on a newer release must still find its finished configs
-        before = config_id(_cfg())
+        before = config_id(InversionConfig())
         monkeypatch.setattr(provenance, "version", lambda name: "9999.1.0")
-        assert config_id(_cfg()) == before
+        assert config_id(InversionConfig()) == before
 
     def test_id_sees_every_value_of_a_std_series(self):
         # str() of a long Series elides the middle; the id must not
@@ -193,13 +190,15 @@ class TestConfigId:
         std = pd.Series(0.01, index=days)
         changed = std.copy()
         changed.iloc[100] = 0.02
-        assert config_id(_cfg(bias_std=std)) != config_id(_cfg(bias_std=changed))
+        assert config_id(InversionConfig(bias_std=std)) != config_id(
+            InversionConfig(bias_std=changed)
+        )
 
     def test_a_std_series_survives_the_json_round_trip(self):
         # the sweep grid and the results CSV store it as JSON and rebuild the config
         std = pd.Series([0.01, 0.02], index=pd.date_range("2020-01-01", periods=2))
-        cfg = _cfg(bias_std=std, bias_freq="D")
-        back = _cfg(
+        cfg = InversionConfig(bias_std=std, bias_freq="D")
+        back = InversionConfig(
             bias_std=json.loads(json.dumps(to_json(cfg.bias_std))), bias_freq="D"
         )
         pd.testing.assert_series_equal(back.bias_std, cfg.bias_std)
@@ -220,12 +219,11 @@ def _solved():
     prior = Vector.from_series(
         pd.Series([1.0, 2.0, 1.5, 2.5], index=index), block="flux"
     )
-    obs_index = pd.MultiIndex.from_arrays(
-        [["wbb"] * 4, pd.date_range("2023-01-05", periods=4, freq="10D")],
-        names=["obs_location", "obs_time"],
+    obs_rows = obs_index(
+        ["wbb"] * 4, pd.date_range("2023-01-05", periods=4, freq="10D")
     )
     obs = Vector.from_series(
-        pd.Series([2.1, 2.3, 2.2, 2.6], index=obs_index), block="concentration"
+        pd.Series([2.1, 2.3, 2.2, 2.6], index=obs_rows), block="concentration"
     )
     H = np.random.default_rng(0).random((4, 4)) * 0.1
     problem = Problem(
@@ -245,7 +243,7 @@ SOLVED_YEARS = 59 / 365.25
 
 def _solved_cfg() -> InversionConfig:
     """The config of ``_solved``: its two months."""
-    return _cfg(tstart="2023-01-01", tend="2023-03-01")
+    return InversionConfig(tstart="2023-01-01", tend="2023-03-01")
 
 
 def _flat_solved(freq):
@@ -255,12 +253,11 @@ def _flat_solved(freq):
         [times, [40.525, 40.575], [-111.975, -111.925]], names=["time", "lat", "lon"]
     )
     prior = Vector.from_series(pd.Series(1.0, index=index), block="flux")
-    obs_index = pd.MultiIndex.from_arrays(
-        [["wbb"] * 4, pd.date_range("2020-03-05", periods=4, freq="10D")],
-        names=["obs_location", "obs_time"],
+    obs_rows = obs_index(
+        ["wbb"] * 4, pd.date_range("2020-03-05", periods=4, freq="10D")
     )
     obs = Vector.from_series(
-        pd.Series([2.1, 2.3, 2.2, 2.6], index=obs_index), block="concentration"
+        pd.Series([2.1, 2.3, 2.2, 2.6], index=obs_rows), block="concentration"
     )
     H = np.random.default_rng(0).random((4, len(index))) * 0.1
     return fips.solve(
@@ -277,15 +274,15 @@ def _flat_solved(freq):
 
 class TestCollectMetrics:
     def test_basic_metrics_present(self, summing):
-        row = collect_metrics(_solved(), _cfg())
+        row = collect_metrics(_solved(), InversionConfig())
         for key in ("reduced_chi2", "chi2_distance", "DOFS", "uncertainty_reduction"):
             assert key in row
-        assert row["config_id"] == config_id(_cfg())
+        assert row["config_id"] == config_id(InversionConfig())
         assert list(row)[: len(_RESULT_COLUMNS)] == list(_RESULT_COLUMNS)
 
     def test_fit_metrics_are_the_posterior_s(self, summing):
         post = _solved()
-        row = collect_metrics(post, _cfg())
+        row = collect_metrics(post, InversionConfig())
         assert row["reduced_chi2"] == pytest.approx(post.reduced_chi2)
         assert row["chi2_distance"] == pytest.approx(abs(post.reduced_chi2 - 1))
         assert row["posterior_enh_corr2"] == pytest.approx(post.r2)
@@ -300,9 +297,8 @@ class TestCollectMetrics:
             [pd.to_datetime(["2023-01-01"]), [40.5], [-112.0, -111.9]],
             names=["time", "lat", "lon"],
         )
-        obs_index = pd.MultiIndex.from_arrays(
-            [["wbb"] * 3, pd.date_range("2023-01-05", periods=3, freq="5D")],
-            names=["obs_location", "obs_time"],
+        obs_rows = obs_index(
+            ["wbb"] * 3, pd.date_range("2023-01-05", periods=3, freq="5D")
         )
         bias = pd.Index(["wbb"], name="obs_location")
         H = np.random.default_rng(0).random((3, 2))
@@ -314,13 +310,13 @@ class TestCollectMetrics:
                 flux=Independent().with_std(0.5), bias=Independent().with_std(0.1)
             ),
             obs=Vector.from_series(
-                pd.Series([2.1, 2.3, 2.2], obs_index), block="concentration"
+                pd.Series([2.1, 2.3, 2.2], obs_rows), block="concentration"
             ),
             obs_cov=Independent().with_std(0.05),
             forward=Operator.from_blocks(
                 {
-                    ("concentration", "flux"): pd.DataFrame(H, obs_index, cells),
-                    ("concentration", "bias"): pd.DataFrame(1.0, obs_index, bias),
+                    ("concentration", "flux"): pd.DataFrame(H, obs_rows, cells),
+                    ("concentration", "bias"): pd.DataFrame(1.0, obs_rows, bias),
                 }
             ),
             offset=1.9,
@@ -344,7 +340,7 @@ class TestCollectMetrics:
         rows = [
             collect_metrics(
                 _flat_solved(freq),
-                _cfg(tstart="2020-01-01", tend="2021-01-01", flux_freq=freq),
+                InversionConfig(tstart="2020-01-01", tend="2021-01-01", flux_freq=freq),
             )
             for freq in ("MS", "QS", "YS")
         ]
@@ -384,14 +380,9 @@ class TestCollectMetrics:
         )
         assert row["n_state"] == 2  # the solved state
 
-    def test_concentration_residuals(self, summing):
-        row = collect_metrics(_solved(), _cfg())
-        assert "prior_conc_rmse" in row
-        assert "posterior_conc_rmse" in row
-
     def test_r2_columns_are_the_helper_s(self, summing):
         post = _solved()
-        row = collect_metrics(post, _cfg())
+        row = collect_metrics(post, InversionConfig())
         fit = fit_metrics(post)
         for state in ("prior", "posterior"):
             for name in ("conc_rmse", "conc_mean_bias", "enh_r2", "enh_corr2"):
@@ -399,7 +390,7 @@ class TestCollectMetrics:
         assert "R2" not in row
 
     def test_swept_params_captured(self, summing):
-        config = _cfg(prior_base_std=0.019, prior_std_frac=0.5)
+        config = InversionConfig(prior_base_std=0.019, prior_std_frac=0.5)
         row = collect_metrics(
             _solved(), config, swept_params=["prior_base_std", "prior_std_frac"]
         )
@@ -414,10 +405,7 @@ def _solved_with_background(background: float, truth_scale: float = 1.0):
     The observations are ``H @ (truth_scale * x0) + background``, so the prior
     fits them exactly when ``truth_scale`` is 1.
     """
-    obs_index = pd.MultiIndex.from_arrays(
-        [["wbb"] * 3, pd.date_range("2020-01-05", periods=3, freq="D")],
-        names=["obs_location", "obs_time"],
-    )
+    obs_rows = obs_index(["wbb"] * 3, pd.date_range("2020-01-05", periods=3, freq="D"))
     cells = pd.MultiIndex.from_product(
         [pd.to_datetime(["2020-01-01"]), [40.5], [-112.0, -111.9]],
         names=["time", "lat", "lon"],
@@ -426,7 +414,7 @@ def _solved_with_background(background: float, truth_scale: float = 1.0):
     x0 = np.array([0.01, 0.02])
     z = H @ (truth_scale * x0) + background
     prior = Vector.from_series(pd.Series(x0, index=cells), block="flux")
-    obs = Vector.from_series(pd.Series(z, index=obs_index), block="concentration")
+    obs = Vector.from_series(pd.Series(z, index=obs_rows), block="concentration")
     problem = Problem(
         prior=prior,
         prior_cov=Independent().with_std(0.01),
@@ -448,7 +436,7 @@ class TestConcentrationResiduals:
 
     def test_prior_that_fits_the_obs_has_no_residual(self, summing):
         # The issue's reproduction: z = H x0 + c with c = 1.9 ppm.
-        row = collect_metrics(_solved_with_background(1.9), _cfg())
+        row = collect_metrics(_solved_with_background(1.9), InversionConfig())
         for col in ("prior_conc_rmse", "prior_conc_mean_bias"):
             assert row[col] == pytest.approx(0.0, abs=1e-12)
         for col in ("posterior_conc_rmse", "posterior_conc_mean_bias"):
@@ -462,7 +450,7 @@ class TestConcentrationResiduals:
         prior_resid = problem.predict(problem.prior).to_series("concentration") - obs
         post_resid = post.modeled_obs.to_series("concentration") - obs
 
-        row = collect_metrics(post, _cfg())
+        row = collect_metrics(post, InversionConfig())
 
         assert row["prior_conc_rmse"] == pytest.approx(np.sqrt((prior_resid**2).mean()))
         assert row["prior_conc_mean_bias"] == pytest.approx(prior_resid.mean())
@@ -483,7 +471,9 @@ class TestConcentrationResiduals:
             "posterior_conc_mean_bias",
         )
         rows = [
-            collect_metrics(_solved_with_background(bg, truth_scale=1.5), _cfg())
+            collect_metrics(
+                _solved_with_background(bg, truth_scale=1.5), InversionConfig()
+            )
             for bg in (0.0, 1.9)
         ]
         for key in keys:
@@ -502,7 +492,7 @@ class TestSweepRun:
             prior_base_std=[0.01, 0.02],
         )
 
-    def test_writes_csv(self, tmp_path):
+    def test_writes_the_csv_and_the_grid(self, tmp_path):
         sweep = self._make_trivial_sweep(tmp_path / "cache")
         # Patch _run_single to avoid real inversions
         fake_row = {
@@ -515,19 +505,7 @@ class TestSweepRun:
         rows = pd.read_csv(tmp_path / "sweep_results.csv")
         assert len(rows) == 2 and set(rows["config_id"]) == {"abc123"}
         assert rows["reduced_chi2"].tolist() == [0.95, 0.95]
-
-    def test_grid_json_written(self, tmp_path):
-        sweep = self._make_trivial_sweep(tmp_path / "cache")
-        with patch.object(
-            Sweep,
-            "_run_single",
-            return_value={"config_id": "x", "reduced_chi2": 1.0, "chi2_distance": 0.0},
-        ):
-            sweep.run(results_dir=tmp_path, n_jobs=1)
-        grid_path = tmp_path / "sweep_grid.json"
-        assert grid_path.exists()
-        grid = json.loads(grid_path.read_text())
-        assert len(grid) == 2
+        assert len(json.loads((tmp_path / "sweep_grid.json").read_text())) == 2
 
     def test_resume_runs_a_failed_config_again(self, tmp_path):
         sweep = self._make_trivial_sweep(tmp_path / "cache")
@@ -802,7 +780,7 @@ class TestResultRows:
         # #76: the sweep hands run the whole problem and totals over it, as summarize
         full = _solved().problem
         monkeypatch.setattr(pipelines, "build_problem", lambda config: full)
-        config = _cfg(
+        config = InversionConfig(
             jacobian_coverage_percentile=30, tstart="2023-01-01", tend="2023-03-01"
         )
         sweep = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01])
@@ -818,13 +796,13 @@ class TestResultRows:
 
 class TestVersionColumns:
     def test_a_result_row_has_the_versions(self, summing):
-        row = collect_metrics(_solved(), _cfg())
+        row = collect_metrics(_solved(), InversionConfig())
         assert {k: row[k] for k in provenance.VERSION_COLUMNS} == (
             provenance.version_columns()
         )
 
     def test_an_error_row_has_them_too(self):
-        row = _error_row("abc", RuntimeError("boom"), _cfg(), None)
+        row = _error_row("abc", RuntimeError("boom"), InversionConfig(), None)
         assert {k: row[k] for k in provenance.VERSION_COLUMNS} == (
             provenance.version_columns()
         )
@@ -1084,7 +1062,7 @@ def test_a_metric_that_fails_is_a_warning_not_an_error(monkeypatch, caplog):
         raise ImportError("xesmf")
 
     monkeypatch.setattr(report, "calculate_total_flux", broken)
-    row = collect_metrics(_solved(), _cfg())
+    row = collect_metrics(_solved(), InversionConfig())
     assert row["error"] is None
     assert row["posterior_total_Gg_per_yr"] is None
     assert "flux totals failed" in row["warning"]

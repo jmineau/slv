@@ -59,12 +59,6 @@ class TestAlignToFluxTimes:
         out = priors.align_to_flux_times(annual([2015, 2016]), flux_times)
         assert (out.values.ravel() == 2015).all()
 
-    def test_after_inventory_holds_last_period(self):
-        # e.g. EPA holds 2020 for 2021-2023
-        flux_times = pd.date_range("2021-01-01", "2023-12-01", freq="QS")
-        out = priors.align_to_flux_times(annual([2019, 2020]), flux_times)
-        assert (out.values.ravel() == 2020).all()
-
     def test_monthly_inventory_daily_fluxes(self):
         monthly = inventory(
             pd.date_range("2020-01-01", periods=3, freq="MS"), values=[1, 2, 3]
@@ -73,26 +67,29 @@ class TestAlignToFluxTimes:
         out = priors.align_to_flux_times(monthly, flux_times)
         assert out.values.ravel().tolist() == [1.0, 1.0, 2.0]
 
-    def test_annual_inventory_repeats_its_last_year_every_month(self):
-        # a monthly flux grid past the end of an annual inventory is unchanged: all 2020
-        flux_times = pd.date_range("2021-01-01", "2023-12-01", freq="MS")
+    @pytest.mark.parametrize("freq", ["MS", "QS"])
+    def test_annual_inventory_holds_its_last_year_after_it_ends(self, freq):
+        # e.g. EPA holds 2020 for 2021-2023, whatever the flux interval
+        flux_times = pd.date_range("2021-01-01", "2023-12-01", freq=freq)
         out = priors.align_to_flux_times(annual([2019, 2020]), flux_times)
         assert (out.values.ravel() == 2020).all()
 
-    def test_monthly_inventory_repeats_the_months_of_its_last_year(self):
-        # the months of 2021 took December 2020's field: [12] * 12
-        out = priors.align_to_flux_times(MONTHLY_2019_2020, flux_times_2021())
-        assert out.values.ravel().astype(int).tolist() == list(range(1, 13))
-
-    def test_monthly_inventory_repeats_for_every_later_year(self):
-        flux_times = pd.date_range("2021-01-01", "2024-12-01", freq="MS")
+    @pytest.mark.parametrize(
+        ("start", "end", "years"),
+        [
+            ("2019-01-01", "2020-12-01", 2),
+            ("2021-01-01", "2021-12-01", 1),
+            ("2021-01-01", "2024-12-01", 4),
+        ],
+        ids=["inside its years", "the year after", "every later year"],
+    )
+    def test_monthly_inventory_repeats_the_months_of_its_last_year(
+        self, start, end, years
+    ):
+        # inside its years the field is unchanged; after them the months of 2020 repeat
+        flux_times = pd.date_range(start, end, freq="MS")
         out = priors.align_to_flux_times(MONTHLY_2019_2020, flux_times)
-        assert out.values.ravel().astype(int).tolist() == list(range(1, 13)) * 4
-
-    def test_monthly_inventory_inside_its_years_is_unchanged(self):
-        flux_times = pd.date_range("2019-01-01", "2020-12-01", freq="MS")
-        out = priors.align_to_flux_times(MONTHLY_2019_2020, flux_times)
-        assert out.values.ravel().astype(int).tolist() == list(range(1, 13)) * 2
+        assert out.values.ravel().astype(int).tolist() == list(range(1, 13)) * years
 
     def test_times_inside_a_month_take_that_month_of_the_last_year(self):
         flux_times = pd.DatetimeIndex(
