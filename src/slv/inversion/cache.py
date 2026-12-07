@@ -347,8 +347,8 @@ def fips_cache(filename, key=None):
 
     * ``[]``        — never overwrite (default)
     * ``"all"``     — overwrite every component
-    * ``[component, …]`` — overwrite specific components (all hashes for that component
-      are deleted and the component is recomputed fresh)
+    * ``[component, …]`` — overwrite specific components (this config's file is
+      recomputed and replaced; other configs' files are kept)
     """
     if filename not in DEFAULT_COMPONENT_DEPS:
         raise ValueError(
@@ -395,16 +395,6 @@ def fips_cache(filename, key=None):
 
             if path.exists() and not should_overwrite:
                 return load()
-
-            if should_overwrite and component_dir.exists():
-                # Remove all stale hashes for this component before recomputing
-                stale = list(component_dir.glob("*.pkl"))
-                for s in stale:
-                    s.unlink()
-                if stale:
-                    print(
-                        f"Cleared {len(stale)} stale cache file(s) for component '{filename}'"
-                    )
 
             component_dir.mkdir(parents=True, exist_ok=True)
             # Jobs that want the same component (a sweep's array tasks) build it once:
