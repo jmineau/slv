@@ -402,7 +402,7 @@ def test_derived_values_follow_field_changes():
 
 
 def test_location_site_map_matches_within_a_metre():
-    from slv.inversion.pipelines import build_location_site_map
+    from slv.inversion.jacobian import build_location_site_map
     from slv.measurements.sites import load_site_config
 
     site_config = load_site_config()

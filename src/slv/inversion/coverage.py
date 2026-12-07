@@ -9,11 +9,11 @@ import numpy as np
 import pandas as pd
 from fips import Problem, Space
 
+from slv.inversion.jacobian import LABEL_DECIMALS
+
 
 def _flux_cells(index: pd.Index) -> set[tuple[float, float]]:
     """The (lon, lat) cells of the flux entries of a state index."""
-    from slv.inversion.pipelines import LABEL_DECIMALS  # pipelines imports this module
-
     if "block" in index.names:
         index = index[index.get_level_values("block") == "flux"]
     lon = np.round(index.get_level_values("lon").to_numpy(dtype=float), LABEL_DECIMALS)

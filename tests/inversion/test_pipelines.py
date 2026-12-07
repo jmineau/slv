@@ -7,10 +7,12 @@ import pandas as pd
 import pytest
 from fips import Operator, Problem, Space
 
+import slv.inversion.jacobian as jac
 from slv.inversion import mdm, pipelines
 from slv.inversion.config import InversionConfig
 from slv.inversion.coverage import check_state_cells
-from slv.inversion.pipelines import build_problem, get_bias, get_bias_std, obs_sites
+from slv.inversion.data import obs_sites
+from slv.inversion.pipelines import build_problem, get_bias, get_bias_std
 
 from .conftest import (
     LATS,
@@ -538,7 +540,7 @@ def test_footprint_hours_is_the_longest_backward_run(monkeypatch):
         cfg = InversionConfig(
             tstart="2020-01-01", tend="2020-03-01", stilt_project=names
         )
-        assert pipelines.footprint_hours(cfg) == expected
+        assert jac.footprint_hours(cfg) == expected
 
 
 def test_filter_state_space_leaves_the_count_to_build_problem():
@@ -644,9 +646,9 @@ def test_auto_location_map_is_not_written_to_config(monkeypatch):
         return jacobian()
 
     monkeypatch.setattr(stilt, "Project", fake_project)
-    monkeypatch.setattr(pipelines, "project_jacobian", fake_project_jacobian)
+    monkeypatch.setattr(jac, "project_jacobian", fake_project_jacobian)
     monkeypatch.setattr(
-        pipelines,
+        jac,
         "build_location_site_map",
         lambda ids, site_config: {"loc_a": "wbb"},
     )
