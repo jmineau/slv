@@ -4,6 +4,7 @@ import pickle
 import shutil
 import subprocess
 import sys
+import time
 
 import numpy as np
 import pytest
@@ -138,6 +139,41 @@ class TestFipsCache:
         assert get_obs(InversionConfig(cache=str(tmp_path))) == {"val": 42}
         assert get_obs(InversionConfig(cache=str(tmp_path))) == {"val": 42}
         assert len(calls) == 1
+
+    def test_jobs_that_want_the_same_component_build_it_once(self, tmp_path):
+        # a sweep's array tasks start together on a cold cache: one builds, the rest load
+        child = """
+import sys, time
+from pathlib import Path
+from slv.inversion import InversionConfig
+from slv.inversion.cache import fips_cache
+
+root, name = Path(sys.argv[1]), sys.argv[2]
+
+@fips_cache("obs")
+def build(config):
+    time.sleep(1)  # long enough for the others to have passed the cache check
+    (root / f"built-{name}").touch()
+    return "obs"
+
+(root / f"ready-{name}").touch()
+while not (root / "go").exists():
+    time.sleep(0.01)
+assert build(InversionConfig(cache=str(root / "cache"))) == "obs"
+"""
+        procs = [
+            subprocess.Popen(
+                [sys.executable, "-c", child, str(tmp_path), str(i)],
+                stdout=subprocess.DEVNULL,
+            )
+            for i in range(3)
+        ]
+        deadline = time.monotonic() + 120  # three imports of slv
+        while len(list(tmp_path.glob("ready-*"))) < 3 and time.monotonic() < deadline:
+            time.sleep(0.05)
+        (tmp_path / "go").touch()
+        assert [p.wait(timeout=120) for p in procs] == [0, 0, 0]
+        assert len(list(tmp_path.glob("built-*"))) == 1
 
     def test_an_unknown_component_is_refused(self):
         with pytest.raises(ValueError, match="DEFAULT_COMPONENT_DEPS"):

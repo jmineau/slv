@@ -13,11 +13,12 @@ import json
 import pickle
 import subprocess
 import tomllib
+from contextlib import nullcontext
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _dist_version
 from pathlib import Path
 
-from slv._files import replacing
+from slv._files import locked, replacing
 from slv.inversion.provenance import to_json
 
 
@@ -387,10 +388,13 @@ def fips_cache(filename, key=None):
             component_dir = fips_dir / filename
             path = component_dir / f"{h}.pkl"
 
-            if path.exists() and not should_overwrite:
+            def load():
                 print(f"Loading cached {filename} [{h}] from {path}")
                 with open(path, "rb") as f:
                     return pickle.load(f)
+
+            if path.exists() and not should_overwrite:
+                return load()
 
             if should_overwrite and component_dir.exists():
                 # Remove all stale hashes for this component before recomputing
@@ -402,13 +406,17 @@ def fips_cache(filename, key=None):
                         f"Cleared {len(stale)} stale cache file(s) for component '{filename}'"
                     )
 
-            result = func(config, *args, **kwargs)
-
             component_dir.mkdir(parents=True, exist_ok=True)
-            print(f"Saving {filename} [{h}] to {path}")
-            with replacing(path) as tmp, open(tmp, "wb") as f:
-                pickle.dump(result, f, protocol=pickle.HIGHEST_PROTOCOL)
-
+            # Jobs that want the same component (a sweep's array tasks) build it once:
+            # the first holds the lock, the rest wait and load its file. An overwrite is
+            # a deliberate rebuild, so it takes no lock.
+            with nullcontext() if should_overwrite else locked(path):
+                if path.exists() and not should_overwrite:
+                    return load()
+                result = func(config, *args, **kwargs)
+                print(f"Saving {filename} [{h}] to {path}")
+                with replacing(path) as tmp, open(tmp, "wb") as f:
+                    pickle.dump(result, f, protocol=pickle.HIGHEST_PROTOCOL)
             return result
 
         return wrapper
