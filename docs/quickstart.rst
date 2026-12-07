@@ -57,4 +57,4 @@ Where next
 * Reading towers and the TRAX trains, background and PCAP filtering:
   :doc:`guides/measurements` and :doc:`guides/trax`.
 * A flux inversion, its bias offsets and sweeps over its settings:
-  :doc:`guides/inversion`, :doc:`guides/bias-and-provenance` and :doc:`guides/sweeps`.
+  :doc:`guides/inversion` and :doc:`guides/sweeps`.

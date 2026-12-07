@@ -139,5 +139,6 @@ intersphinx_mapping = {
     "numpy": ("https://numpy.org/doc/stable/", None),
     # The rest come from the `docs_intersphinx` Copier answer (name: docs URL);
     # change them with `copier update --data docs_intersphinx=...`, not here.
+    "fips": ("https://jmineau.github.io/fips/stable/", None),
     "pandas": ("https://pandas.pydata.org/docs/", None),
 }
