@@ -29,6 +29,9 @@ from .conftest import (
 # The bias block
 # ---------------------------------------------------------------------------
 
+#: Local midnight in UTC at the default utc_offset=-7: where a local period starts.
+LOCAL = pd.Timedelta(hours=7)
+
 
 def obs_space(locations, times):
     index = obs_index(locations, pd.to_datetime(times))
@@ -63,10 +66,11 @@ class TestTimeBias:
         space = obs_space(["a", "b", "c"], ["2020-01-15", "2020-02-10", "2020-02-20"])
         frame = bias_frame(config(), space)
         # March has no obs, so no bias
-        assert list(frame.columns) == list(pd.to_datetime(["2020-01-01", "2020-02-01"]))
+        months = pd.to_datetime(["2020-01-01", "2020-02-01"]) + LOCAL
+        assert list(frame.columns) == list(months)
         assert frame.columns.name == "obs_time"
         assert (frame.sum(axis=1) == 1.0).all()
-        assert frame.loc[("b", pd.Timestamp("2020-02-10")), pd.Timestamp("2020-02-01")]
+        assert frame.loc[("b", pd.Timestamp("2020-02-10")), months[1]]
 
 
 class TestSiteGroupBias:
@@ -84,7 +88,10 @@ class TestSiteGroupBias:
         frame = bias_frame(cfg, space)
         assert frame.columns.names == ["obs_time", "site_group"]
         assert (frame.sum(axis=1) == 1.0).all()
-        jan, feb = pd.Timestamp("2020-01-01"), pd.Timestamp("2020-02-01")
+        jan, feb = (
+            pd.Timestamp("2020-01-01") + LOCAL,
+            pd.Timestamp("2020-02-01") + LOCAL,
+        )
         assert frame.loc[("wbb", pd.Timestamp("2020-01-15")), (jan, "UATAQ")] == 1
         assert frame.loc[("hw", pd.Timestamp("2020-02-10")), (feb, "DAQ")] == 1
 
@@ -98,7 +105,7 @@ def test_site_bias_maps_receptors_to_the_mobile_site():
         tend="2024-07-01",
     )
     frame = bias_frame(cfg, TRAX_SPACE)
-    june = pd.Timestamp("2024-06-01")
+    june = pd.Timestamp("2024-06-01") + LOCAL
     assert frame[(june, "trx01")].tolist() == [0.0, 1.0]
     assert frame[(june, "wbb")].tolist() == [1.0, 0.0]
 
@@ -128,7 +135,7 @@ class TestDailySharedBias:
 
     def test_one_column_per_day_with_obs_and_1_for_every_obs_that_day(self):
         frame = bias_frame(self.cfg(), self.SPACE)
-        days = pd.to_datetime(["2024-06-02", "2024-06-03", "2024-06-05"])
+        days = pd.to_datetime(["2024-06-02", "2024-06-03", "2024-06-05"]) + LOCAL
         assert list(frame.columns) == list(days)
         assert frame.columns.name == "obs_time"
         # the tower and the TRAX receptor share the offset of 2024-06-02
@@ -139,7 +146,7 @@ class TestDailySharedBias:
         default = bias_frame(self.cfg(bias_freq=None), self.SPACE)
         monthly = bias_frame(self.cfg(bias_freq="MS"), self.SPACE)
         pd.testing.assert_frame_equal(default, monthly)
-        assert list(default.columns) == [pd.Timestamp("2024-06-01")]
+        assert list(default.columns) == [pd.Timestamp("2024-06-01") + LOCAL]
 
     def test_a_std_per_day_goes_to_each_day_with_obs(self):
         days = pd.date_range("2024-06-01", "2024-06-30")
@@ -170,7 +177,9 @@ class TestDailySharedBias:
         cfg = self.cfg(bias_std=std, bias_grouping="site")
         prior, _ = get_bias(cfg, self.SPACE)
         got = get_bias_std(cfg, prior)
-        assert got.xs(pd.Timestamp("2024-06-02"), level="obs_time").tolist() == [
+        assert got.xs(
+            pd.Timestamp("2024-06-02") + LOCAL, level="obs_time"
+        ).tolist() == [
             0.01,
             0.01,
         ]
@@ -359,15 +368,15 @@ def test_an_existing_bias_config_builds_the_same_problem(synthetic, grouping):
             np.testing.assert_array_equal(value, other, err_msg=name)
     bias = problem.prior.space.select("bias")
     assert list(bias.get_level_values("obs_time").unique()) == list(
-        pd.to_datetime(["2020-01-01", "2020-02-01"])
+        pd.to_datetime(["2020-01-01", "2020-02-01"]) + LOCAL
     )
     np.testing.assert_array_equal(
         problem.prior_cov["bias", "bias"].variances.values, 0.25
     )
-    # the forward block is fips's offset block on the flux intervals
+    # the forward block is fips's offset block on the flux intervals in local time
     if grouping in (None, "time"):
         _, expected = fips.offset_block(
-            problem.obs.space, by=[cfg.flux_time_bins.rename("obs_time")], block="bias"
+            problem.obs.space, by=[cfg.bias_time_bins.rename("obs_time")], block="bias"
         )
         np.testing.assert_array_equal(
             problem.forward["concentration", "bias"].dense(), expected.dense()
@@ -385,7 +394,7 @@ def test_a_daily_shared_offset_with_a_std_per_day(synthetic):
     std = pd.Series([0.01, 0.02, 0.03, 0.04], index=days)
     problem = build_problem(synthetic(bias_std=std, bias_freq="D", aggregate_obs="1D"))
     # the days left with obs (one obs has no background, one no footprint)
-    kept = pd.to_datetime(["2020-01-05", "2020-01-06", "2020-02-05"])
+    kept = pd.to_datetime(["2020-01-05", "2020-01-06", "2020-02-05"]) + LOCAL
     assert list(problem.prior.space.select("bias")) == list(kept)
     np.testing.assert_allclose(
         problem.prior_cov["bias", "bias"].dense(), np.diag([0.01, 0.02, 0.04]) ** 2
@@ -410,12 +419,76 @@ def test_the_obs_are_averaged_to_days(synthetic):
     daily = build_problem(synthetic(aggregate_obs="1D"))
     days = daily.obs.space.select("concentration").get_level_values("obs_time")
     assert list(days) == list(
-        pd.to_datetime(["2020-01-05", "2020-01-06", "2020-02-05"])
+        pd.to_datetime(["2020-01-05", "2020-01-06", "2020-02-05"]) + LOCAL
     )
     z = hourly.obs.values
     # 01-06 has one obs left (its 20:00 obs had no background)
     np.testing.assert_allclose(daily.obs.values, [z[:2].mean(), z[2], z[3:].mean()])
     np.testing.assert_allclose(daily.offset.values, 1.95)
+
+
+class TestLocalAfternoonAcrossMidnightUTC:
+    """
+    At UTC-8 the default hours 12-16 are 20-00 UTC; each obs is its local day number.
+
+    The obs at 2020-01-01 00:00 UTC is 16:00 on 2019-12-31, a local day before tstart.
+    """
+
+    LOCAL_TIMES = pd.to_datetime(
+        ["2019-12-31 16:00"]
+        + [f"2020-01-0{d} {h}:00" for d in (5, 6) for h in range(12, 17)]
+    )
+    INDEX = obs_index(["wbb"] * 11, LOCAL_TIMES + pd.Timedelta(hours=8))
+    DAYS = pd.to_datetime(["2020-01-05 08:00", "2020-01-06 08:00"])
+
+    @pytest.fixture
+    def build(self, synthetic, monkeypatch):
+        index = self.INDEX
+        obs = pd.DataFrame({"CH4": self.LOCAL_TIMES.day.astype(float)}, index=index)
+        cols = pd.MultiIndex.from_product(
+            [LONS, LATS, TIMES], names=["lon", "lat", "time"]
+        )
+        J = Operator(
+            np.full((len(index), len(cols)), 0.1),
+            Space({"concentration": index}),
+            Space({"flux": cols}),
+            name="jacobian",
+        )
+        times = pd.Index(index.get_level_values("obs_time"))
+        background = pd.Series(0.0, index=times, name="concentration")
+        monkeypatch.setattr(pipelines, "get_slv_observations", lambda **k: obs)
+        monkeypatch.setattr(pipelines, "get_slv_background", lambda **k: background)
+        monkeypatch.setattr(pipelines, "_project_jacobian", lambda *a: J)
+        monkeypatch.setattr(
+            mdm, "get_slv_subhour_std", lambda **k: pd.Series(0.0, index=index)
+        )
+        return lambda **kw: build_problem(synthetic(utc_offset=-8, **kw))
+
+    def test_each_local_afternoon_is_one_daily_obs(self, build):
+        std = pd.Series(0.01, index=pd.to_datetime(["2020-01-05", "2020-01-06"]))
+        problem = build(aggregate_obs="1D", bias_freq="D", bias_std=std)
+        obs = problem.obs.to_series("concentration")
+        # on UTC days: 5.0, 5.8 and 6.0 (#225)
+        np.testing.assert_allclose(obs, [5.0, 6.0])
+        assert list(obs.index.get_level_values("obs_time")) == list(self.DAYS)
+        assert list(problem.prior.space.select("bias")) == list(self.DAYS)
+        H = problem.forward["concentration", "bias"].dense()
+        np.testing.assert_array_equal(H, np.eye(2))
+
+    def test_the_mdm_day_split_is_the_local_day(self, build):
+        # with no background term, only the within-day terms correlate two obs
+        cov = build(mdm_config={"bg": {"std": 0.0}}).obs_cov.dense()
+        # 16:00 on 01-05 (00 UTC on 01-06) with 12:00 that day, and with 12:00 on 01-06
+        # (the same UTC day)
+        assert cov[0, 4] > 0
+        assert cov[4, 5] == 0
+
+
+def test_a_month_of_obs_is_averaged_on_utc_months(synthetic):
+    # pandas moves only days and hours to local time: a month stays a UTC month
+    problem = build_problem(synthetic(aggregate_obs="MS"))
+    months = problem.obs.space.select("concentration").get_level_values("obs_time")
+    assert list(months) == list(pd.to_datetime(["2020-01-01", "2020-02-01"]))
 
 
 def test_filter_state_space_keeps_only_the_time_range():

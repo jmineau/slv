@@ -18,7 +18,9 @@ import numpy as np
 import pandas as pd
 import scipy.sparse as sp
 from fips import Covariance, Independent, Operator, Posterior, Problem, Space, Vector
+from pandas.tseries.frequencies import to_offset
 
+from slv._time import local_time
 from slv.inversion import provenance, report, viz
 from slv.inversion._once import once, one_run
 from slv.inversion.background import get_slv_background
@@ -27,7 +29,7 @@ from slv.inversion.config import InversionConfig
 from slv.inversion.covariances import build_prior_error
 from slv.inversion.coverage import check_state_cells, covered_state
 from slv.inversion.data import get_slv_observations, split_sites
-from slv.inversion.mdm import get_modeldata_mismatch, mdm_components
+from slv.inversion.mdm import _local_obs_space, get_modeldata_mismatch, mdm_components
 
 #: Decimal places the float labels (the cells' lat and lon) are rounded to before the
 #: problem is built. The prior's cells come from a regrid and the Jacobian's from the
@@ -527,20 +529,25 @@ def footprint_hours(config: InversionConfig) -> int:
 
 def filter_state_space(config: InversionConfig, obs: pd.Series) -> pd.Series:
     """
-    Trim the obs to ``config.time_range``, ``tend`` exclusive.
+    Trim the obs to ``config.time_range``, ``tend`` exclusive, in UTC and in local time.
 
-    The readers include the obs at ``tend``. The obs within one footprint length
-    (:func:`footprint_hours`) after ``tstart`` are dropped too: the footprint's hours
-    before ``tstart`` have no flux interval and are left out of the Jacobian, so such an
-    obs would lose part of its sensitivity and fit the first interval to a model that
-    sees too little of the enhancement. The obs of sparse flux intervals
-    (``config.min_obs_per_interval``) are dropped later, by :func:`build_problem`, once
-    the obs without a background or a footprint are gone.
+    The readers include the obs at ``tend``. An obs whose local day is outside the range
+    (at 00 UTC on ``tstart`` with ``utc_offset=-8``, 16:00 the local day before) is
+    dropped: it would be a day of its own, with no bias interval. The obs within one
+    footprint length (:func:`footprint_hours`) after ``tstart`` are dropped too: the
+    footprint's hours before ``tstart`` have no flux interval and are left out of the
+    Jacobian, so such an obs would lose part of its sensitivity and fit the first
+    interval to a model that sees too little of the enhancement. The obs of sparse flux
+    intervals (``config.min_obs_per_interval``) are dropped later, by
+    :func:`build_problem`, once the obs without a background or a footprint are gone.
     """
     tstart, tend = config.time_range
     obs_times = obs.index.get_level_values("obs_time")
     first = tstart + pd.Timedelta(hours=footprint_hours(config))
-    in_range = (obs_times >= tstart) & (obs_times < tend)
+    local = local_time(obs_times, config.utc_offset)
+    in_range = (
+        (obs_times >= tstart) & (obs_times < tend) & (local >= tstart) & (local < tend)
+    )
     kept = in_range & (obs_times >= first)
     if (in_range & ~kept).any():
         print(
@@ -622,8 +629,10 @@ def get_bias_std(config: InversionConfig, bias: Vector) -> float | pd.Series | N
     The prior std of each offset in the bias block ``bias`` (from :func:`get_bias`).
 
     ``config.bias_std`` itself when it is one number. When it is a Series of std by
-    interval start, each offset takes its interval's value (every site's offset in an
-    interval the same one), as a Series on the block's labels. ``None`` when
+    the local date each interval starts on, each offset takes its interval's value
+    (every site's offset in an interval the same one), as a Series on the block's
+    labels (the intervals' starts in UTC,
+    :attr:`~slv.inversion.InversionConfig.bias_time_bins`). ``None`` when
     ``config.bias_std`` is ``None`` (no bias block).
 
     Raises
@@ -635,7 +644,8 @@ def get_bias_std(config: InversionConfig, bias: Vector) -> float | pd.Series | N
 
     Examples
     --------
-    One offset a day, shared by both sites; the obs are on January 1 and 3:
+    One offset a local day, shared by both sites; the obs are on January 1 and 3 (12-14
+    local time at the default ``utc_offset=-7``):
 
     >>> import pandas as pd
     >>> from fips import Space
@@ -664,7 +674,7 @@ def get_bias_std(config: InversionConfig, bias: Vector) -> float | pd.Series | N
     if not isinstance(std, pd.Series):
         return std
     labels = bias.space.select("bias")
-    starts = labels.get_level_values("obs_time")
+    starts = local_time(labels.get_level_values("obs_time"), config.utc_offset)
     missing = starts[~starts.isin(std.index)].unique().sort_values()
     if len(missing):
         raise ValueError(
@@ -690,8 +700,8 @@ def build_problem(config: InversionConfig) -> Problem:
     ``config.min_obs_per_interval`` obs; the model-data mismatch on the obs that are left
     (with ``config.plot_diagnostics``, each component's RMS std is plotted, on a cache hit
     too); the bias block when ``config.bias_std`` is set; and the means of the obs over
-    ``config.aggregate_obs`` (a day) when it is set. The Jacobian's rows for the obs are
-    placed on them, and the float labels are rounded to :data:`LABEL_DECIMALS`.
+    ``config.aggregate_obs`` (a local day) when it is set. The Jacobian's rows for the
+    obs are placed on them, and the float labels are rounded to :data:`LABEL_DECIMALS`.
 
     Returns
     -------
@@ -775,7 +785,7 @@ def build_problem(config: InversionConfig) -> Problem:
             constant=constant,
             obs_sites=sites,
         )
-        space = Space({"concentration": obs.index})
+        space = _local_obs_space(config, obs)
         viz.plot_mdm_components({k: m.build(space) for k, m in components.items()})
     print(
         "Model-data mismatch covariance built in "
@@ -824,9 +834,13 @@ def build_problem(config: InversionConfig) -> Problem:
                 f"aggregate_obs is a pandas frequency such as '1D', got {freq!r}."
             )
         levels = [n for n in obs.index.names if n != "obs_time"]
+        # periods of local time (a day is 07-07 UTC at UTC-7), labeled by their UTC
+        # start; pandas moves only days and hours, so a week or month stays UTC
+        fixed = isinstance(to_offset(freq), pd.offsets.Tick | pd.offsets.Day)
+        local = pd.Timedelta(hours=-config.utc_offset) if fixed else None
         W = fips.aggregate.mean(
             problem.obs.space,
-            by=[*levels, pd.Grouper(level="obs_time", freq=freq)],
+            by=[*levels, pd.Grouper(level="obs_time", freq=freq, offset=local)],
             blocks="concentration",
         )
         problem = problem.aggregate(W)

@@ -93,7 +93,9 @@ def build_mdm_error(
     scale : str, optional
         Time scale for correlation decay
     interday : bool
-        Whether correlations extend across midnight
+        Whether correlations extend across midnight. Off, obs are correlated only
+        within a day of ``obs_index``'s ``obs_time`` (``obs_time.date``): the
+        inversion passes local standard time, so that is the local day.
     shared : bool
         Whether the error is one error shared by every observation at a time, whatever
         its ``obs_location``, as a background is: one series by ``obs_time``, so the

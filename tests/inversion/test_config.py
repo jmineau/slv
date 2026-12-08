@@ -44,7 +44,11 @@ class TestInversionConfigDefaults:
     def test_bias_freq_is_none_by_default(self):
         config = InversionConfig()
         assert config.bias_freq is None
-        assert config.bias_time_bins.equals(config.flux_time_bins)
+        # the flux intervals in local time: 07:00 UTC is local midnight at UTC-7
+        assert (
+            config.bias_time_bins.left
+            == config.flux_time_bins.left + pd.Timedelta(hours=7)
+        ).all()
 
 
 class TestChecksAtConstruction:
@@ -76,20 +80,9 @@ class TestChecksAtConstruction:
         with pytest.raises(ValueError, match="subset_hours.*0 to 23"):
             InversionConfig(subset_hours=hours)
 
-    @pytest.mark.parametrize(
-        ("hours", "offset"),
-        [([0], -7), ([23], -7), (list(range(17)), -7), (list(range(24)), 0)],
-    )
-    def test_subset_hours_valid_values(self, hours, offset):
-        InversionConfig(subset_hours=hours, utc_offset=offset)
-
-    @pytest.mark.parametrize(
-        ("hours", "offset"), [([12, 13, 14, 15, 16], -8), ([16, 17], -7)]
-    )
-    def test_subset_hours_across_utc_midnight_raise(self, hours, offset):
-        # one local afternoon on two UTC days would be split by the daily grouping
-        with pytest.raises(ValueError, match="cross midnight UTC"):
-            InversionConfig(subset_hours=hours, utc_offset=offset)
+    @pytest.mark.parametrize("hours", [[0], [23], list(range(24))])
+    def test_subset_hours_valid_values(self, hours):
+        InversionConfig(subset_hours=hours)
 
 
 class TestBiasStd:
