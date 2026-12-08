@@ -102,6 +102,13 @@ def test_ct_stilt_background_is_joined_by_utc_date(tmp_path):
     assert np.isnan(out.iloc[3])  # a date outside the product
 
 
+def test_ct_stilt_background_refuses_an_unknown_keyword(tmp_path):
+    with pytest.raises(TypeError, match="value_column"):
+        bg.get_ct_stilt_background(
+            pd.DatetimeIndex(["2020-01-01"]), tmp_path / "ct.csv", value_column="x"
+        )
+
+
 class _FakeGML:
     made = []
 

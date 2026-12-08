@@ -952,28 +952,34 @@ class SweepResults:
 
         Returns
         -------
-        DataFrame sorted by sensitivity (most influential first).
+        DataFrame sorted by sensitivity (most influential first); empty when no run
+        has *metric*.
+
+        Raises
+        ------
+        ValueError
+            If *metric* is not one of :data:`~slv.inversion.report.METRIC_NAMES`.
         """
+        if metric not in METRIC_NAMES:
+            raise ValueError(f"metric={metric!r}; valid: {list(METRIC_NAMES)}")
         if target is None and metric == "reduced_chi2":
             target = 1.0
-        cfg_cols = [c for c in self.df.columns if c.startswith("cfg_")]
+        df = self.df.dropna(subset=[metric]) if metric in self.df else self.df.iloc[:0]
+        cfg_cols = [c for c in df.columns if c.startswith("cfg_")] if len(df) else []
         rows = []
         for col in cfg_cols:
-            try:
-                grp = self.df.groupby(col, dropna=False)[metric].mean()
-                rows.append(
-                    {
-                        "param": col.removeprefix("cfg_"),
-                        "range": float(grp.max() - grp.min()),
-                        "best_value": (
-                            (grp - target).abs().idxmin()
-                            if target is not None
-                            else grp.idxmin()
-                        ),
-                    }
-                )
-            except Exception:
-                pass
+            grp = df.groupby(col, dropna=False)[metric].mean()
+            rows.append(
+                {
+                    "param": col.removeprefix("cfg_"),
+                    "range": float(grp.max() - grp.min()),
+                    "best_value": (
+                        (grp - target).abs().idxmin()
+                        if target is not None
+                        else grp.idxmin()
+                    ),
+                }
+            )
         if not rows:  # nothing run yet, or no run with this metric
             return pd.DataFrame(columns=["param", "range", "best_value"])
         return (
