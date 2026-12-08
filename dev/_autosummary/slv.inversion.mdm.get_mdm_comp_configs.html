@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=92eabf5a"></script>
+    <script src="../_static/documentation_options.js?v=daeb6a49"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev83+g2fcccc6a1" />
+  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -890,7 +890,8 @@
 <p>Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a component name that is not in
 <code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULT_MDM_CONFIG</span></code>, and for a parameter a component does not take (a
 misspelled <code class="docutils literal notranslate"><span class="pre">fraction</span></code>, or <code class="docutils literal notranslate"><span class="pre">scale_on</span></code> on a component that is not
-<code class="docutils literal notranslate"><span class="pre">multiplicative</span></code>): either would otherwise be ignored silently, and the MDM
+<code class="docutils literal notranslate"><span class="pre">multiplicative</span></code>), and for a <code class="docutils literal notranslate"><span class="pre">scale_on</span></code> other than <code class="docutils literal notranslate"><span class="pre">&quot;footprint&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;obs&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;prior&quot;</span></code>: each would otherwise be ignored silently, and the MDM
 cache key would not change either. The parameters are those of
 <a class="reference internal" href="slv.inversion.covariances.build_mdm_error.html#slv.inversion.covariances.build_mdm_error" title="slv.inversion.covariances.build_mdm_error"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_mdm_error()</span></code></a> plus <code class="docutils literal notranslate"><span class="pre">multiplicative</span></code>,
 <code class="docutils literal notranslate"><span class="pre">fraction</span></code> and <code class="docutils literal notranslate"><span class="pre">scale_on</span></code> (a <code class="docutils literal notranslate"><span class="pre">multiplicative</span></code> component) or <code class="docutils literal notranslate"><span class="pre">per_obs</span></code> and

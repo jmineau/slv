@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=92eabf5a"></script>
+    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev83+g2fcccc6a1" />
+  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -1505,28 +1505,34 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        DataFrame sorted by sensitivity (most influential first).</span>
+<span class="sd">        DataFrame sorted by sensitivity (most influential first); empty when no run</span>
+<span class="sd">        has *metric*.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If *metric* is not one of :data:`~slv.inversion.report.METRIC_NAMES`.</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">metric</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">METRIC_NAMES</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"metric=</span><span class="si">{</span><span class="n">metric</span><span class="si">!r}</span><span class="s2">; valid: </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">METRIC_NAMES</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">target</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">metric</span> <span class="o">==</span> <span class="s2">"reduced_chi2"</span><span class="p">:</span>
             <span class="n">target</span> <span class="o">=</span> <span class="mf">1.0</span>
-        <span class="n">cfg_cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">df</span><span class="o">.</span><span class="n">columns</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"cfg_"</span><span class="p">)]</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">df</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="n">metric</span><span class="p">])</span> <span class="k">if</span> <span class="n">metric</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">df</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">cfg_cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"cfg_"</span><span class="p">)]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">)</span> <span class="k">else</span> <span class="p">[]</span>
         <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">cfg_cols</span><span class="p">:</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="n">grp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">col</span><span class="p">,</span> <span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)[</span><span class="n">metric</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-                <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                    <span class="p">{</span>
-                        <span class="s2">"param"</span><span class="p">:</span> <span class="n">col</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"cfg_"</span><span class="p">),</span>
-                        <span class="s2">"range"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">grp</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">-</span> <span class="n">grp</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span>
-                        <span class="s2">"best_value"</span><span class="p">:</span> <span class="p">(</span>
-                            <span class="p">(</span><span class="n">grp</span> <span class="o">-</span> <span class="n">target</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span>
-                            <span class="k">if</span> <span class="n">target</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-                            <span class="k">else</span> <span class="n">grp</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span>
-                        <span class="p">),</span>
-                    <span class="p">}</span>
-                <span class="p">)</span>
-            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-                <span class="k">pass</span>
+            <span class="n">grp</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">col</span><span class="p">,</span> <span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)[</span><span class="n">metric</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="p">{</span>
+                    <span class="s2">"param"</span><span class="p">:</span> <span class="n">col</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"cfg_"</span><span class="p">),</span>
+                    <span class="s2">"range"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">grp</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">-</span> <span class="n">grp</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span>
+                    <span class="s2">"best_value"</span><span class="p">:</span> <span class="p">(</span>
+                        <span class="p">(</span><span class="n">grp</span> <span class="o">-</span> <span class="n">target</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span>
+                        <span class="k">if</span> <span class="n">target</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                        <span class="k">else</span> <span class="n">grp</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span>
+                    <span class="p">),</span>
+                <span class="p">}</span>
+            <span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span><span class="p">:</span>  <span class="c1"># nothing run yet, or no run with this metric</span>
             <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"param"</span><span class="p">,</span> <span class="s2">"range"</span><span class="p">,</span> <span class="s2">"best_value"</span><span class="p">])</span>
         <span class="k">return</span> <span class="p">(</span>

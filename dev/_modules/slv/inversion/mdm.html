@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=92eabf5a"></script>
+    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev83+g2fcccc6a1" />
+  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -594,6 +594,10 @@
 <span class="p">}</span>
 
 
+<span class="c1">#: The values :func:`multiplicative_scale` takes for ``scale_on``.</span>
+<span class="n">_SCALE_ON</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"footprint"</span><span class="p">,</span> <span class="s2">"obs"</span><span class="p">,</span> <span class="s2">"prior"</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="get_mdm_comp_configs">
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.mdm.get_mdm_comp_configs.html#slv.inversion.mdm.get_mdm_comp_configs">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_mdm_comp_configs</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
@@ -603,7 +607,8 @@
 <span class="sd">    Raises ``ValueError`` for a component name that is not in</span>
 <span class="sd">    :data:`DEFAULT_MDM_CONFIG`, and for a parameter a component does not take (a</span>
 <span class="sd">    misspelled ``fraction``, or ``scale_on`` on a component that is not</span>
-<span class="sd">    ``multiplicative``): either would otherwise be ignored silently, and the MDM</span>
+<span class="sd">    ``multiplicative``), and for a ``scale_on`` other than ``"footprint"``,</span>
+<span class="sd">    ``"obs"`` or ``"prior"``: each would otherwise be ignored silently, and the MDM</span>
 <span class="sd">    cache key would not change either. The parameters are those of</span>
 <span class="sd">    :func:`~slv.inversion.covariances.build_mdm_error` plus ``multiplicative``,</span>
 <span class="sd">    ``fraction`` and ``scale_on`` (a ``multiplicative`` component) or ``per_obs`` and</span>
@@ -636,6 +641,14 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"MDM component '</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">' has no parameter(s) </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">bad</span><span class="p">)</span><span class="si">}</span><span class="s2">; "</span>
                 <span class="sa">f</span><span class="s2">"valid: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">allowed</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"multiplicative"</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"scale_on"</span><span class="p">,</span> <span class="s2">"footprint"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_SCALE_ON</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"MDM component '</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">' has scale_on=</span><span class="si">{</span><span class="n">params</span><span class="p">[</span><span class="s1">'scale_on'</span><span class="p">]</span><span class="si">!r}</span><span class="s2">; "</span>
+                <span class="sa">f</span><span class="s2">"valid: </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">_SCALE_ON</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
         <span class="n">merged_components</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="o">**</span><span class="n">params</span><span class="p">})</span>
     <span class="k">return</span> <span class="n">merged_components</span></div>
@@ -701,6 +714,8 @@
         <span class="p">)</span>
         <span class="n">bg</span> <span class="o">=</span> <span class="n">constant</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">obs</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="o">-</span> <span class="n">bg</span><span class="p">,</span> <span class="n">nan</span><span class="o">=</span><span class="mf">0.0</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">scale_on</span> <span class="o">!=</span> <span class="s2">"prior"</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"scale_on=</span><span class="si">{</span><span class="n">scale_on</span><span class="si">!r}</span><span class="s2">; valid: </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">_SCALE_ON</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="c1"># Match the prior to the Jacobian columns by label, not position: their level</span>
     <span class="c1"># orders differ (the EPA prior is (time, lat, lon), the Jacobian (lon, lat, time)).</span>
     <span class="c1"># The labels are rounded as build_problem rounds them: a regrid moves the last digits.</span>
