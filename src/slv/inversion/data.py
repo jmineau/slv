@@ -105,7 +105,7 @@ def _load_tower_ch4(
     time_range: tuple,
     subset_hours: list[int] | None,
     filter_pcaps: bool,
-    num_processes: int,
+    workers: int,
     utc_offset: int,
 ) -> pd.DataFrame:
     """
@@ -120,7 +120,7 @@ def _load_tower_ch4(
         tuple(sites),
         repr(time_range),
         utc_offset,
-        id(site_config),  # num_processes changes only how fast it is read
+        id(site_config),  # workers changes only how fast it is read
     )
     record = once(
         key,
@@ -129,7 +129,7 @@ def _load_tower_ch4(
             sites=sites,
             time_range=time_range,
             site_config=site_config,
-            num_processes=num_processes,
+            workers=workers,
             utc_offset=utc_offset,
         ),
     )
@@ -144,7 +144,7 @@ def get_slv_observations(
     filter_pcaps: bool = True,
     filter_spikes: bool = False,
     spike_quantile: float = 0.90,
-    num_processes: int = 1,
+    workers: int = 1,
     mobile_obs: str | Path | pd.DataFrame | None = None,
     utc_offset: int = UTC_OFFSET,
 ) -> pd.DataFrame:
@@ -184,7 +184,7 @@ def get_slv_observations(
                     filter_pcaps=filter_pcaps,
                     filter_spikes=filter_spikes,
                     spike_quantile=spike_quantile,
-                    num_processes=num_processes,
+                    workers=workers,
                     utc_offset=utc_offset,
                 )
             )
@@ -205,7 +205,7 @@ def get_slv_observations(
         time_range,
         subset_hours,
         filter_pcaps,
-        num_processes,
+        workers,
         utc_offset,
     )
 
@@ -231,7 +231,7 @@ def get_slv_subhour_std(
     time_range: tuple,
     subset_hours: list[int] | None = None,
     filter_pcaps: bool = True,
-    num_processes: int = 1,
+    workers: int = 1,
     utc_offset: int = UTC_OFFSET,
 ) -> pd.Series:
     """
@@ -256,7 +256,7 @@ def get_slv_subhour_std(
         time_range,
         subset_hours,
         filter_pcaps,
-        num_processes,
+        workers,
         utc_offset,
     )
     if obs.empty:

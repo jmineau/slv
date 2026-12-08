@@ -126,17 +126,17 @@ def _prep_gps(gps: pd.DataFrame) -> gpd.GeoDataFrame:
 
 
 def _distance(
-    points: gpd.GeoSeries, geom, num_processes: int | Literal["max"] = 1
+    points: gpd.GeoSeries, geom, workers: int | Literal["max"] = 1
 ) -> np.ndarray:
     """
-    Distance (m) from each point to ``geom``, split over ``num_processes`` threads.
+    Distance (m) from each point to ``geom``, split over ``workers`` threads.
 
     The same numbers as ``points.distance(geom)``. shapely releases the GIL, so the
     threads share ``geom`` without copying it (a year of GPS fixes is 16 M points, and
     on one core the distances to the track took 148 s of a 510 s build).
     ``"max"`` is every CPU the job was given.
     """
-    workers = cpu_count() if num_processes == "max" else int(num_processes)
+    workers = cpu_count() if workers == "max" else int(workers)
     # compute and cache the envelopes of geom's parts here, before threads share them
     shapely.bounds(geom)
     chunks = np.array_split(points.to_numpy(), 4 * workers)
@@ -151,7 +151,7 @@ def location_features(
     cr1000: pd.DataFrame | None = None,
     freq: str = "1min",
     storage_polygons: gpd.GeoDataFrame | None = None,
-    num_processes: int | Literal["max"] = 1,
+    workers: int | Literal["max"] = 1,
 ) -> pd.DataFrame:
     """
     Per-``freq`` GPS features that the classifier needs (plus power, if available).
@@ -167,7 +167,7 @@ def location_features(
     from ``cr1000`` (when it has ``Battery_Voltage_V``): ``volt`` (median),
     ``volt_min``, and ``amb_T``, ``amb_RH`` when it has the roof T/RH columns.
     ``storage_polygons`` defaults to :func:`load_storage_polygons` (all yards); pass a
-    frame with a ``name`` column to restrict or replace them. ``num_processes`` threads
+    frame with a ``name`` column to restrict or replace them. ``workers`` threads
     measure the distance of every fix to the track and to the yards (the slow part of
     a year of fixes; the result is the same for any number; ``"max"`` is every CPU the
     job was given).
@@ -185,8 +185,8 @@ def location_features(
 
     g["x"] = g.geometry.x
     g["y"] = g.geometry.y
-    g["d_track"] = _distance(g.geometry, track_geom, num_processes)
-    g["d_yard"] = _distance(g.geometry, yard_geom, num_processes)
+    g["d_track"] = _distance(g.geometry, track_geom, workers)
+    g["d_yard"] = _distance(g.geometry, yard_geom, workers)
     g["in_yard"] = g.geometry.within(yard_geom)
 
     r = g.drop(columns="geometry").resample(freq)
@@ -411,7 +411,7 @@ def label_trax_location(
     site: str = "trx01",
     time_range=None,
     states: pd.DataFrame | None = None,
-    num_processes: int | Literal["max"] = 1,
+    workers: int | Literal["max"] = 1,
 ) -> pd.DataFrame:
     """
     Add ``state``, ``indoor`` and ``yard_name`` to a georeferenced TRAX obs frame.
@@ -419,7 +419,7 @@ def label_trax_location(
     Uses :mod:`slv.measurements.mobile.location`: per-minute states from the best GPS
     source for the era (``states`` may be passed in to reuse a classification).
     Observations are matched on ``Time_UTC`` floored to the minute; minutes without a
-    classification come back ``unknown`` / NA. ``num_processes`` is the number of processes
+    classification come back ``unknown`` / NA. ``workers`` is the number of processes
     that read the GPS files (:func:`~slv.measurements.mobile.gps.read_trax_gps`) and of
     threads that measure the fixes' distance to the track and the yards
     (:func:`~slv.measurements.mobile.location.location_features`); the labels are the
@@ -431,11 +431,11 @@ def label_trax_location(
         if time_range is None:
             t = pd.to_datetime(obs["Time_UTC"])
             time_range = (t.min().floor("D"), t.max().ceil("D"))
-        gps = read_trax_gps(time_range, site=site, num_processes=num_processes)
+        gps = read_trax_gps(time_range, site=site, workers=workers)
         if len(gps) == 0:
             states = None
         else:
-            feat = location_features(gps, cr1000=gps, num_processes=num_processes)
+            feat = location_features(gps, cr1000=gps, workers=workers)
             states = classify_location(feat)
     out = obs.copy()
     if states is None or len(states) == 0:

@@ -224,7 +224,7 @@ def get_obs(config: InversionConfig) -> pd.Series:
         filter_pcaps=config.filter_pcaps,
         filter_spikes=config.filter_spikes,
         spike_quantile=config.spike_quantile,
-        num_processes=config.num_processes,
+        workers=config.workers,
         mobile_obs=config.mobile_obs,
         utc_offset=config.utc_offset,
     )
@@ -340,7 +340,7 @@ def _project_jacobian(
         config.state_grid,
         config.flux_time_bins,
         location_mapper=location_mapper,
-        workers=config.num_processes,
+        workers=config.workers,
     )
 
 
@@ -495,7 +495,7 @@ def get_constant(config: InversionConfig, obs: pd.Series) -> pd.Series:
         site_config=config.site_config,
         time_range=config.time_range,
         filter_pcaps=config.filter_pcaps,
-        num_processes=config.num_processes,
+        workers=config.workers,
         utc_offset=config.utc_offset,
         **config.background_kwargs,
     )

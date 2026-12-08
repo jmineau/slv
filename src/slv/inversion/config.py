@@ -240,7 +240,7 @@ class InversionConfig:
         ``False``: no cache; ``True``: the working directory; else that directory.
     cache_overwrite : str or list of str
         Components to rebuild (e.g. ``["obs"]``), or ``"all"``.
-    num_processes : int
+    workers : int
         Workers for obs loading and the Jacobian build.
     plot_inputs, plot_results, plot_diagnostics : bool
         Which plots :func:`~slv.inversion.pipelines.run` draws. ``plot_diagnostics`` also
@@ -430,7 +430,7 @@ class InversionConfig:
     cache_overwrite: str | list[str] = field(default_factory=list)
 
     # --- Compute ---
-    num_processes: int = 8
+    workers: int = 8
 
     # --- Plotting ---
     plot_inputs: bool = True
