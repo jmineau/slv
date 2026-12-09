@@ -56,6 +56,17 @@ def test_spike_filter_is_per_site():
     }
 
 
+def test_spike_filter_drops_the_whole_local_day():
+    # 23 and 00 UTC are 16:00 and 17:00 of one local day at UTC-7
+    first, second = native_record(), native_record(spiky_day=-1)
+    first["Time_UTC"] += pd.Timedelta(hours=3)
+    second["Time_UTC"] += pd.Timedelta(hours=4)
+    obs = pd.concat([first, second], ignore_index=True)
+    dropped = obs.drop(_drop_spike_days(obs, 0.9, utc_offset=-7).index)
+    local = dropped.Time_UTC - pd.Timedelta(hours=7)
+    assert local.dt.day.unique().tolist() == [4] and len(dropped) == 8
+
+
 def test_spike_filter_keeps_days_without_a_multi_point_hour():
     obs = (
         native_record(days=3)

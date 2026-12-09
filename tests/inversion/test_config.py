@@ -44,7 +44,11 @@ class TestInversionConfigDefaults:
     def test_bias_freq_is_none_by_default(self):
         config = InversionConfig()
         assert config.bias_freq is None
-        assert config.bias_time_bins.equals(config.flux_time_bins)
+        # the flux intervals in local time: 07:00 UTC is local midnight at UTC-7
+        assert (
+            config.bias_time_bins.left
+            == config.flux_time_bins.left + pd.Timedelta(hours=7)
+        ).all()
 
 
 class TestChecksAtConstruction:

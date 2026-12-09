@@ -144,7 +144,12 @@ class InversionConfig:
     flux_freq : str
         Flux interval: ``"YS"``, ``"QS"``, ``"MS"``, ``"2W"`` or ``"D"``.
     utc_offset : int
-        Hours from UTC to local standard time, for ``subset_hours``.
+        Hours from UTC to local standard time, for ``subset_hours`` and the days obs
+        are grouped by. Every grouping of obs by day (the daily mean, the MDM's day
+        split, the bias intervals, ``filter_spikes``) is in local standard time, so a
+        local afternoon is one day whether or not it crosses midnight UTC. A group is
+        labeled by the UTC time its local period starts (07:00 UTC for a local day at
+        ``utc_offset=-7``).
     subset_hours : list of int
         Local hours of obs to keep, each 0 to 23 (default 12-16, a well-mixed afternoon
         boundary layer).
@@ -164,8 +169,9 @@ class InversionConfig:
     filter_pcaps : bool
         Drop obs during persistent cold-air pool events.
     filter_spikes : bool
-        Drop days whose within-hour CH4 std is above ``spike_percentile``. Superseded by
-        the ``subhour`` MDM term, which keeps those days and down-weights them.
+        Drop local days whose within-hour CH4 std is above ``spike_percentile``.
+        Superseded by the ``subhour`` MDM term, which keeps those days and down-weights
+        them.
     spike_percentile : float
         Percentile threshold for ``filter_spikes``.
     background : str
@@ -173,9 +179,11 @@ class InversionConfig:
     background_kwargs : dict
         Passed to the background loader (e.g. ``csv_path`` for ``ct_stilt``).
     aggregate_obs : str or False, optional
-        A frequency to average obs and Jacobian rows to; ``False`` or ``None`` leaves
-        them as they are. ``True`` raises ``TypeError``. Default ``"1D"``: the default
-        MDM (:data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`) was calibrated on daily means.
+        A frequency to average obs and Jacobian rows to, in local standard time for a
+        day or shorter (``"1D"``, ``"12h"``; a week or a month is in UTC); ``False``
+        or ``None`` leaves them as they are. ``True`` raises ``TypeError``. Default
+        ``"1D"``: the default MDM (:data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`) was
+        calibrated on daily means.
     location_site_map : dict
         STILT location id -> site. Empty: matched from the site config coordinates.
     prior : str
@@ -206,10 +214,11 @@ class InversionConfig:
         ``shared`` in :func:`~slv.inversion.covariances.build_mdm_error`).
     bias_std : float or pd.Series, optional
         Prior std of the bias states (ppm); ``None`` leaves the bias block out. A
-        Series (or a dict) gives one std per bias interval, indexed by the interval's
-        start (a day for ``bias_freq="D"``); every interval that has obs needs one, or
-        :func:`~slv.inversion.pipelines.build_problem` raises. Extra entries are
-        ignored. The offsets are independent: no correlation between intervals.
+        Series (or a dict) gives one std per bias interval, indexed by the local date
+        the interval starts on (each day for ``bias_freq="D"``); every interval that
+        has obs needs one, or :func:`~slv.inversion.pipelines.build_problem` raises.
+        Extra entries are ignored. The offsets are independent: no correlation between
+        intervals.
     bias_grouping : str, optional
         ``None`` / ``"time"`` (one bias per interval, shared by every site), ``"site"``
         or ``"site_group"`` (per interval and site or organization).
@@ -613,12 +622,15 @@ class InversionConfig:
     @property
     def bias_time_bins(self) -> pd.IntervalIndex:
         """
-        The bias intervals: whole ``bias_freq`` periods from ``tstart`` to ``tend``.
+        The bias intervals: whole ``bias_freq`` periods of local standard time from
+        ``tstart`` to ``tend``, as UTC times.
 
-        :attr:`flux_time_bins` when ``bias_freq`` is ``None``. The bias block has one
-        offset per interval that has obs (per site or organization with
-        ``bias_grouping``), labeled by the interval's start, which is what a
-        per-interval ``bias_std`` Series is indexed by.
+        The periods of :attr:`flux_time_bins` when ``bias_freq`` is ``None``. Each is
+        moved by ``-utc_offset`` hours: a local day at ``utc_offset=-7`` is 07:00 to
+        07:00 UTC, so a local afternoon has one offset. The bias block has one offset
+        per interval that has obs (per site or organization with ``bias_grouping``),
+        labeled by the interval's start in UTC; a per-interval ``bias_std`` Series is
+        indexed by its start in local time, the date.
 
         Raises
         ------
@@ -637,14 +649,20 @@ class InversionConfig:
         >>> config = InversionConfig(
         ...     tstart="2020-01-01", tend="2020-02-01", flux_freq="MS", bias_freq="D"
         ... )
-        >>> len(config.bias_time_bins), str(config.bias_time_bins[0].left.date())
-        (31, '2020-01-01')
+        >>> len(config.bias_time_bins), str(config.bias_time_bins[0])
+        (31, '[2020-01-01 07:00:00, 2020-01-02 07:00:00)')
         >>> len(InversionConfig(tstart="2020-01-01", tend="2020-02-01").bias_time_bins)
         1
         """
         if self.bias_freq is None:
-            return self.flux_time_bins
-        return _whole_periods(*self.time_range, "bias_freq", self.bias_freq, "bias")
+            bins = self.flux_time_bins
+        else:
+            bins = _whole_periods(*self.time_range, "bias_freq", self.bias_freq, "bias")
+        to_utc = pd.Timedelta(hours=-self.utc_offset)
+        left, right = pd.DatetimeIndex(bins.left), pd.DatetimeIndex(bins.right)
+        return pd.IntervalIndex.from_arrays(
+            left + to_utc, right + to_utc, closed="left"
+        )
 
     @property
     def flux_times(self) -> pd.DatetimeIndex:

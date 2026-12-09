@@ -31,9 +31,11 @@ def _hourly_std(obs: pd.DataFrame) -> pd.Series:
     return obs["CH4"].groupby(keys).std().rename_axis(["site", "hour"])
 
 
-def _drop_spike_days(obs: pd.DataFrame, percentile: float) -> pd.DataFrame:
+def _drop_spike_days(
+    obs: pd.DataFrame, percentile: float, utc_offset: int = UTC_OFFSET
+) -> pd.DataFrame:
     """
-    Drop (site, day) obs whose within-hour CH4 variance is anomalously high.
+    Drop (site, local day) obs whose within-hour CH4 variance is anomalously high.
 
     For each site, computes the within-hour std of the native CH4 record,
     averages it over each day, and flags days above ``percentile`` of that
@@ -46,13 +48,14 @@ def _drop_spike_days(obs: pd.DataFrame, percentile: float) -> pd.DataFrame:
         return obs
     hour_std = _hourly_std(obs)
     sites = hour_std.index.get_level_values("site")
-    days = pd.DatetimeIndex(hour_std.index.get_level_values("hour")).floor("D")
+    hours = pd.DatetimeIndex(hour_std.index.get_level_values("hour"))
+    days = local_time(hours, utc_offset).floor("D")
     daily_spike = hour_std.groupby([sites, days]).mean()
     thr = daily_spike.groupby(level=0).transform(lambda s: s.quantile(percentile))
     flagged = daily_spike.index[daily_spike > thr]
     if len(flagged) == 0:
         return obs
-    day = pd.to_datetime(obs["Time_UTC"]).dt.floor("D")
+    day = local_time(pd.to_datetime(obs["Time_UTC"]), utc_offset).dt.floor("D")
     keep = ~pd.MultiIndex.from_arrays([obs["site"], day]).isin(flagged)
     return obs[keep]
 
@@ -207,7 +210,7 @@ def get_slv_observations(
     )
 
     if filter_spikes:
-        obs = _drop_spike_days(obs, spike_percentile)
+        obs = _drop_spike_days(obs, spike_percentile, utc_offset)
 
     # stationary sites only from here: a tower obs is keyed by its site
     obs = aggregate_obs(obs, freq="1h", stationary_min_fraction=0.75)

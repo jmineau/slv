@@ -7,9 +7,11 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
+import scipy.sparse as sp
 from fips import Covariance, Operator, Space
 from fips.covariance import CovarianceModel
 
+from slv._time import local_time
 from slv.inversion.cache import fips_cache
 from slv.inversion.covariances import build_mdm_error
 from slv.inversion.data import get_slv_subhour_std
@@ -241,6 +243,16 @@ def _footprint_key(config: InversionConfig, obs: pd.Series, **_) -> list:
     return footprints(config, obs)
 
 
+def _local_obs_space(config: InversionConfig, obs: pd.Series) -> Space:
+    """
+    The obs' space with ``obs_time`` in local standard time, which the MDM models of
+    :func:`mdm_components` are over: a model's day (``obs_time.date``) is the local day.
+    """
+    labels = obs.index.to_frame(index=False)
+    labels["obs_time"] = local_time(labels["obs_time"], config.utc_offset)
+    return Space({"concentration": pd.MultiIndex.from_frame(labels)})
+
+
 def mdm_components(
     config: InversionConfig,
     obs: pd.Series,
@@ -254,13 +266,15 @@ def mdm_components(
     Each of ``config.mdm_components``, by name, as a covariance model over the obs.
 
     Each is built by :func:`~slv.inversion.covariances.build_mdm_error` over the obs
-    index, with site-keyed terms resolved through ``obs_sites`` (TRAX receptors belong
-    to their mobile site). A ``multiplicative`` component's std is ``fraction`` times
-    the per-obs enhancement scale (:func:`multiplicative_scale`, ``scale_on``); a
-    ``per_obs`` component's is ``fraction`` times a per-obs std (e.g. the within-hour
-    std for ``subhour``, :func:`per_obs_std`). The arguments are those of
-    :func:`get_modeldata_mismatch`.
+    with ``obs_time`` in local standard time (so ``interday=False`` correlates obs
+    within a local day), with site-keyed terms resolved through ``obs_sites`` (TRAX
+    receptors belong to their mobile site). A ``multiplicative`` component's std is
+    ``fraction`` times the per-obs enhancement scale (:func:`multiplicative_scale`,
+    ``scale_on``); a ``per_obs`` component's is ``fraction`` times a per-obs std (e.g.
+    the within-hour std for ``subhour``, :func:`per_obs_std`). The arguments are those
+    of :func:`get_modeldata_mismatch`.
     """
+    local = _local_obs_space(config, obs).select("concentration")
     components = {}
     for comp in config.mdm_components:
         c = dict(comp)
@@ -277,7 +291,7 @@ def mdm_components(
             # sigma = fraction * per-obs data-derived std (e.g. subhour within-hour std)
             c["std"] = c.pop("fraction", 1.0) * per_obs_std(config, obs, src)
         components[c["name"]] = build_mdm_error(
-            obs_index=obs.index,
+            obs_index=local,
             site_config=config.site_config,
             obs_sites=obs_sites,
             **c,
@@ -328,5 +342,8 @@ def get_modeldata_mismatch(
     total = models[0]
     for model in models[1:]:
         total = total + model
+    local = _local_obs_space(config, obs)
     space = Space({"concentration": obs.index})
-    return total.build(space, name="modeldata_mismatch")
+    # built on local times, then put back on the obs' UTC labels (W S W^T, W = I)
+    same = Operator(sp.eye_array(len(obs), format="csr"), space, local)
+    return total.build(local, name="modeldata_mismatch").aggregate(same)

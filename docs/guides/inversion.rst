@@ -32,7 +32,10 @@ all. These are the ones a run is about:
   go to their loaders.
 * ``subset_hours``, ``filter_pcaps`` and ``aggregate_obs``: which obs are kept and how
   they are averaged (local afternoon hours, outside PCAP events, daily means by
-  default).
+  default). A day is a local day, in standard time from ``utc_offset``, wherever the
+  inversion groups obs by day (the daily mean, the mismatch's day, daily bias offsets,
+  ``filter_spikes``), so a local afternoon that crosses midnight UTC stays one day. A
+  daily mean is labeled by the UTC time its local day starts (07:00 at UTC-7).
 * ``cache`` and ``num_processes``: where components are cached, and how many
   workers read the obs and build the Jacobian. A second run that changes only, say,
   ``prior_base_std`` reuses the obs and the Jacobian.
@@ -169,9 +172,9 @@ of every obs in its interval (its column in the forward operator is 1), so a pos
 offset means the model was low. The interval is the flux interval unless ``bias_freq`` says otherwise, and with the
 default ``bias_grouping`` the offset is shared by every site (``"site"`` and
 ``"site_group"`` give each site or organization its own). ``bias_std`` is one prior std
-for every offset, or a Series of std by interval start; the offsets are independent of
-one another. One offset a day under monthly fluxes, shared by a tower and a mobile site,
-with a prior std that differs by day:
+for every offset, or a Series of std by the local date each interval starts on; the
+offsets are independent of one another. One offset a day under monthly fluxes, shared
+by a tower and a mobile site, with a prior std that differs by day:
 
 .. ipython:: python
    :okwarning:
@@ -196,9 +199,10 @@ with a prior std that differs by day:
 Every interval that has obs needs a std, or ``build_problem`` raises and names the
 intervals that have none: fill them (with a typical value, say) or drop their obs.
 Entries for intervals without obs are ignored. The intervals are whole ``bias_freq``
-periods from ``tstart`` to ``tend``, which must be on its boundaries as for
-``flux_freq`` (any day for ``"D"``); ``config.bias_time_bins`` lists them, and each
-offset is labeled by its interval's start. The posterior offsets are
+periods of local standard time from ``tstart`` to ``tend``, which must be on its
+boundaries as for ``flux_freq`` (any day for ``"D"``); ``config.bias_time_bins`` lists
+them in UTC (a local day is 07:00 to 07:00 UTC at UTC-7), and each offset is labeled by
+its interval's start in UTC. The posterior offsets are
 ``post.estimate.to_series("bias")``.
 
 Reading the result
