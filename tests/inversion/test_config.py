@@ -4,8 +4,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from slv.inversion.config import InversionConfig
+from slv.inversion.config import InversionConfig, _as_time
 from slv.inversion.mdm import DEFAULT_MDM_CONFIG
+from slv.inversion.sweep import config_id
 
 # ---------------------------------------------------------------------------
 # InversionConfig — basic defaults
@@ -324,6 +325,19 @@ def test_invalid_settings_fail_at_construction(bad):
     # these used to fail only after the Jacobian build or the solve
     with pytest.raises(ValueError):
         InversionConfig(**bad)
+
+
+@pytest.mark.parametrize(
+    "given", ["2015-06-01", pd.Timestamp("2015-06-01"), "2015-06-01 00:00:00"]
+)
+def test_tstart_and_tend_keep_one_spelling(given):
+    # a Timestamp and the string for it must give one cache key and one sweep config_id
+    config = InversionConfig(tstart=given, tend=pd.Timestamp("2015-07-01"))
+    assert (config.tstart, config.tend) == ("2015-06-01", "2015-07-01")
+    assert config_id(config) == config_id(
+        InversionConfig(tstart="2015-06-01", tend="2015-07-01")
+    )
+    assert _as_time("2015-06-01 06:00") == "2015-06-01 06:00:00"
 
 
 def test_min_sims_per_interval_is_gone():
