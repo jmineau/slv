@@ -12,10 +12,10 @@ docs build.
 -------------
 
 :func:`~slv.measurements.mobile.build_trax_obs` builds the georeferenced CH4 record from
-the pipeline files, a year at a time, and caches it as
-``$SLV_USER_DATA_DIR/trax/obs.parquet``; it is heavy, so run it through SLURM.
-:func:`~slv.measurements.mobile.load_trax_obs` loads it (building it first if it is
-missing). The build tags every row (``cal_source``, ``low_pressure``) and labels each
+the pipeline files, a year at a time, and returns it; it is heavy, so run it through
+SLURM. :func:`~slv.measurements.mobile.load_trax_obs` loads it from the cache,
+``$SLV_USER_DATA_DIR/trax/obs.parquet``, building and caching it first if it is
+missing. The build tags every row (``cal_source``, ``low_pressure``) and labels each
 minute with where the train was (``state``, ``indoor``, ``yard_name``), and the load
 chooses what to keep:
 
@@ -45,7 +45,8 @@ The build drops or repairs rows by rules whose thresholds are constants of
   and the ``DROPOUT_WINDOW_MIN`` minutes either side go with it.
 * **Hot rows.** Rows flagged ``-64`` (cavity temperature out of range) have a fitted
   calibration slope but a blank calibrated value; atmosphere rows among them are
-  recovered as the qaqc value divided by the slope.
+  recovered as the pipeline's own calibration of the qaqc reading,
+  ``(raw - CH4d_b) / CH4d_m`` (intercept and slope).
 * **Calibration slope.** A calibrated row whose slope differs from the day's median by
   more than ``SLOPE_TOL`` is dropped (``apply_slope_guard``).
 
@@ -105,9 +106,9 @@ run the receptor CSV that was saved, unchanged.
 ---------------
 
 :func:`~slv.measurements.mobile.trax_receptor_observations` takes the CH4 sampled
-during each receptor's pass or dwell hour, shifted by the inlet lag, and returns one
-observation per receptor, indexed ``(obs_location, obs_time)`` as the inversion joins
-them to the footprints.
+during each receptor's pass or dwell hour and returns one observation per receptor, indexed ``(obs_location, obs_time)`` as the inversion joins
+them to the footprints. The sampled window is shifted by the inlet lag only when you
+pass ``lag`` (seconds, or a per-epoch table); the default ``lag=None`` applies no shift.
 
 .. code-block:: python
 

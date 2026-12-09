@@ -32,7 +32,7 @@ def _cfg(**overrides) -> InversionConfig:
 
 
 class TestComponentHash:
-    """The cache hash should depend only on the fields listed in COMPONENT_DEPS."""
+    """The cache hash should depend only on the fields listed in DEFAULT_COMPONENT_DEPS."""
 
     def test_obs_hash_stable_for_irrelevant_change(self):
         """Changing prior_base_std must NOT change the obs hash."""

@@ -284,11 +284,9 @@ class InversionConfig:
     filter_spikes: bool = False
     spike_percentile: float = 0.90  # within-hour-std percentile flagged as spiky
 
-    background: str = "rolling"  # "rolling", "gml"
+    background: str = "rolling"
     background_kwargs: dict = field(default_factory=dict)
 
-    # A pandas frequency to aggregate obs space to ('1d' for daily, '12h' for 12-hourly,
-    # etc.); False (the default) or None leaves it as is.
     aggregate_obs: str | Literal[False] | None = "1D"
 
     # Maps STILT simulation IDs (format: "lon_lat_height") to site names.

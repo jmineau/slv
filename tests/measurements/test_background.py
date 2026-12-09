@@ -62,12 +62,12 @@ def test_gml_downloads_into_the_user_cache_never_the_group(gml_dirs):
     assert downloads == [user, user]
 
 
-def test_gml_download_failure_says_to_fetch_on_a_login_node(gml_dirs, monkeypatch):
+def test_gml_download_failure_says_how_to_fetch_the_file(gml_dirs, monkeypatch):
     def offline(self):
         raise OSError("Network is unreachable")
 
     monkeypatch.setattr(background.noaa.GMLData, "download", offline)
-    with pytest.raises(RuntimeError, match="login node"):
+    with pytest.raises(RuntimeError, match="Could not download .*refresh=True"):
         gml()
 
 

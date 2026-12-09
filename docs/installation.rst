@@ -58,6 +58,12 @@ used; a missing or empty one raises ``ValueError`` naming it.
      - SLC soundings, for PCAP events (:mod:`slv.meteorology.pcaps`)
    * - ``SLV_STILT_DIR``
      - the PYSTILT project with the footprints, read when the Jacobian is built
+   * - ``LINGROUP_MEASUREMENTS_DIR``
+     - the UATAQ pipeline files that the tower and TRAX records are read from; it is
+       uataq's variable and overrides uataq's default location for them
+   * - ``UATAQ_HOREL_DIR``
+     - the Horel group's files, where uataq reads the logger that fills gaps in the TRAX
+       GPS record; it is uataq's variable and overrides uataq's default location
    * - ``LAIR_INVENTORY_DIR``
      - the emission inventories behind the EPA and EDGAR priors; it is lair's variable,
        so slv has no ``SLV_`` one for it (missing, it raises ``ValueError``)
