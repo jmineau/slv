@@ -87,7 +87,7 @@ class TestSweepConfigs:
         sweep = Sweep(cache="/tmp/sweep", prior_time_scale=["16d", "32d"])
         assert len(sweep.configs) == 2
 
-    @pytest.mark.parametrize("name", ["stilt_project", "num_processes", "plot_results"])
+    @pytest.mark.parametrize("name", ["stilt_project", "workers", "plot_results"])
     def test_field_left_out_of_config_id_raises(self, name):
         """Its values would share one config_id and collapse into one config."""
         with pytest.raises(ValueError, match=f"Cannot sweep {name}.*own results_dir"):
@@ -460,7 +460,7 @@ class TestSweepRun:
             "chi2_distance": 0.05,
         }
         with patch.object(Sweep, "_run_single", return_value=fake_row):
-            sweep.run(results_dir=tmp_path, n_jobs=1)
+            sweep.run(results_dir=tmp_path, workers=1)
         rows = pd.read_csv(tmp_path / "sweep_results.csv")
         assert len(rows) == 2 and set(rows["config_id"]) == {"abc123"}
         assert rows["reduced_chi2"].tolist() == [0.95, 0.95]
@@ -479,7 +479,7 @@ class TestSweepRun:
             return {"config_id": ran[-1], "reduced_chi2": 1.0}
 
         with patch.object(Sweep, "_run_single", side_effect=fake_run):
-            sweep.run(results_dir=tmp_path, n_jobs=1)
+            sweep.run(results_dir=tmp_path, workers=1)
         assert ran == [cids[0]]
 
     def test_resume_skips_done_configs(self, tmp_path):
@@ -498,7 +498,7 @@ class TestSweepRun:
             return {"config_id": "new", "reduced_chi2": 1.1, "chi2_distance": 0.1}
 
         with patch.object(Sweep, "_run_single", side_effect=fake_run):
-            sweep.run(results_dir=tmp_path, n_jobs=1)
+            sweep.run(results_dir=tmp_path, workers=1)
 
         # Only the second config should have been run
         assert len(call_count) == 1
@@ -513,11 +513,11 @@ class TestSweepRun:
             return {"config_id": ran[-1], "reduced_chi2": 1.0}
 
         with patch.object(Sweep, "_run_single", side_effect=fake_run):
-            results = sweep.run(results_dir=tmp_path, n_jobs=1, config_ids=[second])
+            results = sweep.run(results_dir=tmp_path, workers=1, config_ids=[second])
         assert ran == [second] and results.df["config_id"].tolist() == [second]
 
     def test_parallel_run_writes_every_config_s_row(self, tmp_path):
-        # n_jobs > 1 sends each config to a loky worker; a run that fails there (no
+        # workers > 1 sends each config to a loky worker; a run that fails there (no
         # such site, before any data is read) comes back as an error row, as in the
         # sequential run
         sweep = Sweep(
@@ -525,7 +525,7 @@ class TestSweepRun:
             sites=[["nowhere"]],
             prior_base_std=[0.01, 0.02],
         )
-        results = sweep.run(results_dir=tmp_path, n_jobs=2)
+        results = sweep.run(results_dir=tmp_path, workers=2)
         assert set(results.df["config_id"]) == {config_id(c) for c in sweep.configs}
         assert results.df["error"].str.contains("nowhere").all()
         assert (tmp_path / "errors.log").read_text().count("Config: ") == 2
@@ -533,20 +533,20 @@ class TestSweepRun:
     def test_all_cores_suppresses_each_run_s_output(
         self, tmp_path, monkeypatch, capsys
     ):
-        # n_jobs=-1 is parallel too; the workers run in this process here
+        # workers=-1 is parallel too; the workers run in this process here
         monkeypatch.setattr(
             "slv.inversion.sweep.Parallel",
             lambda **kw: lambda tasks: [f(*a, **k) for f, a, k in tasks],
         )
         monkeypatch.setattr(pipelines, "build_problem", _failing_pipeline)
         sweep = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02])
-        results = sweep.run(results_dir=tmp_path, n_jobs=-1)
+        results = sweep.run(results_dir=tmp_path, workers=-1)
         assert results.df["error"].tolist() == ["boom", "boom"]
         assert "Error: boom" not in capsys.readouterr().out
 
     def test_a_grid_keeps_its_configs_first_and_new_ones_follow(self, tmp_path):
         first = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.02, 0.01])
-        first.run(results_dir=tmp_path, n_jobs=0)
+        first.run(results_dir=tmp_path, workers=0)
         merged = Sweep(
             cache=str(tmp_path / "cache"),
             grid_path=tmp_path / "sweep_grid.json",
@@ -563,10 +563,10 @@ class TestSweepRun:
         with pytest.raises(ValueError, match="not found in sweep"):
             sweep.get_posterior("nope")
 
-    def test_n_jobs_zero_writes_grid_only(self, tmp_path):
+    def test_workers_zero_writes_grid_only(self, tmp_path):
         sweep = self._make_trivial_sweep(tmp_path / "cache")
         with patch.object(Sweep, "_run_single") as mock_run:
-            sweep.run(results_dir=tmp_path, n_jobs=0)
+            sweep.run(results_dir=tmp_path, workers=0)
             mock_run.assert_not_called()
         assert (tmp_path / "sweep_grid.json").exists()
         assert not (tmp_path / "sweep_results.csv").exists()
@@ -815,7 +815,7 @@ class TestAppendRow:
 
 def test_run_sweep_job_rows_read_back(tmp_path, monkeypatch, summing):
     swp = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02])
-    swp.run(results_dir=tmp_path, n_jobs=0)
+    swp.run(results_dir=tmp_path, workers=0)
     grid = json.loads((tmp_path / "sweep_grid.json").read_text())
     assert "pipeline" not in grid[0]
 
@@ -839,7 +839,7 @@ def test_run_sweep_job_index_argument_and_no_command_line(
     tmp_path, monkeypatch, summing
 ):
     Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02]).run(
-        results_dir=tmp_path, n_jobs=0
+        results_dir=tmp_path, workers=0
     )
     grid = json.loads((tmp_path / "sweep_grid.json").read_text())
     monkeypatch.setattr(pipelines, "build_problem", lambda config: _solved().problem)
@@ -861,7 +861,7 @@ def test_run_sweep_job_index_argument_and_no_command_line(
 def test_run_sweep_job_skips_a_config_that_is_done(tmp_path, monkeypatch, summing):
     # a resubmitted array must not run its finished configs again
     Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02]).run(
-        results_dir=tmp_path, n_jobs=0
+        results_dir=tmp_path, workers=0
     )
     calls = []
 
@@ -879,20 +879,20 @@ def test_run_sweep_job_skips_a_config_that_is_done(tmp_path, monkeypatch, summin
 
 def test_run_sweep_job_index_past_the_grid_raises(tmp_path):
     Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02]).run(
-        results_dir=tmp_path, n_jobs=0
+        results_dir=tmp_path, workers=0
     )
     with pytest.raises(IndexError, match="grid has 2 entries"):
         run_sweep_job(tmp_path, index=2)
 
 
 def test_run_sweep_job_without_a_grid_raises(tmp_path):
-    with pytest.raises(FileNotFoundError, match="n_jobs=0"):
+    with pytest.raises(FileNotFoundError, match="workers=0"):
         run_sweep_job(tmp_path, index=0)
 
 
 def test_grid_only_sweep_returns_empty_results(tmp_path):
     sweep = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02])
-    results = sweep.run(results_dir=tmp_path, n_jobs=0)
+    results = sweep.run(results_dir=tmp_path, workers=0)
     assert isinstance(results, SweepResults)
     assert results.df.empty
     assert results.best().empty
@@ -970,7 +970,7 @@ def test_numpy_values_come_back_from_the_grid_as_numbers(tmp_path):
         min_obs_per_interval=np.arange(30, 61, 30),
         filter_spikes=[np.False_],
     )
-    swp.run(results_dir=tmp_path, n_jobs=0)
+    swp.run(results_dir=tmp_path, workers=0)
     loaded = Sweep(
         cache=str(tmp_path / "cache"), grid_path=tmp_path / "sweep_grid.json"
     )
@@ -986,7 +986,7 @@ def test_to_config_rebuilds_each_row_s_config_from_the_grid(tmp_path):
         aggregate_obs=[False, "1D"],
         min_obs_per_interval=[30],
     )
-    swp.run(results_dir=tmp_path, n_jobs=0)
+    swp.run(results_dir=tmp_path, workers=0)
     path = tmp_path / "sweep_results.csv"
     for cfg in swp.configs:
         row = {"config_id": config_id(cfg), "reduced_chi2": 1.0}
@@ -1003,10 +1003,10 @@ def test_to_config_rebuilds_each_row_s_config_from_the_grid(tmp_path):
 
 def test_a_second_sweep_adds_its_configs_to_the_grid(tmp_path):
     a = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01])
-    a.run(results_dir=tmp_path, n_jobs=0)
+    a.run(results_dir=tmp_path, workers=0)
     b = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.02, 0.01])
-    b.run(results_dir=tmp_path, n_jobs=0)
-    b.run(results_dir=tmp_path, n_jobs=0)  # nothing new the second time
+    b.run(results_dir=tmp_path, workers=0)
+    b.run(results_dir=tmp_path, workers=0)  # nothing new the second time
     grid = json.loads((tmp_path / "sweep_grid.json").read_text())
     assert [e["fields"]["prior_base_std"] for e in grid] == [0.01, 0.02]
     assert [e["index"] for e in grid] == [0, 1]

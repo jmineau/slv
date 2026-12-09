@@ -40,7 +40,7 @@ def total_units(config: InversionConfig) -> str:
     cells and its duration, so the mass part of ``output_units`` per interval.
     """
     units = config.output_units or "umol/m2/s"
-    return f"{units.split('/')[0]} per {config.flux_freq} interval"
+    return f"{units.split('/')[0]} per flux interval ({config.flux_freq})"
 
 
 def calculate_total_flux(

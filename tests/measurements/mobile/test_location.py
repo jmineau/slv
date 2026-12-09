@@ -253,7 +253,7 @@ def test_location_features_are_the_same_on_any_number_of_threads(monkeypatch):
         index=idx,
     )
     one = location_features(gps)
-    pd.testing.assert_frame_equal(location_features(gps, num_processes=3), one)
+    pd.testing.assert_frame_equal(location_features(gps, workers=3), one)
     assert one.d_track.nunique() > 3 and one.d_yard.nunique() > 3
 
 

@@ -73,7 +73,7 @@ LIN_GPS_DROP_FLAGS = (-21, -22, -23, -200)
 
 
 def read_horel_cr1000(
-    time_range, site: str = "trx01", num_processes: int | Literal["max"] = 1
+    time_range, site: str = "trx01", workers: int | Literal["max"] = 1
 ) -> pd.DataFrame:
     """
     Horel-group CR1000 logger record (5 s): GPS + battery voltage + roof T/RH.
@@ -92,7 +92,7 @@ def read_horel_cr1000(
     (to :data:`HOREL_POST_PILOT`) are a different setup: one fix per minute (so the
     scatter feature is undefined), a receiver that reports 3–8 satellites, and no
     speed or RMC status. Do not classify from them — use :func:`read_lin_gps` for the
-    pilot era. ``time_range`` is any pair pandas can parse. ``num_processes`` is the number of
+    pilot era. ``time_range`` is any pair pandas can parse. ``workers`` is the number of
     processes that read the files (passed to ``uataq.read_data``); the frame is the same for
     any number.
     """
@@ -103,7 +103,7 @@ def read_horel_cr1000(
             group="horel",
             lvl="raw",
             time_range=time_range,
-            num_processes=num_processes,
+            num_processes=workers,
         )
     except uataq.errors.ReaderError:
         return pd.DataFrame()
@@ -156,7 +156,7 @@ def read_lin_gps(
     time_range,
     site: str = "trx01",
     lvl: str = "qaqc",
-    num_processes: int | Literal["max"] = 1,
+    workers: int | Literal["max"] = 1,
 ) -> pd.DataFrame:
     """
     Lin-group (air-trend) GPS at 1 s from the pipeline ``qaqc`` level, Dec 2014 on.
@@ -165,7 +165,7 @@ def read_lin_gps(
     :data:`LIN_GPS_DROP_FLAGS` are removed. From Dec 2015 to 19 Jan 2018 only GPGGA was
     logged, so ``Speed_m_s`` there is uataq's estimate from consecutive fixes
     (``Speed_Estimated`` is True). Indexed by GPS ``Time_UTC``; ``Pi_Time`` is kept for merging with
-    the LGR. Only records while the Pi has train power. ``num_processes`` is the number of
+    the LGR. Only records while the Pi has train power. ``workers`` is the number of
     processes that read the files (passed to ``uataq.read_data``); the frame is the same for
     any number.
     """
@@ -175,7 +175,7 @@ def read_lin_gps(
             instruments="gps",
             lvl=lvl,
             time_range=time_range,
-            num_processes=num_processes,
+            num_processes=workers,
         )["gps"]
     except uataq.errors.ReaderError:
         return pd.DataFrame()
@@ -190,7 +190,7 @@ def read_trax_gps(
     time_range,
     site: str = "trx01",
     fill_gaps: bool = True,
-    num_processes: int | Literal["max"] = 1,
+    workers: int | Literal["max"] = 1,
 ) -> pd.DataFrame:
     """
     Best GPS source for classifying, by era: lin-group GPS before
@@ -203,7 +203,7 @@ def read_trax_gps(
     Jan 2025, Sep 2025 and Jul 2026. Filled rows carry no ``Battery_Voltage_V``, so the
     depot/yard rules fall back to their GPS-only form.
 
-    ``num_processes`` is the number of processes that read the GPS files
+    ``workers`` is the number of processes that read the GPS files
     (:func:`read_lin_gps`, :func:`read_horel_cr1000`); the frame is the same for any number.
     """
     start, end = (pd.Timestamp(t) for t in time_range)
@@ -213,15 +213,15 @@ def read_trax_gps(
             read_lin_gps(
                 (start, min(end, HOREL_POST_PILOT)),
                 site,
-                num_processes=num_processes,
+                workers=workers,
             )
         )
     if end >= HOREL_POST_PILOT:
         post = (max(start, HOREL_POST_PILOT), end)
-        horel = read_horel_cr1000(post, site, num_processes=num_processes)
+        horel = read_horel_cr1000(post, site, workers=workers)
         parts.append(horel)
         if fill_gaps:
-            lin = read_lin_gps(post, site, num_processes=num_processes)
+            lin = read_lin_gps(post, site, workers=workers)
             if len(lin):
                 # a minute counts as covered only if horel has a position in it: its
                 # logger-only rows (the GPS down, the CR1000 still logging) have none
@@ -469,7 +469,7 @@ def merge_with_gps(
     org,
     obs,
     time_range=None,
-    num_processes=1,
+    workers=1,
     routes=None,
     route_buffer=None,
     storage_polygon=None,
@@ -496,7 +496,7 @@ def merge_with_gps(
         Records with a ``Time_UTC`` column.
     time_range : optional
         Passed to ``uataq.read_data``.
-    num_processes : int
+    workers : int
         Passed to ``uataq.read_data``.
     routes, storage_polygon : GeoDataFrame, str or False, optional
         See :func:`~slv.measurements.mobile.network.get_geodf`.
@@ -541,7 +541,7 @@ def merge_with_gps(
             instruments="gps",
             lvl="final",
             time_range=time_range,
-            num_processes=num_processes,
+            num_processes=workers,
         )["gps"]
     else:
         raise ValueError(f"Organization {org} not supported for GPS loading.")

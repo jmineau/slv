@@ -59,7 +59,7 @@ _OBS_DEPS: frozenset[str] = frozenset(
 #: but NOT the footprint Jacobian, which is built per simulation receptor (filtered
 #: only by obs_location) and reindexed to the surviving obs. Keeping these out of the
 #: forward_operator key avoids a needless (expensive) Jacobian rebuild when toggled.
-_OBS_FILTER_DEPS: frozenset[str] = frozenset({"filter_spikes", "spike_percentile"})
+_OBS_FILTER_DEPS: frozenset[str] = frozenset({"filter_spikes", "spike_quantile"})
 #: State-filter deps: ``build_problem`` drops the obs of flux intervals (months) with
 #: too few obs (min_obs_per_interval), counting the obs left after the ones without a
 #: background or footprint are gone. The MDM is built on the obs that are left, so it must
@@ -97,7 +97,7 @@ DEFAULT_COMPONENT_DEPS: dict[str, frozenset[str]] = {
     | {
         "stilt_project",
         "variant",
-        # num_processes intentionally excluded: a computational knob
+        # workers intentionally excluded: a computational knob
         # that does not change the Jacobian result.
     },
     "prior_error": _PRIOR_DEPS

@@ -132,7 +132,7 @@ def test_summarize_prints_the_fit_totals_and_trend(config, capsys):
     assert "Observation Vector Size (m): 4" in out
     assert f"Degrees of Freedom (DOFS):   {post.dofs:.2f}" in out
     assert f"Reduced Chi-Square:          {post.reduced_chi2:.3f}" in out
-    assert "DOMAIN TOTAL EMISSIONS [Gg per YS interval]" in out
+    assert "DOMAIN TOTAL EMISSIONS [Gg per flux interval (YS)]" in out
     assert "Mean Prior:     2.00" in out  # two cells of 1
     estimate = post.estimate.to_series()
     mean_total = estimate.groupby(level="time").sum().mean()

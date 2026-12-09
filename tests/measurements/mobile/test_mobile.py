@@ -113,10 +113,8 @@ def test_label_trax_location_with_given_states():
     assert out.yard_name.tolist()[:2] == ["JRRSC", "JRRSC"]
 
 
-@pytest.mark.parametrize(("kwargs", "expected"), [({}, 1), ({"num_processes": 3}, 3)])
-def test_label_trax_location_reads_the_gps_on_num_processes(
-    monkeypatch, kwargs, expected
-):
+@pytest.mark.parametrize(("kwargs", "expected"), [({}, 1), ({"workers": 3}, 3)])
+def test_label_trax_location_reads_the_gps_on_workers(monkeypatch, kwargs, expected):
     """The location step reads the GPS files on the same processes as its distances."""
     from slv.measurements.mobile import gps
     from slv.measurements.mobile.location import label_trax_location
@@ -132,7 +130,7 @@ def test_label_trax_location_reads_the_gps_on_num_processes(
         {"Time_UTC": pd.to_datetime(["2025-03-01 00:00:10"]), "CH4_ppm": [2.0]}
     )
     out = label_trax_location(obs, site="trx02", **kwargs)
-    assert seen["num_processes"] == expected and seen["site"] == "trx02"
+    assert seen["workers"] == expected and seen["site"] == "trx02"
     assert out.state.tolist() == ["unknown"]
 
 
@@ -484,7 +482,7 @@ def _fake_read_lgr(tables):
     """
     import uataq
 
-    def read(site, instrument, lvl, value_col, time_range, num_processes, **kwargs):
+    def read(site, instrument, lvl, value_col, time_range, workers, **kwargs):
         if (instrument, lvl) not in tables:
             raise uataq.errors.ReaderError(f"no {instrument} {lvl} files")
         t = tables[(instrument, lvl)]
@@ -851,7 +849,7 @@ def test_a_dropout_just_before_a_chunk_masks_the_chunk_s_first_rows(monkeypatch)
         }
     )
 
-    def read_support(site, instrument, time_range, num_processes):
+    def read_support(site, instrument, time_range, workers):
         t0, t1 = (pd.Timestamp(x) for x in time_range)
         keep = (support.Time_UTC >= t0) & (support.Time_UTC <= t1)
         return support[keep] if instrument == "lgr_ugga" else support.iloc[:0]
@@ -974,8 +972,8 @@ def test_load_trax_obs_with_no_settings_reads_the_cache_without_a_build(
     cache = tmp_path / "obs.parquet"
     _write_obs_cache(cache)
     assert len(load_trax_obs(cache=cache)) == 3
-    # the site names the record the cache holds, num_processes changes no value
-    assert len(load_trax_obs(cache=cache, site="trx01", num_processes=4)) == 3
+    # the site names the record the cache holds, workers changes no value
+    assert len(load_trax_obs(cache=cache, site="trx01", workers=4)) == 3
     assert stub_build == []
 
 

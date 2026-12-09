@@ -152,7 +152,7 @@ def test_plot_results(viz_calls, solved):
     assert names == [*expected, "plot_residuals", "plot_background_and_bias"]
     (totals,) = [c for c in viz_calls if c[0] == "plot_total_fluxes_over_time"]
     assert totals[1] == ("total:prior:Gg/m2/s", "total:posterior:Gg/m2/s")
-    assert totals[2]["units"] == "Gg per MS interval"
+    assert totals[2]["units"] == "Gg per flux interval (MS)"
 
 
 def test_plot_diagnostics(viz_calls, solved):

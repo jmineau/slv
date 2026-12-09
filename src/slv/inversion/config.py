@@ -169,11 +169,12 @@ class InversionConfig:
     filter_pcaps : bool
         Drop obs during persistent cold-air pool events.
     filter_spikes : bool
-        Drop local days whose within-hour CH4 std is above ``spike_percentile``.
+        Drop local days whose within-hour CH4 std is above ``spike_quantile``.
         Superseded by the ``subhour`` MDM term, which keeps those days and down-weights
         them.
-    spike_percentile : float
-        Percentile threshold for ``filter_spikes``.
+    spike_quantile : float
+        Quantile, from 0 to 1, of each site's daily within-hour std above which
+        ``filter_spikes`` drops a day.
     background : str
         ``"rolling"`` (baseline from the stationary sites), ``"gml"`` or ``"ct_stilt"``.
     background_kwargs : dict
@@ -239,7 +240,7 @@ class InversionConfig:
         ``False``: no cache; ``True``: the working directory; else that directory.
     cache_overwrite : str or list of str
         Components to rebuild (e.g. ``["obs"]``), or ``"all"``.
-    num_processes : int
+    workers : int
         Workers for obs loading and the Jacobian build.
     plot_inputs, plot_results, plot_diagnostics : bool
         Which plots :func:`~slv.inversion.pipelines.run` draws. ``plot_diagnostics`` also
@@ -291,7 +292,7 @@ class InversionConfig:
     # cannot faithfully represent. Off by default; in the WBB inversion it takes
     # reduced chi^2 from ~2 to ~1.2.
     filter_spikes: bool = False
-    spike_percentile: float = 0.90  # within-hour-std percentile flagged as spiky
+    spike_quantile: float = 0.90  # within-hour-std quantile flagged as spiky
 
     background: str = "rolling"
     background_kwargs: dict = field(default_factory=dict)
@@ -429,7 +430,7 @@ class InversionConfig:
     cache_overwrite: str | list[str] = field(default_factory=list)
 
     # --- Compute ---
-    num_processes: int = 8
+    workers: int = 8
 
     # --- Plotting ---
     plot_inputs: bool = True

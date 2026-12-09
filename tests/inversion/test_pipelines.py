@@ -727,4 +727,4 @@ def test_total_units_are_mass_per_interval():
     from slv.inversion.report import total_units
 
     config = InversionConfig(tstart="2016-01-01", tend="2024-01-01", flux_freq="QS")
-    assert total_units(config) == "Gg per QS interval"
+    assert total_units(config) == "Gg per flux interval (QS)"

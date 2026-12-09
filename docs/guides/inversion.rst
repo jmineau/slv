@@ -36,7 +36,7 @@ all. These are the ones a run is about:
   inversion groups obs by day (the daily mean, the mismatch's day, daily bias offsets,
   ``filter_spikes``), so a local afternoon that crosses midnight UTC stays one day. A
   daily mean is labeled by the UTC time its local day starts (07:00 at UTC-7).
-* ``cache`` and ``num_processes``: where components are cached, and how many
+* ``cache`` and ``workers``: where components are cached, and how many
   workers read the obs and build the Jacobian. A second run that changes only, say,
   ``prior_base_std``, or the prior itself, reuses the obs and the Jacobian.
 
@@ -55,7 +55,7 @@ all. These are the ones a run is about:
        prior="epa",
        variant="hrrr",
        cache="./cache",
-       num_processes=30,
+       workers=30,
    )
    [str(b.left.date()) for b in config.flux_time_bins][:3]
 

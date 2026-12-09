@@ -32,13 +32,13 @@ def _hourly_std(obs: pd.DataFrame) -> pd.Series:
 
 
 def _drop_spike_days(
-    obs: pd.DataFrame, percentile: float, utc_offset: int = UTC_OFFSET
+    obs: pd.DataFrame, quantile: float, utc_offset: int = UTC_OFFSET
 ) -> pd.DataFrame:
     """
     Drop (site, local day) obs whose within-hour CH4 variance is anomalously high.
 
     For each site, computes the within-hour std of the native CH4 record,
-    averages it over each day, and flags days above ``percentile`` of that
+    averages it over each day, and flags days above the ``quantile`` (0 to 1) of that
     site's distribution. High within-hour variance signals a passing plume or
     non-steady conditions that a footprint (which convolves the period mean)
     cannot faithfully represent, so those obs are removed before aggregation.
@@ -51,7 +51,7 @@ def _drop_spike_days(
     hours = pd.DatetimeIndex(hour_std.index.get_level_values("hour"))
     days = local_time(hours, utc_offset).floor("D")
     daily_spike = hour_std.groupby([sites, days]).mean()
-    thr = daily_spike.groupby(level=0).transform(lambda s: s.quantile(percentile))
+    thr = daily_spike.groupby(level=0).transform(lambda s: s.quantile(quantile))
     flagged = daily_spike.index[daily_spike > thr]
     if len(flagged) == 0:
         return obs
@@ -105,7 +105,7 @@ def _load_tower_ch4(
     time_range: tuple,
     subset_hours: list[int] | None,
     filter_pcaps: bool,
-    num_processes: int,
+    workers: int,
     utc_offset: int,
 ) -> pd.DataFrame:
     """
@@ -120,7 +120,7 @@ def _load_tower_ch4(
         tuple(sites),
         repr(time_range),
         utc_offset,
-        id(site_config),  # num_processes changes only how fast it is read
+        id(site_config),  # workers changes only how fast it is read
     )
     record = once(
         key,
@@ -129,7 +129,7 @@ def _load_tower_ch4(
             sites=sites,
             time_range=time_range,
             site_config=site_config,
-            num_processes=num_processes,
+            workers=workers,
             utc_offset=utc_offset,
         ),
     )
@@ -143,8 +143,8 @@ def get_slv_observations(
     subset_hours: list[int] | None = None,
     filter_pcaps: bool = True,
     filter_spikes: bool = False,
-    spike_percentile: float = 0.90,
-    num_processes: int = 1,
+    spike_quantile: float = 0.90,
+    workers: int = 1,
     mobile_obs: str | Path | pd.DataFrame | None = None,
     utc_offset: int = UTC_OFFSET,
 ) -> pd.DataFrame:
@@ -183,8 +183,8 @@ def get_slv_observations(
                     subset_hours=subset_hours,
                     filter_pcaps=filter_pcaps,
                     filter_spikes=filter_spikes,
-                    spike_percentile=spike_percentile,
-                    num_processes=num_processes,
+                    spike_quantile=spike_quantile,
+                    workers=workers,
                     utc_offset=utc_offset,
                 )
             )
@@ -205,12 +205,12 @@ def get_slv_observations(
         time_range,
         subset_hours,
         filter_pcaps,
-        num_processes,
+        workers,
         utc_offset,
     )
 
     if filter_spikes:
-        obs = _drop_spike_days(obs, spike_percentile, utc_offset)
+        obs = _drop_spike_days(obs, spike_quantile, utc_offset)
 
     # stationary sites only from here: a tower obs is keyed by its site
     obs = aggregate_obs(obs, freq="1h", stationary_min_fraction=0.75)
@@ -231,7 +231,7 @@ def get_slv_subhour_std(
     time_range: tuple,
     subset_hours: list[int] | None = None,
     filter_pcaps: bool = True,
-    num_processes: int = 1,
+    workers: int = 1,
     utc_offset: int = UTC_OFFSET,
 ) -> pd.Series:
     """
@@ -256,7 +256,7 @@ def get_slv_subhour_std(
         time_range,
         subset_hours,
         filter_pcaps,
-        num_processes,
+        workers,
         utc_offset,
     )
     if obs.empty:

@@ -229,7 +229,7 @@ def per_obs_std(config: InversionConfig, obs: pd.Series, src: str) -> np.ndarray
         time_range=config.time_range,
         subset_hours=config.subset_hours,
         filter_pcaps=config.filter_pcaps,
-        num_processes=config.num_processes,
+        workers=config.workers,
         utc_offset=config.utc_offset,
     )
     return _on_obs(s, obs)

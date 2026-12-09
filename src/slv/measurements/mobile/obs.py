@@ -42,7 +42,7 @@ from slv.measurements.mobile.qc import (
 )
 
 
-def _read_support(site, instrument, time_range, num_processes) -> pd.DataFrame:
+def _read_support(site, instrument, time_range, workers) -> pd.DataFrame:
     """
     Unvalidated qaqc columns the rules need: CH4 as reported, flag, cavity pressure, ID.
 
@@ -56,7 +56,7 @@ def _read_support(site, instrument, time_range, num_processes) -> pd.DataFrame:
             instruments=instrument,
             lvl="qaqc",
             time_range=time_range,
-            num_processes=num_processes,
+            num_processes=workers,
         )[instrument]
     except (FileNotFoundError, KeyError, ValueError, uataq.errors.ReaderError) as exc:
         print(f"  no {instrument} qaqc support: {exc!r}", flush=True)
@@ -95,7 +95,7 @@ def _read_lgr(
     lvl,
     value_col,
     time_range,
-    num_processes,
+    workers,
     keep: tuple[str, ...] = (),
     valid_flags: set | None = None,
 ) -> pd.DataFrame:
@@ -112,7 +112,7 @@ def _read_lgr(
         instruments=instrument,
         lvl=lvl,
         time_range=time_range,
-        num_processes=num_processes,
+        num_processes=workers,
     )[instrument]
     if "Time_UTC" not in df.columns:
         df = df.reset_index()
@@ -127,7 +127,7 @@ def _build_chunk(
     site,
     t0,
     t1,
-    num_processes,
+    workers,
     windows,
     classify,
     low_pressure,
@@ -160,8 +160,8 @@ def _build_chunk(
     support_range = (t0 - pad, t1 + pad)
     support = pd.concat(
         [
-            _read_support(site, "lgr_ugga", support_range, num_processes),
-            _read_support(site, "lgr_ugga_manual_cal", support_range, num_processes),
+            _read_support(site, "lgr_ugga", support_range, workers),
+            _read_support(site, "lgr_ugga_manual_cal", support_range, workers),
         ],
         ignore_index=True,
     )
@@ -175,7 +175,7 @@ def _build_chunk(
             "calibrated",
             "CH4d_ppm_cal",
             time_range,
-            num_processes,
+            workers,
             keep=("CH4d_m", "CH4d_b", "QAQC_Flag"),
         )
     except (FileNotFoundError, KeyError, ValueError, uataq.errors.ReaderError) as exc:
@@ -206,7 +206,7 @@ def _build_chunk(
             "qaqc",
             "CH4d_ppm",
             time_range,
-            num_processes,
+            workers,
             keep=("QAQC_Flag", "Cavity_P_torr"),
             valid_flags=flags,
         )
@@ -238,7 +238,7 @@ def _build_chunk(
             flush=True,
         )
         try:
-            q = _read_lgr(site, "lgr_ugga", "qaqc", "CH4d_ppm", (ws, we), num_processes)
+            q = _read_lgr(site, "lgr_ugga", "qaqc", "CH4d_ppm", (ws, we), workers)
         except (
             FileNotFoundError,
             KeyError,
@@ -284,13 +284,13 @@ def _build_chunk(
         "UATAQ",
         obs,
         time_range=time_range,
-        num_processes=num_processes,
+        workers=workers,
         **gps_kwargs,
     )
     if classify:
         print(f"[{t0:%Y-%m-%d} -> {t1:%Y-%m-%d}] classifying location ...", flush=True)
         data = label_trax_location(
-            data, site=site, time_range=time_range, num_processes=num_processes
+            data, site=site, time_range=time_range, workers=workers
         )
     return data
 
@@ -298,7 +298,7 @@ def _build_chunk(
 def build_trax_obs(
     site: str = "trx01",
     time_range=None,
-    num_processes: int = 1,
+    workers: int = 1,
     windows: pd.DataFrame | None = None,
     classify: bool = True,
     low_pressure: tuple[float, float] | None = LOW_PRESSURE_BAND,
@@ -330,7 +330,7 @@ def build_trax_obs(
     filter is applied at load time (:func:`load_trax_obs`). Pass ``routes`` /
     ``storage_polygon`` in ``gps_kwargs`` to restore the old pre-filtering.
 
-    ``num_processes`` is the number of processes that read the pipeline files and, in
+    ``workers`` is the number of processes that read the pipeline files and, in
     the location step, that read the GPS files and measure the fixes' distance to the
     track and the yards (:func:`label_trax_location`).
 
@@ -357,7 +357,7 @@ def build_trax_obs(
             site,
             a,
             b,
-            num_processes,
+            workers,
             windows,
             classify,
             low_pressure,
@@ -396,7 +396,7 @@ def _empty_obs(classify: bool) -> pd.DataFrame:
 
 #: ``build_trax_obs`` arguments that ``load_trax_obs`` may be given while it reads the
 #: cache: they change no value of the record it holds.
-_CACHE_READ_KWARGS = frozenset({"site", "num_processes"})
+_CACHE_READ_KWARGS = frozenset({"site", "workers"})
 
 
 def load_trax_obs(
@@ -435,8 +435,8 @@ def load_trax_obs(
     and the file does not record which settings built it, so a call that gives any of them
     while the cache exists and ``rebuild`` is false raises ``ValueError`` instead of
     returning a record they did not make: pass ``rebuild=True`` to rebuild (and overwrite)
-    the cache with them. ``site`` and ``num_processes`` are not such settings (``site``
-    names the record the cache holds, ``num_processes`` changes no value) and are accepted
+    the cache with them. ``site`` and ``workers`` are not such settings (``site``
+    names the record the cache holds, ``workers`` changes no value) and are accepted
     either way.
     """
     if cache is None:

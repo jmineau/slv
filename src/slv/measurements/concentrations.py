@@ -42,7 +42,7 @@ def load_concentrations(
     valid_flags: dict[str, set] | None = None,
     subset_hours: list[int] | None = None,
     filter_pcaps: bool = False,
-    num_processes: int = 1,
+    workers: int = 1,
     mobile_kwargs: dict | None = None,
     utc_offset: int = UTC_OFFSET,
 ) -> pd.DataFrame:
@@ -83,8 +83,8 @@ def load_concentrations(
         Keep these local standard-time hours.
     filter_pcaps : bool
         Drop obs during persistent cold-air pool events.
-    num_processes : int
-        Passed to the uataq reads.
+    workers : int
+        Processes for the uataq reads (uataq calls its keyword ``num_processes``).
     mobile_kwargs : dict, optional
         Passed to :func:`~slv.measurements.mobile.merge_with_gps`.
     utc_offset : int
@@ -196,7 +196,7 @@ def load_concentrations(
                         instruments=instr_name,
                         lvl=lvl,
                         time_range=time_range,
-                        num_processes=num_processes,
+                        num_processes=workers,
                     )[instr_name].reset_index()
                 except (
                     FileNotFoundError,
@@ -293,7 +293,7 @@ def load_concentrations(
                     org=org,
                     obs=site_obs,
                     time_range=time_range,
-                    num_processes=num_processes,
+                    workers=workers,
                     **mobile_kwargs if mobile_kwargs is not None else {},
                 ).rename(
                     columns={
