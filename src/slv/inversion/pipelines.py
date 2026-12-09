@@ -260,7 +260,7 @@ def get_bias_std(config: InversionConfig, bias: Vector) -> float | pd.Series | N
     the local date each interval starts on, each offset takes its interval's value
     (every site's offset in an interval the same one), as a Series on the block's
     labels (the intervals' starts in UTC,
-    :attr:`~slv.inversion.InversionConfig.bias_time_bins`). ``None`` when
+    :attr:`~slv.inversion.config.InversionConfig.bias_time_bins`). ``None`` when
     ``config.bias_std`` is ``None`` (no bias block).
 
     Raises

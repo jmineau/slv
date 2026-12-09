@@ -1,4 +1,4 @@
-"""Configuration for an SLV methane inversion (:class:`InversionConfig`)."""
+"""Configuration for an SLV methane inversion (:class:`~.InversionConfig`)."""
 
 import os
 from dataclasses import dataclass, field
@@ -162,7 +162,7 @@ class InversionConfig:
     mobile_obs : str or Path, optional
         Receptor-paired obs for the mobile sites (parquet indexed
         ``(obs_location, obs_time)``, from
-        :func:`~slv.measurements.mobile.trax_receptor_observations`)). Required when
+        :func:`~.trax_receptor_observations`)). Required when
         ``sites`` has a mobile site.
     filter_pcaps : bool
         Drop obs during persistent cold-air pool events.
@@ -181,7 +181,7 @@ class InversionConfig:
         A frequency to average obs and Jacobian rows to, in local standard time for a
         day or shorter (``"1D"``, ``"12h"``; a week or a month is in UTC); ``False``
         or ``None`` leaves them as they are. ``True`` raises ``TypeError``. Default
-        ``"1D"``: the default MDM (:data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`) was
+        ``"1D"``: the default MDM (``slv.inversion.mdm.DEFAULT_MDM_CONFIG``) was
         calibrated on daily means.
     location_site_map : dict
         STILT location id -> site. Empty: matched from the site config coordinates.
@@ -207,7 +207,7 @@ class InversionConfig:
     prior_spatial_scale : float
         e-folding distance of the prior error correlation, km.
     mdm_config : dict
-        Overrides of :data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`, by component name.
+        Overrides of ``slv.inversion.mdm.DEFAULT_MDM_CONFIG``, by component name.
         ``{"bg": {"shared": True}}`` makes the background error one error for every
         site and TRAX receptor at a time (off by default: independent between them;
         ``shared`` in :func:`~slv.inversion.covariances.build_mdm_error`).
@@ -450,7 +450,7 @@ class InversionConfig:
 
     @property
     def map_extent(self):
-        """:attr:`extent` padded by 0.05 degrees, for maps."""
+        """``extent`` padded by 0.05 degrees, for maps."""
         buffer = 0.05
         return (
             self.xmin - buffer,
@@ -602,7 +602,7 @@ class InversionConfig:
     @property
     def flux_time_bins(self) -> pd.IntervalIndex:
         """
-        The flux intervals: whole ``flux_freq`` periods from ``tstart`` to ``tend``.
+        The flux intervals, whole ``flux_freq`` periods from ``tstart`` to ``tend``.
 
         Raises
         ------
@@ -626,7 +626,7 @@ class InversionConfig:
     @property
     def bias_time_bins(self) -> pd.IntervalIndex:
         """
-        The bias intervals: whole ``bias_freq`` periods of local standard time from
+        The bias intervals, whole ``bias_freq`` periods of local standard time from
         ``tstart`` to ``tend``, as UTC times.
 
         The periods of :attr:`flux_time_bins` when ``bias_freq`` is ``None``. Each is

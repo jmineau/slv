@@ -140,9 +140,9 @@ DEFAULT_COMPONENT_PACKAGES: dict[str, tuple[str, ...]] = {
 }
 
 
-#: What a component holds, numbered: bumped when slv changes what it builds for the same
+#: What a component holds, numbered. It is bumped when slv changes what it builds for the same
 #: config, so a file cached before the change is not read as the new kind. slv's own
-#: revision is not in the key (see :func:`_version_tag`). forward_operator 2: receptors
+#: revision is not in the key (see ``_version_tag``). forward_operator 2: receptors
 #: with an empty footprint have a row of zeros, so a missing row means no footprint.
 #: prior, prior_error and modeldata_mismatch 2: a monthly inventory's flux times after
 #: its last year take the same month of that year, not its last month, so the prior's

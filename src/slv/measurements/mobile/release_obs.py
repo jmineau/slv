@@ -5,7 +5,7 @@ The inversion joins a Jacobian row to an observation on ``(obs_location, obs_tim
 mobile receptor ``obs_location`` is the receptor's PYSTILT ``location_id`` (it has no site
 name to map to) and ``obs_time`` is its release time. So every observation here is built
 from the receptor it belongs to, and keyed with the *same* identifiers the simulations were
-given -- the receptors are read back with :func:`stilt.read_releases`, the function the
+given -- the receptors are read back with ``stilt.read_releases``, the function the
 batch workers use, so the keys cannot drift from the footprints.
 
 Two receptor types (see :mod:`.receptors`):
@@ -84,7 +84,7 @@ def inlet_lag_seconds(
 def _receptor_keys(receptors_csv: str | Path) -> pd.DataFrame:
     """
     ``group``, ``obs_location`` and ``obs_time`` for every receptor in a PYSTILT CSV,
-    computed by :func:`stilt.read_releases` exactly as the batch workers compute them.
+    computed by ``stilt.read_releases`` exactly as the batch workers compute them.
     """
     import stilt
 
@@ -166,7 +166,7 @@ def trax_receptor_observations(
         The tables that built those receptors (``crossings_YYYY.parquet``,
         ``dwells_YYYY.parquet``), which carry each receptor's sample window.
     ch4
-        The georeferenced CH4 record from :func:`load_trax_obs` with ``location="all"``
+        The georeferenced CH4 record from :func:`~.load_trax_obs` with ``location="all"``
         (it applies the epoch offset; the raw ``obs.parquet`` does not), with ``Time_UTC``, ``CH4_ppm``, ``state``, ``cal_source`` and
         ``low_pressure``.
     lag
@@ -176,7 +176,7 @@ def trax_receptor_observations(
     crossing_states, dwell_states
         The ``state`` values whose CH4 counts for each receptor type. A crossing is a
         traverse, so on-track only; a dwell may be parked on a yard track
-        (:data:`~slv.measurements.mobile.location.LOCATION_SETS` ``"on_track"`` and
+        (``LOCATION_SETS`` ``"on_track"`` and
         ``"outdoor"``). Indoor shed air is never ambient and is excluded for both.
 
     Returns

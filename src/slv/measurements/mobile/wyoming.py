@@ -180,7 +180,7 @@ def merge_aeris_met(aeris, met):
 
 def calculate_enhancements(data, window="1h"):
     """
-    Add ``CH4_base``/``C2H6_base`` (:func:`lair.background.rolling_baseline`) and the
+    Add ``CH4_base``/``C2H6_base`` (``lair.background.rolling_baseline``) and the
     enhancements over them, ``CH4_ex``/``C2H6_ex``.
 
     ``window`` is the baseline window: anything ``pd.Timedelta`` takes, or a number of hours

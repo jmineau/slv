@@ -189,7 +189,7 @@ class SaltLake:
     Parameters
     ----------
     bbox : tuple
-        (W, S, E, N) of the map in degrees; defaults to :data:`slv.domain.MAP_BBOX`.
+        (W, S, E, N) of the map in degrees; defaults to ``slv.domain.MAP_BBOX``.
     ax : cartopy GeoAxes, optional
         Draw on this map axis (e.g. a subplot) instead of a new figure.
     tiles : "terrain", cartopy tiler or None
@@ -472,7 +472,7 @@ class SaltLake:
         """
         A locator map of the western US with the map's area marked.
 
-        A thin call of :func:`lair.geo.add_locator_map` with this map's axes and extent;
+        A thin call of ``lair.geo.add_locator_map`` with this map's axes and extent;
         it takes that function's other arguments by keyword and has its defaults. The
         locator map is an inset of the map's axes (``bounds`` are fractions of them), in the
         upper right corner by default, and shows Natural Earth land, ocean and states
@@ -483,7 +483,7 @@ class SaltLake:
         **kwargs
             ``locator_extent``, ``bounds``, ``locator_crs``, ``color``, ``linewidth``,
             ``zorder``, ``scale`` (Natural Earth ``"10m"``, ``"50m"`` or ``"110m"``) and
-            ``fill``, as described for :func:`lair.geo.add_locator_map`.
+            ``fill``, as described for ``lair.geo.add_locator_map``.
 
         Returns
         -------

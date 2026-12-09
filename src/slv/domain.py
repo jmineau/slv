@@ -30,7 +30,7 @@ GPS_BBOX: tuple[float, float, float, float] = (
     41.2,
 )  # (W, S, E, N)
 
-#: Plausible GPS altitude (m MSL) for mobile platforms around Salt Lake: the Great Salt
+#: Plausible GPS altitude (m MSL) for mobile platforms around Salt Lake. The Great Salt
 #: Lake shore is ~1280 m and the highest paved roads in reach (the Uinta passes on the
 #: Mirror Lake Highway, ~3290 m; Guardsman Pass ~2980 m) stay under the top.
 ALTITUDE_RANGE_MSL: tuple[float, float] = (1000.0, 3500.0)

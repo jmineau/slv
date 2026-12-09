@@ -4,7 +4,7 @@ STILT receptors for the TRAX record: one multipoint receptor per 2-km segment cr
 An inversion of TRAX obs samples the TRAX CH4 at the staged 2-km network points
 (:func:`~slv.measurements.mobile.network.load_trax_points`). Each staged point owns a
 *segment*: the 50-m network points nearest to it. Both point sets are generated the same
-way, ``lair.geo.points_along_line`` on the UTA line network (:func:`load_trax_points`), so
+way, ``lair.geo.points_along_line`` on the UTA line network (:func:`~.load_trax_points`), so
 shared track is one row of points (:func:`load_trax_network_points`); a crossing on one
 line releases only from that line's points of the segment (:func:`release_points`).
 Every time the train crosses a segment
@@ -57,7 +57,7 @@ from slv.measurements.mobile.network import (
     load_trax_points,
 )
 
-#: Letters of the TRAX lines as :func:`load_trax_points` tags them (bit i of a line mask).
+#: Letters of the TRAX lines as :func:`~.load_trax_points` tags them (bit i of a line mask).
 LINE_LETTERS = "RGBS"
 #: Column order of a PYSTILT releases CSV (``group`` groups rows into one receptor).
 RELEASE_COLUMNS = [
@@ -108,7 +108,7 @@ def load_trax_network_points(
     """
     The 50-m network points with their 2-km segment membership.
 
-    Both point sets come from :func:`load_trax_points` (``lair.geo.points_along_line`` on
+    Both point sets come from :func:`~.load_trax_points` (``lair.geo.points_along_line`` on
     the UTA line network, so shared track is one row of points and every pair is at least
     ``spacing`` apart; each point is tagged with the letters of the lines within
     ``spacing/2`` of it). Columns: ``point`` (stable integer id), ``lines`` (e.g. ``"BGR"``
@@ -456,7 +456,7 @@ def build_dwell_releases(
     utc_offset: int = UTC_OFFSET,
 ) -> pd.DataFrame:
     """
-    PYSTILT receptor table (:data:`RELEASE_COLUMNS`) for the dwell periods.
+    PYSTILT receptor table (:data:`~.RELEASE_COLUMNS`) for the dwell periods.
 
     One single-point receptor per ``freq`` bin of each dwell that holds at least
     ``min_minutes`` *distinct minutes* of data (counting minutes, not fixes, so the rule
@@ -552,7 +552,7 @@ def build_trax_releases(
     utc_offset: int = UTC_OFFSET,
 ) -> pd.DataFrame:
     """
-    PYSTILT receptor table (:data:`RELEASE_COLUMNS`) from a crossings table.
+    PYSTILT receptor table (:data:`~.RELEASE_COLUMNS`) from a crossings table.
 
     One ``group`` (= ``crossing``) per crossing that drove at least ``min_coverage`` of its
     release geometry along the route (and at least ``min_span_m`` of it in metres, if set),

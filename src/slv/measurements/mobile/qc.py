@@ -11,7 +11,7 @@ import pandas as pd
 
 #: Cavity-pressure band (torr) inside which manual-cal rows flagged −63 (pressure outside the
 #: pipeline's 135–145 window) are kept. Manual-cal rows inside it and outside 135–145 torr are
-#: tagged ``low_pressure``, whatever their flag (:func:`apply_low_pressure_rule`). LGR 13-0221 ran at 131–134 torr
+#: tagged ``low_pressure``, whatever their flag (:func:`~.apply_low_pressure_rule`). LGR 13-0221 ran at 131–134 torr
 #: in Jan–Mar 2025 and 102–110 torr from Jul 2026 with CH4 within 0.02 ppm of its normal-pressure
 #: behaviour; the 5–30 torr pressure
 #: collapses of 2016/2017/2019 stay excluded.
@@ -25,7 +25,7 @@ LOW_PRESSURE_BAND: tuple[float, float] = (100.0, 145.0)
 #: (2016-12-30/31 and 2017-01-08, the sample line starving; low tail -0.10 ppm).
 PRESSURE_BAND: tuple[float, float] = (135.0, 145.0)
 
-#: An atmosphere row below this (ppm) is a CH4 laser dropout, not air: the global background is
+#: An atmosphere row below this (ppm) is a CH4 laser dropout, not air. The global background is
 #: ~1.85-2.0 ppm and the pipeline's valid range starts at 1.70, so the shoulder of a dropout passes
 #: QC. Measured bias of the surviving rows: -0.29 ppm one minute out, -0.22 within 8 min, gone by 15.
 DROPOUT_CH4_PPM: float = 1.70
@@ -35,7 +35,7 @@ DROPOUT_WINDOW_MIN: int = 8
 
 #: Calibrated rows whose slope ``CH4d_m`` deviates more than this fraction from the day's median
 #: slope are dropped, or from 1 on a day whose median is itself more than this from 1
-#: (:func:`apply_slope_guard`). One bad reference period (a restart with air still in the line, a
+#: (:func:`~.apply_slope_guard`). One bad reference period (a restart with air still in the line, a
 #: dying tank) is interpolated over the next hour by the pipeline's single-tank calibration; the
 #: ±100 ppm tolerances never catch it.
 SLOPE_TOL: float | None = 0.05
@@ -80,11 +80,11 @@ def dropout_times(
     """
     Times of atmosphere rows whose *unvalidated* CH4 is below ``threshold`` — laser dropouts.
 
-    ``support`` is a :func:`~.obs._read_support` frame (``Time_UTC``, ``CH4_raw``, ``ID_CH4``).
+    ``support`` is a ``.obs._read_support`` frame (``Time_UTC``, ``CH4_raw``, ``ID_CH4``).
     Rows at or above the pipeline's 1.70 ppm valid minimum are the ones that survive QC, so the
     dropouts themselves have to be found before validation and used to mask their neighbours
     (:func:`apply_dropout_rule`). Atmosphere is ``ID_CH4 == -10``, as in
-    :func:`~slv.measurements.pollutants.normalize_pollutant`: a missing ID is not atmosphere
+    :func:`~.normalize_pollutant`: a missing ID is not atmosphere
     (the pipeline leaves it blank on reference rows that read 0 ppm).
     """
     if support.empty:
@@ -125,7 +125,7 @@ def apply_pressure_rule(
 
     ``pressure`` is indexed by ``Time_UTC``. Rows with no pressure reading are kept. The
     ``manual_cal`` rows are left alone by default: they are governed by
-    :func:`apply_low_pressure_rule`, which deliberately keeps 100-135 torr for the analyzers that
+    :func:`~.apply_low_pressure_rule`, which deliberately keeps 100-135 torr for the analyzers that
     ran there (validated against UOU).
     """
     if band is None or df.empty or pressure is None or len(pressure) == 0:
@@ -154,12 +154,12 @@ def recover_hot_rows(
 
     A blank ``CH4`` does not mean the row was air: ``normalize_pollutant`` also blanks the rows
     measuring the reference tank or flushing toward it. So the recovered value goes through
-    :func:`~slv.measurements.pollutants.normalize_pollutant` with the qaqc row's ``ID_CH4``,
+    :func:`~.normalize_pollutant` with the qaqc row's ``ID_CH4``,
     the ID and range check every other source gets: only atmosphere rows (``ID_CH4 == -10``;
     a missing ID is not atmosphere) inside the valid range come back.
 
     Returns the recovered rows (``Time_UTC``, ``CH4``), indexed like ``cal``, which the
-    caller writes into ``cal`` before :func:`apply_slope_guard`.
+    caller writes into ``cal`` before :func:`~.apply_slope_guard`.
     """
     from slv.measurements.pollutants import normalize_pollutant
 

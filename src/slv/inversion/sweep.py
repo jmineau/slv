@@ -177,7 +177,7 @@ def _write_row(csv_path: Path, new: pd.DataFrame) -> None:
 
 
 def _config_from_fields(fields: dict[str, Any]) -> InversionConfig:
-    """An :class:`InversionConfig` from a grid entry's ``fields`` (unknown names are left out)."""
+    """An :class:`~.InversionConfig` from a grid entry's ``fields`` (unknown names are left out)."""
     valid = {f.name for f in dataclasses.fields(InversionConfig)}
     return InversionConfig(**{k: v for k, v in fields.items() if k in valid})
 
@@ -282,7 +282,7 @@ class Sweep:
         Raises
         ------
         ValueError
-            If a swept name is not an :class:`InversionConfig` field, if its values
+            If a swept name is not an :class:`~.InversionConfig` field, if its values
             are not a non-empty list, tuple or array, or if it is a field that
             :func:`config_id` leaves out (``cache``, ``stilt_project``,
             ``workers`` and the plot settings): its values would all get
@@ -616,7 +616,7 @@ def collect_metrics(
     post :
         The posterior :func:`~slv.inversion.pipelines.run` returned.
     config :
-        :class:`InversionConfig` used for this run.
+        :class:`~.InversionConfig` used for this run.
     swept_params :
         Config field names to capture as ``cfg_*`` columns in the output row.
         If *None*, all non-scientific fields are excluded and the rest included.
@@ -1019,7 +1019,7 @@ class SweepResults:
         cache: str | Path | None = None,
     ) -> InversionConfig:
         """
-        Rebuild the :class:`InversionConfig` of a results row.
+        Rebuild the :class:`~.InversionConfig` of a results row.
 
         The config is read from ``sweep_grid.json`` next to the results CSV, which
         holds every field of every config as written, by the row's ``config_id``. The
@@ -1030,13 +1030,13 @@ class SweepResults:
         Parameters
         ----------
         row :
-            A row from :attr:`df` (e.g. ``results.best().iloc[0]``).
+            A row from ``df`` (e.g. ``results.best().iloc[0]``).
         cache :
             Override cache path.  If *None*, keeps the original run's cache.
 
         Returns
         -------
-        The :class:`InversionConfig`; :func:`~slv.inversion.pipelines.run` runs it.
+        The :class:`~.InversionConfig`; :func:`~slv.inversion.pipelines.run` runs it.
 
         Raises
         ------

@@ -364,7 +364,7 @@ def footprint_hours(config: InversionConfig) -> int:
     """
     The longest backward footprint, in hours, of the config's STILT projects.
 
-    Each project's variant (:func:`_resolve_variant`) gives its run length
+    Each project's variant (``_resolve_variant``) gives its run length
     (``n_hours``); a forward run has none that reaches before its release.
     """
     import stilt

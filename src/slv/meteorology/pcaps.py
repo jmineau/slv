@@ -22,7 +22,7 @@ def get_soundings(
     **kwargs,
 ):
     """
-    Load upper-air soundings for ``station`` with :func:`lair.soundings.get_soundings`.
+    Load upper-air soundings for ``station`` with ``lair.soundings.get_soundings``.
 
     If ``sounding_dir`` is not given, soundings are read from
     ``$SLV_SOUNDINGS_DIR/<station>``.

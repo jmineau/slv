@@ -98,7 +98,7 @@ def load_mobile_obs(
     Receptor-paired mobile observations, filtered like the stationary ones.
 
     ``mobile_obs`` is the output of
-    :func:`slv.measurements.mobile.trax_receptor_observations` (or a parquet of it): indexed
+    :func:`~.trax_receptor_observations` (or a parquet of it): indexed
     ``(obs_location, obs_time)`` with ``obs_location`` the receptor's PYSTILT location_id and
     ``obs_time`` its naive-UTC release time. Applies the same time range, local-hour window
     (``subset_hours`` in standard time, ``utc_offset`` from UTC) and PCAP-day exclusion the

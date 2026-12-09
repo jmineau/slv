@@ -86,7 +86,7 @@ def get_mdm_comp_configs(config: dict) -> list[dict]:
     Build MDM components list from config dict, merging with defaults.
 
     Raises ``ValueError`` for a component name that is not in
-    :data:`DEFAULT_MDM_CONFIG`, and for a parameter a component does not take (a
+    ``DEFAULT_MDM_CONFIG``, and for a parameter a component does not take (a
     misspelled ``fraction``, or ``scale_on`` on a component that is not
     ``multiplicative``), and for a ``scale_on`` other than ``"footprint"``,
     ``"obs"`` or ``"prior"``: each would otherwise be ignored silently, and the MDM
