@@ -4,7 +4,7 @@ import pandas as pd
 
 from slv._time import local_time
 from slv.inversion.data import load_mobile_obs
-from slv.measurements.mobile.receptors import filter_receptor_hours
+from slv.measurements.mobile.receptors import filter_release_hours
 
 TIMES = pd.date_range("2024-06-01 00:00", periods=24, freq="h")
 
@@ -23,7 +23,7 @@ def test_readers_keep_the_same_hours_at_a_non_default_offset():
     assert want == [pd.Timestamp(f"2024-06-01 {h:02d}:00") for h in (20, 21, 22)]
 
     rec = pd.DataFrame({"time": TIMES})
-    got = filter_receptor_hours(rec, hours, utc_offset=-8)
+    got = filter_release_hours(rec, hours, utc_offset=-8)
     assert list(got["time"]) == want
 
     mobile = pd.DataFrame(

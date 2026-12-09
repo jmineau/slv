@@ -19,7 +19,7 @@ Submodules, one concern each:
   :func:`load_network_transects`) and the archived per-line matrices (:func:`load_transects`).
 * :mod:`.receptors` — STILT receptors: 50-m network points, 2-km segment crossings,
   one PYSTILT multipoint receptor per crossing, and dwell (parked-train) receptors.
-* :mod:`.receptor_obs` — the CH4 observation for each of those receptors, keyed
+* :mod:`.release_obs` — the CH4 observation for each of those receptors, keyed
   ``(obs_location, obs_time)`` exactly as the inversion joins them to the footprints.
 * :mod:`.wyoming` — the Wyoming mobile lab (Aeris + met readers, enhancement
   ratios, wind-barb map); not re-exported, import from the module.
@@ -33,14 +33,14 @@ them, the tables and the thresholds stay in their modules:
 from .gps import merge_with_gps, read_trax_gps
 from .location import classify_location
 from .obs import build_trax_obs, load_trax_fixes, load_trax_obs
-from .receptor_obs import trax_receptor_observations
 from .receptors import (
-    build_dwell_receptors,
-    build_trax_receptors,
+    build_dwell_releases,
+    build_trax_releases,
     find_dwells,
     find_segment_crossings,
     load_trax_network_points,
 )
+from .release_obs import trax_receptor_observations
 from .transects import (
     build_network_transects,
     build_trax_transects,
@@ -49,10 +49,10 @@ from .transects import (
 )
 
 __all__ = [
-    "build_dwell_receptors",
+    "build_dwell_releases",
     "build_network_transects",
     "build_trax_obs",
-    "build_trax_receptors",
+    "build_trax_releases",
     "build_trax_transects",
     "classify_location",
     "find_dwells",

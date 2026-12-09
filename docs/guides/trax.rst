@@ -62,8 +62,8 @@ before the crossings are found, so a parked train does not also count as a pass.
 
    import numpy as np
    from slv.measurements.mobile import (
-       build_dwell_receptors,
-       build_trax_receptors,
+       build_dwell_releases,
+       build_trax_releases,
        find_dwells,
        find_segment_crossings,
        load_trax_fixes,
@@ -86,8 +86,8 @@ before the crossings are found, so a parked train does not also count as a pass.
 
    crossings = find_segment_crossings(fixes[~in_dwell], points)
    hours = range(12, 17)  # local standard-time hours, the inversion's afternoon
-   receptors = build_trax_receptors(crossings, points, hours=hours)
-   dwell_receptors = build_dwell_receptors(fixes, dwells, hours=hours)
+   receptors = build_trax_releases(crossings, points, hours=hours)
+   dwell_receptors = build_dwell_releases(fixes, dwells, hours=hours)
 
 ``receptors`` and ``dwell_receptors`` are PYSTILT release tables (a project's ``releases.csv``). Save both, with the
 ``crossings`` and ``dwells`` tables, in one folder per year: the tables that built the

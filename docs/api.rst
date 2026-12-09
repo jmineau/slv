@@ -47,10 +47,10 @@ TRAX
    slv.measurements.mobile.location.classify_location
    slv.measurements.mobile.receptors.load_trax_network_points
    slv.measurements.mobile.receptors.find_segment_crossings
-   slv.measurements.mobile.receptors.build_trax_receptors
+   slv.measurements.mobile.receptors.build_trax_releases
    slv.measurements.mobile.receptors.find_dwells
-   slv.measurements.mobile.receptors.build_dwell_receptors
-   slv.measurements.mobile.receptor_obs.trax_receptor_observations
+   slv.measurements.mobile.receptors.build_dwell_releases
+   slv.measurements.mobile.release_obs.trax_receptor_observations
    slv.measurements.mobile.transects.build_network_transects
    slv.measurements.mobile.transects.build_trax_transects
    slv.measurements.mobile.transects.load_network_transects
