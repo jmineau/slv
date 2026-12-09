@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../../guides/sweeps.html">
     Sweeps
@@ -363,13 +356,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../../guides/inversion.html">
     Running an inversion
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
   </a>
 </li>
 
@@ -594,7 +580,7 @@
 <div class="viewcode-block" id="read_horel_cr1000">
 <a class="viewcode-back" href="../../../../_autosummary/slv.measurements.mobile.gps.read_horel_cr1000.html#slv.measurements.mobile.gps.read_horel_cr1000">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_horel_cr1000</span><span class="p">(</span>
-    <span class="n">time_range</span><span class="p">,</span> <span class="n">site</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"trx01"</span><span class="p">,</span> <span class="n">num_processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"max"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">time_range</span><span class="p">,</span> <span class="n">site</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"trx01"</span><span class="p">,</span> <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"max"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Horel-group CR1000 logger record (5 s): GPS + battery voltage + roof T/RH.</span>
@@ -613,7 +599,7 @@
 <span class="sd">    (to :data:`HOREL_POST_PILOT`) are a different setup: one fix per minute (so the</span>
 <span class="sd">    scatter feature is undefined), a receiver that reports 3–8 satellites, and no</span>
 <span class="sd">    speed or RMC status. Do not classify from them — use :func:`read_lin_gps` for the</span>
-<span class="sd">    pilot era. ``time_range`` is any pair pandas can parse. ``num_processes`` is the number of</span>
+<span class="sd">    pilot era. ``time_range`` is any pair pandas can parse. ``workers`` is the number of</span>
 <span class="sd">    processes that read the files (passed to ``uataq.read_data``); the frame is the same for</span>
 <span class="sd">    any number.</span>
 <span class="sd">    """</span>
@@ -624,7 +610,7 @@
             <span class="n">group</span><span class="o">=</span><span class="s2">"horel"</span><span class="p">,</span>
             <span class="n">lvl</span><span class="o">=</span><span class="s2">"raw"</span><span class="p">,</span>
             <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
-            <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">,</span>
+            <span class="n">num_processes</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">except</span> <span class="n">uataq</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">ReaderError</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
@@ -680,7 +666,7 @@
     <span class="n">time_range</span><span class="p">,</span>
     <span class="n">site</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"trx01"</span><span class="p">,</span>
     <span class="n">lvl</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"qaqc"</span><span class="p">,</span>
-    <span class="n">num_processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"max"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"max"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Lin-group (air-trend) GPS at 1 s from the pipeline ``qaqc`` level, Dec 2014 on.</span>
@@ -689,7 +675,7 @@
 <span class="sd">    :data:`LIN_GPS_DROP_FLAGS` are removed. From Dec 2015 to 19 Jan 2018 only GPGGA was</span>
 <span class="sd">    logged, so ``Speed_m_s`` there is uataq's estimate from consecutive fixes</span>
 <span class="sd">    (``Speed_Estimated`` is True). Indexed by GPS ``Time_UTC``; ``Pi_Time`` is kept for merging with</span>
-<span class="sd">    the LGR. Only records while the Pi has train power. ``num_processes`` is the number of</span>
+<span class="sd">    the LGR. Only records while the Pi has train power. ``workers`` is the number of</span>
 <span class="sd">    processes that read the files (passed to ``uataq.read_data``); the frame is the same for</span>
 <span class="sd">    any number.</span>
 <span class="sd">    """</span>
@@ -699,7 +685,7 @@
             <span class="n">instruments</span><span class="o">=</span><span class="s2">"gps"</span><span class="p">,</span>
             <span class="n">lvl</span><span class="o">=</span><span class="n">lvl</span><span class="p">,</span>
             <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
-            <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">,</span>
+            <span class="n">num_processes</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
         <span class="p">)[</span><span class="s2">"gps"</span><span class="p">]</span>
     <span class="k">except</span> <span class="n">uataq</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">ReaderError</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
@@ -717,7 +703,7 @@
     <span class="n">time_range</span><span class="p">,</span>
     <span class="n">site</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"trx01"</span><span class="p">,</span>
     <span class="n">fill_gaps</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="n">num_processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"max"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"max"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Best GPS source for classifying, by era: lin-group GPS before</span>
@@ -730,7 +716,7 @@
 <span class="sd">    Jan 2025, Sep 2025 and Jul 2026. Filled rows carry no ``Battery_Voltage_V``, so the</span>
 <span class="sd">    depot/yard rules fall back to their GPS-only form.</span>
 
-<span class="sd">    ``num_processes`` is the number of processes that read the GPS files</span>
+<span class="sd">    ``workers`` is the number of processes that read the GPS files</span>
 <span class="sd">    (:func:`read_lin_gps`, :func:`read_horel_cr1000`); the frame is the same for any number.</span>
 <span class="sd">    """</span>
     <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">time_range</span><span class="p">)</span>
@@ -740,15 +726,15 @@
             <span class="n">read_lin_gps</span><span class="p">(</span>
                 <span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">end</span><span class="p">,</span> <span class="n">HOREL_POST_PILOT</span><span class="p">)),</span>
                 <span class="n">site</span><span class="p">,</span>
-                <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">,</span>
+                <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="n">end</span> <span class="o">&gt;=</span> <span class="n">HOREL_POST_PILOT</span><span class="p">:</span>
         <span class="n">post</span> <span class="o">=</span> <span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">HOREL_POST_PILOT</span><span class="p">),</span> <span class="n">end</span><span class="p">)</span>
-        <span class="n">horel</span> <span class="o">=</span> <span class="n">read_horel_cr1000</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">)</span>
+        <span class="n">horel</span> <span class="o">=</span> <span class="n">read_horel_cr1000</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
         <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">horel</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">fill_gaps</span><span class="p">:</span>
-            <span class="n">lin</span> <span class="o">=</span> <span class="n">read_lin_gps</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">)</span>
+            <span class="n">lin</span> <span class="o">=</span> <span class="n">read_lin_gps</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
             <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">lin</span><span class="p">):</span>
                 <span class="c1"># a minute counts as covered only if horel has a position in it: its</span>
                 <span class="c1"># logger-only rows (the GPS down, the CR1000 still logging) have none</span>
@@ -1011,7 +997,7 @@
     <span class="n">org</span><span class="p">,</span>
     <span class="n">obs</span><span class="p">,</span>
     <span class="n">time_range</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-    <span class="n">num_processes</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">workers</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
     <span class="n">routes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">route_buffer</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">storage_polygon</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -1038,7 +1024,7 @@
 <span class="sd">        Records with a ``Time_UTC`` column.</span>
 <span class="sd">    time_range : optional</span>
 <span class="sd">        Passed to ``uataq.read_data``.</span>
-<span class="sd">    num_processes : int</span>
+<span class="sd">    workers : int</span>
 <span class="sd">        Passed to ``uataq.read_data``.</span>
 <span class="sd">    routes, storage_polygon : GeoDataFrame, str or False, optional</span>
 <span class="sd">        See :func:`~slv.measurements.mobile.network.get_geodf`.</span>
@@ -1083,7 +1069,7 @@
             <span class="n">instruments</span><span class="o">=</span><span class="s2">"gps"</span><span class="p">,</span>
             <span class="n">lvl</span><span class="o">=</span><span class="s2">"final"</span><span class="p">,</span>
             <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
-            <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">,</span>
+            <span class="n">num_processes</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
         <span class="p">)[</span><span class="s2">"gps"</span><span class="p">]</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Organization </span><span class="si">{</span><span class="n">org</span><span class="si">}</span><span class="s2"> not supported for GPS loading."</span><span class="p">)</span>

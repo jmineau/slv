@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../guides/sweeps.html">
     Sweeps
@@ -368,13 +361,6 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
-<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../guides/sweeps.html">
     Sweeps
   </a>
@@ -537,8 +523,9 @@
     <span class="n">sites</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
     <span class="n">site_config</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">time_range</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span>
-    <span class="n">num_processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="n">filter_pcaps</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">utc_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">UTC_OFFSET</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -553,8 +540,9 @@
             <span class="n">sites</span><span class="o">=</span><span class="n">sites</span><span class="p">,</span>
             <span class="n">site_config</span><span class="o">=</span><span class="n">site_config</span><span class="p">,</span>
             <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
-            <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">,</span>
+            <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
             <span class="n">filter_pcaps</span><span class="o">=</span><span class="n">filter_pcaps</span><span class="p">,</span>
+            <span class="n">utc_offset</span><span class="o">=</span><span class="n">utc_offset</span><span class="p">,</span>
             <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">obs_times</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">obs_times</span><span class="p">)</span>
@@ -580,11 +568,12 @@
     <span class="n">sites</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
     <span class="n">site_config</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">time_range</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span>
-    <span class="n">num_processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="n">filter_pcaps</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">baseline_window</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"14d"</span><span class="p">,</span>
     <span class="n">min_periods</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="mi">24</span> <span class="o">*</span> <span class="mf">3.5</span><span class="p">),</span>
     <span class="n">background_sites</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">utc_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">UTC_OFFSET</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Hourly rolling 1st-percentile baseline, averaged over the stationary sites.</span>
@@ -593,6 +582,8 @@
 <span class="sd">    sampling the urban core is not a background site, and its per-grid-point rows do not</span>
 <span class="sd">    form one hourly series). ``background_sites`` picks the sites explicitly instead, e.g.</span>
 <span class="sd">    towers for a TRAX-only inversion (``background_kwargs={"background_sites": [...]}``).</span>
+<span class="sd">    ``utc_offset`` is the config's: the baseline uses every hour and does not depend on it,</span>
+<span class="sd">    but a run reads the tower record once only when the background and the obs agree on it.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">background_sites</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">background_sites</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">split_sites</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">)</span>
@@ -608,8 +599,8 @@
         <span class="n">time_range</span><span class="p">,</span>
         <span class="kc">None</span><span class="p">,</span>
         <span class="n">filter_pcaps</span><span class="p">,</span>
-        <span class="n">num_processes</span><span class="p">,</span>
-        <span class="n">UTC_OFFSET</span><span class="p">,</span>
+        <span class="n">workers</span><span class="p">,</span>
+        <span class="n">utc_offset</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">aggregate_obs</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1h"</span><span class="p">,</span> <span class="n">stationary_min_fraction</span><span class="o">=</span><span class="mf">0.75</span><span class="p">)</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"Time_UTC"</span><span class="p">:</span> <span class="s2">"obs_time"</span><span class="p">})</span>

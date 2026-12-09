@@ -1,0 +1,6 @@
+slv.inversion.data.obs\_sites
+=============================
+
+.. currentmodule:: slv.inversion.data
+
+.. autofunction:: obs_sites

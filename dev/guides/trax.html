@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -192,13 +192,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="sweeps.html">
     Sweeps
@@ -373,13 +366,6 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
-<li class="nav-item ">
   <a class="nav-link nav-internal" href="sweeps.html">
     Sweeps
   </a>
@@ -543,10 +529,10 @@ docs build.</p>
 <section id="the-record">
 <h2>1. The record<a class="headerlink" href="#the-record" title="Link to this heading">#</a></h2>
 <p><code class="xref py py-func docutils literal notranslate"><span class="pre">build_trax_obs()</span></code> builds the georeferenced CH4 record from
-the pipeline files, a year at a time, and caches it as
-<code class="docutils literal notranslate"><span class="pre">$SLV_USER_DATA_DIR/trax/obs.parquet</span></code>; it is heavy, so run it through SLURM.
-<code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_obs()</span></code> loads it (building it first if it is
-missing). The build tags every row (<code class="docutils literal notranslate"><span class="pre">cal_source</span></code>, <code class="docutils literal notranslate"><span class="pre">low_pressure</span></code>) and labels each
+the pipeline files, a year at a time, and returns it; it is heavy, so run it through
+SLURM. <code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_obs()</span></code> loads it from the cache,
+<code class="docutils literal notranslate"><span class="pre">$SLV_USER_DATA_DIR/trax/obs.parquet</span></code>, building and caching it first if it is
+missing. The build tags every row (<code class="docutils literal notranslate"><span class="pre">cal_source</span></code>, <code class="docutils literal notranslate"><span class="pre">low_pressure</span></code>) and labels each
 minute with where the train was (<code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">indoor</span></code>, <code class="docutils literal notranslate"><span class="pre">yard_name</span></code>), and the load
 chooses what to keep:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.mobile</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_trax_obs</span>
@@ -572,7 +558,8 @@ are kept and tagged <code class="docutils literal notranslate"><span class="pre"
 and the <code class="docutils literal notranslate"><span class="pre">DROPOUT_WINDOW_MIN</span></code> minutes either side go with it.</p></li>
 <li><p><strong>Hot rows.</strong> Rows flagged <code class="docutils literal notranslate"><span class="pre">-64</span></code> (cavity temperature out of range) have a fitted
 calibration slope but a blank calibrated value; atmosphere rows among them are
-recovered as the qaqc value divided by the slope.</p></li>
+recovered as the pipeline’s own calibration of the qaqc reading,
+<code class="docutils literal notranslate"><span class="pre">(raw</span> <span class="pre">-</span> <span class="pre">CH4d_b)</span> <span class="pre">/</span> <span class="pre">CH4d_m</span></code> (intercept and slope).</p></li>
 <li><p><strong>Calibration slope.</strong> A calibrated row whose slope differs from the day’s median by
 more than <code class="docutils literal notranslate"><span class="pre">SLOPE_TOL</span></code> is dropped (<code class="docutils literal notranslate"><span class="pre">apply_slope_guard</span></code>).</p></li>
 </ul>
@@ -586,8 +573,8 @@ one hour of the train parked at one spot (<code class="docutils literal notransl
 before the crossings are found, so a parked train does not also count as a pass.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.mobile</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">build_dwell_receptors</span><span class="p">,</span>
-    <span class="n">build_trax_receptors</span><span class="p">,</span>
+    <span class="n">build_dwell_releases</span><span class="p">,</span>
+    <span class="n">build_trax_releases</span><span class="p">,</span>
     <span class="n">find_dwells</span><span class="p">,</span>
     <span class="n">find_segment_crossings</span><span class="p">,</span>
     <span class="n">load_trax_fixes</span><span class="p">,</span>
@@ -610,8 +597,8 @@ before the crossings are found, so a parked train does not also count as a pass.
 
 <span class="n">crossings</span> <span class="o">=</span> <span class="n">find_segment_crossings</span><span class="p">(</span><span class="n">fixes</span><span class="p">[</span><span class="o">~</span><span class="n">in_dwell</span><span class="p">],</span> <span class="n">points</span><span class="p">)</span>
 <span class="n">hours</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">17</span><span class="p">)</span>  <span class="c1"># local standard-time hours, the inversion's afternoon</span>
-<span class="n">receptors</span> <span class="o">=</span> <span class="n">build_trax_receptors</span><span class="p">(</span><span class="n">crossings</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">hours</span><span class="o">=</span><span class="n">hours</span><span class="p">)</span>
-<span class="n">dwell_receptors</span> <span class="o">=</span> <span class="n">build_dwell_receptors</span><span class="p">(</span><span class="n">fixes</span><span class="p">,</span> <span class="n">dwells</span><span class="p">,</span> <span class="n">hours</span><span class="o">=</span><span class="n">hours</span><span class="p">)</span>
+<span class="n">receptors</span> <span class="o">=</span> <span class="n">build_trax_releases</span><span class="p">(</span><span class="n">crossings</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">hours</span><span class="o">=</span><span class="n">hours</span><span class="p">)</span>
+<span class="n">dwell_receptors</span> <span class="o">=</span> <span class="n">build_dwell_releases</span><span class="p">(</span><span class="n">fixes</span><span class="p">,</span> <span class="n">dwells</span><span class="p">,</span> <span class="n">hours</span><span class="o">=</span><span class="n">hours</span><span class="p">)</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">receptors</span></code> and <code class="docutils literal notranslate"><span class="pre">dwell_receptors</span></code> are PYSTILT release tables (a project’s <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code>). Save both, with the
@@ -629,9 +616,9 @@ run the receptor CSV that was saved, unchanged.</p>
 <section id="observations">
 <h2>4. Observations<a class="headerlink" href="#observations" title="Link to this heading">#</a></h2>
 <p><code class="xref py py-func docutils literal notranslate"><span class="pre">trax_receptor_observations()</span></code> takes the CH4 sampled
-during each receptor’s pass or dwell hour, shifted by the inlet lag, and returns one
-observation per receptor, indexed <code class="docutils literal notranslate"><span class="pre">(obs_location,</span> <span class="pre">obs_time)</span></code> as the inversion joins
-them to the footprints.</p>
+during each receptor’s pass or dwell hour and returns one observation per receptor, indexed <code class="docutils literal notranslate"><span class="pre">(obs_location,</span> <span class="pre">obs_time)</span></code> as the inversion joins
+them to the footprints. The sampled window is shifted by the inlet lag only when you
+pass <code class="docutils literal notranslate"><span class="pre">lag</span></code> (seconds, or a per-epoch table); the default <code class="docutils literal notranslate"><span class="pre">lag=None</span></code> applies no shift.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.mobile</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_trax_obs</span><span class="p">,</span> <span class="n">trax_receptor_observations</span>
 
 <span class="n">ch4</span> <span class="o">=</span> <span class="n">load_trax_obs</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="s2">"all"</span><span class="p">,</span> <span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="s2">"2024-01-01"</span><span class="p">,</span> <span class="s2">"2025-01-01"</span><span class="p">))</span>

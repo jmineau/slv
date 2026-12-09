@@ -1,0 +1,37 @@
+slv.inversion.jacobian
+======================
+
+.. automodule:: slv.inversion.jacobian
+   :no-members:
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   LABEL_DECIMALS
+
+
+
+.. rubric:: Functions
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   build_location_site_map
+   footprint_hours
+   project_jacobian
+   rounded
+   stack_jacobians
+
+
+
+
+
+
+
+
+

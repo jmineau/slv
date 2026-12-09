@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../../guides/sweeps.html">
     Sweeps
@@ -363,13 +356,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../../guides/inversion.html">
     Running an inversion
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
   </a>
 </li>
 
@@ -603,8 +589,7 @@
 <span class="sd">    sit at -0.005 to +0.009 ppm, which is the method's own uncertainty). Values are</span>
 <span class="sd">    -0.002 to -0.024 ppm; :func:`apply_epoch_offset` subtracts them.</span>
 
-<span class="sd">    Derived in ``measurements/trax/audit/`` (``checks/answers.py``); rebuild it there after</span>
-<span class="sd">    an analyzer swap or a rebuild of ``obs.parquet``.</span>
+<span class="sd">    Recompute the table after an analyzer swap or a rebuild of ``obs.parquet``.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">_read_windows</span><span class="p">(</span><span class="s2">"trax_epoch_offsets.csv"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">enabled_only</span><span class="p">)</span></div>
 

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../guides/sweeps.html">
     Sweeps
@@ -368,13 +361,6 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
-<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../guides/sweeps.html">
     Sweeps
   </a>
@@ -526,12 +512,16 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips</span><span class="w"> </span><span class="kn">import</span> <span class="n">Covariance</span><span class="p">,</span> <span class="n">Operator</span><span class="p">,</span> <span class="n">Space</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.covariance</span><span class="w"> </span><span class="kn">import</span> <span class="n">CovarianceModel</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">slv.inversion.jacobian</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">local_time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.cache</span><span class="w"> </span><span class="kn">import</span> <span class="n">fips_cache</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.covariances</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_mdm_error</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_slv_subhour_std</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.jacobian</span><span class="w"> </span><span class="kn">import</span> <span class="n">rounded</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>  <span class="c1"># config imports this module</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">InversionConfig</span>
@@ -540,9 +530,8 @@
 <span class="c1"># Default MDM component parameters</span>
 <span class="c1"># Notes:</span>
 <span class="c1"># - `std`: absolute standard deviation in ppm (can be float or dict[site][season])</span>
-<span class="c1"># - Footprint-dependent terms recomputed 2026-06 on the full-hour PYSTILT sims</span>
-<span class="c1">#   (see inversions/mdm/): `part` = finite-particle SEM; `transport_wind` =</span>
-<span class="c1">#   median var(error)-var(regular). `aggr` right-sized from the inflated 60 ppb</span>
+<span class="c1"># - Footprint-dependent terms recomputed 2026-06 on the full-hour PYSTILT sims:</span>
+<span class="c1">#   `part` = finite-particle SEM; `transport_wind` = median var(error)-var(regular). `aggr` right-sized from the inflated 60 ppb</span>
 <span class="c1">#   placeholder to the measured TRAX per-pass spatial std (mean, Mallia 2020).</span>
 <span class="c1">#   `instr`/`bg`/`transport_pbl` unchanged (no footprints).</span>
 <span class="n">DEFAULT_MDM_CONFIG</span> <span class="o">=</span> <span class="p">{</span>
@@ -563,10 +552,10 @@
     <span class="c1"># footprint cannot represent sub-hour structure, so each obs is down-weighted by how unsteady</span>
     <span class="c1"># it actually was -- a passing-plume day gets a large error instead of being dropped. Replaces</span>
     <span class="c1"># the binary spike filter (top-10% within-hour-variance drop), which removed those days' real</span>
-    <span class="c1"># emission signal and biased the total low (see diagnostics/obs_qc/spike_filter_cost.py); this</span>
+    <span class="c1"># emission signal and biased the total low; this</span>
     <span class="c1"># keeps them, weighted. The temporal counterpart to aggr (spatial). fraction=2.0 calibrated</span>
     <span class="c1"># to reduced chi^2 ~ 1 with filter_spikes=False (headline 36 dropping them -&gt; 37.6 keeping</span>
-    <span class="c1"># them weighted; see diagnostics/obs_qc/subhour_calibration.py). The ~2x factor absorbs the</span>
+    <span class="c1"># them weighted). The ~2x factor absorbs the</span>
     <span class="c1"># daily aggregation: the term is built per-hour then averaged to daily, which shrinks it.</span>
     <span class="s2">"subhour"</span><span class="p">:</span> <span class="p">{</span>
         <span class="s2">"per_obs"</span><span class="p">:</span> <span class="s2">"subhour"</span><span class="p">,</span>
@@ -582,8 +571,7 @@
     <span class="c1"># winter dips (the strong footprint sees little) and biases the total low; scaling on the</span>
     <span class="c1"># prior under-weights exactly the low-EPA-cell footprints that over-leverage. Supersedes</span>
     <span class="c1"># the additive transport_wind + transport_pbl terms (recoverable from git history).</span>
-    <span class="c1"># fraction calibrated to reduced chi^2 ~ 1 on the WBB inversion (f=0.80; see</span>
-    <span class="c1"># diagnostics/transport_error/footprint_scale_sweep.py).</span>
+    <span class="c1"># fraction calibrated to reduced chi^2 ~ 1 on the WBB inversion (f=0.80).</span>
     <span class="s2">"transport"</span><span class="p">:</span> <span class="p">{</span>
         <span class="s2">"fraction"</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">,</span>
         <span class="s2">"multiplicative"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
@@ -680,7 +668,7 @@
 <span class="sd">    signal, so extreme shallow-PBL days the prior under-predicts still get a large error.</span>
 <span class="sd">    ``scale_on="prior"`` gives ``|H x_prior|``, the prior-modeled enhancement (the</span>
 <span class="sd">    prior's cells are matched to the Jacobian's columns by labels rounded to</span>
-<span class="sd">    :data:`~slv.inversion.pipelines.LABEL_DECIMALS`, and the function raises when none</span>
+<span class="sd">    :data:`~slv.inversion.jacobian.LABEL_DECIMALS`, and the function raises when none</span>
 <span class="sd">    match); it under-scales where the EPA prior is low, exactly the over-leveraged days. Obs</span>
 <span class="sd">    lacking the needed term get 0 (floor-only error). ``scale_on="footprint"`` gives</span>
 <span class="sd">    ``|H| * mean(x_prior)``, the footprint strength in enhancement units. It</span>
@@ -719,8 +707,6 @@
     <span class="c1"># Match the prior to the Jacobian columns by label, not position: their level</span>
     <span class="c1"># orders differ (the EPA prior is (time, lat, lon), the Jacobian (lon, lat, time)).</span>
     <span class="c1"># The labels are rounded as build_problem rounds them: a regrid moves the last digits.</span>
-    <span class="c1"># imported here: pipelines imports this module</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.pipelines</span><span class="w"> </span><span class="kn">import</span> <span class="n">rounded</span>
 
     <span class="n">cells</span> <span class="o">=</span> <span class="n">rounded</span><span class="p">(</span><span class="n">jacobian</span><span class="o">.</span><span class="n">cols</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">))</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">prior</span><span class="o">.</span><span class="n">reorder_levels</span><span class="p">(</span><span class="n">cells</span><span class="o">.</span><span class="n">names</span><span class="p">)</span>
@@ -753,10 +739,10 @@
     <span class="n">s</span> <span class="o">=</span> <span class="n">get_slv_subhour_std</span><span class="p">(</span>
         <span class="n">sites</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">sites</span><span class="p">,</span>
         <span class="n">site_config</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">site_config</span><span class="p">,</span>
-        <span class="n">time_range</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">time_range</span><span class="p">,</span>
+        <span class="n">time_range</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">flux_window</span><span class="p">,</span>
         <span class="n">subset_hours</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">subset_hours</span><span class="p">,</span>
         <span class="n">filter_pcaps</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">filter_pcaps</span><span class="p">,</span>
-        <span class="n">num_processes</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">num_processes</span><span class="p">,</span>
+        <span class="n">workers</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">workers</span><span class="p">,</span>
         <span class="n">utc_offset</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">utc_offset</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">_on_obs</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">obs</span><span class="p">)</span></div>
@@ -765,10 +751,17 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_footprint_key</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">obs</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="o">**</span><span class="n">_</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The footprints the MDM is built from, for its cache key (a multiplicative term scales with the Jacobian's rows)."""</span>
-    <span class="c1"># imported here: pipelines imports this module</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.pipelines</span><span class="w"> </span><span class="kn">import</span> <span class="n">_footprint_key</span> <span class="k">as</span> <span class="n">footprints</span>
+    <span class="k">return</span> <span class="n">slv</span><span class="o">.</span><span class="n">inversion</span><span class="o">.</span><span class="n">jacobian</span><span class="o">.</span><span class="n">_footprint_key</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">obs</span><span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">footprints</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">obs</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_local_obs_space</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">obs</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Space</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The obs' space with ``obs_time`` in local standard time, which the MDM models of</span>
+<span class="sd">    :func:`mdm_components` are over: a model's day (``obs_time.date``) is the local day.</span>
+<span class="sd">    """</span>
+    <span class="n">labels</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">labels</span><span class="p">[</span><span class="s2">"obs_time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">local_time</span><span class="p">(</span><span class="n">labels</span><span class="p">[</span><span class="s2">"obs_time"</span><span class="p">],</span> <span class="n">config</span><span class="o">.</span><span class="n">utc_offset</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Space</span><span class="p">({</span><span class="s2">"concentration"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="o">.</span><span class="n">from_frame</span><span class="p">(</span><span class="n">labels</span><span class="p">)})</span>
 
 
 <div class="viewcode-block" id="mdm_components">
@@ -786,13 +779,15 @@
 <span class="sd">    Each of ``config.mdm_components``, by name, as a covariance model over the obs.</span>
 
 <span class="sd">    Each is built by :func:`~slv.inversion.covariances.build_mdm_error` over the obs</span>
-<span class="sd">    index, with site-keyed terms resolved through ``obs_sites`` (TRAX receptors belong</span>
-<span class="sd">    to their mobile site). A ``multiplicative`` component's std is ``fraction`` times</span>
-<span class="sd">    the per-obs enhancement scale (:func:`multiplicative_scale`, ``scale_on``); a</span>
-<span class="sd">    ``per_obs`` component's is ``fraction`` times a per-obs std (e.g. the within-hour</span>
-<span class="sd">    std for ``subhour``, :func:`per_obs_std`). The arguments are those of</span>
-<span class="sd">    :func:`get_modeldata_mismatch`.</span>
+<span class="sd">    with ``obs_time`` in local standard time (so ``interday=False`` correlates obs</span>
+<span class="sd">    within a local day), with site-keyed terms resolved through ``obs_sites`` (TRAX</span>
+<span class="sd">    receptors belong to their mobile site). A ``multiplicative`` component's std is</span>
+<span class="sd">    ``fraction`` times the per-obs enhancement scale (:func:`multiplicative_scale`,</span>
+<span class="sd">    ``scale_on``); a ``per_obs`` component's is ``fraction`` times a per-obs std (e.g.</span>
+<span class="sd">    the within-hour std for ``subhour``, :func:`per_obs_std`). The arguments are those</span>
+<span class="sd">    of :func:`get_modeldata_mismatch`.</span>
 <span class="sd">    """</span>
+    <span class="n">local</span> <span class="o">=</span> <span class="n">_local_obs_space</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">obs</span><span class="p">)</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"concentration"</span><span class="p">)</span>
     <span class="n">components</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">comp</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">mdm_components</span><span class="p">:</span>
         <span class="n">c</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">comp</span><span class="p">)</span>
@@ -809,7 +804,7 @@
             <span class="c1"># sigma = fraction * per-obs data-derived std (e.g. subhour within-hour std)</span>
             <span class="n">c</span><span class="p">[</span><span class="s2">"std"</span><span class="p">]</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"fraction"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">per_obs_std</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">obs</span><span class="p">,</span> <span class="n">src</span><span class="p">)</span>
         <span class="n">components</span><span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">build_mdm_error</span><span class="p">(</span>
-            <span class="n">obs_index</span><span class="o">=</span><span class="n">obs</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+            <span class="n">obs_index</span><span class="o">=</span><span class="n">local</span><span class="p">,</span>
             <span class="n">site_config</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">site_config</span><span class="p">,</span>
             <span class="n">obs_sites</span><span class="o">=</span><span class="n">obs_sites</span><span class="p">,</span>
             <span class="o">**</span><span class="n">c</span><span class="p">,</span>
@@ -844,7 +839,7 @@
 <span class="sd">    prior, jacobian, constant :</span>
 <span class="sd">        The run's prior, flux Jacobian and background, for the multiplicative terms.</span>
 <span class="sd">    obs_sites : pd.Index</span>
-<span class="sd">        The site of each obs (:func:`~slv.inversion.pipelines.obs_sites`).</span>
+<span class="sd">        The site of each obs (:func:`~slv.inversion.data.obs_sites`).</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -863,8 +858,11 @@
     <span class="n">total</span> <span class="o">=</span> <span class="n">models</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">for</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">models</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
         <span class="n">total</span> <span class="o">=</span> <span class="n">total</span> <span class="o">+</span> <span class="n">model</span>
+    <span class="n">local</span> <span class="o">=</span> <span class="n">_local_obs_space</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">obs</span><span class="p">)</span>
     <span class="n">space</span> <span class="o">=</span> <span class="n">Space</span><span class="p">({</span><span class="s2">"concentration"</span><span class="p">:</span> <span class="n">obs</span><span class="o">.</span><span class="n">index</span><span class="p">})</span>
-    <span class="k">return</span> <span class="n">total</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">space</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"modeldata_mismatch"</span><span class="p">)</span></div>
+    <span class="c1"># built on local times, then put back on the obs' UTC labels (W S W^T, W = I)</span>
+    <span class="n">same</span> <span class="o">=</span> <span class="n">Operator</span><span class="p">(</span><span class="n">sp</span><span class="o">.</span><span class="n">eye_array</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">obs</span><span class="p">),</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"csr"</span><span class="p">),</span> <span class="n">space</span><span class="p">,</span> <span class="n">local</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">total</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">local</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"modeldata_mismatch"</span><span class="p">)</span><span class="o">.</span><span class="n">aggregate</span><span class="p">(</span><span class="n">same</span><span class="p">)</span></div>
 
 </pre></div>
 

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../guides/sweeps.html">
     Sweeps
@@ -368,13 +361,6 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
-<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../guides/sweeps.html">
     Sweeps
   </a>
@@ -519,16 +505,22 @@
   <h1>Source code for slv.inversion.data</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Observations for the inversion: tower and TRAX CH4, and the per-obs within-hour std."""</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">slv._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">naive_utc</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">local_time</span><span class="p">,</span> <span class="n">naive_utc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC_OFFSET</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion._once</span><span class="w"> </span><span class="kn">import</span> <span class="n">once</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements</span><span class="w"> </span><span class="kn">import</span> <span class="n">aggregate_obs</span><span class="p">,</span> <span class="n">load_concentrations</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.concentrations</span><span class="w"> </span><span class="kn">import</span> <span class="n">_filter_times</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">InversionConfig</span>
 
 
 <div class="viewcode-block" id="split_sites">
@@ -546,6 +538,30 @@
 
 
 
+<div class="viewcode-block" id="obs_sites">
+<a class="viewcode-back" href="../../../_autosummary/slv.inversion.data.obs_sites.html#slv.inversion.data.obs_sites">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">obs_sites</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">locations</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The site of each obs location, for site- and organization-keyed MDM and bias terms.</span>
+
+<span class="sd">    A tower obs is keyed by its site; a mobile obs by its receptor's PYSTILT location_id,</span>
+<span class="sd">    which belongs to the (single) mobile site in ``config.sites``.</span>
+<span class="sd">    """</span>
+    <span class="n">locations</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">locations</span><span class="p">)</span>
+    <span class="n">known</span> <span class="o">=</span> <span class="n">locations</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">site_config</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">known</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">locations</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">mobile</span> <span class="o">=</span> <span class="n">split_sites</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">sites</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">site_config</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">mobile</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">((</span><span class="o">~</span><span class="n">known</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2"> obs are keyed by a location that is not a site, and "</span>
+            <span class="sa">f</span><span class="s2">"config.sites has </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mobile</span><span class="p">)</span><span class="si">}</span><span class="s2"> mobile sites (</span><span class="si">{</span><span class="n">mobile</span><span class="si">}</span><span class="s2">) to assign them to; "</span>
+            <span class="s2">"exactly one is supported."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">known</span><span class="p">,</span> <span class="n">locations</span><span class="p">,</span> <span class="n">mobile</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span></div>
+
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_hourly_std</span><span class="p">(</span><span class="n">obs</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The std of each site's native CH4 within each hour, indexed ``(site, hour)``."""</span>
     <span class="n">hour</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">obs</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">])</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"h"</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
@@ -553,12 +569,14 @@
     <span class="k">return</span> <span class="n">obs</span><span class="p">[</span><span class="s2">"CH4"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">([</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"hour"</span><span class="p">])</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_drop_spike_days</span><span class="p">(</span><span class="n">obs</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">percentile</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_drop_spike_days</span><span class="p">(</span>
+    <span class="n">obs</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">quantile</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">utc_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">UTC_OFFSET</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Drop (site, day) obs whose within-hour CH4 variance is anomalously high.</span>
+<span class="sd">    Drop (site, local day) obs whose within-hour CH4 variance is anomalously high.</span>
 
 <span class="sd">    For each site, computes the within-hour std of the native CH4 record,</span>
-<span class="sd">    averages it over each day, and flags days above ``percentile`` of that</span>
+<span class="sd">    averages it over each day, and flags days above the ``quantile`` (0 to 1) of that</span>
 <span class="sd">    site's distribution. High within-hour variance signals a passing plume or</span>
 <span class="sd">    non-steady conditions that a footprint (which convolves the period mean)</span>
 <span class="sd">    cannot faithfully represent, so those obs are removed before aggregation.</span>
@@ -568,13 +586,14 @@
         <span class="k">return</span> <span class="n">obs</span>
     <span class="n">hour_std</span> <span class="o">=</span> <span class="n">_hourly_std</span><span class="p">(</span><span class="n">obs</span><span class="p">)</span>
     <span class="n">sites</span> <span class="o">=</span> <span class="n">hour_std</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"site"</span><span class="p">)</span>
-    <span class="n">days</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">hour_std</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"hour"</span><span class="p">))</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"D"</span><span class="p">)</span>
+    <span class="n">hours</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">hour_std</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"hour"</span><span class="p">))</span>
+    <span class="n">days</span> <span class="o">=</span> <span class="n">local_time</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="n">utc_offset</span><span class="p">)</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"D"</span><span class="p">)</span>
     <span class="n">daily_spike</span> <span class="o">=</span> <span class="n">hour_std</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="n">sites</span><span class="p">,</span> <span class="n">days</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-    <span class="n">thr</span> <span class="o">=</span> <span class="n">daily_spike</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">percentile</span><span class="p">))</span>
+    <span class="n">thr</span> <span class="o">=</span> <span class="n">daily_spike</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">quantile</span><span class="p">))</span>
     <span class="n">flagged</span> <span class="o">=</span> <span class="n">daily_spike</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">daily_spike</span> <span class="o">&gt;</span> <span class="n">thr</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">flagged</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">obs</span>
-    <span class="n">day</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">obs</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">])</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"D"</span><span class="p">)</span>
+    <span class="n">day</span> <span class="o">=</span> <span class="n">local_time</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">obs</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">]),</span> <span class="n">utc_offset</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"D"</span><span class="p">)</span>
     <span class="n">keep</span> <span class="o">=</span> <span class="o">~</span><span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="o">.</span><span class="n">from_arrays</span><span class="p">([</span><span class="n">obs</span><span class="p">[</span><span class="s2">"site"</span><span class="p">],</span> <span class="n">day</span><span class="p">])</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">flagged</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">obs</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
 
@@ -609,7 +628,7 @@
     <span class="n">t0</span><span class="p">,</span> <span class="n">t1</span> <span class="o">=</span> <span class="p">(</span><span class="n">naive_utc</span><span class="p">([</span><span class="n">x</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">time_range</span><span class="p">)</span>
     <span class="n">keep</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">((</span><span class="n">t</span> <span class="o">&gt;=</span> <span class="n">t0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">t</span> <span class="o">&lt;</span> <span class="n">t1</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">subset_hours</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">keep</span> <span class="o">&amp;=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">((</span><span class="n">t</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="n">utc_offset</span><span class="p">))</span><span class="o">.</span><span class="n">hour</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">subset_hours</span><span class="p">))</span>
+        <span class="n">keep</span> <span class="o">&amp;=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">local_time</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">utc_offset</span><span class="p">)</span><span class="o">.</span><span class="n">hour</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">subset_hours</span><span class="p">))</span>
     <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">keep</span><span class="p">)]</span>
     <span class="k">if</span> <span class="n">filter_pcaps</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">df</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">slv.meteorology.pcaps</span><span class="w"> </span><span class="kn">import</span> <span class="n">filter_pcap_events</span>
@@ -627,7 +646,7 @@
     <span class="n">time_range</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span>
     <span class="n">subset_hours</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">filter_pcaps</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-    <span class="n">num_processes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
     <span class="n">utc_offset</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -642,7 +661,7 @@
         <span class="nb">tuple</span><span class="p">(</span><span class="n">sites</span><span class="p">),</span>
         <span class="nb">repr</span><span class="p">(</span><span class="n">time_range</span><span class="p">),</span>
         <span class="n">utc_offset</span><span class="p">,</span>
-        <span class="nb">id</span><span class="p">(</span><span class="n">site_config</span><span class="p">),</span>  <span class="c1"># num_processes changes only how fast it is read</span>
+        <span class="nb">id</span><span class="p">(</span><span class="n">site_config</span><span class="p">),</span>  <span class="c1"># workers changes only how fast it is read</span>
     <span class="p">)</span>
     <span class="n">record</span> <span class="o">=</span> <span class="n">once</span><span class="p">(</span>
         <span class="n">key</span><span class="p">,</span>
@@ -651,7 +670,7 @@
             <span class="n">sites</span><span class="o">=</span><span class="n">sites</span><span class="p">,</span>
             <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
             <span class="n">site_config</span><span class="o">=</span><span class="n">site_config</span><span class="p">,</span>
-            <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">,</span>
+            <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
             <span class="n">utc_offset</span><span class="o">=</span><span class="n">utc_offset</span><span class="p">,</span>
         <span class="p">),</span>
     <span class="p">)</span>
@@ -667,8 +686,8 @@
     <span class="n">subset_hours</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">filter_pcaps</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">filter_spikes</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-    <span class="n">spike_percentile</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.90</span><span class="p">,</span>
-    <span class="n">num_processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">spike_quantile</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.90</span><span class="p">,</span>
+    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="n">mobile_obs</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">utc_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">UTC_OFFSET</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
@@ -707,8 +726,8 @@
                     <span class="n">subset_hours</span><span class="o">=</span><span class="n">subset_hours</span><span class="p">,</span>
                     <span class="n">filter_pcaps</span><span class="o">=</span><span class="n">filter_pcaps</span><span class="p">,</span>
                     <span class="n">filter_spikes</span><span class="o">=</span><span class="n">filter_spikes</span><span class="p">,</span>
-                    <span class="n">spike_percentile</span><span class="o">=</span><span class="n">spike_percentile</span><span class="p">,</span>
-                    <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">,</span>
+                    <span class="n">spike_quantile</span><span class="o">=</span><span class="n">spike_quantile</span><span class="p">,</span>
+                    <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
                     <span class="n">utc_offset</span><span class="o">=</span><span class="n">utc_offset</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="p">)</span>
@@ -729,12 +748,12 @@
         <span class="n">time_range</span><span class="p">,</span>
         <span class="n">subset_hours</span><span class="p">,</span>
         <span class="n">filter_pcaps</span><span class="p">,</span>
-        <span class="n">num_processes</span><span class="p">,</span>
+        <span class="n">workers</span><span class="p">,</span>
         <span class="n">utc_offset</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">filter_spikes</span><span class="p">:</span>
-        <span class="n">obs</span> <span class="o">=</span> <span class="n">_drop_spike_days</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">spike_percentile</span><span class="p">)</span>
+        <span class="n">obs</span> <span class="o">=</span> <span class="n">_drop_spike_days</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">spike_quantile</span><span class="p">,</span> <span class="n">utc_offset</span><span class="p">)</span>
 
     <span class="c1"># stationary sites only from here: a tower obs is keyed by its site</span>
     <span class="n">obs</span> <span class="o">=</span> <span class="n">aggregate_obs</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1h"</span><span class="p">,</span> <span class="n">stationary_min_fraction</span><span class="o">=</span><span class="mf">0.75</span><span class="p">)</span>
@@ -758,7 +777,7 @@
     <span class="n">time_range</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span>
     <span class="n">subset_hours</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">filter_pcaps</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="n">num_processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="n">utc_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">UTC_OFFSET</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -783,7 +802,7 @@
         <span class="n">time_range</span><span class="p">,</span>
         <span class="n">subset_hours</span><span class="p">,</span>
         <span class="n">filter_pcaps</span><span class="p">,</span>
-        <span class="n">num_processes</span><span class="p">,</span>
+        <span class="n">workers</span><span class="p">,</span>
         <span class="n">utc_offset</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="n">obs</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>

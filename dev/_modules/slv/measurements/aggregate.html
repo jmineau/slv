@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../guides/sweeps.html">
     Sweeps
@@ -363,13 +356,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../guides/inversion.html">
     Running an inversion
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
   </a>
 </li>
 
@@ -592,6 +578,26 @@
 <span class="sd">    gives in a ``freq`` bin that a stationary bin must hold, as a fraction in (0, 1]:</span>
 <span class="sd">    0.75 for 75 %. ``mobile_grid_res`` is the size of the mobile grid cells in</span>
 <span class="sd">    degrees of latitude and longitude (0.01 is about 1 km), not meters.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    obs : pd.DataFrame</span>
+<span class="sd">        Obs as :func:`~slv.measurements.concentrations.load_concentrations` returns them.</span>
+<span class="sd">    by : str, list of str, or callable, optional</span>
+<span class="sd">        Group keys of your own, in place of ``freq``.</span>
+<span class="sd">    freq : str, optional</span>
+<span class="sd">        Pandas frequency of the time bins.</span>
+<span class="sd">    func : str</span>
+<span class="sd">        How each numeric column is combined within a group (``"mean"``, ``"median"``,</span>
+<span class="sd">        ...: any name :meth:`pandas.core.groupby.DataFrameGroupBy.agg` takes).</span>
+<span class="sd">    mobile_points : geopandas.GeoDataFrame, optional</span>
+<span class="sd">        Points that each mobile row is assigned to, the nearest one.</span>
+<span class="sd">    mobile_grid_res : float, optional</span>
+<span class="sd">        Size of the mobile grid cells, in degrees.</span>
+<span class="sd">    stationary_min_fraction : float, optional</span>
+<span class="sd">        Smallest share of an instrument's samples that a stationary ``freq`` bin must hold.</span>
+<span class="sd">    mobile_min_count : int, optional</span>
+<span class="sd">        Mobile groups with fewer rows than this are dropped before they are combined.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">by</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">freq</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -629,7 +635,7 @@
                         <span class="s2">"latitude"</span><span class="p">,</span>
                         <span class="s2">"longitude"</span><span class="p">,</span>
                         <span class="s2">"height"</span><span class="p">,</span>
-                        <span class="s2">"altitude"</span><span class="p">,</span>
+                        <span class="s2">"altitude_msl"</span><span class="p">,</span>
                         <span class="s2">"is_mobile"</span><span class="p">,</span>
                     <span class="p">]</span>
                     <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">stationary</span><span class="o">.</span><span class="n">columns</span> <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="n">stationary</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">())</span>
@@ -714,7 +720,7 @@
             <span class="n">group_keys</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"grid_lat"</span><span class="p">,</span> <span class="s2">"grid_lon"</span><span class="p">])</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="c1"># No spatial binning — group on exact lat/lon</span>
-            <span class="n">group_keys</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"altitude"</span><span class="p">])</span>
+            <span class="n">group_keys</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"altitude_msl"</span><span class="p">])</span>
 
         <span class="k">if</span> <span class="n">by</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">freq</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">by</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>

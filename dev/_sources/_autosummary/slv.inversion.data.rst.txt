@@ -16,6 +16,7 @@ slv.inversion.data
    get_slv_observations
    get_slv_subhour_std
    load_mobile_obs
+   obs_sites
    split_sites
 
 

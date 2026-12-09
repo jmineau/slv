@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,12 +58,12 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="API reference" href="../api.html" />
-    <link rel="prev" title="Bias offsets and what a result records" href="bias-and-provenance.html" />
+    <link rel="prev" title="Running an inversion" href="inversion.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -192,13 +192,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" current active">
   <a class="nav-link dropdown-item nav-internal" href="#" aria-current="page">
     Sweeps
@@ -372,13 +365,6 @@
 </li>
 
 
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="#" aria-current="page">
     Sweeps
@@ -537,8 +523,8 @@
 <p><a class="reference internal" href="../_autosummary/slv.inversion.sweep.Sweep.html#slv.inversion.sweep.Sweep" title="slv.inversion.sweep.Sweep"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sweep</span></code></a> runs one inversion per combination of the listed
 values, sharing the cache, and collects the fit metrics. Any
 <a class="reference internal" href="../_autosummary/slv.inversion.config.InversionConfig.html#slv.inversion.config.InversionConfig" title="slv.inversion.config.InversionConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">InversionConfig</span></code></a> field can be swept except those that do
-not change the result (the cache, the STILT project, <code class="docutils literal notranslate"><span class="pre">num_processes</span></code>, the plot and
-tiler settings): a sweep over one raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+not change the result (the cache, the STILT project, <code class="docutils literal notranslate"><span class="pre">workers</span></code>, the plot
+settings): a sweep over one raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 <section id="the-grid">
 <h2>The grid<a class="headerlink" href="#the-grid" title="Link to this heading">#</a></h2>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
@@ -569,20 +555,20 @@ tiler settings): a sweep over one raises <code class="docutils literal notransla
 </section>
 <section id="running-it">
 <h2>Running it<a class="headerlink" href="#running-it" title="Link to this heading">#</a></h2>
-<p>On one machine, <code class="docutils literal notranslate"><span class="pre">run</span></code> solves each config, in <code class="docutils literal notranslate"><span class="pre">n_jobs</span></code> parallel workers. This needs
+<p>On one machine, <code class="docutils literal notranslate"><span class="pre">run</span></code> solves each config, in <code class="docutils literal notranslate"><span class="pre">workers</span></code> parallel processes. This needs
 the footprints, so it is not run when the docs build.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">results</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">results_dir</span><span class="o">=</span><span class="s2">"./sweep"</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">results</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">results_dir</span><span class="o">=</span><span class="s2">"./sweep"</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 <span class="n">results</span><span class="o">.</span><span class="n">best</span><span class="p">()</span>  <span class="c1"># reduced chi^2 within 0.1 of 1</span>
 </pre></div>
 </div>
-<p>A job array solves one config per task. <code class="docutils literal notranslate"><span class="pre">n_jobs=0</span></code> writes the grid
+<p>A job array solves one config per task. <code class="docutils literal notranslate"><span class="pre">workers=0</span></code> writes the grid
 (<code class="docutils literal notranslate"><span class="pre">sweep_grid.json</span></code>) without running anything, and
 <a class="reference internal" href="../_autosummary/slv.inversion.sweep.run_sweep_job.html#slv.inversion.sweep.run_sweep_job" title="slv.inversion.sweep.run_sweep_job"><code class="xref py py-func docutils literal notranslate"><span class="pre">run_sweep_job()</span></code></a> runs the config at index
-<code class="docutils literal notranslate"><span class="pre">$SLURM_ARRAY_TASK_ID</span></code> of it in each task (<code class="docutils literal notranslate"><span class="pre">--index</span> <span class="pre">N</span></code> on the command line takes
-the place of the variable, so the same script runs without SLURM). A second sweep into
+<code class="docutils literal notranslate"><span class="pre">$SLURM_ARRAY_TASK_ID</span></code> of it in each task (<code class="docutils literal notranslate"><span class="pre">run_sweep_job(results_dir,</span> <span class="pre">index=N)</span></code>
+takes the place of the variable, so the same script runs without SLURM). A second sweep into
 the same <code class="docutils literal notranslate"><span class="pre">results_dir</span></code> adds its configs to the grid after the ones already there, so
 the array tasks of the first still read their own configs.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sweep</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">results_dir</span><span class="o">=</span><span class="s2">"./sweep"</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sweep</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">results_dir</span><span class="o">=</span><span class="s2">"./sweep"</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># job.sh, submitted as: sbatch --array=0-3 job.sh</span>
@@ -620,12 +606,12 @@ that period in years of 365.25 days. They do not depend on <code class="docutils
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="bias-and-provenance.html"
+       href="inversion.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Bias offsets and what a result records</p>
+        <p class="prev-next-title">Running an inversion</p>
       </div>
     </a>
     <a class="right-next"

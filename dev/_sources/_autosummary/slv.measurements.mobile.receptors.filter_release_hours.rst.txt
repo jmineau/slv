@@ -1,0 +1,6 @@
+slv.measurements.mobile.receptors.filter\_release\_hours
+========================================================
+
+.. currentmodule:: slv.measurements.mobile.receptors
+
+.. autofunction:: filter_release_hours

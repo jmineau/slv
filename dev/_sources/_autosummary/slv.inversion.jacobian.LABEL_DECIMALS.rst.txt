@@ -1,0 +1,6 @@
+slv.inversion.jacobian.LABEL\_DECIMALS
+======================================
+
+.. currentmodule:: slv.inversion.jacobian
+
+.. autodata:: LABEL_DECIMALS

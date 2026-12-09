@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../guides/sweeps.html">
     Sweeps
@@ -363,13 +356,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../guides/inversion.html">
     Running an inversion
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
   </a>
 </li>
 
@@ -851,7 +837,7 @@
             <span class="n">cbar_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"orientation"</span><span class="p">:</span> <span class="s2">"horizontal"</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">:</span> <span class="s2">"Posterior - Prior"</span><span class="p">},</span>
             <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="n">ax_res</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Residual"</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+        <span class="n">ax_res</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Posterior - Prior"</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span></div>
 
 
@@ -1029,7 +1015,7 @@
 <span class="sd">        Indexed by a MultiIndex with an ``obs_location`` level.</span>
 <span class="sd">    site_of : mapping or None</span>
 <span class="sd">        The site of each ``obs_location`` label (as</span>
-<span class="sd">        :func:`~slv.inversion.pipelines.obs_sites` gives it). None leaves ``obj`` as is.</span>
+<span class="sd">        :func:`~slv.inversion.data.obs_sites` gives it). None leaves ``obj`` as is.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>

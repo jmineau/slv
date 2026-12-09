@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../../guides/sweeps.html">
     Sweeps
@@ -368,13 +361,6 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
-<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../../guides/sweeps.html">
     Sweeps
   </a>
@@ -520,7 +506,7 @@
 <span></span><span class="sd">"""</span>
 <span class="sd">STILT receptors for the TRAX record: one multipoint receptor per 2-km segment crossing.</span>
 
-<span class="sd">The paper-2 inversion samples TRAX CH4 at the staged 2-km network points</span>
+<span class="sd">An inversion of TRAX obs samples the TRAX CH4 at the staged 2-km network points</span>
 <span class="sd">(:func:`~slv.measurements.mobile.network.load_trax_points`). Each staged point owns a</span>
 <span class="sd">*segment*: the 50-m network points nearest to it. Both point sets are generated the same</span>
 <span class="sd">way, ``lair.geo.points_along_line`` on the UTA line network (:func:`load_trax_points`), so</span>
@@ -529,7 +515,7 @@
 <span class="sd">Every time the train crosses a segment</span>
 <span class="sd">(:func:`find_segment_crossings`) it gets one PYSTILT ``MultiPointRelease`` that releases</span>
 <span class="sd">particles from all of the segment's 50-m points at the median crossing time</span>
-<span class="sd">(:func:`build_trax_receptors`). PYSTILT spreads ``numpar`` evenly over the release points</span>
+<span class="sd">(:func:`build_trax_releases`). PYSTILT spreads ``numpar`` evenly over the release points</span>
 <span class="sd">and writes their mean footprint, so the 50-m footprints come out already aggregated to</span>
 <span class="sd">the 2-km point. The CH4 value that pairs with a receptor is the mean over the same 50-m</span>
 <span class="sd">points during the crossing (i.e. the transect-matrix row averaged over the segment).</span>
@@ -544,7 +530,7 @@
 <span class="sd">terminus between runs or parked on a yard track, which is 39 % of the CH4 rows at the yards</span>
 <span class="sd">plus 31 % of the crossing time at the termini. Sitting still at a known outdoor position is</span>
 <span class="sd">a stationary measurement, so :func:`find_dwells` picks those periods out (the train stays</span>
-<span class="sd">within ``radius`` for at least ``min_duration``) and :func:`build_dwell_receptors` turns each</span>
+<span class="sd">within ``radius`` for at least ``min_duration``) and :func:`build_dwell_releases` turns each</span>
 <span class="sd">hour of one into a single :class:`~stilt.PointRelease` at the dwell's median position.</span>
 <span class="sd">Indoor shed air is excluded upstream by loading fixes with ``location="outdoor"``.</span>
 
@@ -567,7 +553,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_data_dir</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv._files</span><span class="w"> </span><span class="kn">import</span> <span class="n">replacing</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">slv._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">naive_utc</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">local_time</span><span class="p">,</span> <span class="n">naive_utc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC_OFFSET</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.mobile.gps</span><span class="w"> </span><span class="kn">import</span> <span class="n">sort_by_time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.mobile.network</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -579,7 +565,7 @@
 <span class="c1">#: Letters of the TRAX lines as :func:`load_trax_points` tags them (bit i of a line mask).</span>
 <span class="n">LINE_LETTERS</span> <span class="o">=</span> <span class="s2">"RGBS"</span>
 <span class="c1">#: Column order of a PYSTILT releases CSV (``group`` groups rows into one receptor).</span>
-<span class="n">RECEPTOR_COLUMNS</span> <span class="o">=</span> <span class="p">[</span>
+<span class="n">RELEASE_COLUMNS</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"group"</span><span class="p">,</span>
     <span class="s2">"time"</span><span class="p">,</span>
     <span class="s2">"longitude"</span><span class="p">,</span>
@@ -979,9 +965,9 @@
 
 
 
-<div class="viewcode-block" id="build_dwell_receptors">
-<a class="viewcode-back" href="../../../../_autosummary/slv.measurements.mobile.receptors.build_dwell_receptors.html#slv.measurements.mobile.receptors.build_dwell_receptors">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">build_dwell_receptors</span><span class="p">(</span>
+<div class="viewcode-block" id="build_dwell_releases">
+<a class="viewcode-back" href="../../../../_autosummary/slv.measurements.mobile.receptors.build_dwell_releases.html#slv.measurements.mobile.receptors.build_dwell_releases">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_dwell_releases</span><span class="p">(</span>
     <span class="n">fixes</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">dwells</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">freq</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"1h"</span><span class="p">,</span>
@@ -992,7 +978,7 @@
     <span class="n">utc_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">UTC_OFFSET</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    PYSTILT receptor table (:data:`RECEPTOR_COLUMNS`) for the dwell periods.</span>
+<span class="sd">    PYSTILT receptor table (:data:`RELEASE_COLUMNS`) for the dwell periods.</span>
 
 <span class="sd">    One single-point receptor per ``freq`` bin of each dwell that holds at least</span>
 <span class="sd">    ``min_minutes`` *distinct minutes* of data (counting minutes, not fixes, so the rule</span>
@@ -1002,22 +988,22 @@
 <span class="sd">    data rather than the bin edge because the train may only be there for part of it.</span>
 
 <span class="sd">    ``group`` is ``dwell_&lt;dwell&gt;_&lt;YYYYMMDDHH of the bin&gt;``, which</span>
-<span class="sd">    :mod:`.receptor_obs` parses back into a one-hour sample window, so ``freq`` must be</span>
+<span class="sd">    :mod:`.release_obs` parses back into a one-hour sample window, so ``freq`` must be</span>
 <span class="sd">    exactly an hour: a shorter bin would give two receptors one ``group``, and a longer</span>
 <span class="sd">    one would release the footprint at the median of the whole bin while the obs</span>
 <span class="sd">    averages only its first hour.</span>
 
 <span class="sd">    ``hours`` restricts output to those local-time hours (see</span>
-<span class="sd">    :func:`filter_receptor_hours`), e.g. ``range(12, 17)`` for the afternoon.</span>
+<span class="sd">    :func:`filter_release_hours`), e.g. ``range(12, 17)`` for the afternoon.</span>
 <span class="sd">    """</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2000-01-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="n">freq</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">step</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">step</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"freq=</span><span class="si">{</span><span class="n">freq</span><span class="si">!r}</span><span class="s2">: dwell receptors are hourly (the group names the hour, and "</span>
-            <span class="s2">"receptor_obs averages the obs over that hour)."</span>
+            <span class="s2">"release_obs averages the obs over that hour)."</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="n">dwells</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">RECEPTOR_COLUMNS</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">RELEASE_COLUMNS</span><span class="p">)</span>
     <span class="n">t</span> <span class="o">=</span> <span class="n">naive_utc</span><span class="p">(</span><span class="n">fixes</span><span class="o">.</span><span class="n">Time_UTC</span><span class="p">)</span>
     <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
     <span class="n">ts</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">order</span><span class="p">]</span>
@@ -1044,25 +1030,25 @@
             <span class="n">agg</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">dwell</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">dwell</span><span class="p">,</span> <span class="n">longitude</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">longitude</span><span class="p">,</span> <span class="n">latitude</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">latitude</span><span class="p">)</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">frames</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">RECEPTOR_COLUMNS</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">RELEASE_COLUMNS</span><span class="p">)</span>
 
     <span class="n">rec</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">names</span><span class="o">=</span><span class="s2">"bin"</span><span class="p">)</span>
     <span class="n">time</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">t_median</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="s2">"1min"</span><span class="p">)</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="s2">"UTC"</span><span class="p">)</span>
     <span class="n">rec</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">time</span>
-    <span class="n">rec</span> <span class="o">=</span> <span class="n">filter_receptor_hours</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="n">hours</span><span class="p">,</span> <span class="n">utc_offset</span><span class="p">)</span>
+    <span class="n">rec</span> <span class="o">=</span> <span class="n">filter_release_hours</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="n">hours</span><span class="p">,</span> <span class="n">utc_offset</span><span class="p">)</span>
     <span class="n">rec</span> <span class="o">=</span> <span class="n">rec</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">([</span><span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"time"</span><span class="p">])</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">rec</span><span class="p">[</span><span class="s2">"group"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
         <span class="sa">f</span><span class="s2">"dwell_</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">%Y%m%d%H</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">dwell</span><span class="p">,</span> <span class="n">rec</span><span class="o">.</span><span class="n">bin</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="p">]</span>
     <span class="n">rec</span><span class="p">[</span><span class="s2">"altitude"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">altitude</span><span class="p">)</span>
     <span class="n">rec</span><span class="p">[</span><span class="s2">"altitude_ref"</span><span class="p">]</span> <span class="o">=</span> <span class="n">altitude_ref</span>
-    <span class="k">return</span> <span class="n">rec</span><span class="p">[</span><span class="n">RECEPTOR_COLUMNS</span><span class="p">]</span></div>
+    <span class="k">return</span> <span class="n">rec</span><span class="p">[</span><span class="n">RELEASE_COLUMNS</span><span class="p">]</span></div>
 
 
 
-<div class="viewcode-block" id="filter_receptor_hours">
-<a class="viewcode-back" href="../../../../_autosummary/slv.measurements.mobile.receptors.filter_receptor_hours.html#slv.measurements.mobile.receptors.filter_receptor_hours">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">filter_receptor_hours</span><span class="p">(</span>
+<div class="viewcode-block" id="filter_release_hours">
+<a class="viewcode-back" href="../../../../_autosummary/slv.measurements.mobile.receptors.filter_release_hours.html#slv.measurements.mobile.receptors.filter_release_hours">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">filter_release_hours</span><span class="p">(</span>
     <span class="n">rec</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">hours</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">utc_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">UTC_OFFSET</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -1074,14 +1060,14 @@
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">hours</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">rec</span>
-    <span class="n">local</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">rec</span><span class="p">[</span><span class="s2">"time"</span><span class="p">])</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="n">utc_offset</span><span class="p">)</span>
+    <span class="n">local</span> <span class="o">=</span> <span class="n">local_time</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">rec</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]),</span> <span class="n">utc_offset</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">rec</span><span class="p">[</span><span class="n">local</span><span class="o">.</span><span class="n">hour</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">hours</span><span class="p">))]</span></div>
 
 
 
-<div class="viewcode-block" id="build_trax_receptors">
-<a class="viewcode-back" href="../../../../_autosummary/slv.measurements.mobile.receptors.build_trax_receptors.html#slv.measurements.mobile.receptors.build_trax_receptors">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">build_trax_receptors</span><span class="p">(</span>
+<div class="viewcode-block" id="build_trax_releases">
+<a class="viewcode-back" href="../../../../_autosummary/slv.measurements.mobile.receptors.build_trax_releases.html#slv.measurements.mobile.receptors.build_trax_releases">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_trax_releases</span><span class="p">(</span>
     <span class="n">crossings</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">points</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">min_coverage</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
@@ -1094,7 +1080,7 @@
     <span class="n">utc_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">UTC_OFFSET</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    PYSTILT receptor table (:data:`RECEPTOR_COLUMNS`) from a crossings table.</span>
+<span class="sd">    PYSTILT receptor table (:data:`RELEASE_COLUMNS`) from a crossings table.</span>
 
 <span class="sd">    One ``group`` (= ``crossing``) per crossing that drove at least ``min_coverage`` of its</span>
 <span class="sd">    release geometry along the route (and at least ``min_span_m`` of it in metres, if set),</span>
@@ -1106,7 +1092,7 @@
 <span class="sd">    ``altitude`` is the roof inlet height in m AGL.</span>
 
 <span class="sd">    ``hours`` restricts output to those local-time hours (see</span>
-<span class="sd">    :func:`filter_receptor_hours`). ``max_duration`` drops passes that are not traverses: at the five line termini the</span>
+<span class="sd">    :func:`filter_release_hours`). ``max_duration`` drops passes that are not traverses: at the five line termini the</span>
 <span class="sd">    train dwells inside one segment between runs, so the pass can read 20 min or more and</span>
 <span class="sd">    its median fix time is not the time it drove the track. ``None`` keeps them.</span>
 
@@ -1133,10 +1119,10 @@
     <span class="n">t</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">t_median</span><span class="p">)</span>
     <span class="n">t</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="s2">"UTC"</span><span class="p">)</span> <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">tz</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">t</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s2">"UTC"</span><span class="p">)</span>
     <span class="n">c</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">time_round</span><span class="p">)</span>
-    <span class="n">c</span> <span class="o">=</span> <span class="n">filter_receptor_hours</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">hours</span><span class="p">,</span> <span class="n">utc_offset</span><span class="p">)</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">filter_release_hours</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">hours</span><span class="p">,</span> <span class="n">utc_offset</span><span class="p">)</span>
     <span class="n">c</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">([</span><span class="s2">"segment"</span><span class="p">,</span> <span class="s2">"lines"</span><span class="p">,</span> <span class="s2">"time"</span><span class="p">])</span>
     <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">RECEPTOR_COLUMNS</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">RELEASE_COLUMNS</span><span class="p">)</span>
     <span class="n">sets</span> <span class="o">=</span> <span class="p">[</span>
         <span class="n">pts</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">release_points</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">segment</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">lines</span><span class="p">))]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">lines</span><span class="o">=</span><span class="n">lines</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">segment</span><span class="p">,</span> <span class="n">lines</span> <span class="ow">in</span> <span class="n">c</span><span class="p">[[</span><span class="s2">"segment"</span><span class="p">,</span> <span class="s2">"lines"</span><span class="p">]]</span>
@@ -1152,16 +1138,16 @@
     <span class="p">)</span>
     <span class="n">rec</span><span class="p">[</span><span class="s2">"altitude"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">altitude</span><span class="p">)</span>
     <span class="n">rec</span><span class="p">[</span><span class="s2">"altitude_ref"</span><span class="p">]</span> <span class="o">=</span> <span class="n">altitude_ref</span>
-    <span class="k">return</span> <span class="n">rec</span><span class="p">[</span><span class="n">RECEPTOR_COLUMNS</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">rec</span><span class="p">[</span><span class="n">RELEASE_COLUMNS</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
 
 
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"LINE_LETTERS"</span><span class="p">,</span>
-    <span class="s2">"RECEPTOR_COLUMNS"</span><span class="p">,</span>
-    <span class="s2">"build_dwell_receptors"</span><span class="p">,</span>
-    <span class="s2">"build_trax_receptors"</span><span class="p">,</span>
-    <span class="s2">"filter_receptor_hours"</span><span class="p">,</span>
+    <span class="s2">"RELEASE_COLUMNS"</span><span class="p">,</span>
+    <span class="s2">"build_dwell_releases"</span><span class="p">,</span>
+    <span class="s2">"build_trax_releases"</span><span class="p">,</span>
+    <span class="s2">"filter_release_hours"</span><span class="p">,</span>
     <span class="s2">"find_dwells"</span><span class="p">,</span>
     <span class="s2">"find_segment_crossings"</span><span class="p">,</span>
     <span class="s2">"label_dwell_site"</span><span class="p">,</span>

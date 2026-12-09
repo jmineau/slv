@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../guides/sweeps.html">
     Sweeps
@@ -368,13 +361,6 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
-<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../guides/sweeps.html">
     Sweeps
   </a>
@@ -533,208 +519,27 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">fips</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips</span><span class="w"> </span><span class="kn">import</span> <span class="n">Covariance</span><span class="p">,</span> <span class="n">Independent</span><span class="p">,</span> <span class="n">Operator</span><span class="p">,</span> <span class="n">Posterior</span><span class="p">,</span> <span class="n">Problem</span><span class="p">,</span> <span class="n">Space</span><span class="p">,</span> <span class="n">Vector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pandas.tseries.frequencies</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_offset</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">local_time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion</span><span class="w"> </span><span class="kn">import</span> <span class="n">provenance</span><span class="p">,</span> <span class="n">report</span><span class="p">,</span> <span class="n">viz</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion._once</span><span class="w"> </span><span class="kn">import</span> <span class="n">once</span><span class="p">,</span> <span class="n">one_run</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion._once</span><span class="w"> </span><span class="kn">import</span> <span class="n">one_run</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.background</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_slv_background</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.cache</span><span class="w"> </span><span class="kn">import</span> <span class="n">fips_cache</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">InversionConfig</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.covariances</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_prior_error</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.coverage</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_state_cells</span><span class="p">,</span> <span class="n">covered_state</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_slv_observations</span><span class="p">,</span> <span class="n">split_sites</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.mdm</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_modeldata_mismatch</span><span class="p">,</span> <span class="n">mdm_components</span>
-
-<span class="c1">#: Decimal places the float labels (the cells' lat and lon) are rounded to before the</span>
-<span class="c1">#: problem is built. The prior's cells come from a regrid and the Jacobian's from the</span>
-<span class="c1">#: PYSTILT grid, so the same cell can differ in its last digits; fips 0.1 rounded every</span>
-<span class="c1">#: float label to 6 decimals, and fips 0.2 rounds only on request.</span>
-<span class="n">LABEL_DECIMALS</span> <span class="o">=</span> <span class="mi">6</span>
-
-
-<div class="viewcode-block" id="rounded">
-<a class="viewcode-back" href="../../../_autosummary/slv.inversion.pipelines.rounded.html#slv.inversion.pipelines.rounded">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">rounded</span><span class="p">(</span><span class="n">index</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""``index`` with its float levels rounded to :data:`LABEL_DECIMALS` places."""</span>
-    <span class="k">return</span> <span class="n">Space</span><span class="p">({</span><span class="s2">"labels"</span><span class="p">:</span> <span class="n">index</span><span class="p">})</span><span class="o">.</span><span class="n">round_labels</span><span class="p">(</span><span class="n">LABEL_DECIMALS</span><span class="p">)</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"labels"</span><span class="p">)</span></div>
-
-
-
-<div class="viewcode-block" id="stack_jacobians">
-<a class="viewcode-back" href="../../../_autosummary/slv.inversion.pipelines.stack_jacobians.html#slv.inversion.pipelines.stack_jacobians">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">stack_jacobians</span><span class="p">(</span><span class="n">parts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="n">Operator</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Row-stack the per-project flux Jacobians into one.</span>
-
-<span class="sd">    ``parts`` pairs each STILT project with the Jacobian built from it. Every project is</span>
-<span class="sd">    aggregated onto the same state grid and flux time bins, so the columns agree; they are</span>
-<span class="sd">    still aligned on their union (missing cells are zero sensitivity) rather than assumed.</span>
-
-<span class="sd">    A row -- an ``(obs_location, obs_time)`` -- appearing in two projects is an error: it</span>
-<span class="sd">    means the same receptor was simulated in both, and there is no principled way to pick</span>
-<span class="sd">    one footprint. Remove it from one project's receptors, or drop that project.</span>
-<span class="sd">    """</span>
-    <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">H</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"concentration"</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">H</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">]</span>
-    <span class="n">stacked</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
-    <span class="n">dup</span> <span class="o">=</span> <span class="n">stacked</span><span class="o">.</span><span class="n">duplicated</span><span class="p">(</span><span class="n">keep</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">dup</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-        <span class="n">owners</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">H</span><span class="p">)</span> <span class="ow">in</span> <span class="n">parts</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">H</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span>
-        <span class="n">clash</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">owners</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">stacked</span><span class="p">)[</span><span class="n">dup</span><span class="p">]</span>
-        <span class="n">example</span> <span class="o">=</span> <span class="n">clash</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">dup</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> obs have footprints in more than one STILT project, e.g. "</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">example</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">clash</span><span class="o">.</span><span class="n">loc</span><span class="p">[[</span><span class="n">example</span><span class="p">]]))</span><span class="si">}</span><span class="s2">. Each obs must come from "</span>
-            <span class="s2">"exactly one project."</span>
-        <span class="p">)</span>
-    <span class="n">cols</span> <span class="o">=</span> <span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">cols</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">H</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
-        <span class="n">cols</span> <span class="o">=</span> <span class="n">cols</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="n">H</span><span class="o">.</span><span class="n">cols</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">),</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="n">blocks</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">H</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">:</span>
-        <span class="n">where</span> <span class="o">=</span> <span class="n">cols</span><span class="o">.</span><span class="n">get_indexer</span><span class="p">(</span><span class="n">H</span><span class="o">.</span><span class="n">cols</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">))</span>
-        <span class="n">m</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">sparse</span><span class="p">()</span><span class="o">.</span><span class="n">tocoo</span><span class="p">()</span>
-        <span class="n">blocks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">((</span><span class="n">m</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">row</span><span class="p">,</span> <span class="n">where</span><span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">col</span><span class="p">])),</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">H</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">cols</span><span class="p">)))</span>
-        <span class="p">)</span>
-    <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span>
-        <span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">(</span><span class="n">sp</span><span class="o">.</span><span class="n">vstack</span><span class="p">(</span><span class="n">blocks</span><span class="p">)),</span>
-        <span class="n">Space</span><span class="p">({</span><span class="s2">"concentration"</span><span class="p">:</span> <span class="n">stacked</span><span class="p">}),</span>
-        <span class="n">Space</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">cols</span><span class="p">}),</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">"jacobian"</span><span class="p">,</span>
-    <span class="p">)</span></div>
-
-
-
-<div class="viewcode-block" id="build_location_site_map">
-<a class="viewcode-back" href="../../../_autosummary/slv.inversion.pipelines.build_location_site_map.html#slv.inversion.pipelines.build_location_site_map">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">build_location_site_map</span><span class="p">(</span>
-    <span class="n">location_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-    <span class="n">site_config</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Build location mapper from STILT location IDs to site names.</span>
-
-<span class="sd">    Parses location IDs (format: "lon_lat_height") and matches them to sites</span>
-<span class="sd">    in the site_config: within 1e-5 deg (~1 m) in lat/lon and 0.5 m in height.</span>
-<span class="sd">    (``np.isclose``'s default relative tolerance allowed ~0.0011 deg of longitude,</span>
-<span class="sd">    ~95 m.)</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    location_ids : list[str]</span>
-<span class="sd">        List of STILT location IDs (e.g., "-111.847672_40.766189_35").</span>
-<span class="sd">    site_config : pd.DataFrame</span>
-<span class="sd">        Site configuration with latitude/longitude columns indexed by site name.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    dict[str, str]</span>
-<span class="sd">        Mapping from location ID to site name.</span>
-<span class="sd">        Unmapped IDs are omitted from the result.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from slv.measurements.sites import load_site_config</span>
-<span class="sd">    &gt;&gt;&gt; loc_ids = ["-111.847672_40.766189_35", "-111.884505_40.902945_4"]</span>
-<span class="sd">    &gt;&gt;&gt; site_config = load_site_config()</span>
-<span class="sd">    &gt;&gt;&gt; mapper = build_location_site_map(loc_ids, site_config)</span>
-<span class="sd">    &gt;&gt;&gt; mapper["-111.847672_40.766189_35"]</span>
-<span class="sd">    'wbb'</span>
-<span class="sd">    """</span>
-    <span class="n">mapper</span> <span class="o">=</span> <span class="p">{}</span>
-
-    <span class="k">for</span> <span class="n">location_id</span> <span class="ow">in</span> <span class="nb">set</span><span class="p">(</span><span class="n">location_ids</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">location_id</span> <span class="ow">in</span> <span class="n">mapper</span><span class="p">:</span>
-            <span class="k">continue</span>
-
-        <span class="n">parts</span> <span class="o">=</span> <span class="n">location_id</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
-            <span class="k">continue</span>
-
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">z</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
-        <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">IndexError</span><span class="p">):</span>
-            <span class="k">continue</span>
-
-        <span class="n">matches</span> <span class="o">=</span> <span class="n">site_config</span><span class="p">[</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">site_config</span><span class="p">[</span><span class="s2">"latitude"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">lat</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span>
-            <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">site_config</span><span class="p">[</span><span class="s2">"longitude"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">lon</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span>
-            <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">site_config</span><span class="p">[</span><span class="s2">"height_agl"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">z</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-        <span class="p">]</span>
-
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">matches</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="n">mapper</span><span class="p">[</span><span class="n">location_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">matches</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-
-    <span class="k">return</span> <span class="n">mapper</span></div>
-
-
-
-<div class="viewcode-block" id="project_jacobian">
-<a class="viewcode-back" href="../../../_autosummary/slv.inversion.pipelines.project_jacobian.html#slv.inversion.pipelines.project_jacobian">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">project_jacobian</span><span class="p">(</span>
-    <span class="n">project</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-    <span class="n">sel</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-    <span class="n">target</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-    <span class="n">flux_bins</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">IntervalIndex</span><span class="p">,</span>
-    <span class="o">*</span><span class="p">,</span>
-    <span class="n">location_mapper</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">threshold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mf">1e-15</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    One STILT project's flux Jacobian, from ``stilt.Project.jacobian``.</span>
-
-<span class="sd">    ``sel`` is the rows of ``project.simulations`` to use, all of one variant. Each</span>
-<span class="sd">    footprint is summed onto ``target`` per flux bin. Rows are ``(obs_location,</span>
-<span class="sd">    obs_time)``: the receptor's location id, renamed by ``location_mapper`` when it names a</span>
-<span class="sd">    site, and its time; they are the one block ``concentration``. Columns are the target's</span>
-<span class="sd">    cells and the bins' left edges (``(lon, lat, time)`` for a longitude/latitude grid), the</span>
-<span class="sd">    one block ``flux``. Entries below ``threshold`` are zero.</span>
-
-<span class="sd">    Every receptor with a footprint gets a row. One whose footprint is empty (all its</span>
-<span class="sd">    particles left the domain) or misses the target gets a row of zeros: it saw no</span>
-<span class="sd">    emissions, which is a real observation. A receptor with no footprint (not run yet, or</span>
-<span class="sd">    failed) gets no row, and :func:`build_problem` drops its obs. Returns None when no</span>
-<span class="sd">    receptor has a footprint.</span>
-<span class="sd">    """</span>
-    <span class="n">J</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">jacobian</span><span class="p">(</span><span class="n">sel</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">flux_bins</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">J</span><span class="o">.</span><span class="n">missing</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">J</span><span class="o">.</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2"> receptors have no footprint yet; their obs are dropped"</span>
-        <span class="p">)</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">J</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">tocsr</span><span class="p">(</span><span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">threshold</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">data</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">data</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">threshold</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
-        <span class="n">data</span><span class="o">.</span><span class="n">eliminate_zeros</span><span class="p">()</span>
-    <span class="n">receptors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">J</span><span class="o">.</span><span class="n">releases</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">J</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">J</span><span class="o">.</span><span class="n">empty</span><span class="p">)</span><span class="si">}</span><span class="s2"> receptors have an empty footprint; kept as zero rows"</span><span class="p">)</span>
-        <span class="n">zeros</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">J</span><span class="o">.</span><span class="n">empty</span><span class="p">),</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">data</span><span class="p">,</span> <span class="n">zeros</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"csr"</span><span class="p">)</span>
-        <span class="n">receptors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span>
-            <span class="p">[</span><span class="n">receptors</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">J</span><span class="o">.</span><span class="n">empty</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">receptors</span><span class="o">.</span><span class="n">dtype</span><span class="p">)]</span>
-        <span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">receptors</span><span class="p">):</span>
-        <span class="k">return</span> <span class="kc">None</span>
-
-    <span class="n">info</span> <span class="o">=</span> <span class="n">sel</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"release"</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"release"</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">receptors</span><span class="p">]</span>
-    <span class="n">mapper</span> <span class="o">=</span> <span class="n">location_mapper</span> <span class="ow">or</span> <span class="p">{}</span>
-    <span class="n">locations</span> <span class="o">=</span> <span class="p">[</span><span class="n">mapper</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">lid</span><span class="p">,</span> <span class="n">lid</span><span class="p">)</span> <span class="k">for</span> <span class="n">lid</span> <span class="ow">in</span> <span class="n">info</span><span class="p">[</span><span class="s2">"location"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)]</span>
-    <span class="n">rows</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="o">.</span><span class="n">from_arrays</span><span class="p">(</span>
-        <span class="p">[</span><span class="n">locations</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">info</span><span class="p">[</span><span class="s2">"time"</span><span class="p">])],</span> <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s2">"obs_location"</span><span class="p">,</span> <span class="s2">"obs_time"</span><span class="p">]</span>
-    <span class="p">)</span>
-    <span class="n">cells</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">J</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">names</span> <span class="k">if</span> <span class="n">n</span> <span class="o">!=</span> <span class="s2">"time"</span><span class="p">]</span>
-    <span class="n">cols</span> <span class="o">=</span> <span class="n">J</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">reorder_levels</span><span class="p">([</span><span class="o">*</span><span class="n">cells</span><span class="p">,</span> <span class="s2">"time"</span><span class="p">])</span>
-    <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span>
-        <span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">(</span><span class="n">data</span><span class="p">),</span>
-        <span class="n">Space</span><span class="p">({</span><span class="s2">"concentration"</span><span class="p">:</span> <span class="n">rows</span><span class="p">}),</span>
-        <span class="n">Space</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">cols</span><span class="p">}),</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">"jacobian"</span><span class="p">,</span>
-    <span class="p">)</span></div>
-
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_slv_observations</span><span class="p">,</span> <span class="n">obs_sites</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.jacobian</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">_footprint_key</span><span class="p">,</span>
+    <span class="n">_project_jacobian</span><span class="p">,</span>
+    <span class="n">footprint_hours</span><span class="p">,</span>
+    <span class="n">rounded</span><span class="p">,</span>
+    <span class="n">stack_jacobians</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.mdm</span><span class="w"> </span><span class="kn">import</span> <span class="n">_local_obs_space</span><span class="p">,</span> <span class="n">get_modeldata_mismatch</span><span class="p">,</span> <span class="n">mdm_components</span>
 
 
 <div class="viewcode-block" id="get_obs">
@@ -750,12 +555,12 @@
     <span class="n">data</span> <span class="o">=</span> <span class="n">get_slv_observations</span><span class="p">(</span>
         <span class="n">sites</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">sites</span><span class="p">,</span>
         <span class="n">site_config</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">site_config</span><span class="p">,</span>
-        <span class="n">time_range</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">time_range</span><span class="p">,</span>
+        <span class="n">time_range</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">flux_window</span><span class="p">,</span>
         <span class="n">subset_hours</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">subset_hours</span><span class="p">,</span>
         <span class="n">filter_pcaps</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">filter_pcaps</span><span class="p">,</span>
         <span class="n">filter_spikes</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">filter_spikes</span><span class="p">,</span>
-        <span class="n">spike_percentile</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">spike_percentile</span><span class="p">,</span>
-        <span class="n">num_processes</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">num_processes</span><span class="p">,</span>
+        <span class="n">spike_quantile</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">spike_quantile</span><span class="p">,</span>
+        <span class="n">workers</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">workers</span><span class="p">,</span>
         <span class="n">mobile_obs</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">mobile_obs</span><span class="p">,</span>
         <span class="n">utc_offset</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">utc_offset</span><span class="p">,</span>
     <span class="p">)</span>
@@ -792,11 +597,11 @@
 <span class="sd">    Its rows are the receptors (``(obs_location, obs_time)``) with a footprint at the</span>
 <span class="sd">    locations of ``obs``, the block ``concentration``; its columns the state grid's cells</span>
 <span class="sd">    and flux times, the block ``flux``. ``config.stilt_project`` may name several</span>
-<span class="sd">    projects (``config.stilt_projects``): the UOU and DAQ footprints live in the paper-1</span>
+<span class="sd">    projects (``config.stilt_projects``): the UOU and DAQ footprints live in one</span>
 <span class="sd">    project and the TRAX ones in their own. Each project contributes the rows for the</span>
 <span class="sd">    obs it has footprints for, and the rows are stacked into one Jacobian. All projects</span>
 <span class="sd">    are aggregated onto the same state grid and flux time bins, so their columns line up.</span>
-<span class="sd">    The cache key also sees the footprints (:func:`_footprint_key`), so simulations run</span>
+<span class="sd">    The cache key also sees the footprints (``jacobian._footprint_key``), so simulations run</span>
 <span class="sd">    since a Jacobian was cached rebuild it.</span>
 <span class="sd">    """</span>
     <span class="n">obs_locations</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">obs</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"obs_location"</span><span class="p">))</span>
@@ -814,169 +619,6 @@
         <span class="k">return</span> <span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">stack_jacobians</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span></div>
 
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_footprint_key</span><span class="p">(</span>
-    <span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">obs</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    What the Jacobian's cache key sees of the footprints: per project, the folder its</span>
-<span class="sd">    footprints are read from and how many of the selected receptors have one; then</span>
-<span class="sd">    ``config.location_site_map`` when it is set.</span>
-
-<span class="sd">    The count changes when simulations missing from a cached Jacobian are run; the</span>
-<span class="sd">    folder (``settings=&lt;variant&gt;-&lt;hash&gt;``, named by the transport, met and footprint</span>
-<span class="sd">    settings) changes when they are rerun with other settings, such as a new met crop.</span>
-<span class="sd">    A project with no matching simulation is left out. The Jacobian's rows are named</span>
-<span class="sd">    through the map, so two maps that select the same receptors but name them</span>
-<span class="sd">    differently need their own Jacobian; an empty map (matched from the site config) adds</span>
-<span class="sd">    nothing to the key.</span>
-<span class="sd">    """</span>
-    <span class="n">obs_locations</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">obs</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"obs_location"</span><span class="p">))</span>
-    <span class="n">key</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">project</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">stilt_projects</span><span class="p">:</span>
-        <span class="c1"># the Jacobian and the MDM both ask, on the same obs locations, in one run</span>
-        <span class="n">entry</span> <span class="o">=</span> <span class="n">once</span><span class="p">(</span>
-            <span class="p">(</span><span class="s2">"footprint_key"</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">obs_locations</span><span class="p">)),</span>
-            <span class="k">lambda</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">:</span> <span class="n">_project_footprints</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">obs_locations</span><span class="p">),</span>
-        <span class="p">)</span>
-        <span class="k">if</span> <span class="n">entry</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">key</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">location_site_map</span><span class="p">:</span>
-        <span class="n">key</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">location_site_map</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">key</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_project_footprints</span><span class="p">(</span>
-    <span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">project</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">obs_locations</span><span class="p">:</span> <span class="nb">set</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""One project's part of :func:`_footprint_key`, or None if no simulation matches."""</span>
-    <span class="n">selected</span> <span class="o">=</span> <span class="n">_select_simulations</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">obs_locations</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">selected</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="kc">None</span>
-    <span class="n">proj</span><span class="p">,</span> <span class="n">sel</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">selected</span>
-    <span class="n">folder</span> <span class="o">=</span> <span class="n">proj</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">folder</span><span class="p">(</span><span class="s2">"footprint"</span><span class="p">,</span> <span class="n">proj</span><span class="o">.</span><span class="n">variants</span><span class="p">[</span><span class="n">sel</span><span class="p">[</span><span class="s2">"variant"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
-    <span class="n">count</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">proj</span><span class="o">.</span><span class="n">status</span><span class="p">(</span><span class="n">sel</span><span class="p">)[</span><span class="s2">"footprint"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">project</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">count</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">sel</span><span class="p">)</span><span class="si">}</span><span class="s2"> receptors have a footprint"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">(</span><span class="kc">None</span> <span class="k">if</span> <span class="n">folder</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">folder</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">count</span><span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_project_jacobian</span><span class="p">(</span>
-    <span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">project</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">obs_locations</span><span class="p">:</span> <span class="nb">set</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    One project's Jacobian rows for the obs in ``obs_locations``, or None if it has</span>
-<span class="sd">    no simulation matching any of them.</span>
-<span class="sd">    """</span>
-    <span class="n">selected</span> <span class="o">=</span> <span class="n">_select_simulations</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">obs_locations</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">selected</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="kc">None</span>
-    <span class="n">proj</span><span class="p">,</span> <span class="n">sel</span><span class="p">,</span> <span class="n">location_mapper</span> <span class="o">=</span> <span class="n">selected</span>
-    <span class="k">return</span> <span class="n">project_jacobian</span><span class="p">(</span>
-        <span class="n">proj</span><span class="p">,</span>
-        <span class="n">sel</span><span class="p">,</span>
-        <span class="n">config</span><span class="o">.</span><span class="n">state_grid</span><span class="p">,</span>
-        <span class="n">config</span><span class="o">.</span><span class="n">flux_time_bins</span><span class="p">,</span>
-        <span class="n">location_mapper</span><span class="o">=</span><span class="n">location_mapper</span><span class="p">,</span>
-        <span class="n">workers</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">num_processes</span><span class="p">,</span>
-    <span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_select_simulations</span><span class="p">(</span>
-    <span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">project</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">obs_locations</span><span class="p">:</span> <span class="nb">set</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    The project, its simulations for the obs in ``obs_locations`` (the variant, the</span>
-<span class="sd">    flux period, the ``subset_hours``) and the location mapper, or None if no</span>
-<span class="sd">    simulation matches.</span>
-
-<span class="sd">    Opening the project and listing its simulations is done once per run for the same</span>
-<span class="sd">    project and locations: the footprint keys and the Jacobian share it.</span>
-<span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">once</span><span class="p">(</span>
-        <span class="p">(</span><span class="s2">"select_simulations"</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">obs_locations</span><span class="p">)),</span>
-        <span class="k">lambda</span><span class="p">:</span> <span class="n">_scan_project</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">obs_locations</span><span class="p">),</span>
-    <span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_scan_project</span><span class="p">(</span>
-    <span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">project</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">obs_locations</span><span class="p">:</span> <span class="nb">set</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Open ``project`` and select its simulations (:func:`_select_simulations`)."""</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">stilt</span>
-
-    <span class="n">proj</span> <span class="o">=</span> <span class="n">stilt</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="n">project</span><span class="p">)</span>
-    <span class="n">sims</span> <span class="o">=</span> <span class="n">proj</span><span class="o">.</span><span class="n">simulations</span>
-    <span class="n">sim_locations</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">sims</span><span class="p">[</span><span class="s2">"location"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span>
-
-    <span class="c1"># Build location mapper from all simulations in the project.</span>
-    <span class="c1"># Must happen before filtering so stationary sites can be resolved.</span>
-    <span class="c1"># Mobile location ids won't appear in the mapper (no site_config entry),</span>
-    <span class="c1"># so mapper.get(lid, lid) returns the location id itself for mobile sims.</span>
-    <span class="c1"># The auto-built mapper is not written back to the config: it is only built on a</span>
-    <span class="c1"># cache miss, and a config changed mid-run would change its sweep config_id.</span>
-    <span class="n">location_mapper</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">location_site_map</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">location_mapper</span><span class="p">:</span>
-        <span class="n">location_mapper</span> <span class="o">=</span> <span class="n">build_location_site_map</span><span class="p">(</span>
-            <span class="nb">list</span><span class="p">(</span><span class="n">sim_locations</span><span class="p">),</span> <span class="n">config</span><span class="o">.</span><span class="n">site_config</span>
-        <span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">project</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: auto-generated location mapper for "</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">location_mapper</span><span class="p">)</span><span class="si">}</span><span class="s2"> sites"</span>
-        <span class="p">)</span>
-
-    <span class="c1"># Filter to simulations relevant for this obs set.</span>
-    <span class="c1"># For stationary sims: mapper resolves location id → site name → in obs.</span>
-    <span class="c1"># For mobile sims: location id not in mapper → falls back to the location id</span>
-    <span class="c1">#   itself, which IS the obs_location for mobile sites.</span>
-    <span class="n">relevant_location_ids</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="n">lid</span> <span class="k">for</span> <span class="n">lid</span> <span class="ow">in</span> <span class="n">sim_locations</span> <span class="k">if</span> <span class="n">location_mapper</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">lid</span><span class="p">,</span> <span class="n">lid</span><span class="p">)</span> <span class="ow">in</span> <span class="n">obs_locations</span>
-    <span class="p">}</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">relevant_location_ids</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">project</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: no simulations match the obs; skipped"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="kc">None</span>
-
-    <span class="n">variant</span> <span class="o">=</span> <span class="n">_resolve_variant</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">proj</span><span class="p">,</span> <span class="n">project</span><span class="p">)</span>
-    <span class="n">bins</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">flux_time_bins</span>
-    <span class="n">times</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">sims</span><span class="p">[</span><span class="s2">"time"</span><span class="p">])</span>
-    <span class="n">keep</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="p">(</span><span class="n">sims</span><span class="p">[</span><span class="s2">"variant"</span><span class="p">]</span> <span class="o">==</span> <span class="n">variant</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
-        <span class="o">&amp;</span> <span class="n">sims</span><span class="p">[</span><span class="s2">"location"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">relevant_location_ids</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
-        <span class="o">&amp;</span> <span class="p">(</span><span class="n">times</span> <span class="o">&gt;=</span> <span class="n">bins</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">left</span><span class="p">)</span>
-        <span class="o">&amp;</span> <span class="p">(</span><span class="n">times</span> <span class="o">&lt;=</span> <span class="n">bins</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">right</span><span class="p">)</span>
-        <span class="o">&amp;</span> <span class="n">times</span><span class="o">.</span><span class="n">hour</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">subset_hours_utc</span><span class="p">)</span>
-    <span class="p">)</span>
-    <span class="n">sel</span> <span class="o">=</span> <span class="n">sims</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
-    <span class="k">if</span> <span class="n">sel</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">project</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: no simulations in the time range; skipped"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="kc">None</span>
-    <span class="k">return</span> <span class="n">proj</span><span class="p">,</span> <span class="n">sel</span><span class="p">,</span> <span class="n">location_mapper</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_resolve_variant</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">proj</span><span class="p">,</span> <span class="n">project</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    ``config.variant`` if set (this project must define it), else the project's one</span>
-<span class="sd">    variant with a footprint.</span>
-<span class="sd">    """</span>
-    <span class="n">variants</span> <span class="o">=</span> <span class="n">proj</span><span class="o">.</span><span class="n">variants</span>
-    <span class="n">variant</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">variant</span>
-    <span class="k">if</span> <span class="n">variant</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">names</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">variants</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">variant</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Variant </span><span class="si">{</span><span class="n">variant</span><span class="si">!r}</span><span class="s2"> is not in the STILT project </span><span class="si">{</span><span class="n">project</span><span class="si">}</span><span class="s2"> "</span>
-                <span class="sa">f</span><span class="s2">"(it has </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2">). With several projects, config.variant must "</span>
-                <span class="s2">"name a variant every project has, or be None."</span>
-            <span class="p">)</span>
-        <span class="k">return</span> <span class="n">variant</span>
-    <span class="n">with_footprint</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">variants</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="s2">"footprint"</span> <span class="ow">in</span> <span class="n">v</span><span class="o">.</span><span class="n">stages</span><span class="p">]</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">with_footprint</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"The STILT project </span><span class="si">{</span><span class="n">project</span><span class="si">}</span><span class="s2"> has </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">with_footprint</span><span class="p">)</span><span class="si">}</span><span class="s2"> variants with a "</span>
-            <span class="sa">f</span><span class="s2">"footprint (</span><span class="si">{</span><span class="n">with_footprint</span><span class="si">}</span><span class="s2">); set InversionConfig.variant to pick one."</span>
-        <span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">project</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: using variant </span><span class="si">{</span><span class="n">with_footprint</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">with_footprint</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
 
 <div class="viewcode-block" id="get_prior_error">
@@ -999,30 +641,6 @@
 
 
 
-<div class="viewcode-block" id="obs_sites">
-<a class="viewcode-back" href="../../../_autosummary/slv.inversion.pipelines.obs_sites.html#slv.inversion.pipelines.obs_sites">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">obs_sites</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">locations</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    The site of each obs location, for site- and organization-keyed MDM and bias terms.</span>
-
-<span class="sd">    A tower obs is keyed by its site; a mobile obs by its receptor's PYSTILT location_id,</span>
-<span class="sd">    which belongs to the (single) mobile site in ``config.sites``.</span>
-<span class="sd">    """</span>
-    <span class="n">locations</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">locations</span><span class="p">)</span>
-    <span class="n">known</span> <span class="o">=</span> <span class="n">locations</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">site_config</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">known</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
-        <span class="k">return</span> <span class="n">locations</span>
-    <span class="n">_</span><span class="p">,</span> <span class="n">mobile</span> <span class="o">=</span> <span class="n">split_sites</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">sites</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">site_config</span><span class="p">)</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">mobile</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">((</span><span class="o">~</span><span class="n">known</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2"> obs are keyed by a location that is not a site, and "</span>
-            <span class="sa">f</span><span class="s2">"config.sites has </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mobile</span><span class="p">)</span><span class="si">}</span><span class="s2"> mobile sites (</span><span class="si">{</span><span class="n">mobile</span><span class="si">}</span><span class="s2">) to assign them to; "</span>
-            <span class="s2">"exactly one is supported."</span>
-        <span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">known</span><span class="p">,</span> <span class="n">locations</span><span class="p">,</span> <span class="n">mobile</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span></div>
-
-
-
 <div class="viewcode-block" id="get_constant">
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.pipelines.get_constant.html#slv.inversion.pipelines.get_constant">[docs]</a>
 <span class="nd">@fips_cache</span><span class="p">(</span><span class="s2">"constant"</span><span class="p">)</span>
@@ -1039,9 +657,10 @@
         <span class="n">obs_times</span><span class="o">=</span><span class="n">obs_times</span><span class="p">,</span>
         <span class="n">sites</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">sites</span><span class="p">,</span>
         <span class="n">site_config</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">site_config</span><span class="p">,</span>
-        <span class="n">time_range</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">time_range</span><span class="p">,</span>
+        <span class="n">time_range</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">flux_window</span><span class="p">,</span>
         <span class="n">filter_pcaps</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">filter_pcaps</span><span class="p">,</span>
-        <span class="n">num_processes</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">num_processes</span><span class="p">,</span>
+        <span class="n">workers</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">workers</span><span class="p">,</span>
+        <span class="n">utc_offset</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">utc_offset</span><span class="p">,</span>
         <span class="o">**</span><span class="n">config</span><span class="o">.</span><span class="n">background_kwargs</span><span class="p">,</span>
     <span class="p">)</span>
 
@@ -1056,44 +675,29 @@
 
 
 
-<div class="viewcode-block" id="footprint_hours">
-<a class="viewcode-back" href="../../../_autosummary/slv.inversion.pipelines.footprint_hours.html#slv.inversion.pipelines.footprint_hours">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">footprint_hours</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    The longest backward footprint, in hours, of the config's STILT projects.</span>
-
-<span class="sd">    Each project's variant (:func:`_resolve_variant`) gives its run length</span>
-<span class="sd">    (``n_hours``); a forward run has none that reaches before its release.</span>
-<span class="sd">    """</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">stilt</span>
-
-    <span class="n">hours</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="k">for</span> <span class="n">project</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">stilt_projects</span><span class="p">:</span>
-        <span class="n">proj</span> <span class="o">=</span> <span class="n">stilt</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="n">project</span><span class="p">)</span>
-        <span class="n">variant</span> <span class="o">=</span> <span class="n">proj</span><span class="o">.</span><span class="n">variants</span><span class="p">[</span><span class="n">_resolve_variant</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">proj</span><span class="p">,</span> <span class="n">project</span><span class="p">)]</span>
-        <span class="n">hours</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="o">-</span><span class="n">variant</span><span class="o">.</span><span class="n">transport</span><span class="o">.</span><span class="n">n_hours</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">hours</span></div>
-
-
-
 <div class="viewcode-block" id="filter_state_space">
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.pipelines.filter_state_space.html#slv.inversion.pipelines.filter_state_space">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">filter_state_space</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">obs</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Trim the obs to ``config.time_range``, ``tend`` exclusive.</span>
+<span class="sd">    Trim the obs to ``config.flux_window`` (``tend`` excluded), in UTC and in local time.</span>
 
-<span class="sd">    The readers include the obs at ``tend``. The obs within one footprint length</span>
-<span class="sd">    (:func:`footprint_hours`) after ``tstart`` are dropped too: the footprint's hours</span>
-<span class="sd">    before ``tstart`` have no flux interval and are left out of the Jacobian, so such an</span>
-<span class="sd">    obs would lose part of its sensitivity and fit the first interval to a model that</span>
-<span class="sd">    sees too little of the enhancement. The obs of sparse flux intervals</span>
-<span class="sd">    (``config.min_obs_per_interval``) are dropped later, by :func:`build_problem`, once</span>
-<span class="sd">    the obs without a background or a footprint are gone.</span>
+<span class="sd">    The readers include the obs at ``tend``. An obs whose local day is outside the range</span>
+<span class="sd">    (at 00 UTC on ``tstart`` with ``utc_offset=-8``, 16:00 the local day before) is</span>
+<span class="sd">    dropped: it would be a day of its own, with no bias interval. The obs within one</span>
+<span class="sd">    footprint length (:func:`~slv.inversion.jacobian.footprint_hours`) after ``tstart`` are dropped too: the</span>
+<span class="sd">    footprint's hours before ``tstart`` have no flux interval and are left out of the</span>
+<span class="sd">    Jacobian, so such an obs would lose part of its sensitivity and fit the first</span>
+<span class="sd">    interval to a model that sees too little of the enhancement. The obs of sparse flux</span>
+<span class="sd">    intervals (``config.min_obs_per_interval``) are dropped later, by</span>
+<span class="sd">    :func:`build_problem`, once the obs without a background or a footprint are gone.</span>
 <span class="sd">    """</span>
-    <span class="n">tstart</span><span class="p">,</span> <span class="n">tend</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">time_range</span>
+    <span class="n">tstart</span><span class="p">,</span> <span class="n">tend</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">flux_window</span>
     <span class="n">obs_times</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"obs_time"</span><span class="p">)</span>
     <span class="n">first</span> <span class="o">=</span> <span class="n">tstart</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="n">footprint_hours</span><span class="p">(</span><span class="n">config</span><span class="p">))</span>
-    <span class="n">in_range</span> <span class="o">=</span> <span class="p">(</span><span class="n">obs_times</span> <span class="o">&gt;=</span> <span class="n">tstart</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">obs_times</span> <span class="o">&lt;</span> <span class="n">tend</span><span class="p">)</span>
+    <span class="n">local</span> <span class="o">=</span> <span class="n">local_time</span><span class="p">(</span><span class="n">obs_times</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">utc_offset</span><span class="p">)</span>
+    <span class="n">in_range</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="p">(</span><span class="n">obs_times</span> <span class="o">&gt;=</span> <span class="n">tstart</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">obs_times</span> <span class="o">&lt;</span> <span class="n">tend</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">local</span> <span class="o">&gt;=</span> <span class="n">tstart</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">local</span> <span class="o">&lt;</span> <span class="n">tend</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="n">kept</span> <span class="o">=</span> <span class="n">in_range</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">obs_times</span> <span class="o">&gt;=</span> <span class="n">first</span><span class="p">)</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">in_range</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">kept</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
         <span class="nb">print</span><span class="p">(</span>
@@ -1139,7 +743,7 @@
 <span class="sd">    The intervals are ``config.bias_time_bins`` (the flux intervals unless</span>
 <span class="sd">    ``config.bias_freq`` is set). ``None`` or ``"time"``: one per interval, shared by</span>
 <span class="sd">    every site; ``"site"``: per interval and site; ``"site_group"``: per interval and</span>
-<span class="sd">    site organization. A mobile receptor belongs to its mobile site (:func:`obs_sites`).</span>
+<span class="sd">    site organization. A mobile receptor belongs to its mobile site (:func:`~slv.inversion.data.obs_sites`).</span>
 <span class="sd">    The obs locations are the Jacobian's rows, already named by site where</span>
 <span class="sd">    ``config.location_site_map`` maps them. Only groups with obs get an offset; each is</span>
 <span class="sd">    labeled by its interval's start (``obs_time``) and its site (``obs_location``) or</span>
@@ -1181,8 +785,10 @@
 <span class="sd">    The prior std of each offset in the bias block ``bias`` (from :func:`get_bias`).</span>
 
 <span class="sd">    ``config.bias_std`` itself when it is one number. When it is a Series of std by</span>
-<span class="sd">    interval start, each offset takes its interval's value (every site's offset in an</span>
-<span class="sd">    interval the same one), as a Series on the block's labels. ``None`` when</span>
+<span class="sd">    the local date each interval starts on, each offset takes its interval's value</span>
+<span class="sd">    (every site's offset in an interval the same one), as a Series on the block's</span>
+<span class="sd">    labels (the intervals' starts in UTC,</span>
+<span class="sd">    :attr:`~slv.inversion.InversionConfig.bias_time_bins`). ``None`` when</span>
 <span class="sd">    ``config.bias_std`` is ``None`` (no bias block).</span>
 
 <span class="sd">    Raises</span>
@@ -1194,7 +800,8 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    One offset a day, shared by both sites; the obs are on January 1 and 3:</span>
+<span class="sd">    One offset a local day, shared by both sites; the obs are on January 1 and 3 (12-14</span>
+<span class="sd">    local time at the default ``utc_offset=-7``):</span>
 
 <span class="sd">    &gt;&gt;&gt; import pandas as pd</span>
 <span class="sd">    &gt;&gt;&gt; from fips import Space</span>
@@ -1223,7 +830,7 @@
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">std</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">std</span>
     <span class="n">labels</span> <span class="o">=</span> <span class="n">bias</span><span class="o">.</span><span class="n">space</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"bias"</span><span class="p">)</span>
-    <span class="n">starts</span> <span class="o">=</span> <span class="n">labels</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"obs_time"</span><span class="p">)</span>
+    <span class="n">starts</span> <span class="o">=</span> <span class="n">local_time</span><span class="p">(</span><span class="n">labels</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"obs_time"</span><span class="p">),</span> <span class="n">config</span><span class="o">.</span><span class="n">utc_offset</span><span class="p">)</span>
     <span class="n">missing</span> <span class="o">=</span> <span class="n">starts</span><span class="p">[</span><span class="o">~</span><span class="n">starts</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">std</span><span class="o">.</span><span class="n">index</span><span class="p">)]</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -1248,12 +855,12 @@
 <span class="sd">    (:func:`~slv.inversion.coverage.check_state_cells`); the prior error; the obs without</span>
 <span class="sd">    a background are dropped; the obs whose receptor has no footprint are dropped too (a</span>
 <span class="sd">    receptor with an empty footprint has a row of zeros and keeps its obs;</span>
-<span class="sd">    :func:`project_jacobian`); then the obs of the flux intervals left with fewer than</span>
+<span class="sd">    :func:`~slv.inversion.jacobian.project_jacobian`); then the obs of the flux intervals left with fewer than</span>
 <span class="sd">    ``config.min_obs_per_interval`` obs; the model-data mismatch on the obs that are left</span>
 <span class="sd">    (with ``config.plot_diagnostics``, each component's RMS std is plotted, on a cache hit</span>
 <span class="sd">    too); the bias block when ``config.bias_std`` is set; and the means of the obs over</span>
-<span class="sd">    ``config.aggregate_obs`` (a day) when it is set. The Jacobian's rows for the obs are</span>
-<span class="sd">    placed on them, and the float labels are rounded to :data:`LABEL_DECIMALS`.</span>
+<span class="sd">    ``config.aggregate_obs`` (a local day) when it is set. The Jacobian's rows for the obs are</span>
+<span class="sd">    placed on them, and the float labels are rounded to :data:`~slv.inversion.jacobian.LABEL_DECIMALS`.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1337,7 +944,7 @@
             <span class="n">constant</span><span class="o">=</span><span class="n">constant</span><span class="p">,</span>
             <span class="n">obs_sites</span><span class="o">=</span><span class="n">sites</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="n">space</span> <span class="o">=</span> <span class="n">Space</span><span class="p">({</span><span class="s2">"concentration"</span><span class="p">:</span> <span class="n">obs</span><span class="o">.</span><span class="n">index</span><span class="p">})</span>
+        <span class="n">space</span> <span class="o">=</span> <span class="n">_local_obs_space</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">obs</span><span class="p">)</span>
         <span class="n">viz</span><span class="o">.</span><span class="n">plot_mdm_components</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">space</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">components</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
     <span class="nb">print</span><span class="p">(</span>
         <span class="s2">"Model-data mismatch covariance built in "</span>
@@ -1386,9 +993,13 @@
                 <span class="sa">f</span><span class="s2">"aggregate_obs is a pandas frequency such as '1D', got </span><span class="si">{</span><span class="n">freq</span><span class="si">!r}</span><span class="s2">."</span>
             <span class="p">)</span>
         <span class="n">levels</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">obs</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">names</span> <span class="k">if</span> <span class="n">n</span> <span class="o">!=</span> <span class="s2">"obs_time"</span><span class="p">]</span>
+        <span class="c1"># periods of local time (a day is 07-07 UTC at UTC-7), labeled by their UTC</span>
+        <span class="c1"># start; pandas moves only days and hours, so a week or month stays UTC</span>
+        <span class="n">fixed</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">to_offset</span><span class="p">(</span><span class="n">freq</span><span class="p">),</span> <span class="n">pd</span><span class="o">.</span><span class="n">offsets</span><span class="o">.</span><span class="n">Tick</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">offsets</span><span class="o">.</span><span class="n">Day</span><span class="p">)</span>
+        <span class="n">local</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=-</span><span class="n">config</span><span class="o">.</span><span class="n">utc_offset</span><span class="p">)</span> <span class="k">if</span> <span class="n">fixed</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="n">W</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">aggregate</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span>
             <span class="n">problem</span><span class="o">.</span><span class="n">obs</span><span class="o">.</span><span class="n">space</span><span class="p">,</span>
-            <span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="o">*</span><span class="n">levels</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Grouper</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"obs_time"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="n">freq</span><span class="p">)],</span>
+            <span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="o">*</span><span class="n">levels</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Grouper</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"obs_time"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="n">freq</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="n">local</span><span class="p">)],</span>
             <span class="n">blocks</span><span class="o">=</span><span class="s2">"concentration"</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">problem</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">aggregate</span><span class="p">(</span><span class="n">W</span><span class="p">)</span>

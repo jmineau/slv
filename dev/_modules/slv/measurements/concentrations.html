@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../guides/sweeps.html">
     Sweeps
@@ -368,13 +361,6 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
-<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../guides/sweeps.html">
     Sweeps
   </a>
@@ -527,6 +513,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">uataq.timerange</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeRange</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_data_dir</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">local_time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC_OFFSET</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements</span><span class="w"> </span><span class="kn">import</span> <span class="n">instruments</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.mobile</span><span class="w"> </span><span class="kn">import</span> <span class="n">merge_with_gps</span>
@@ -562,7 +549,7 @@
     <span class="n">valid_flags</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">set</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">subset_hours</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">filter_pcaps</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-    <span class="n">num_processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="n">mobile_kwargs</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">utc_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">UTC_OFFSET</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
@@ -592,8 +579,9 @@
 <span class="sd">    site_config : pd.DataFrame, optional</span>
 <span class="sd">        Default :func:`~slv.measurements.sites.load_site_config`.</span>
 <span class="sd">    include_location : bool</span>
-<span class="sd">        Add ``latitude``, ``longitude`` and ``height``; forced on when a site is mobile,</span>
-<span class="sd">        which also adds ``is_mobile``.</span>
+<span class="sd">        Add ``latitude``, ``longitude`` and ``height`` (the inlet, m above ground);</span>
+<span class="sd">        forced on when a site is mobile, which also adds ``is_mobile`` and the GPS</span>
+<span class="sd">        ``altitude_msl`` (m above sea level).</span>
 <span class="sd">    valid_range : dict, optional</span>
 <span class="sd">        Pollutant -&gt; ``(min, max)``; values outside become NaN.</span>
 <span class="sd">    valid_flags : dict, optional</span>
@@ -602,8 +590,8 @@
 <span class="sd">        Keep these local standard-time hours.</span>
 <span class="sd">    filter_pcaps : bool</span>
 <span class="sd">        Drop obs during persistent cold-air pool events.</span>
-<span class="sd">    num_processes : int</span>
-<span class="sd">        Passed to the uataq reads.</span>
+<span class="sd">    workers : int</span>
+<span class="sd">        Processes for the uataq reads (uataq calls its keyword ``num_processes``).</span>
 <span class="sd">    mobile_kwargs : dict, optional</span>
 <span class="sd">        Passed to :func:`~slv.measurements.mobile.merge_with_gps`.</span>
 <span class="sd">    utc_offset : int</span>
@@ -647,9 +635,6 @@
                 <span class="sa">f</span><span class="s2">"Sites </span><span class="si">{</span><span class="n">unknown</span><span class="si">}</span><span class="s2"> are not in site_config; known sites: "</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">site_config</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
-
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">pollutants</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-        <span class="n">pollutants</span> <span class="o">=</span> <span class="p">[</span><span class="n">pollutants</span><span class="p">]</span>
 
     <span class="n">time_range</span> <span class="o">=</span> <span class="n">TimeRange</span><span class="p">(</span><span class="n">time_range</span><span class="p">)</span>
 
@@ -718,7 +703,7 @@
                         <span class="n">instruments</span><span class="o">=</span><span class="n">instr_name</span><span class="p">,</span>
                         <span class="n">lvl</span><span class="o">=</span><span class="n">lvl</span><span class="p">,</span>
                         <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
-                        <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">,</span>
+                        <span class="n">num_processes</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
                     <span class="p">)[</span><span class="n">instr_name</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
                 <span class="k">except</span> <span class="p">(</span>
                     <span class="ne">FileNotFoundError</span><span class="p">,</span>
@@ -815,13 +800,13 @@
                     <span class="n">org</span><span class="o">=</span><span class="n">org</span><span class="p">,</span>
                     <span class="n">obs</span><span class="o">=</span><span class="n">site_obs</span><span class="p">,</span>
                     <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
-                    <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">,</span>
+                    <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
                     <span class="o">**</span><span class="n">mobile_kwargs</span> <span class="k">if</span> <span class="n">mobile_kwargs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{},</span>
                 <span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
                     <span class="n">columns</span><span class="o">=</span><span class="p">{</span>
                         <span class="s2">"Latitude_deg"</span><span class="p">:</span> <span class="s2">"latitude"</span><span class="p">,</span>
                         <span class="s2">"Longitude_deg"</span><span class="p">:</span> <span class="s2">"longitude"</span><span class="p">,</span>
-                        <span class="s2">"Altitude_msl"</span><span class="p">:</span> <span class="s2">"altitude"</span><span class="p">,</span>
+                        <span class="s2">"Altitude_msl"</span><span class="p">:</span> <span class="s2">"altitude_msl"</span><span class="p">,</span>
                     <span class="p">}</span>
                 <span class="p">)</span>
 
@@ -850,10 +835,9 @@
     <span class="n">obs</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">site_dfs</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">obs</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"Time_UTC"</span><span class="p">,</span> <span class="s2">"site"</span><span class="p">])</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-    <span class="c1"># Calculate mountain standard time</span>
+    <span class="c1"># Local standard time (the column keeps its MST name)</span>
     <span class="c1"># TODO any easy way to get Local Standard Time offset for each site?</span>
-    <span class="c1"># local standard time (``utc_offset`` hours from UTC; the column keeps its MST name)</span>
-    <span class="n">obs</span><span class="p">[</span><span class="s2">"Time_local"</span><span class="p">]</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">Time_UTC</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="n">utc_offset</span><span class="p">)</span>
+    <span class="n">obs</span><span class="p">[</span><span class="s2">"Time_local"</span><span class="p">]</span> <span class="o">=</span> <span class="n">local_time</span><span class="p">(</span><span class="n">obs</span><span class="o">.</span><span class="n">Time_UTC</span><span class="p">,</span> <span class="n">utc_offset</span><span class="p">)</span>
 
     <span class="n">obs</span> <span class="o">=</span> <span class="n">_filter_times</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">subset_hours</span><span class="p">,</span> <span class="n">filter_pcaps</span><span class="p">)</span>
 
@@ -861,7 +845,7 @@
     <span class="n">column_order</span> <span class="o">=</span> <span class="p">(</span>
         <span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">,</span> <span class="s2">"Time_local"</span><span class="p">,</span> <span class="s2">"site"</span><span class="p">,</span> <span class="s2">"org"</span><span class="p">,</span> <span class="s2">"instrument"</span><span class="p">]</span>
         <span class="o">+</span> <span class="n">pollutants</span>
-        <span class="o">+</span> <span class="p">[</span><span class="s2">"is_mobile"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">,</span> <span class="s2">"altitude"</span><span class="p">]</span>
+        <span class="o">+</span> <span class="p">[</span><span class="s2">"is_mobile"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">,</span> <span class="s2">"altitude_msl"</span><span class="p">]</span>
     <span class="p">)</span>
     <span class="n">columns_to_keep</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">column_order</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">obs</span><span class="o">.</span><span class="n">columns</span><span class="p">]</span>
     <span class="n">obs</span> <span class="o">=</span> <span class="n">obs</span><span class="p">[</span><span class="n">columns_to_keep</span><span class="p">]</span>
@@ -879,7 +863,10 @@
             <span class="k">try</span><span class="p">:</span>
                 <span class="n">obs</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">obs</span><span class="p">[</span><span class="n">col</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"raise"</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error converting column </span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2"> to numeric: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Could not convert column </span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2"> to numeric (</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">); keeping it as text."</span><span class="p">,</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                <span class="p">)</span>
 
     <span class="k">return</span> <span class="n">obs</span></div>
 

@@ -32,10 +32,13 @@ all. These are the ones a run is about:
   go to their loaders.
 * ``subset_hours``, ``filter_pcaps`` and ``aggregate_obs``: which obs are kept and how
   they are averaged (local afternoon hours, outside PCAP events, daily means by
-  default).
-* ``cache`` and ``num_processes``: where components are cached, and how many
+  default). A day is a local day, in standard time from ``utc_offset``, wherever the
+  inversion groups obs by day (the daily mean, the mismatch's day, daily bias offsets,
+  ``filter_spikes``), so a local afternoon that crosses midnight UTC stays one day. A
+  daily mean is labeled by the UTC time its local day starts (07:00 at UTC-7).
+* ``cache`` and ``workers``: where components are cached, and how many
   workers read the obs and build the Jacobian. A second run that changes only, say,
-  ``prior_base_std`` reuses the obs and the Jacobian.
+  ``prior_base_std``, or the prior itself, reuses the obs and the Jacobian.
 
 .. ipython:: python
    :okwarning:
@@ -52,7 +55,7 @@ all. These are the ones a run is about:
        prior="epa",
        variant="hrrr",
        cache="./cache",
-       num_processes=30,
+       workers=30,
    )
    [str(b.left.date()) for b in config.flux_time_bins][:3]
 
@@ -96,7 +99,182 @@ This needs the footprints, so it is not run when the docs build.
 
 ``build_problem(config)`` stops before the solve and returns the problem, and the
 ``plot_inputs``, ``plot_results`` and ``plot_diagnostics`` settings choose which
-figures :func:`~slv.inversion.pipelines.run` draws. Domain totals and fit metrics are
-in :mod:`slv.inversion.report`.
+figures :func:`~slv.inversion.pipelines.run` draws.
 
-Next: :doc:`bias-and-provenance` and :doc:`sweeps`.
+Errors
+------
+
+The solve weighs the prior against the obs by two covariances.
+
+**The prior error.** Each cell's standard deviation is ``prior_base_std +
+prior_std_frac * prior`` (umol/m2/s), so a cell with more prior flux is allowed a larger
+error. The errors of two cells are correlated by ``exp(-d / scale)``: in time with
+``prior_time_scale`` (``"32d"``, so one month's error mostly carries into the next), and
+in space with ``prior_spatial_scale`` (km, along the great circle between cell centers).
+The two factors multiply, and the covariance is kept as the two factors, not as one
+matrix over every cell and month.
+
+**The model-data mismatch.** The error of each obs is the sum of independent components,
+each a variance added to the diagonal and, for the correlated ones, a correlation between
+obs of one site:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Component
+     - What it stands for
+     - Its error
+   * - ``part``
+     - the finite number of particles in the footprint
+     - a fixed std, independent between obs
+   * - ``instr``
+     - the instrument
+     - a std by organization, independent between obs
+   * - ``aggr``
+     - spatial representativeness of an obs for its grid cell
+     - a fixed std, constant correlation within a site and day
+   * - ``subhour``
+     - temporal representativeness: the hour-mean footprint cannot see the structure within the hour
+     - ``fraction`` times each obs's own within-hour std, independent between obs
+   * - ``bg``
+     - the background
+     - a fixed std, correlated across days with a 7-day time scale (``shared`` makes it one
+       error for every site at a time)
+   * - ``transport``
+     - transport and representation, growing with the footprint
+     - ``fraction`` times a per-obs scale (``scale_on``: ``"footprint"``, ``"obs"`` or
+       ``"prior"``), correlated over ``scale`` within a day
+
+The defaults are :data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`; ``mdm_config`` overrides
+a parameter of a component, by name, and keeps the component's other defaults. An
+unknown component or parameter raises ``ValueError``. The defaults were calibrated on
+daily means (``aggregate_obs="1D"``), and a change to them changes the cache key of the
+mismatch alone.
+
+.. ipython:: python
+   :okwarning:
+
+   from slv.inversion import InversionConfig
+
+   cfg = InversionConfig(mdm_config={"bg": {"std": 0.02}})
+   {c["name"]: c.get("std") for c in cfg.mdm_components}["bg"]
+   [c["name"] for c in cfg.mdm_components]
+
+``gamma`` divides the obs error covariance, so the std by the square root of ``gamma``;
+it is the one knob for scaling every component at once.
+
+Bias offsets
+------------
+
+An offset can be solved for with the fluxes: ``bias_std`` adds a bias block to the
+state, one offset per interval that has obs. The offset is added to the modeled value
+of every obs in its interval (its column in the forward operator is 1), so a positive
+offset means the model was low. The interval is the flux interval unless ``bias_freq`` says otherwise, and with the
+default ``bias_grouping`` the offset is shared by every site (``"site"`` and
+``"site_group"`` give each site or organization its own). ``bias_std`` is one prior std
+for every offset, or a Series of std by the local date each interval starts on; the
+offsets are independent of one another. One offset a day under monthly fluxes, shared
+by a tower and a mobile site, with a prior std that differs by day:
+
+.. ipython:: python
+   :okwarning:
+
+   import pandas as pd
+   from slv.inversion import InversionConfig
+
+   days = pd.date_range("2016-01-01", "2016-12-31", freq="D")
+   std = pd.Series(0.010, index=days)  # ppm; e.g. larger on the days you trust less
+
+   config = InversionConfig(
+       tstart="2016-01-01",
+       tend="2017-01-01",
+       flux_freq="MS",
+       sites=["wbb", "trx01"],
+       aggregate_obs="1D",
+       bias_freq="D",
+       bias_std=std,
+   )
+   len(config.bias_time_bins)
+
+Every interval that has obs needs a std, or ``build_problem`` raises and names the
+intervals that have none: fill them (with a typical value, say) or drop their obs.
+Entries for intervals without obs are ignored. The intervals are whole ``bias_freq``
+periods of local standard time from ``tstart`` to ``tend``, which must be on its
+boundaries as for ``flux_freq`` (any day for ``"D"``); ``config.bias_time_bins`` lists
+them in UTC (a local day is 07:00 to 07:00 UTC at UTC-7), and each offset is labeled by
+its interval's start in UTC. The posterior offsets are
+``post.estimate.to_series("bias")``.
+
+Reading the result
+------------------
+
+``run`` returns a fips :class:`~fips.Posterior`. The parts used most:
+
+.. code-block:: python
+
+   post.estimate.to_series("flux")  # the posterior flux, by time and cell
+   post.estimate.to_series("bias")  # the offsets, when bias_std is set
+   post.problem.prior  # the prior, a fips Vector
+   post.modeled_obs.to_series("concentration")  # H x plus the background, at the obs
+   post.reduced_chi2, post.dofs  # the fit and the information the obs hold
+
+With the coverage filter on, ``post.problem`` holds only the cells that were solved for;
+the problem ``build_problem`` returned holds all of them.
+
+**Totals and units.** The flux is in umol/m2/s. :func:`slv.inversion.report.summarize`
+prints the fit and the domain totals; the totals are the flux of each cell integrated over
+its area and each flux interval's duration, in ``output_units`` (Gg by default, so Gg
+per month for ``flux_freq="MS"``), summed over every cell, a cell the coverage filter
+left out at its prior. :func:`~slv.inversion.report.domain_totals` returns the same two
+series (prior and posterior, by interval), and
+:func:`~slv.inversion.report.run_metrics` the numbers a sweep tabulates, among them
+``prior_total_Gg_per_yr`` and ``posterior_total_Gg_per_yr``: the mass emitted from
+``tstart`` to ``tend`` over that period in years of 365.25 days, which does not depend on
+``flux_freq`` or ``output_units``.
+
+What a result records
+^^^^^^^^^^^^^^^^^^^^^
+
+``run`` records the versions of slv, fips, pystilt, lair and uataq that solved the
+inversion, and the whole config, in ``post.attrs``: a dict of strings, with the keys
+``slv_version``, ``fips_version``, ``pystilt_version``, ``lair_version``,
+``uataq_version`` and ``config`` (the config as JSON, every field). The versions are those of the installed packages; for an editable install
+(``uv sync``, ``pip install -e``) that is the version at the last install, so reinstall
+after a new tag. :func:`slv.inversion.provenance.record` makes the same dict from a
+config:
+
+.. ipython:: python
+   :okwarning:
+
+   import json
+   from slv.inversion.provenance import record
+
+   attrs = record(config)
+   sorted(attrs)
+   fields = json.loads(attrs["config"])
+   fields["flux_freq"]
+   config_again = InversionConfig(**fields)  # the config again
+
+With a solved ``post``, ``post.attrs["slv_version"]`` reads one. The versions are not
+part of the cache keys or of a config's id, so recording them changes neither.
+
+Saving a result
+---------------
+
+A posterior pickles: ``pickle.dump(post, file)`` saves it and ``pickle.load`` brings it
+back. ``attrs`` is slv's own attribute on the fips ``Posterior`` (fips gives it none), so
+pickling drops it, and so does ``post.with_gamma(...)``. To keep it, write the estimate
+and the attrs to a netCDF file, where the keys become attributes of the estimate:
+
+.. code-block:: python
+
+   est = post.estimate.to_xarray()  # a DataArray, or a Dataset with several blocks
+   est.attrs.update(post.attrs)
+   est.to_netcdf("estimate.nc")
+
+``xarray.open_dataset("estimate.nc")`` reads it back; a DataArray's attributes are those
+of its variable in the file (``xarray.open_dataset("estimate.nc")["flux"].attrs``). The
+file holds the estimate only: the prior, the obs and the covariances are rebuilt by
+``build_problem(config)`` from the config in the attrs.
+
+Next: :doc:`sweeps`.

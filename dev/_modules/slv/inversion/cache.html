@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../guides/sweeps.html">
     Sweeps
@@ -368,13 +361,6 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
-<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../guides/sweeps.html">
     Sweeps
   </a>
@@ -532,11 +518,12 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tomllib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">nullcontext</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">PackageNotFoundError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">version</span> <span class="k">as</span> <span class="n">_dist_version</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">slv._files</span><span class="w"> </span><span class="kn">import</span> <span class="n">replacing</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv._files</span><span class="w"> </span><span class="kn">import</span> <span class="n">locked</span><span class="p">,</span> <span class="n">replacing</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.provenance</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_json</span>
 
 
@@ -580,7 +567,7 @@
 <span class="c1">#: but NOT the footprint Jacobian, which is built per simulation receptor (filtered</span>
 <span class="c1">#: only by obs_location) and reindexed to the surviving obs. Keeping these out of the</span>
 <span class="c1">#: forward_operator key avoids a needless (expensive) Jacobian rebuild when toggled.</span>
-<span class="n">_OBS_FILTER_DEPS</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"filter_spikes"</span><span class="p">,</span> <span class="s2">"spike_percentile"</span><span class="p">})</span>
+<span class="n">_OBS_FILTER_DEPS</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"filter_spikes"</span><span class="p">,</span> <span class="s2">"spike_quantile"</span><span class="p">})</span>
 <span class="c1">#: State-filter deps: ``build_problem`` drops the obs of flux intervals (months) with</span>
 <span class="c1">#: too few obs (min_obs_per_interval), counting the obs left after the ones without a</span>
 <span class="c1">#: background or footprint are gone. The MDM is built on the obs that are left, so it must</span>
@@ -589,10 +576,10 @@
 <span class="c1">#: forward_operator (receptor-based, placed on the obs), obs (get_obs returns the full</span>
 <span class="c1">#: record) or constant (built from that full record; the count is applied downstream).</span>
 <span class="n">_STATE_FILTER_DEPS</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"min_obs_per_interval"</span><span class="p">})</span>
-<span class="n">_PRIOR_DEPS</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
+<span class="c1">#: The state grid: the flux cells and intervals. The Jacobian keys on these, not on the</span>
+<span class="c1">#: prior, whose values it never reads.</span>
+<span class="n">_GRID_DEPS</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
     <span class="p">{</span>
-        <span class="s2">"prior"</span><span class="p">,</span>
-        <span class="s2">"prior_kwargs"</span><span class="p">,</span>
         <span class="s2">"dx"</span><span class="p">,</span>
         <span class="s2">"dy"</span><span class="p">,</span>
         <span class="s2">"xmin"</span><span class="p">,</span>
@@ -604,6 +591,7 @@
         <span class="s2">"tend"</span><span class="p">,</span>
     <span class="p">}</span>
 <span class="p">)</span>
+<span class="n">_PRIOR_DEPS</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">_GRID_DEPS</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"prior"</span><span class="p">,</span> <span class="s2">"prior_kwargs"</span><span class="p">}</span>
 
 <span class="c1">#: Default mapping of pipeline component → config fields that affect it.</span>
 <span class="n">DEFAULT_COMPONENT_DEPS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
@@ -613,11 +601,11 @@
     <span class="c1"># location whose obs it removes entirely changes which receptors are selected, and the</span>
     <span class="c1"># footprint key (``_footprint_key``) sees that.</span>
     <span class="s2">"forward_operator"</span><span class="p">:</span> <span class="p">(</span><span class="n">_OBS_DEPS</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"filter_pcaps"</span><span class="p">})</span>
-    <span class="o">|</span> <span class="n">_PRIOR_DEPS</span>
+    <span class="o">|</span> <span class="n">_GRID_DEPS</span>
     <span class="o">|</span> <span class="p">{</span>
         <span class="s2">"stilt_project"</span><span class="p">,</span>
         <span class="s2">"variant"</span><span class="p">,</span>
-        <span class="c1"># num_processes intentionally excluded: a computational knob</span>
+        <span class="c1"># workers intentionally excluded: a computational knob</span>
         <span class="c1"># that does not change the Jacobian result.</span>
     <span class="p">},</span>
     <span class="s2">"prior_error"</span><span class="p">:</span> <span class="n">_PRIOR_DEPS</span>
@@ -870,8 +858,8 @@
 
 <span class="sd">    * ``[]``        — never overwrite (default)</span>
 <span class="sd">    * ``"all"``     — overwrite every component</span>
-<span class="sd">    * ``[component, …]`` — overwrite specific components (all hashes for that component</span>
-<span class="sd">      are deleted and the component is recomputed fresh)</span>
+<span class="sd">    * ``[component, …]`` — overwrite specific components (this config's file is</span>
+<span class="sd">      recomputed and replaced; other configs' files are kept)</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">filename</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">DEFAULT_COMPONENT_DEPS</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -911,28 +899,25 @@
             <span class="n">component_dir</span> <span class="o">=</span> <span class="n">fips_dir</span> <span class="o">/</span> <span class="n">filename</span>
             <span class="n">path</span> <span class="o">=</span> <span class="n">component_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2">.pkl"</span>
 
-            <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">should_overwrite</span><span class="p">:</span>
+            <span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">():</span>
                 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loading cached </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2">] from </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
                     <span class="k">return</span> <span class="n">pickle</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 
-            <span class="k">if</span> <span class="n">should_overwrite</span> <span class="ow">and</span> <span class="n">component_dir</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-                <span class="c1"># Remove all stale hashes for this component before recomputing</span>
-                <span class="n">stale</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">component_dir</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.pkl"</span><span class="p">))</span>
-                <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">stale</span><span class="p">:</span>
-                    <span class="n">s</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>
-                <span class="k">if</span> <span class="n">stale</span><span class="p">:</span>
-                    <span class="nb">print</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"Cleared </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">stale</span><span class="p">)</span><span class="si">}</span><span class="s2"> stale cache file(s) for component '</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">'"</span>
-                    <span class="p">)</span>
-
-            <span class="n">result</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">should_overwrite</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">load</span><span class="p">()</span>
 
             <span class="n">component_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Saving </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2">] to </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-            <span class="k">with</span> <span class="n">replacing</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">,</span> <span class="nb">open</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-                <span class="n">pickle</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">protocol</span><span class="o">=</span><span class="n">pickle</span><span class="o">.</span><span class="n">HIGHEST_PROTOCOL</span><span class="p">)</span>
-
+            <span class="c1"># Jobs that want the same component (a sweep's array tasks) build it once:</span>
+            <span class="c1"># the first holds the lock, the rest wait and load its file. An overwrite is</span>
+            <span class="c1"># a deliberate rebuild, so it takes no lock.</span>
+            <span class="k">with</span> <span class="n">nullcontext</span><span class="p">()</span> <span class="k">if</span> <span class="n">should_overwrite</span> <span class="k">else</span> <span class="n">locked</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">should_overwrite</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="n">load</span><span class="p">()</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Saving </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2">] to </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">with</span> <span class="n">replacing</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">,</span> <span class="nb">open</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                    <span class="n">pickle</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">protocol</span><span class="o">=</span><span class="n">pickle</span><span class="o">.</span><span class="n">HIGHEST_PROTOCOL</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">result</span>
 
         <span class="k">return</span> <span class="n">wrapper</span>

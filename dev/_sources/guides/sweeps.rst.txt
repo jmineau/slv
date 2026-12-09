@@ -4,8 +4,8 @@ Sweeps
 :class:`~slv.inversion.sweep.Sweep` runs one inversion per combination of the listed
 values, sharing the cache, and collects the fit metrics. Any
 :class:`~slv.inversion.config.InversionConfig` field can be swept except those that do
-not change the result (the cache, the STILT project, ``num_processes``, the plot and
-tiler settings): a sweep over one raises ``ValueError``.
+not change the result (the cache, the STILT project, ``workers``, the plot
+settings): a sweep over one raises ``ValueError``.
 
 The grid
 --------
@@ -31,25 +31,25 @@ The grid
 Running it
 ----------
 
-On one machine, ``run`` solves each config, in ``n_jobs`` parallel workers. This needs
+On one machine, ``run`` solves each config, in ``workers`` parallel processes. This needs
 the footprints, so it is not run when the docs build.
 
 .. code-block:: python
 
-   results = sweep.run(results_dir="./sweep", n_jobs=4)
+   results = sweep.run(results_dir="./sweep", workers=4)
    results.best()  # reduced chi^2 within 0.1 of 1
 
-A job array solves one config per task. ``n_jobs=0`` writes the grid
+A job array solves one config per task. ``workers=0`` writes the grid
 (``sweep_grid.json``) without running anything, and
 :func:`~slv.inversion.sweep.run_sweep_job` runs the config at index
-``$SLURM_ARRAY_TASK_ID`` of it in each task (``--index N`` on the command line takes
-the place of the variable, so the same script runs without SLURM). A second sweep into
+``$SLURM_ARRAY_TASK_ID`` of it in each task (``run_sweep_job(results_dir, index=N)``
+takes the place of the variable, so the same script runs without SLURM). A second sweep into
 the same ``results_dir`` adds its configs to the grid after the ones already there, so
 the array tasks of the first still read their own configs.
 
 .. code-block:: python
 
-   sweep.run(results_dir="./sweep", n_jobs=0)
+   sweep.run(results_dir="./sweep", workers=0)
 
 .. code-block:: bash
 

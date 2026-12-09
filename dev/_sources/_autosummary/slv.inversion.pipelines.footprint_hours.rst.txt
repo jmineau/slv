@@ -1,6 +1,0 @@
-slv.inversion.pipelines.footprint\_hours
-========================================
-
-.. currentmodule:: slv.inversion.pipelines
-
-.. autofunction:: footprint_hours

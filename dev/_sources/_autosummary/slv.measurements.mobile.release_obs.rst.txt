@@ -1,0 +1,26 @@
+slv.measurements.mobile.release\_obs
+====================================
+
+.. automodule:: slv.measurements.mobile.release_obs
+   :no-members:
+
+
+
+
+.. rubric:: Functions
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   inlet_lag_seconds
+   trax_receptor_observations
+
+
+
+
+
+
+
+
+

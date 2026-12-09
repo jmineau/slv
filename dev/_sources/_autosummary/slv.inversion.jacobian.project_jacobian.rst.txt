@@ -1,0 +1,6 @@
+slv.inversion.jacobian.project\_jacobian
+========================================
+
+.. currentmodule:: slv.inversion.jacobian
+
+.. autofunction:: project_jacobian

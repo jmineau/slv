@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../guides/sweeps.html">
     Sweeps
@@ -368,13 +361,6 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
-<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../guides/sweeps.html">
     Sweeps
   </a>
@@ -528,11 +514,9 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">cartopy.io.img_tiles</span><span class="w"> </span><span class="kn">import</span> <span class="n">GoogleTiles</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.geo</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_rio_crs</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_data_dir</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">slv.basemap</span><span class="w"> </span><span class="kn">import</span> <span class="n">cached_tiler</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC_OFFSET</span><span class="p">,</span> <span class="n">XMAX</span><span class="p">,</span> <span class="n">XMIN</span><span class="p">,</span> <span class="n">YMAX</span><span class="p">,</span> <span class="n">YMIN</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.cache</span><span class="w"> </span><span class="kn">import</span> <span class="n">file_key</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.mdm</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_mdm_comp_configs</span>
@@ -561,7 +545,7 @@
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.config.stilt_project_dir.html#slv.inversion.config.stilt_project_dir">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">stilt_project_dir</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    The paper-1 PYSTILT project, ``$SLV_STILT_DIR``. Use this in scripts instead of</span>
+<span class="sd">    The PYSTILT project with the footprints, ``$SLV_STILT_DIR``. Use this in scripts instead of</span>
 <span class="sd">    spelling the path out; ``stilt.Project(stilt_project_dir())`` opens it.</span>
 
 <span class="sd">    Raises</span>
@@ -571,17 +555,6 @@
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">get_data_dir</span><span class="p">(</span><span class="s2">"SLV_STILT_DIR"</span><span class="p">))</span></div>
 
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_default_tiler</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">GoogleTiles</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Satellite tiles cached on disk: the default ``InversionConfig.tiler``.</span>
-
-<span class="sd">    Built by :func:`slv.basemap.cached_tiler`, so that parallel tests, or sweep jobs</span>
-<span class="sd">    on one node that each build a config, do not fail in a race for cartopy's cache</span>
-<span class="sd">    folder.</span>
-<span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">cached_tiler</span><span class="p">(</span><span class="n">GoogleTiles</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"satellite"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_whole_periods</span><span class="p">(</span>
@@ -668,7 +641,12 @@
 <span class="sd">    flux_freq : str</span>
 <span class="sd">        Flux interval: ``"YS"``, ``"QS"``, ``"MS"``, ``"2W"`` or ``"D"``.</span>
 <span class="sd">    utc_offset : int</span>
-<span class="sd">        Hours from UTC to local standard time, for ``subset_hours``.</span>
+<span class="sd">        Hours from UTC to local standard time, for ``subset_hours`` and the days obs</span>
+<span class="sd">        are grouped by. Every grouping of obs by day (the daily mean, the MDM's day</span>
+<span class="sd">        split, the bias intervals, ``filter_spikes``) is in local standard time, so a</span>
+<span class="sd">        local afternoon is one day whether or not it crosses midnight UTC. A group is</span>
+<span class="sd">        labeled by the UTC time its local period starts (07:00 UTC for a local day at</span>
+<span class="sd">        ``utc_offset=-7``).</span>
 <span class="sd">    subset_hours : list of int</span>
 <span class="sd">        Local hours of obs to keep, each 0 to 23 (default 12-16, a well-mixed afternoon</span>
 <span class="sd">        boundary layer).</span>
@@ -688,18 +666,22 @@
 <span class="sd">    filter_pcaps : bool</span>
 <span class="sd">        Drop obs during persistent cold-air pool events.</span>
 <span class="sd">    filter_spikes : bool</span>
-<span class="sd">        Drop days whose within-hour CH4 std is above ``spike_percentile``. Superseded by</span>
-<span class="sd">        the ``subhour`` MDM term, which keeps those days and down-weights them.</span>
-<span class="sd">    spike_percentile : float</span>
-<span class="sd">        Percentile threshold for ``filter_spikes``.</span>
+<span class="sd">        Drop local days whose within-hour CH4 std is above ``spike_quantile``.</span>
+<span class="sd">        Superseded by the ``subhour`` MDM term, which keeps those days and down-weights</span>
+<span class="sd">        them.</span>
+<span class="sd">    spike_quantile : float</span>
+<span class="sd">        Quantile, from 0 to 1, of each site's daily within-hour std above which</span>
+<span class="sd">        ``filter_spikes`` drops a day.</span>
 <span class="sd">    background : str</span>
 <span class="sd">        ``"rolling"`` (baseline from the stationary sites), ``"gml"`` or ``"ct_stilt"``.</span>
 <span class="sd">    background_kwargs : dict</span>
 <span class="sd">        Passed to the background loader (e.g. ``csv_path`` for ``ct_stilt``).</span>
 <span class="sd">    aggregate_obs : str or False, optional</span>
-<span class="sd">        A frequency to average obs and Jacobian rows to; ``False`` or ``None`` leaves</span>
-<span class="sd">        them as they are. ``True`` raises ``TypeError``. Default ``"1D"``: the default</span>
-<span class="sd">        MDM (:data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`) was calibrated on daily means.</span>
+<span class="sd">        A frequency to average obs and Jacobian rows to, in local standard time for a</span>
+<span class="sd">        day or shorter (``"1D"``, ``"12h"``; a week or a month is in UTC); ``False``</span>
+<span class="sd">        or ``None`` leaves them as they are. ``True`` raises ``TypeError``. Default</span>
+<span class="sd">        ``"1D"``: the default MDM (:data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`) was</span>
+<span class="sd">        calibrated on daily means.</span>
 <span class="sd">    location_site_map : dict</span>
 <span class="sd">        STILT location id -&gt; site. Empty: matched from the site config coordinates.</span>
 <span class="sd">    prior : str</span>
@@ -710,8 +692,8 @@
 <span class="sd">    stilt_project : str, Path, or list of str or Path</span>
 <span class="sd">        PYSTILT project(s) holding the footprints. Default ``$SLV_STILT_DIR``; with</span>
 <span class="sd">        neither, building the Jacobian raises ``ValueError``. A list builds one Jacobian from several projects,</span>
-<span class="sd">        e.g. the paper-1 project (UOU, DAQ) and the TRAX project: each contributes the</span>
-<span class="sd">        rows for the obs it has footprints for (:attr:`stilt_projects`).</span>
+<span class="sd">        e.g. the project with the UOU and DAQ footprints and the TRAX project: each</span>
+<span class="sd">        contributes the rows for the obs it has footprints for (:attr:`stilt_projects`).</span>
 <span class="sd">    variant : str, optional</span>
 <span class="sd">        PYSTILT variant whose footprints make the Jacobian (``"hrrr"``); every project in</span>
 <span class="sd">        ``stilt_project`` must define it. ``None`` takes each project's one variant with a</span>
@@ -730,10 +712,11 @@
 <span class="sd">        ``shared`` in :func:`~slv.inversion.covariances.build_mdm_error`).</span>
 <span class="sd">    bias_std : float or pd.Series, optional</span>
 <span class="sd">        Prior std of the bias states (ppm); ``None`` leaves the bias block out. A</span>
-<span class="sd">        Series (or a dict) gives one std per bias interval, indexed by the interval's</span>
-<span class="sd">        start (a day for ``bias_freq="D"``); every interval that has obs needs one, or</span>
-<span class="sd">        :func:`~slv.inversion.pipelines.build_problem` raises. Extra entries are</span>
-<span class="sd">        ignored. The offsets are independent: no correlation between intervals.</span>
+<span class="sd">        Series (or a dict) gives one std per bias interval, indexed by the local date</span>
+<span class="sd">        the interval starts on (each day for ``bias_freq="D"``); every interval that</span>
+<span class="sd">        has obs needs one, or :func:`~slv.inversion.pipelines.build_problem` raises.</span>
+<span class="sd">        Extra entries are ignored. The offsets are independent: no correlation between</span>
+<span class="sd">        intervals.</span>
 <span class="sd">    bias_grouping : str, optional</span>
 <span class="sd">        ``None`` / ``"time"`` (one bias per interval, shared by every site), ``"site"``</span>
 <span class="sd">        or ``"site_group"`` (per interval and site or organization).</span>
@@ -754,16 +737,15 @@
 <span class="sd">        ``False``: no cache; ``True``: the working directory; else that directory.</span>
 <span class="sd">    cache_overwrite : str or list of str</span>
 <span class="sd">        Components to rebuild (e.g. ``["obs"]``), or ``"all"``.</span>
-<span class="sd">    num_processes : int</span>
+<span class="sd">    workers : int</span>
 <span class="sd">        Workers for obs loading and the Jacobian build.</span>
 <span class="sd">    plot_inputs, plot_results, plot_diagnostics : bool</span>
 <span class="sd">        Which plots :func:`~slv.inversion.pipelines.run` draws. ``plot_diagnostics`` also</span>
 <span class="sd">        has :func:`~slv.inversion.pipelines.build_problem` draw the RMS std of each MDM</span>
-<span class="sd">        component.</span>
+<span class="sd">        component. The maps are drawn on satellite tiles; for other tiles, call</span>
+<span class="sd">        :func:`~slv.inversion.report.plot_inputs` and the others with ``tiler``.</span>
 <span class="sd">    output_units : str</span>
 <span class="sd">        Flux units for domain totals (e.g. ``"Gg/m2/s"`` gives Gg per interval).</span>
-<span class="sd">    tiler, tiler_zoom</span>
-<span class="sd">        Map tiles for the plots.</span>
 <span class="sd">    """</span>
 
     <span class="c1"># --- Space &amp; Time ---</span>
@@ -803,16 +785,14 @@
 
     <span class="c1"># Drop days with anomalously high within-hour CH4 variance: passing plumes /</span>
     <span class="c1"># non-steady conditions that a footprint (which convolves the period mean)</span>
-    <span class="c1"># cannot faithfully represent. Off by default; enabled for the WBB inversion</span>
-    <span class="c1"># (see inversions/wbb/_shared.py). Takes reduced chi^2 from ~2 to ~1.2 there.</span>
+    <span class="c1"># cannot faithfully represent. Off by default; in the WBB inversion it takes</span>
+    <span class="c1"># reduced chi^2 from ~2 to ~1.2.</span>
     <span class="n">filter_spikes</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-    <span class="n">spike_percentile</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.90</span>  <span class="c1"># within-hour-std percentile flagged as spiky</span>
+    <span class="n">spike_quantile</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.90</span>  <span class="c1"># within-hour-std quantile flagged as spiky</span>
 
-    <span class="n">background</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"rolling"</span>  <span class="c1"># "rolling", "gml"</span>
+    <span class="n">background</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"rolling"</span>
     <span class="n">background_kwargs</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
 
-    <span class="c1"># A pandas frequency to aggregate obs space to ('1d' for daily, '12h' for 12-hourly,</span>
-    <span class="c1"># etc.); False (the default) or None leaves it as is.</span>
     <span class="n">aggregate_obs</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"1D"</span>
 
     <span class="c1"># Maps STILT simulation IDs (format: "lon_lat_height") to site names.</span>
@@ -825,9 +805,9 @@
 
     <span class="c1"># --- Jacobian ---</span>
     <span class="c1"># PYSTILT project(s) holding the footprints. Default: $SLV_STILT_DIR, else None</span>
-    <span class="c1"># (stilt_projects raises; the config itself builds without it). A list combines projects -- e.g. the</span>
-    <span class="c1"># paper-1 project (UOU, DAQ) and the TRAX project -- into one Jacobian: each project</span>
-    <span class="c1"># contributes the rows for the obs it has footprints for (see ``stilt_projects``).</span>
+    <span class="c1"># (stilt_projects raises; the config itself builds without it). A list combines projects --</span>
+    <span class="c1"># e.g. the project with the UOU and DAQ footprints and the TRAX project -- into one</span>
+    <span class="c1"># Jacobian: each project contributes the rows for the obs it has footprints for (see ``stilt_projects``).</span>
     <span class="n">stilt_project</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default_factory</span><span class="o">=</span><span class="n">_stilt_project_setting</span>
     <span class="p">)</span>
@@ -949,7 +929,7 @@
     <span class="n">cache_overwrite</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
 
     <span class="c1"># --- Compute ---</span>
-    <span class="n">num_processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span>
+    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span>
 
     <span class="c1"># --- Plotting ---</span>
     <span class="n">plot_inputs</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
@@ -957,9 +937,6 @@
     <span class="n">plot_diagnostics</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
 
     <span class="n">output_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Gg/m2/s"</span>
-
-    <span class="n">tiler</span><span class="p">:</span> <span class="n">GoogleTiles</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">_default_tiler</span><span class="p">)</span>
-    <span class="n">tiler_zoom</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">bbox</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
@@ -1055,8 +1032,15 @@
 
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">time_range</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""``(tstart, tend)`` as timestamps."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">flux_window</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        ``(tstart, tend)`` as timestamps: the inversion's window, ``tend`` excluded.</span>
+
+<span class="sd">        The flux intervals are half-open, so the obs at ``tend`` belong to the next</span>
+<span class="sd">        window. uataq's readers include the end of a ``time_range``: given this window,</span>
+<span class="sd">        they return the obs at ``tend`` too, which</span>
+<span class="sd">        :func:`~slv.inversion.pipelines.filter_state_space` then drops.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tstart</span><span class="p">),</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tend</span><span class="p">))</span>
 
     <span class="nd">@property</span>
@@ -1146,17 +1130,20 @@
 <span class="sd">        &gt;&gt;&gt; [str(b.left.date()) for b in config.flux_time_bins]</span>
 <span class="sd">        ['2016-01-01', '2017-01-01']</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">_whole_periods</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">time_range</span><span class="p">,</span> <span class="s2">"flux_freq"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">flux_freq</span><span class="p">,</span> <span class="s2">"flux"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">_whole_periods</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">flux_window</span><span class="p">,</span> <span class="s2">"flux_freq"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">flux_freq</span><span class="p">,</span> <span class="s2">"flux"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">bias_time_bins</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">IntervalIndex</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        The bias intervals: whole ``bias_freq`` periods from ``tstart`` to ``tend``.</span>
+<span class="sd">        The bias intervals: whole ``bias_freq`` periods of local standard time from</span>
+<span class="sd">        ``tstart`` to ``tend``, as UTC times.</span>
 
-<span class="sd">        :attr:`flux_time_bins` when ``bias_freq`` is ``None``. The bias block has one</span>
-<span class="sd">        offset per interval that has obs (per site or organization with</span>
-<span class="sd">        ``bias_grouping``), labeled by the interval's start, which is what a</span>
-<span class="sd">        per-interval ``bias_std`` Series is indexed by.</span>
+<span class="sd">        The periods of :attr:`flux_time_bins` when ``bias_freq`` is ``None``. Each is</span>
+<span class="sd">        moved by ``-utc_offset`` hours: a local day at ``utc_offset=-7`` is 07:00 to</span>
+<span class="sd">        07:00 UTC, so a local afternoon has one offset. The bias block has one offset</span>
+<span class="sd">        per interval that has obs (per site or organization with ``bias_grouping``),</span>
+<span class="sd">        labeled by the interval's start in UTC; a per-interval ``bias_std`` Series is</span>
+<span class="sd">        indexed by its start in local time, the date.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1175,14 +1162,22 @@
 <span class="sd">        &gt;&gt;&gt; config = InversionConfig(</span>
 <span class="sd">        ...     tstart="2020-01-01", tend="2020-02-01", flux_freq="MS", bias_freq="D"</span>
 <span class="sd">        ... )</span>
-<span class="sd">        &gt;&gt;&gt; len(config.bias_time_bins), str(config.bias_time_bins[0].left.date())</span>
-<span class="sd">        (31, '2020-01-01')</span>
+<span class="sd">        &gt;&gt;&gt; len(config.bias_time_bins), str(config.bias_time_bins[0])</span>
+<span class="sd">        (31, '[2020-01-01 07:00:00, 2020-01-02 07:00:00)')</span>
 <span class="sd">        &gt;&gt;&gt; len(InversionConfig(tstart="2020-01-01", tend="2020-02-01").bias_time_bins)</span>
 <span class="sd">        1</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">bias_freq</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">flux_time_bins</span>
-        <span class="k">return</span> <span class="n">_whole_periods</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">time_range</span><span class="p">,</span> <span class="s2">"bias_freq"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">bias_freq</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">)</span>
+            <span class="n">bins</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">flux_time_bins</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">bins</span> <span class="o">=</span> <span class="n">_whole_periods</span><span class="p">(</span>
+                <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">flux_window</span><span class="p">,</span> <span class="s2">"bias_freq"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">bias_freq</span><span class="p">,</span> <span class="s2">"bias"</span>
+            <span class="p">)</span>
+        <span class="n">to_utc</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=-</span><span class="bp">self</span><span class="o">.</span><span class="n">utc_offset</span><span class="p">)</span>
+        <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">bins</span><span class="o">.</span><span class="n">left</span><span class="p">),</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">bins</span><span class="o">.</span><span class="n">right</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">IntervalIndex</span><span class="o">.</span><span class="n">from_arrays</span><span class="p">(</span>
+            <span class="n">left</span> <span class="o">+</span> <span class="n">to_utc</span><span class="p">,</span> <span class="n">right</span> <span class="o">+</span> <span class="n">to_utc</span><span class="p">,</span> <span class="n">closed</span><span class="o">=</span><span class="s2">"left"</span>
+        <span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">flux_times</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">:</span>

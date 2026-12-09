@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="_static/documentation_options.js?v=d803ff2f"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="guides/sweeps.html">
     Sweeps
@@ -363,13 +356,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="guides/inversion.html">
     Running an inversion
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="guides/bias-and-provenance.html">
-    Bias offsets and what a result records
   </a>
 </li>
 
@@ -574,9 +560,9 @@
 </li>
       <li><a href="_autosummary/slv.inversion.priors.build_constant_prior.html#slv.inversion.priors.build_constant_prior">build_constant_prior() (in module slv.inversion.priors)</a>
 </li>
-      <li><a href="_autosummary/slv.measurements.mobile.receptors.build_dwell_receptors.html#slv.measurements.mobile.receptors.build_dwell_receptors">build_dwell_receptors() (in module slv.measurements.mobile.receptors)</a>
+      <li><a href="_autosummary/slv.measurements.mobile.receptors.build_dwell_releases.html#slv.measurements.mobile.receptors.build_dwell_releases">build_dwell_releases() (in module slv.measurements.mobile.receptors)</a>
 </li>
-      <li><a href="_autosummary/slv.inversion.pipelines.build_location_site_map.html#slv.inversion.pipelines.build_location_site_map">build_location_site_map() (in module slv.inversion.pipelines)</a>
+      <li><a href="_autosummary/slv.inversion.jacobian.build_location_site_map.html#slv.inversion.jacobian.build_location_site_map">build_location_site_map() (in module slv.inversion.jacobian)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -590,7 +576,7 @@
 </li>
       <li><a href="_autosummary/slv.measurements.mobile.obs.build_trax_obs.html#slv.measurements.mobile.obs.build_trax_obs">build_trax_obs() (in module slv.measurements.mobile.obs)</a>
 </li>
-      <li><a href="_autosummary/slv.measurements.mobile.receptors.build_trax_receptors.html#slv.measurements.mobile.receptors.build_trax_receptors">build_trax_receptors() (in module slv.measurements.mobile.receptors)</a>
+      <li><a href="_autosummary/slv.measurements.mobile.receptors.build_trax_releases.html#slv.measurements.mobile.receptors.build_trax_releases">build_trax_releases() (in module slv.measurements.mobile.receptors)</a>
 </li>
       <li><a href="_autosummary/slv.measurements.mobile.transects.build_trax_transects.html#slv.measurements.mobile.transects.build_trax_transects">build_trax_transects() (in module slv.measurements.mobile.transects)</a>
 </li>
@@ -688,12 +674,12 @@
 </li>
       <li><a href="_autosummary/slv.meteorology.pcaps.filter_pcap_events.html#slv.meteorology.pcaps.filter_pcap_events">filter_pcap_events() (in module slv.meteorology.pcaps)</a>
 </li>
-      <li><a href="_autosummary/slv.measurements.mobile.receptors.filter_receptor_hours.html#slv.measurements.mobile.receptors.filter_receptor_hours">filter_receptor_hours() (in module slv.measurements.mobile.receptors)</a>
+      <li><a href="_autosummary/slv.measurements.mobile.receptors.filter_release_hours.html#slv.measurements.mobile.receptors.filter_release_hours">filter_release_hours() (in module slv.measurements.mobile.receptors)</a>
+</li>
+      <li><a href="_autosummary/slv.inversion.pipelines.filter_state_space.html#slv.inversion.pipelines.filter_state_space">filter_state_space() (in module slv.inversion.pipelines)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="_autosummary/slv.inversion.pipelines.filter_state_space.html#slv.inversion.pipelines.filter_state_space">filter_state_space() (in module slv.inversion.pipelines)</a>
-</li>
       <li><a href="_autosummary/slv.measurements.mobile.receptors.find_dwells.html#slv.measurements.mobile.receptors.find_dwells">find_dwells() (in module slv.measurements.mobile.receptors)</a>
 </li>
       <li><a href="_autosummary/slv.measurements.mobile.receptors.find_segment_crossings.html#slv.measurements.mobile.receptors.find_segment_crossings">find_segment_crossings() (in module slv.measurements.mobile.receptors)</a>
@@ -708,9 +694,11 @@
 </li>
       <li><a href="_autosummary/slv.inversion.config.InversionConfig.flux_times.html#slv.inversion.config.InversionConfig.flux_times">flux_times (slv.inversion.config.InversionConfig property)</a>
 </li>
+      <li><a href="_autosummary/slv.inversion.config.InversionConfig.flux_window.html#slv.inversion.config.InversionConfig.flux_window">flux_window (slv.inversion.config.InversionConfig property)</a>
+</li>
       <li><a href="_autosummary/slv.inversion.report.fluxes_as_inventory.html#slv.inversion.report.fluxes_as_inventory">fluxes_as_inventory() (in module slv.inversion.report)</a>
 </li>
-      <li><a href="_autosummary/slv.inversion.pipelines.footprint_hours.html#slv.inversion.pipelines.footprint_hours">footprint_hours() (in module slv.inversion.pipelines)</a>
+      <li><a href="_autosummary/slv.inversion.jacobian.footprint_hours.html#slv.inversion.jacobian.footprint_hours">footprint_hours() (in module slv.inversion.jacobian)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -792,7 +780,7 @@
 <h2 id="I">I</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="_autosummary/slv.measurements.mobile.receptor_obs.inlet_lag_seconds.html#slv.measurements.mobile.receptor_obs.inlet_lag_seconds">inlet_lag_seconds() (in module slv.measurements.mobile.receptor_obs)</a>
+      <li><a href="_autosummary/slv.measurements.mobile.release_obs.inlet_lag_seconds.html#slv.measurements.mobile.release_obs.inlet_lag_seconds">inlet_lag_seconds() (in module slv.measurements.mobile.release_obs)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -806,7 +794,7 @@
 <h2 id="L">L</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="_autosummary/slv.inversion.pipelines.LABEL_DECIMALS.html#slv.inversion.pipelines.LABEL_DECIMALS">LABEL_DECIMALS (in module slv.inversion.pipelines)</a>
+      <li><a href="_autosummary/slv.inversion.jacobian.LABEL_DECIMALS.html#slv.inversion.jacobian.LABEL_DECIMALS">LABEL_DECIMALS (in module slv.inversion.jacobian)</a>
 </li>
       <li><a href="_autosummary/slv.measurements.mobile.receptors.label_dwell_site.html#slv.measurements.mobile.receptors.label_dwell_site">label_dwell_site() (in module slv.measurements.mobile.receptors)</a>
 </li>
@@ -938,6 +926,8 @@
 </li>
         <li><a href="_autosummary/slv.inversion.data.html#module-slv.inversion.data">slv.inversion.data</a>
 </li>
+        <li><a href="_autosummary/slv.inversion.jacobian.html#module-slv.inversion.jacobian">slv.inversion.jacobian</a>
+</li>
         <li><a href="_autosummary/slv.inversion.mdm.html#module-slv.inversion.mdm">slv.inversion.mdm</a>
 </li>
         <li><a href="_autosummary/slv.inversion.pipelines.html#module-slv.inversion.pipelines">slv.inversion.pipelines</a>
@@ -976,9 +966,9 @@
 </li>
         <li><a href="_autosummary/slv.measurements.mobile.qc.html#module-slv.measurements.mobile.qc">slv.measurements.mobile.qc</a>
 </li>
-        <li><a href="_autosummary/slv.measurements.mobile.receptor_obs.html#module-slv.measurements.mobile.receptor_obs">slv.measurements.mobile.receptor_obs</a>
-</li>
         <li><a href="_autosummary/slv.measurements.mobile.receptors.html#module-slv.measurements.mobile.receptors">slv.measurements.mobile.receptors</a>
+</li>
+        <li><a href="_autosummary/slv.measurements.mobile.release_obs.html#module-slv.measurements.mobile.release_obs">slv.measurements.mobile.release_obs</a>
 </li>
         <li><a href="_autosummary/slv.measurements.mobile.transects.html#module-slv.measurements.mobile.transects">slv.measurements.mobile.transects</a>
 </li>
@@ -1039,7 +1029,7 @@
 <h2 id="O">O</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="_autosummary/slv.inversion.pipelines.obs_sites.html#slv.inversion.pipelines.obs_sites">obs_sites() (in module slv.inversion.pipelines)</a>
+      <li><a href="_autosummary/slv.inversion.data.obs_sites.html#slv.inversion.data.obs_sites">obs_sites() (in module slv.inversion.data)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -1063,8 +1053,6 @@
 </li>
       <li><a href="_autosummary/slv.measurements.instruments.Picarro_G2401.html#slv.measurements.instruments.Picarro_G2401">Picarro_G2401 (class in slv.measurements.instruments)</a>
 </li>
-      <li><a href="_autosummary/slv.inversion.sweep.Pipeline.html#slv.inversion.sweep.Pipeline">Pipeline (in module slv.inversion.sweep)</a>
-</li>
       <li><a href="_autosummary/slv.inversion.viz.plot_background_and_bias.html#slv.inversion.viz.plot_background_and_bias">plot_background_and_bias() (in module slv.inversion.viz)</a>
 </li>
       <li><a href="_autosummary/slv.inversion.sweep.SweepResults.plot_chi2.html#slv.inversion.sweep.SweepResults.plot_chi2">plot_chi2() (slv.inversion.sweep.SweepResults method)</a>
@@ -1087,10 +1075,10 @@
 </li>
       <li><a href="_autosummary/slv.inversion.sweep.SweepResults.plot_heatmap.html#slv.inversion.sweep.SweepResults.plot_heatmap">plot_heatmap() (slv.inversion.sweep.SweepResults method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/slv.inversion.report.plot_inputs.html#slv.inversion.report.plot_inputs">plot_inputs() (in module slv.inversion.report)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/slv.inversion.viz.plot_inventory.html#slv.inversion.viz.plot_inventory">plot_inventory() (in module slv.inversion.viz)</a>
 </li>
       <li><a href="_autosummary/slv.inversion.viz.plot_mdm_components.html#slv.inversion.viz.plot_mdm_components">plot_mdm_components() (in module slv.inversion.viz)</a>
@@ -1125,7 +1113,7 @@
 </li>
       <li><a href="_autosummary/slv.measurements.mobile.qc.PRESSURE_BAND.html#slv.measurements.mobile.qc.PRESSURE_BAND">PRESSURE_BAND (in module slv.measurements.mobile.qc)</a>
 </li>
-      <li><a href="_autosummary/slv.inversion.pipelines.project_jacobian.html#slv.inversion.pipelines.project_jacobian">project_jacobian() (in module slv.inversion.pipelines)</a>
+      <li><a href="_autosummary/slv.inversion.jacobian.project_jacobian.html#slv.inversion.jacobian.project_jacobian">project_jacobian() (in module slv.inversion.jacobian)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -1143,15 +1131,15 @@
 </li>
       <li><a href="_autosummary/slv.measurements.mobile.gps.read_trax_gps.html#slv.measurements.mobile.gps.read_trax_gps">read_trax_gps() (in module slv.measurements.mobile.gps)</a>
 </li>
-      <li><a href="_autosummary/slv.measurements.mobile.receptors.RECEPTOR_COLUMNS.html#slv.measurements.mobile.receptors.RECEPTOR_COLUMNS">RECEPTOR_COLUMNS (in module slv.measurements.mobile.receptors)</a>
-</li>
       <li><a href="_autosummary/slv.inversion.provenance.record.html#slv.inversion.provenance.record">record() (in module slv.inversion.provenance)</a>
 </li>
       <li><a href="_autosummary/slv.inversion.provenance.recorded_fields.html#slv.inversion.provenance.recorded_fields">recorded_fields() (in module slv.inversion.provenance)</a>
 </li>
+      <li><a href="_autosummary/slv.measurements.mobile.qc.recover_hot_rows.html#slv.measurements.mobile.qc.recover_hot_rows">recover_hot_rows() (in module slv.measurements.mobile.qc)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="_autosummary/slv.measurements.mobile.qc.recover_hot_rows.html#slv.measurements.mobile.qc.recover_hot_rows">recover_hot_rows() (in module slv.measurements.mobile.qc)</a>
+      <li><a href="_autosummary/slv.measurements.mobile.receptors.RELEASE_COLUMNS.html#slv.measurements.mobile.receptors.RELEASE_COLUMNS">RELEASE_COLUMNS (in module slv.measurements.mobile.receptors)</a>
 </li>
       <li><a href="_autosummary/slv.measurements.mobile.receptors.release_points.html#slv.measurements.mobile.receptors.release_points">release_points() (in module slv.measurements.mobile.receptors)</a>
 </li>
@@ -1159,7 +1147,7 @@
 </li>
       <li><a href="_autosummary/slv.inversion.config.InversionConfig.resolution.html#slv.inversion.config.InversionConfig.resolution">resolution (slv.inversion.config.InversionConfig property)</a>
 </li>
-      <li><a href="_autosummary/slv.inversion.pipelines.rounded.html#slv.inversion.pipelines.rounded">rounded() (in module slv.inversion.pipelines)</a>
+      <li><a href="_autosummary/slv.inversion.jacobian.rounded.html#slv.inversion.jacobian.rounded">rounded() (in module slv.inversion.jacobian)</a>
 </li>
       <li><a href="_autosummary/slv.inversion.pipelines.run.html#slv.inversion.pipelines.run">run() (in module slv.inversion.pipelines)</a>
 
@@ -1287,6 +1275,13 @@
 
       <ul>
         <li><a href="_autosummary/slv.inversion.data.html#module-slv.inversion.data">module</a>
+</li>
+      </ul></li>
+      <li>
+    slv.inversion.jacobian
+
+      <ul>
+        <li><a href="_autosummary/slv.inversion.jacobian.html#module-slv.inversion.jacobian">module</a>
 </li>
       </ul></li>
       <li>
@@ -1425,17 +1420,17 @@
 </li>
       </ul></li>
       <li>
-    slv.measurements.mobile.receptor_obs
-
-      <ul>
-        <li><a href="_autosummary/slv.measurements.mobile.receptor_obs.html#module-slv.measurements.mobile.receptor_obs">module</a>
-</li>
-      </ul></li>
-      <li>
     slv.measurements.mobile.receptors
 
       <ul>
         <li><a href="_autosummary/slv.measurements.mobile.receptors.html#module-slv.measurements.mobile.receptors">module</a>
+</li>
+      </ul></li>
+      <li>
+    slv.measurements.mobile.release_obs
+
+      <ul>
+        <li><a href="_autosummary/slv.measurements.mobile.release_obs.html#module-slv.measurements.mobile.release_obs">module</a>
 </li>
       </ul></li>
       <li>
@@ -1495,7 +1490,7 @@
 </li>
       <li><a href="_autosummary/slv.inversion.sweep.SweepResults.stability.html#slv.inversion.sweep.SweepResults.stability">stability() (slv.inversion.sweep.SweepResults method)</a>
 </li>
-      <li><a href="_autosummary/slv.inversion.pipelines.stack_jacobians.html#slv.inversion.pipelines.stack_jacobians">stack_jacobians() (in module slv.inversion.pipelines)</a>
+      <li><a href="_autosummary/slv.inversion.jacobian.stack_jacobians.html#slv.inversion.jacobian.stack_jacobians">stack_jacobians() (in module slv.inversion.jacobian)</a>
 </li>
       <li><a href="_autosummary/slv.basemap.STADIA_ATTRIBUTION.html#slv.basemap.STADIA_ATTRIBUTION">STADIA_ATTRIBUTION (in module slv.basemap)</a>
 </li>
@@ -1531,8 +1526,6 @@
 </li>
       <li><a href="_autosummary/slv.measurements.mobile.gps.TIE_ORDER.html#slv.measurements.mobile.gps.TIE_ORDER">TIE_ORDER (in module slv.measurements.mobile.gps)</a>
 </li>
-      <li><a href="_autosummary/slv.inversion.config.InversionConfig.time_range.html#slv.inversion.config.InversionConfig.time_range">time_range (slv.inversion.config.InversionConfig property)</a>
-</li>
       <li><a href="_autosummary/slv.inversion.sweep.SweepResults.to_config.html#slv.inversion.sweep.SweepResults.to_config">to_config() (slv.inversion.sweep.SweepResults method)</a>
 </li>
   </ul></td>
@@ -1543,7 +1536,7 @@
 </li>
       <li><a href="_autosummary/slv.basemap.TRAX_COLORS.html#slv.basemap.TRAX_COLORS">TRAX_COLORS (in module slv.basemap)</a>
 </li>
-      <li><a href="_autosummary/slv.measurements.mobile.receptor_obs.trax_receptor_observations.html#slv.measurements.mobile.receptor_obs.trax_receptor_observations">trax_receptor_observations() (in module slv.measurements.mobile.receptor_obs)</a>
+      <li><a href="_autosummary/slv.measurements.mobile.release_obs.trax_receptor_observations.html#slv.measurements.mobile.release_obs.trax_receptor_observations">trax_receptor_observations() (in module slv.measurements.mobile.release_obs)</a>
 </li>
   </ul></td>
 </tr></table>

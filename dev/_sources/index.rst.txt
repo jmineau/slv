@@ -25,7 +25,6 @@ measurements, and the Bayesian CH4 flux inversion.
    guides/measurements
    guides/trax
    guides/inversion
-   guides/bias-and-provenance
    guides/sweeps
 
 .. toctree::
@@ -33,6 +32,11 @@ measurements, and the Bayesian CH4 flux inversion.
    :caption: Reference
 
    api
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Development
+
    contributing
 
 Indices and tables

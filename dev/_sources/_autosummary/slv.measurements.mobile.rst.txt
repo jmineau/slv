@@ -19,10 +19,10 @@ slv.measurements.mobile
 .. autosummary::
    :nosignatures:
 
-   ~receptors.build_dwell_receptors
+   ~receptors.build_dwell_releases
    ~transects.build_network_transects
    ~obs.build_trax_obs
-   ~receptors.build_trax_receptors
+   ~receptors.build_trax_releases
    ~transects.build_trax_transects
    ~location.classify_location
    ~receptors.find_dwells
@@ -34,7 +34,7 @@ slv.measurements.mobile
    ~obs.load_trax_obs
    ~gps.merge_with_gps
    ~gps.read_trax_gps
-   ~receptor_obs.trax_receptor_observations
+   ~release_obs.trax_receptor_observations
 
 
 
@@ -50,7 +50,7 @@ slv.measurements.mobile
    network
    obs
    qc
-   receptor_obs
    receptors
+   release_obs
    transects
    wyoming

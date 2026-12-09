@@ -1,6 +1,0 @@
-slv.inversion.pipelines.rounded
-===============================
-
-.. currentmodule:: slv.inversion.pipelines
-
-.. autofunction:: rounded

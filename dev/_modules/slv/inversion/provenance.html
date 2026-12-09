@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../guides/sweeps.html">
     Sweeps
@@ -363,13 +356,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../guides/inversion.html">
     Running an inversion
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
   </a>
 </li>
 
@@ -548,9 +534,6 @@
 <span class="c1">#: ``&lt;package&gt;_version``: the column of each package's version in a sweep's results.</span>
 <span class="n">VERSION_COLUMNS</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_version"</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">PACKAGES</span><span class="p">)</span>
 
-<span class="c1">#: The config fields left out of the record: the tiler is a cartopy object, not a setting.</span>
-<span class="n">_UNRECORDED_FIELDS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"tiler"</span><span class="p">})</span>
-
 
 <div class="viewcode-block" id="to_json">
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.provenance.to_json.html#slv.inversion.provenance.to_json">[docs]</a>
@@ -630,12 +613,8 @@
 <div class="viewcode-block" id="recorded_fields">
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.provenance.recorded_fields.html#slv.inversion.provenance.recorded_fields">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">recorded_fields</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Every field of ``config`` by name, except the tiler (see :func:`config_json`)."""</span>
-    <span class="k">return</span> <span class="p">{</span>
-        <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">fields</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_UNRECORDED_FIELDS</span>
-    <span class="p">}</span></div>
+<span class="w">    </span><span class="sd">"""Every field of ``config`` by name (see :func:`config_json`)."""</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">fields</span><span class="p">(</span><span class="n">config</span><span class="p">)}</span></div>
 
 
 
@@ -643,7 +622,7 @@
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.provenance.config_json.html#slv.inversion.provenance.config_json">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">config_json</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return every field of a config as a JSON string, except the tiler.</span>
+<span class="sd">    Return every field of a config as a JSON string.</span>
 
 <span class="sd">    The same fields the sweep's grid file holds: a dict or list as itself, a per-interval</span>
 <span class="sd">    ``bias_std`` as a dict by interval start, anything else (a path, a timestamp) as</span>

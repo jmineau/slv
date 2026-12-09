@@ -1,6 +1,0 @@
-slv.inversion.pipelines.LABEL\_DECIMALS
-=======================================
-
-.. currentmodule:: slv.inversion.pipelines
-
-.. autodata:: LABEL_DECIMALS

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../guides/sweeps.html">
     Sweeps
@@ -363,13 +356,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../guides/inversion.html">
     Running an inversion
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
   </a>
 </li>
 
@@ -543,40 +529,21 @@
 <span class="sd">        ],</span>
 <span class="sd">    )</span>
 <span class="sd">    # 3 × 3 × 3 × 3 = 81 configs</span>
-<span class="sd">    results = sweep.run(results_dir="/scratch/my_sweep", n_jobs=8)</span>
+<span class="sd">    results = sweep.run(results_dir="/scratch/my_sweep", workers=8)</span>
 
 <span class="sd">    best = results.best(tol=0.1)  # chi² ∈ [0.9, 1.1]</span>
 <span class="sd">    results.plot_chi2("cfg_prior_base_std")</span>
-<span class="sd">    cfg, pipeline = results.to_config(best.iloc[0])</span>
+<span class="sd">    cfg = results.to_config(best.iloc[0])</span>
 
-<span class="sd">SLURM job-array usage</span>
-<span class="sd">----------------------</span>
-<span class="sd">.. code-block:: bash</span>
-
-<span class="sd">    # 1. Generate the grid without running (n_jobs=0)</span>
-<span class="sd">    python -c "</span>
-<span class="sd">    from slv.inversion.sweep import Sweep</span>
-<span class="sd">    sweep = Sweep(cache='/scratch/sweep/cache', ...)</span>
-<span class="sd">    sweep.run(results_dir='/scratch/sweep', n_jobs=0)</span>
-<span class="sd">    "</span>
-
-<span class="sd">    # 2. Submit one job per config</span>
-<span class="sd">    sbatch --array=0-80 job.sh</span>
-
-<span class="sd">    # job.sh:</span>
-<span class="sd">    # python -c "</span>
-<span class="sd">    # from slv.inversion.sweep import run_sweep_job</span>
-<span class="sd">    # run_sweep_job('/scratch/sweep')</span>
-<span class="sd">    # "</span>
+<span class="sd">A job array runs one config per task: the Sweeps guide (``docs/guides/sweeps.rst``)</span>
+<span class="sd">has the recipe.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">fcntl</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
@@ -584,7 +551,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">traceback</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
@@ -593,7 +559,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips</span><span class="w"> </span><span class="kn">import</span> <span class="n">Posterior</span><span class="p">,</span> <span class="n">Problem</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">joblib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parallel</span><span class="p">,</span> <span class="n">delayed</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">slv._files</span><span class="w"> </span><span class="kn">import</span> <span class="n">replacing</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv._files</span><span class="w"> </span><span class="kn">import</span> <span class="n">locked</span><span class="p">,</span> <span class="n">replacing</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion</span><span class="w"> </span><span class="kn">import</span> <span class="n">pipelines</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">InversionConfig</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.provenance</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -604,31 +570,18 @@
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.report</span><span class="w"> </span><span class="kn">import</span> <span class="n">METRIC_NAMES</span><span class="p">,</span> <span class="n">run_metrics</span>
 
-<span class="c1">#: A pipeline: the function that solves one config, as :func:`~slv.inversion.pipelines.run`.</span>
-<span class="n">Pipeline</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">InversionConfig</span><span class="p">],</span> <span class="n">Posterior</span><span class="p">]</span>
-
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
-
-<span class="c1">#: Fields added after sweeps were run, left out of config_id while at their default, so</span>
-<span class="c1">#: a config that does not use them keeps the id it had before they existed.</span>
-<span class="n">_LATER_FIELD_DEFAULTS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"bias_freq"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
-
-<span class="c1">#: Fields that no longer exist, still hashed into config_id at the value they always had,</span>
-<span class="c1">#: so that a sweep finished before they were deleted finds its configs by their old ids.</span>
-<span class="n">_DELETED_FIELD_VALUES</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"sparse_jacobian"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
 
 <span class="c1"># Fields excluded from config_id and swept_params capture (non-scientific)</span>
 <span class="n">_NON_SCIENTIFIC_FIELDS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
     <span class="p">{</span>
         <span class="s2">"cache"</span><span class="p">,</span>
         <span class="s2">"cache_overwrite"</span><span class="p">,</span>
-        <span class="s2">"tiler"</span><span class="p">,</span>
-        <span class="s2">"tiler_zoom"</span><span class="p">,</span>
         <span class="s2">"plot_inputs"</span><span class="p">,</span>
         <span class="s2">"plot_results"</span><span class="p">,</span>
         <span class="s2">"plot_diagnostics"</span><span class="p">,</span>
         <span class="s2">"stilt_project"</span><span class="p">,</span>
-        <span class="s2">"num_processes"</span><span class="p">,</span>
+        <span class="s2">"workers"</span><span class="p">,</span>
     <span class="p">}</span>
 <span class="p">)</span>
 
@@ -680,22 +633,6 @@
     <span class="k">return</span> <span class="n">row</span>
 
 
-<span class="nd">@contextlib</span><span class="o">.</span><span class="n">contextmanager</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">_locked</span><span class="p">(</span><span class="n">csv_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Hold an exclusive lock on ``&lt;csv&gt;.lock`` for the block.</span>
-
-<span class="sd">    Sweep jobs on several nodes write one results CSV; without the lock two first</span>
-<span class="sd">    writes, or an append during the rewrite below, lose a row.</span>
-<span class="sd">    """</span>
-    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">csv_path</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="n">csv_path</span><span class="o">.</span><span class="n">name</span> <span class="o">+</span> <span class="s2">".lock"</span><span class="p">),</span> <span class="s2">"a"</span><span class="p">)</span> <span class="k">as</span> <span class="n">lock</span><span class="p">:</span>
-        <span class="n">fcntl</span><span class="o">.</span><span class="n">lockf</span><span class="p">(</span><span class="n">lock</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">LOCK_EX</span><span class="p">)</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="k">yield</span>
-        <span class="k">finally</span><span class="p">:</span>
-            <span class="n">fcntl</span><span class="o">.</span><span class="n">lockf</span><span class="p">(</span><span class="n">lock</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">LOCK_UN</span><span class="p">)</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">_done_ids</span><span class="p">(</span><span class="n">csv_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The ``config_id`` of every row in the results CSV that did not fail.</span>
@@ -705,7 +642,7 @@
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">csv_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
         <span class="k">return</span> <span class="nb">set</span><span class="p">()</span>
-    <span class="k">with</span> <span class="n">_locked</span><span class="p">(</span><span class="n">csv_path</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">locked</span><span class="p">(</span><span class="n">csv_path</span><span class="p">):</span>
         <span class="n">existing</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">csv_path</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="p">{</span><span class="s2">"config_id"</span><span class="p">:</span> <span class="nb">str</span><span class="p">})</span>
     <span class="k">if</span> <span class="s2">"config_id"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">existing</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="k">return</span> <span class="nb">set</span><span class="p">()</span>
@@ -722,11 +659,11 @@
 <span class="sd">    header would land its values under the wrong columns. A row with a column the</span>
 <span class="sd">    file lacks (e.g. a CSV written before the column existed) rewrites the file with</span>
 <span class="sd">    the wider header. The file is locked while it is read and written (see</span>
-<span class="sd">    :func:`_locked`).</span>
+<span class="sd">    ``locked``).</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">row</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span>
-    <span class="k">with</span> <span class="n">_locked</span><span class="p">(</span><span class="n">csv_path</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">locked</span><span class="p">(</span><span class="n">csv_path</span><span class="p">):</span>
         <span class="n">_write_row</span><span class="p">(</span><span class="n">csv_path</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">row</span><span class="p">]))</span>
 
 
@@ -744,32 +681,22 @@
         <span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_import_pipeline</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Pipeline</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The pipeline function a grid names by its dotted path (``module.function``)."""</span>
-    <span class="n">module_path</span><span class="p">,</span> <span class="n">func_name</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">"."</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="n">module_path</span><span class="p">),</span> <span class="n">func_name</span><span class="p">)</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">_config_from_fields</span><span class="p">(</span><span class="n">fields</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">InversionConfig</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""An :class:`InversionConfig` from a grid entry's ``fields`` (the tiler is not kept)."""</span>
-    <span class="n">valid</span> <span class="o">=</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">fields</span><span class="p">(</span><span class="n">InversionConfig</span><span class="p">)</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s2">"tiler"</span><span class="p">}</span>
+<span class="w">    </span><span class="sd">"""An :class:`InversionConfig` from a grid entry's ``fields`` (unknown names are left out)."""</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">fields</span><span class="p">(</span><span class="n">InversionConfig</span><span class="p">)}</span>
     <span class="k">return</span> <span class="n">InversionConfig</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">fields</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">valid</span><span class="p">})</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_solve</span><span class="p">(</span><span class="n">pipeline</span><span class="p">:</span> <span class="n">Pipeline</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Posterior</span><span class="p">,</span> <span class="n">Problem</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_solve</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Posterior</span><span class="p">,</span> <span class="n">Problem</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Solve one config; return the posterior and the whole problem it was given.</span>
 
-<span class="sd">    The default pipeline, :func:`~slv.inversion.pipelines.run`, is handed the problem</span>
+<span class="sd">    :func:`~slv.inversion.pipelines.run` is handed the problem</span>
 <span class="sd">    :func:`~slv.inversion.pipelines.build_problem` builds, so that the domain totals</span>
 <span class="sd">    (:func:`collect_metrics`) count the cells the coverage filter holds at the prior.</span>
-<span class="sd">    Any other pipeline returns only its posterior, so its totals cover ``post.problem``.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">pipeline</span> <span class="ow">is</span> <span class="n">pipelines</span><span class="o">.</span><span class="n">run</span><span class="p">:</span>
-        <span class="n">problem</span> <span class="o">=</span> <span class="n">pipelines</span><span class="o">.</span><span class="n">build_problem</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">pipelines</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">problem</span><span class="p">),</span> <span class="n">problem</span>
-    <span class="n">post</span> <span class="o">=</span> <span class="n">pipeline</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">post</span><span class="p">,</span> <span class="n">post</span><span class="o">.</span><span class="n">problem</span>
+    <span class="n">problem</span> <span class="o">=</span> <span class="n">pipelines</span><span class="o">.</span><span class="n">build_problem</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pipelines</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">problem</span><span class="p">),</span> <span class="n">problem</span>
 
 
 <span class="c1"># ---------------------------------------------------------------------------</span>
@@ -784,19 +711,14 @@
 <span class="sd">    Return a stable 16-char hex identifier for a config.</span>
 
 <span class="sd">    Excludes non-scientific fields (cache paths, plotting flags, etc.) so that</span>
-<span class="sd">    changing only where to write outputs does not produce a new ID, and a field added</span>
-<span class="sd">    later while it is at its default (``_LATER_FIELD_DEFAULTS``), so that a config that</span>
-<span class="sd">    does not use it keeps the ID it had before.</span>
+<span class="sd">    changing only where to write outputs does not produce a new ID. Adding or removing</span>
+<span class="sd">    a config field changes every ID.</span>
 <span class="sd">    """</span>
     <span class="n">fields</span> <span class="o">=</span> <span class="p">{</span>
         <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">fields</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_NON_SCIENTIFIC_FIELDS</span>
     <span class="p">}</span>
-    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">default</span> <span class="ow">in</span> <span class="n">_LATER_FIELD_DEFAULTS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-        <span class="k">if</span> <span class="n">fields</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">==</span> <span class="n">default</span><span class="p">:</span>
-            <span class="k">del</span> <span class="n">fields</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
-    <span class="n">fields</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">_DELETED_FIELD_VALUES</span><span class="p">)</span>
     <span class="n">serialized</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">to_json</span><span class="p">(</span><span class="n">fields</span><span class="p">),</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">serialized</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span></div>
 
@@ -825,7 +747,7 @@
 <span class="sd">            prior_base_std=[0.01, 0.02],</span>
 <span class="sd">            gamma=[1.0, 3.0],</span>
 <span class="sd">        )</span>
-<span class="sd">        results = sweep.run(results_dir="./my_sweep", n_jobs=40)</span>
+<span class="sd">        results = sweep.run(results_dir="./my_sweep", workers=40)</span>
 <span class="sd">        post = sweep.get_posterior(results.best().iloc[0]["config_id"])</span>
 
 <span class="sd">    **Resume/merge with existing grid:**</span>
@@ -837,24 +759,15 @@
 <span class="sd">            grid_path="./my_sweep/sweep_grid.json",  # Load existing</span>
 <span class="sd">            prior_base_std=[0.03, 0.04],  # Add new configs</span>
 <span class="sd">        )</span>
-<span class="sd">        results = sweep.run(results_dir="./my_sweep", n_jobs=40, resume=True)</span>
+<span class="sd">        results = sweep.run(results_dir="./my_sweep", workers=40, resume=True)</span>
 
-<span class="sd">    **SLURM job array:**</span>
-
-<span class="sd">    .. code-block:: python</span>
-
-<span class="sd">        # Generate grid without running</span>
-<span class="sd">        sweep = Sweep(cache="./cache", prior_base_std=[...], ...)</span>
-<span class="sd">        sweep.run(results_dir="./my_sweep", n_jobs=0)</span>
-
-<span class="sd">        # Submit SLURM job array (uses run_sweep_job)</span>
-<span class="sd">        # sbatch --array=0-N job.sh</span>
+<span class="sd">    **SLURM job array:** :doc:`/guides/sweeps` has the recipe (``workers=0`` writes the</span>
+<span class="sd">    grid; :func:`run_sweep_job` runs one config of it in each task).</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">cache</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
-        <span class="n">pipeline</span><span class="p">:</span> <span class="n">Pipeline</span> <span class="o">=</span> <span class="n">pipelines</span><span class="o">.</span><span class="n">run</span><span class="p">,</span>
         <span class="n">base_config</span><span class="p">:</span> <span class="n">InversionConfig</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">grid_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">sweep_kwargs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
@@ -866,12 +779,6 @@
 <span class="sd">        ----------</span>
 <span class="sd">        cache :</span>
 <span class="sd">            Cache directory for inversion components.</span>
-<span class="sd">        pipeline :</span>
-<span class="sd">            The function that solves one config (``InversionConfig -&gt; Posterior``);</span>
-<span class="sd">            :func:`slv.inversion.pipelines.run` by default. It must be importable by</span>
-<span class="sd">            name (a module-level function), so the grid can name it. With another</span>
-<span class="sd">            pipeline the domain totals cover only the cells it solved</span>
-<span class="sd">            (``post.problem``): the sweep cannot see the cells it left out.</span>
 <span class="sd">        base_config :</span>
 <span class="sd">            Base configuration for all configs.</span>
 <span class="sd">        grid_path :</span>
@@ -888,17 +795,16 @@
 <span class="sd">            If a swept name is not an :class:`InversionConfig` field, if its values</span>
 <span class="sd">            are not a non-empty list, tuple or array, or if it is a field that</span>
 <span class="sd">            :func:`config_id` leaves out (``cache``, ``stilt_project``,</span>
-<span class="sd">            ``num_processes``, the tiler and plot settings): its values would all get</span>
+<span class="sd">            ``workers`` and the plot settings): its values would all get</span>
 <span class="sd">            one id and run as one config. To compare STILT projects, run one sweep per</span>
 <span class="sd">            project, each with its own ``results_dir``.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">cache</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cache</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">pipeline</span> <span class="o">=</span> <span class="n">pipeline</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">base_config</span> <span class="o">=</span> <span class="n">base_config</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">sweep_kwargs</span> <span class="o">=</span> <span class="n">sweep_kwargs</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">InversionConfig</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_config_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">InversionConfig</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">InversionConfig</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_config_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">InversionConfig</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_build_configs</span><span class="p">(</span><span class="n">grid_path</span><span class="p">)</span>
 
@@ -915,11 +821,9 @@
 
                 <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">:</span>
                     <span class="n">cfg</span> <span class="o">=</span> <span class="n">_config_from_fields</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s2">"fields"</span><span class="p">])</span>
-                    <span class="n">pipeline</span> <span class="o">=</span> <span class="n">_import_pipeline</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s2">"pipeline"</span><span class="p">])</span>
-
                     <span class="n">cid</span> <span class="o">=</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">cfg</span><span class="p">,</span> <span class="n">pipeline</span><span class="p">))</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_config_map</span><span class="p">[</span><span class="n">cid</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">pipeline</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_config_map</span><span class="p">[</span><span class="n">cid</span><span class="p">]</span> <span class="o">=</span> <span class="n">cfg</span>
                     <span class="n">existing_ids</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">cid</span><span class="p">)</span>
 
                 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loaded </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span><span class="si">}</span><span class="s2"> configs from </span><span class="si">{</span><span class="n">grid_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -978,8 +882,8 @@
 
                 <span class="n">cid</span> <span class="o">=</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">cid</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">existing_ids</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">cfg</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pipeline</span><span class="p">))</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_config_map</span><span class="p">[</span><span class="n">cid</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pipeline</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_config_map</span><span class="p">[</span><span class="n">cid</span><span class="p">]</span> <span class="o">=</span> <span class="n">cfg</span>
                     <span class="n">existing_ids</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">cid</span><span class="p">)</span>
                     <span class="n">added</span> <span class="o">+=</span> <span class="mi">1</span>
 
@@ -998,7 +902,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">results_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
-        <span class="n">n_jobs</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
         <span class="n">swept_params</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">resume</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">config_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -1011,8 +915,9 @@
 <span class="sd">        results_dir :</span>
 <span class="sd">            Directory for results CSV and grid JSON. A grid already there keeps its</span>
 <span class="sd">            configs at their indices; the ones it lacks are added after them.</span>
-<span class="sd">        n_jobs :</span>
-<span class="sd">            Number of parallel workers (0 = write grid only, no runs).</span>
+<span class="sd">        workers :</span>
+<span class="sd">            Number of parallel processes: 1 runs the configs in turn, -1 uses every core,</span>
+<span class="sd">            0 writes the grid only (no runs).</span>
 <span class="sd">        swept_params :</span>
 <span class="sd">            Config fields to capture as columns. None = all scientific fields.</span>
 <span class="sd">        resume :</span>
@@ -1034,15 +939,15 @@
         <span class="c1"># Write grid for SLURM compatibility</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_write_grid</span><span class="p">(</span><span class="n">grid_path</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="n">n_jobs</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">"n_jobs=0: grid written, no runs executed."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">workers</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"workers=0: grid written, no runs executed."</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">SweepResults</span><span class="p">(</span><span class="n">csv_path</span><span class="p">)</span>
 
         <span class="c1"># Determine which configs still need to run</span>
         <span class="n">done_ids</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">resume</span> <span class="ow">and</span> <span class="n">csv_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
             <span class="n">done_ids</span> <span class="o">=</span> <span class="n">_done_ids</span><span class="p">(</span><span class="n">csv_path</span><span class="p">)</span>
-            <span class="n">skipped</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">configs</span> <span class="k">if</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="ow">in</span> <span class="n">done_ids</span><span class="p">)</span>
+            <span class="n">skipped</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">cfg</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">configs</span> <span class="k">if</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="ow">in</span> <span class="n">done_ids</span><span class="p">)</span>
             <span class="n">remaining</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">)</span> <span class="o">-</span> <span class="n">skipped</span>
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Resuming: </span><span class="si">{</span><span class="n">skipped</span><span class="si">}</span><span class="s2"> already done, </span><span class="si">{</span><span class="n">remaining</span><span class="si">}</span><span class="s2"> remaining."</span><span class="p">)</span>
 
@@ -1052,8 +957,8 @@
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Targeting </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">target_ids</span><span class="p">)</span><span class="si">}</span><span class="s2"> specific config IDs"</span><span class="p">)</span>
 
         <span class="n">pending</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">pipeline</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">results_dir</span><span class="p">),</span> <span class="n">swept_params</span><span class="p">,</span> <span class="n">n_jobs</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">pipeline</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">configs</span>
+            <span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">results_dir</span><span class="p">),</span> <span class="n">swept_params</span><span class="p">,</span> <span class="n">workers</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">cfg</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">configs</span>
             <span class="k">if</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">done_ids</span>
             <span class="ow">and</span> <span class="p">(</span><span class="n">target_ids</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="ow">in</span> <span class="n">target_ids</span><span class="p">)</span>
         <span class="p">]</span>
@@ -1063,8 +968,8 @@
             <span class="k">return</span> <span class="n">SweepResults</span><span class="p">(</span><span class="n">csv_path</span><span class="p">)</span>
 
         <span class="c1"># Run sweep (sequential or parallel)</span>
-        <span class="k">if</span> <span class="n">n_jobs</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">"Running sweep sequentially (n_jobs=1)..."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">workers</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Running sweep sequentially (workers=1)..."</span><span class="p">)</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="kn">from</span><span class="w"> </span><span class="nn">tqdm</span><span class="w"> </span><span class="kn">import</span> <span class="n">tqdm</span>
 
@@ -1075,13 +980,13 @@
                 <span class="n">_append_row</span><span class="p">(</span><span class="n">csv_path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_single</span><span class="p">(</span><span class="n">args</span><span class="p">))</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="nb">print</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Running sweep in parallel (n_jobs=</span><span class="si">{</span><span class="n">n_jobs</span><span class="si">}</span><span class="s2">). "</span>
+                <span class="sa">f</span><span class="s2">"Running sweep in parallel (workers=</span><span class="si">{</span><span class="n">workers</span><span class="si">}</span><span class="s2">). "</span>
                 <span class="sa">f</span><span class="s2">"Output suppressed - check errors.log for failures."</span>
             <span class="p">)</span>
             <span class="c1"># Use loky backend for robust nested parallelism; rows are written as each</span>
             <span class="c1"># run finishes, so one slow config does not hold back the others' rows</span>
             <span class="n">rows</span> <span class="o">=</span> <span class="n">Parallel</span><span class="p">(</span>
-                <span class="n">n_jobs</span><span class="o">=</span><span class="n">n_jobs</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="s2">"loky"</span><span class="p">,</span> <span class="n">return_as</span><span class="o">=</span><span class="s2">"generator_unordered"</span>
+                <span class="n">n_jobs</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="s2">"loky"</span><span class="p">,</span> <span class="n">return_as</span><span class="o">=</span><span class="s2">"generator_unordered"</span>
             <span class="p">)(</span><span class="n">delayed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_run_single</span><span class="p">)(</span><span class="n">args</span><span class="p">)</span> <span class="k">for</span> <span class="n">args</span> <span class="ow">in</span> <span class="n">pending</span><span class="p">)</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="kn">from</span><span class="w"> </span><span class="nn">tqdm</span><span class="w"> </span><span class="kn">import</span> <span class="n">tqdm</span>
@@ -1098,7 +1003,7 @@
 
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_run_single</span><span class="p">(</span>
-        <span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">InversionConfig</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">bool</span><span class="p">],</span>
+        <span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">InversionConfig</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">bool</span><span class="p">],</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Run one inversion and return a metrics dict.</span>
@@ -1107,7 +1012,7 @@
 <span class="sd">        its traceback goes to ``errors.log`` in the results folder. Used by</span>
 <span class="sd">        :meth:`Sweep.run` and :func:`run_sweep_job`.</span>
 <span class="sd">        """</span>
-        <span class="n">config</span><span class="p">,</span> <span class="n">pipeline</span><span class="p">,</span> <span class="n">results_dir</span><span class="p">,</span> <span class="n">swept_params</span><span class="p">,</span> <span class="n">suppress_output</span> <span class="o">=</span> <span class="n">args</span>
+        <span class="n">config</span><span class="p">,</span> <span class="n">results_dir</span><span class="p">,</span> <span class="n">swept_params</span><span class="p">,</span> <span class="n">suppress_output</span> <span class="o">=</span> <span class="n">args</span>
         <span class="n">cid</span> <span class="o">=</span> <span class="n">config_id</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
 
         <span class="c1"># Suppress plots in sweep runs</span>
@@ -1120,9 +1025,9 @@
             <span class="c1"># Suppress stdout/stderr when running in parallel</span>
             <span class="k">if</span> <span class="n">suppress_output</span><span class="p">:</span>
                 <span class="k">with</span> <span class="n">_suppress_output</span><span class="p">():</span>
-                    <span class="n">post</span><span class="p">,</span> <span class="n">problem</span> <span class="o">=</span> <span class="n">_solve</span><span class="p">(</span><span class="n">pipeline</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+                    <span class="n">post</span><span class="p">,</span> <span class="n">problem</span> <span class="o">=</span> <span class="n">_solve</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="n">post</span><span class="p">,</span> <span class="n">problem</span> <span class="o">=</span> <span class="n">_solve</span><span class="p">(</span><span class="n">pipeline</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+                <span class="n">post</span><span class="p">,</span> <span class="n">problem</span> <span class="o">=</span> <span class="n">_solve</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
             <span class="n">row</span> <span class="o">=</span> <span class="n">collect_metrics</span><span class="p">(</span>
                 <span class="n">post</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">swept_params</span><span class="o">=</span><span class="n">swept_params</span><span class="p">,</span> <span class="n">problem</span><span class="o">=</span><span class="n">problem</span>
             <span class="p">)</span>
@@ -1152,17 +1057,16 @@
 <span class="sd">        The entries already in the grid keep their place, so a job array still running</span>
 <span class="sd">        on it reads the same config at each index; this sweep's new configs follow.</span>
 <span class="sd">        """</span>
-        <span class="k">with</span> <span class="n">_locked</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">locked</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
             <span class="n">grid</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="p">[]</span>
             <span class="n">known</span> <span class="o">=</span> <span class="p">{</span><span class="n">entry</span><span class="p">[</span><span class="s2">"config_id"</span><span class="p">]</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">}</span>
-            <span class="k">for</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">pipeline</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">cfg</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">:</span>
                 <span class="k">if</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="ow">in</span> <span class="n">known</span><span class="p">:</span>
                     <span class="k">continue</span>
                 <span class="n">grid</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                     <span class="p">{</span>
                         <span class="s2">"index"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">grid</span><span class="p">),</span>
                         <span class="s2">"config_id"</span><span class="p">:</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">),</span>
-                        <span class="s2">"pipeline"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pipeline</span><span class="o">.</span><span class="vm">__module__</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">pipeline</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
                         <span class="s2">"fields"</span><span class="p">:</span> <span class="n">to_json</span><span class="p">(</span><span class="n">recorded_fields</span><span class="p">(</span><span class="n">cfg</span><span class="p">)),</span>
                     <span class="p">}</span>
                 <span class="p">)</span>
@@ -1182,7 +1086,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        The posterior the pipeline returns for that config.</span>
+<span class="sd">        The posterior :func:`~slv.inversion.pipelines.run` returns for that config.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1195,8 +1099,7 @@
                 <span class="sa">f</span><span class="s2">"Available IDs: </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_config_map</span><span class="o">.</span><span class="n">keys</span><span class="p">())[:</span><span class="mi">10</span><span class="p">]</span><span class="si">}</span><span class="s2">..."</span>
             <span class="p">)</span>
 
-        <span class="n">cfg</span><span class="p">,</span> <span class="n">pipeline</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_config_map</span><span class="p">[</span><span class="n">config_id</span><span class="p">]</span>
-        <span class="k">return</span> <span class="n">pipeline</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">pipelines</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_config_map</span><span class="p">[</span><span class="n">config_id</span><span class="p">])</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -1204,7 +1107,7 @@
         <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">configs</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Sweep(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="si">}</span><span class="s2"> configs, pipeline=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">pipeline</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">)"</span></div>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Sweep(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="si">}</span><span class="s2"> configs)"</span></div>
 
 
 
@@ -1230,14 +1133,14 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    post :</span>
-<span class="sd">        The posterior the pipeline returned (:func:`~slv.inversion.pipelines.run`).</span>
+<span class="sd">        The posterior :func:`~slv.inversion.pipelines.run` returned.</span>
 <span class="sd">    config :</span>
 <span class="sd">        :class:`InversionConfig` used for this run.</span>
 <span class="sd">    swept_params :</span>
 <span class="sd">        Config field names to capture as ``cfg_*`` columns in the output row.</span>
 <span class="sd">        If *None*, all non-scientific fields are excluded and the rest included.</span>
 <span class="sd">    problem :</span>
-<span class="sd">        The whole problem the pipeline was given (``post.problem`` by default); the</span>
+<span class="sd">        The whole problem it was given (``post.problem`` by default); the</span>
 <span class="sd">        domain totals cover every cell of it (:func:`~slv.inversion.report.run_metrics`).</span>
 
 <span class="sd">    Returns</span>
@@ -1283,68 +1186,56 @@
 
 <div class="viewcode-block" id="run_sweep_job">
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.sweep.run_sweep_job.html#slv.inversion.sweep.run_sweep_job">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">run_sweep_job</span><span class="p">(</span><span class="n">results_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_sweep_job</span><span class="p">(</span><span class="n">results_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Run a single config from a pre-serialised sweep grid (SLURM job arrays).</span>
 
-<span class="sd">    Reads ``$SLURM_ARRAY_TASK_ID`` (falls back to ``--index`` CLI argument) to</span>
-<span class="sd">    pick which config to run.  Writes one row to</span>
-<span class="sd">    ``{results_dir}/sweep_results.csv``.</span>
+<span class="sd">    ``index`` picks which config of the grid to run, by default the one at</span>
+<span class="sd">    ``$SLURM_ARRAY_TASK_ID``. Writes one row to ``{results_dir}/sweep_results.csv``. The</span>
+<span class="sd">    Sweeps guide (:doc:`/guides/sweeps`) has the job script.</span>
 
-<span class="sd">    Typical usage::</span>
-
-<span class="sd">        python -c "</span>
-<span class="sd">        from slv.inversion.sweep import run_sweep_job</span>
-<span class="sd">        run_sweep_job('/scratch/my_sweep')</span>
-<span class="sd">        "</span>
-
-<span class="sd">    Submitted as::</span>
-
-<span class="sd">        sbatch --array=0-&lt;N-1&gt; job.sh</span>
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        Neither ``index`` nor ``$SLURM_ARRAY_TASK_ID`` is given.</span>
 <span class="sd">    """</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
-
+    <span class="k">if</span> <span class="n">index</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">task</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"SLURM_ARRAY_TASK_ID"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">task</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"Give index, or run as a SLURM array task ($SLURM_ARRAY_TASK_ID)."</span>
+            <span class="p">)</span>
+        <span class="n">index</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
     <span class="n">results_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">results_dir</span><span class="p">)</span>
     <span class="n">grid_path</span> <span class="o">=</span> <span class="n">results_dir</span> <span class="o">/</span> <span class="s2">"sweep_grid.json"</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">grid_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"sweep_grid.json not found at </span><span class="si">{</span><span class="n">grid_path</span><span class="si">}</span><span class="s2">. "</span>
-            <span class="s2">"Call Sweep(...).run(results_dir, n_jobs=0) first to generate the grid."</span>
+            <span class="s2">"Call Sweep(...).run(results_dir, workers=0) first to generate the grid."</span>
         <span class="p">)</span>
-
-    <span class="c1"># Resolve index: SLURM env var &gt; --index CLI flag</span>
-    <span class="n">idx_str</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"SLURM_ARRAY_TASK_ID"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">idx_str</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">add_help</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--index"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">args</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_known_args</span><span class="p">()</span>
-        <span class="n">idx_str</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
-    <span class="n">idx</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">idx_str</span><span class="p">)</span>
 
     <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">grid_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>
         <span class="n">grid</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">fh</span><span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">idx</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">grid</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Index </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2"> out of range (grid has </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span><span class="si">}</span><span class="s2"> entries)."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">index</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">grid</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Index </span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2"> out of range (grid has </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span><span class="si">}</span><span class="s2"> entries)."</span><span class="p">)</span>
 
-    <span class="n">entry</span> <span class="o">=</span> <span class="n">grid</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
+    <span class="n">entry</span> <span class="o">=</span> <span class="n">grid</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
     <span class="n">cfg</span> <span class="o">=</span> <span class="n">_config_from_fields</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s2">"fields"</span><span class="p">])</span>
-    <span class="n">pipeline</span> <span class="o">=</span> <span class="n">_import_pipeline</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s2">"pipeline"</span><span class="p">])</span>
-
     <span class="n">cid</span> <span class="o">=</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
     <span class="n">csv_path</span> <span class="o">=</span> <span class="n">results_dir</span> <span class="o">/</span> <span class="s2">"sweep_results.csv"</span>
 
     <span class="c1"># Skip if already done (e.g. job resubmitted after partial failure); a failed</span>
     <span class="c1"># config runs again</span>
     <span class="k">if</span> <span class="n">cid</span> <span class="ow">in</span> <span class="n">_done_ids</span><span class="p">(</span><span class="n">csv_path</span><span class="p">):</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">cid</span><span class="si">}</span><span class="s2"> already done — skipping."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">cid</span><span class="si">}</span><span class="s2"> already done — skipping."</span><span class="p">)</span>
         <span class="k">return</span>
 
-    <span class="n">row</span> <span class="o">=</span> <span class="n">Sweep</span><span class="o">.</span><span class="n">_run_single</span><span class="p">((</span><span class="n">cfg</span><span class="p">,</span> <span class="n">pipeline</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">results_dir</span><span class="p">),</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="n">Sweep</span><span class="o">.</span><span class="n">_run_single</span><span class="p">((</span><span class="n">cfg</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">results_dir</span><span class="p">),</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
     <span class="n">_append_row</span><span class="p">(</span><span class="n">csv_path</span><span class="p">,</span> <span class="n">row</span><span class="p">)</span>
     <span class="n">status</span> <span class="o">=</span> <span class="s2">"error"</span> <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"ok"</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">cid</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">cid</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
 
 
 
@@ -1389,7 +1280,7 @@
 <span class="sd">        results.plot_heatmap("cfg_prior_base_std", "cfg_prior_std_frac")</span>
 
 <span class="sd">        # Rehydrate best config for a reproduction run</span>
-<span class="sd">        cfg, pipeline = results.to_config(results.best().iloc[0])</span>
+<span class="sd">        cfg = results.to_config(results.best().iloc[0])</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">):</span>
@@ -1401,7 +1292,7 @@
     <span class="c1"># ------------------------------------------------------------------</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_reload</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>  <span class="c1"># nothing run yet (e.g. a grid-only n_jobs=0 sweep)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>  <span class="c1"># nothing run yet (e.g. a grid-only workers=0 sweep)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
             <span class="k">return</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="p">{</span><span class="s2">"config_id"</span><span class="p">:</span> <span class="nb">str</span><span class="p">})</span>
@@ -1676,9 +1567,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">to_config</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">row</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span>
-        <span class="n">pipeline</span><span class="p">:</span> <span class="n">Pipeline</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">cache</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">InversionConfig</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">]:</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InversionConfig</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Rebuild the :class:`InversionConfig` of a results row.</span>
 
@@ -1692,14 +1582,12 @@
 <span class="sd">        ----------</span>
 <span class="sd">        row :</span>
 <span class="sd">            A row from :attr:`df` (e.g. ``results.best().iloc[0]``).</span>
-<span class="sd">        pipeline :</span>
-<span class="sd">            The pipeline function; the one the grid names by default.</span>
 <span class="sd">        cache :</span>
 <span class="sd">            Override cache path.  If *None*, keeps the original run's cache.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        ``(InversionConfig, pipeline)``: ``pipeline(config)`` runs it.</span>
+<span class="sd">        The :class:`InversionConfig`; :func:`~slv.inversion.pipelines.run` runs it.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1728,7 +1616,7 @@
             <span class="p">)</span>
         <span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">cfg</span><span class="o">.</span><span class="n">cache</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">cache</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">pipeline</span> <span class="ow">or</span> <span class="n">_import_pipeline</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s2">"pipeline"</span><span class="p">])</span></div>
+        <span class="k">return</span> <span class="n">cfg</span></div>
 </div>
 
 </pre></div>

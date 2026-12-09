@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../guides/sweeps.html">
     Sweeps
@@ -363,13 +356,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../guides/inversion.html">
     Running an inversion
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
   </a>
 </li>
 
@@ -562,10 +548,10 @@
 
 <span class="sd">    The file is read from :func:`user_gml_dir` if it is there, else from lair's group copy</span>
 <span class="sd">    (:func:`lair_gml_dir`); if neither has it (or ``refresh``) it is downloaded over FTP</span>
-<span class="sd">    into :func:`user_gml_dir`, never into the shared group directory. Compute nodes have</span>
-<span class="sd">    no outbound network, so fetch a new file once on a login node</span>
-<span class="sd">    (``GMLDiscrete("ch4", "mbo", sample_type="pfp", refresh=True)``). ``gml_dir`` pins</span>
-<span class="sd">    one directory instead.</span>
+<span class="sd">    into :func:`user_gml_dir`, never into the shared group directory. Where the FTP server</span>
+<span class="sd">    cannot be reached, fetch a new file once on a machine that can reach it</span>
+<span class="sd">    (``GMLDiscrete("ch4", "mbo", sample_type="pfp", refresh=True)``) and copy it into</span>
+<span class="sd">    :func:`user_gml_dir`. ``gml_dir`` pins one directory instead.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -588,9 +574,10 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">download</span><span class="p">()</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># ftplib / socket errors</span>
                 <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Could not download </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="si">}</span><span class="s2"> from NOAA GML (</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">). Compute "</span>
-                    <span class="s2">"nodes have no outbound network: fetch it once on a login node "</span>
-                    <span class="sa">f</span><span class="s2">"with GMLDiscrete(</span><span class="si">{</span><span class="n">specie</span><span class="si">!r}</span><span class="s2">, </span><span class="si">{</span><span class="n">site</span><span class="si">!r}</span><span class="s2">, ..., refresh=True)."</span>
+                    <span class="sa">f</span><span class="s2">"Could not download </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="si">}</span><span class="s2"> from NOAA GML (</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">). Fetch it "</span>
+                    <span class="s2">"once on a machine that can reach NOAA's FTP server, with "</span>
+                    <span class="sa">f</span><span class="s2">"GMLDiscrete(</span><span class="si">{</span><span class="n">specie</span><span class="si">!r}</span><span class="s2">, </span><span class="si">{</span><span class="n">site</span><span class="si">!r}</span><span class="s2">, ..., refresh=True), and copy it "</span>
+                    <span class="sa">f</span><span class="s2">"into </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">directory</span><span class="si">}</span><span class="s2">."</span>
                 <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
 
         <span class="c1"># Drop bad data</span>

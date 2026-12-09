@@ -12,7 +12,7 @@ slv.measurements.mobile.receptors
    :nosignatures:
 
    LINE_LETTERS
-   RECEPTOR_COLUMNS
+   RELEASE_COLUMNS
 
 
 
@@ -22,9 +22,9 @@ slv.measurements.mobile.receptors
    :toctree:
    :nosignatures:
 
-   build_dwell_receptors
-   build_trax_receptors
-   filter_receptor_hours
+   build_dwell_releases
+   build_trax_releases
+   filter_release_hours
    find_dwells
    find_segment_crossings
    label_dwell_site

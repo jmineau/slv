@@ -1,6 +1,0 @@
-slv.inversion.pipelines.build\_location\_site\_map
-==================================================
-
-.. currentmodule:: slv.inversion.pipelines
-
-.. autofunction:: build_location_site_map

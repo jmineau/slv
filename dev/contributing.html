@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="_static/documentation_options.js?v=d803ff2f"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -191,13 +191,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="guides/sweeps.html">
     Sweeps
@@ -367,13 +360,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="guides/inversion.html">
     Running an inversion
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="guides/bias-and-provenance.html">
-    Bias offsets and what a result records
   </a>
 </li>
 
@@ -582,6 +568,7 @@ and pipeline internals, in one place.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">src</span><span class="o">/</span><span class="n">slv</span><span class="o">/</span><span class="n">inversion</span><span class="o">/</span>
   <span class="n">config</span><span class="o">.</span><span class="n">py</span>        <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">the</span> <span class="n">dataclass</span> <span class="n">every</span> <span class="n">step</span> <span class="n">reads</span><span class="p">;</span> <span class="n">state_grid</span>
   <span class="n">pipelines</span><span class="o">.</span><span class="n">py</span>     <span class="n">the</span> <span class="n">get_</span><span class="o">*</span> <span class="n">components</span><span class="p">,</span> <span class="n">build_problem</span><span class="p">(</span><span class="n">config</span><span class="p">)</span> <span class="ow">and</span> <span class="n">run</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+  <span class="n">jacobian</span><span class="o">.</span><span class="n">py</span>      <span class="n">STILT</span> <span class="n">footprints</span> <span class="n">to</span> <span class="n">Jacobian</span> <span class="n">rows</span><span class="p">:</span> <span class="n">simulation</span> <span class="n">selection</span><span class="p">,</span> <span class="n">footprint</span> <span class="n">key</span>
   <span class="n">cache</span><span class="o">.</span><span class="n">py</span>         <span class="n">the</span> <span class="n">component</span> <span class="n">cache</span> <span class="p">(</span><span class="n">fips_cache</span><span class="p">),</span> <span class="n">below</span>
   <span class="n">_once</span><span class="o">.</span><span class="n">py</span>         <span class="n">one_run</span> <span class="o">/</span> <span class="n">once</span><span class="p">:</span> <span class="n">what</span> <span class="n">two</span> <span class="n">steps</span> <span class="n">of</span> <span class="n">one</span> <span class="n">build_problem</span> <span class="n">need</span> <span class="ow">is</span> <span class="n">made</span> <span class="n">once</span>
   <span class="n">mdm</span><span class="o">.</span><span class="n">py</span>           <span class="n">the</span> <span class="n">model</span><span class="o">-</span><span class="n">data</span> <span class="n">mismatch</span> <span class="n">components</span> <span class="ow">and</span> <span class="n">their</span> <span class="n">defaults</span>
@@ -617,8 +604,8 @@ release names the same folder installed or checked out.</p>
 <p><code class="docutils literal notranslate"><span class="pre">build_problem</span></code> raises when the prior’s cells and the Jacobian’s columns differ (stale
 caches after a grid change; <code class="docutils literal notranslate"><span class="pre">coverage.check_state_cells</span></code>).</p>
 <p>Components other than the Jacobian also hash the <em>release</em> of lair and uataq
-(<code class="docutils literal notranslate"><span class="pre">COMPONENT_PACKAGES</span></code>, <code class="docutils literal notranslate"><span class="pre">_release</span></code>: an editable checkout’s static pyproject version
-or latest git tag, else the installed version). A release, not an edit, rebuilds the
+(<code class="docutils literal notranslate"><span class="pre">DEFAULT_COMPONENT_PACKAGES</span></code>, <code class="docutils literal notranslate"><span class="pre">_release</span></code>: an editable checkout’s static pyproject
+version or latest git tag, else the installed version). A release, not an edit, rebuilds the
 obs, prior, MDM and constant.</p>
 <p>Input files are keyed by more than their path, so one rebuilt in place re-keys:
 <code class="docutils literal notranslate"><span class="pre">mobile_obs_key</span></code> and <code class="docutils literal notranslate"><span class="pre">background_kwargs_key</span></code> (the CT-STILT <code class="docutils literal notranslate"><span class="pre">csv_path</span></code>) are path +
@@ -639,7 +626,7 @@ other version consumers honest.</p>
 <h3>Notes on the pipeline<a class="headerlink" href="#notes-on-the-pipeline" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Mobile (TRAX) obs are keyed by PYSTILT location_id, not site. Anything keyed by
-site must resolve through <code class="docutils literal notranslate"><span class="pre">pipelines.obs_sites</span></code> (receptor -&gt; the single
+site must resolve through <code class="docutils literal notranslate"><span class="pre">data.obs_sites</span></code> (receptor -&gt; the single
 mobile site in <code class="docutils literal notranslate"><span class="pre">config.sites</span></code>); the MDM and the bias Jacobian do. The rolling
 background uses stationary sites only (<code class="docutils literal notranslate"><span class="pre">split_sites</span></code>; override with
 <code class="docutils literal notranslate"><span class="pre">background_kwargs={&quot;background_sites&quot;:</span> <span class="pre">[...]}</span></code>) and each obs takes its hour’s
@@ -657,9 +644,9 @@ constant is built from every obs and does not.</p></li>
 background, prior, mdm_config and domain; setting any field drops the cached derived
 values. Setting <code class="docutils literal notranslate"><span class="pre">bias_std</span></code> (at construction or later) checks it and turns a dict or
 Series into a float Series by interval start, so a sweep grid’s JSON gives it back.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">sweep.config_id</span></code> leaves out a field in <code class="docutils literal notranslate"><span class="pre">_LATER_FIELD_DEFAULTS</span></code> while it is at its
-default (<code class="docutils literal notranslate"><span class="pre">bias_freq</span></code>), so a config that does not use a field added later keeps the
-id it had; add a new scientific field there with its default.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sweep.config_id</span></code> hashes every scientific field by name, so adding, renaming or
+removing a config field changes every id: a sweep resumed after such a change runs
+its configs again.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">InversionConfig.mdm_config</span></code> keys must be names in <code class="docutils literal notranslate"><span class="pre">DEFAULT_MDM_CONFIG</span></code> (part,
 instr, aggr, subhour, bg, transport); <code class="docutils literal notranslate"><span class="pre">get_mdm_comp_configs</span></code> raises on anything
 else. Retired keys (<code class="docutils literal notranslate"><span class="pre">transport_pbl</span></code>, <code class="docutils literal notranslate"><span class="pre">transport_wind</span></code>) used to be ignored
@@ -671,7 +658,7 @@ too: a misspelled one (<code class="docutils literal notranslate"><span class="p
 steps both need once: the tower CH4 record the obs, the within-hour std and the rolling
 background read (<code class="docutils literal notranslate"><span class="pre">data._load_tower_ch4</span></code> reads every hour; each keeps its own hours and
 PCAP filter) and the PYSTILT project selection the footprint keys and the
-Jacobian read (<code class="docutils literal notranslate"><span class="pre">pipelines._select_simulations</span></code>, <code class="docutils literal notranslate"><span class="pre">_project_footprints</span></code>). Outside a run
+Jacobian read (<code class="docutils literal notranslate"><span class="pre">jacobian._select_simulations</span></code>, <code class="docutils literal notranslate"><span class="pre">_project_footprints</span></code>). Outside a run
 every call makes its own, so the <code class="docutils literal notranslate"><span class="pre">get_*</span></code> functions still work on their own. A new
 shared step needs a key that names every argument its result depends on.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">InversionConfig.stilt_project</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">SLV_STILT_DIR</span></code> if set and not empty, else

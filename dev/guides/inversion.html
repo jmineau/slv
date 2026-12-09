@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,13 +57,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Bias offsets and what a result records" href="bias-and-provenance.html" />
+    <link rel="next" title="Sweeps" href="sweeps.html" />
     <link rel="prev" title="TRAX light-rail observations" href="trax.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -192,13 +192,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="sweeps.html">
     Sweeps
@@ -368,13 +361,6 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="#" aria-current="page">
     Running an inversion
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="bias-and-provenance.html">
-    Bias offsets and what a result records
   </a>
 </li>
 
@@ -563,10 +549,13 @@ that holds the footprints, and which of its variants. Set <code class="docutils 
 go to their loaders.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">subset_hours</span></code>, <code class="docutils literal notranslate"><span class="pre">filter_pcaps</span></code> and <code class="docutils literal notranslate"><span class="pre">aggregate_obs</span></code>: which obs are kept and how
 they are averaged (local afternoon hours, outside PCAP events, daily means by
-default).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">cache</span></code> and <code class="docutils literal notranslate"><span class="pre">num_processes</span></code>: where components are cached, and how many
+default). A day is a local day, in standard time from <code class="docutils literal notranslate"><span class="pre">utc_offset</span></code>, wherever the
+inversion groups obs by day (the daily mean, the mismatch’s day, daily bias offsets,
+<code class="docutils literal notranslate"><span class="pre">filter_spikes</span></code>), so a local afternoon that crosses midnight UTC stays one day. A
+daily mean is labeled by the UTC time its local day starts (07:00 at UTC-7).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cache</span></code> and <code class="docutils literal notranslate"><span class="pre">workers</span></code>: where components are cached, and how many
 workers read the obs and build the Jacobian. A second run that changes only, say,
-<code class="docutils literal notranslate"><span class="pre">prior_base_std</span></code> reuses the obs and the Jacobian.</p></li>
+<code class="docutils literal notranslate"><span class="pre">prior_base_std</span></code>, or the prior itself, reuses the obs and the Jacobian.</p></li>
 </ul>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion</span><span class="w"> </span><span class="kn">import</span> <span class="n">InversionConfig</span>
 
@@ -580,7 +569,7 @@ workers read the obs and build the Jacobian. A second run that changes only, say
 <span class="gp">   ...: </span>    <span class="n">prior</span><span class="o">=</span><span class="s2">"epa"</span><span class="p">,</span>
 <span class="gp">   ...: </span>    <span class="n">variant</span><span class="o">=</span><span class="s2">"hrrr"</span><span class="p">,</span>
 <span class="gp">   ...: </span>    <span class="n">cache</span><span class="o">=</span><span class="s2">"./cache"</span><span class="p">,</span>
-<span class="gp">   ...: </span>    <span class="n">num_processes</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+<span class="gp">   ...: </span>    <span class="n">workers</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
 <span class="gp">   ...: </span><span class="p">)</span>
 <span class="gp">   ...: </span>
 
@@ -624,9 +613,194 @@ particles left the domain, keeps its obs: it saw no emissions.</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">build_problem(config)</span></code> stops before the solve and returns the problem, and the
 <code class="docutils literal notranslate"><span class="pre">plot_inputs</span></code>, <code class="docutils literal notranslate"><span class="pre">plot_results</span></code> and <code class="docutils literal notranslate"><span class="pre">plot_diagnostics</span></code> settings choose which
-figures <a class="reference internal" href="../_autosummary/slv.inversion.pipelines.run.html#slv.inversion.pipelines.run" title="slv.inversion.pipelines.run"><code class="xref py py-func docutils literal notranslate"><span class="pre">run()</span></code></a> draws. Domain totals and fit metrics are
-in <a class="reference internal" href="../_autosummary/slv.inversion.report.html#module-slv.inversion.report" title="slv.inversion.report"><code class="xref py py-mod docutils literal notranslate"><span class="pre">slv.inversion.report</span></code></a>.</p>
-<p>Next: <a class="reference internal" href="bias-and-provenance.html"><span class="doc">Bias offsets and what a result records</span></a> and <a class="reference internal" href="sweeps.html"><span class="doc">Sweeps</span></a>.</p>
+figures <a class="reference internal" href="../_autosummary/slv.inversion.pipelines.run.html#slv.inversion.pipelines.run" title="slv.inversion.pipelines.run"><code class="xref py py-func docutils literal notranslate"><span class="pre">run()</span></code></a> draws.</p>
+</section>
+<section id="errors">
+<h2>Errors<a class="headerlink" href="#errors" title="Link to this heading">#</a></h2>
+<p>The solve weighs the prior against the obs by two covariances.</p>
+<p><strong>The prior error.</strong> Each cell’s standard deviation is <code class="docutils literal notranslate"><span class="pre">prior_base_std</span> <span class="pre">+</span>
+<span class="pre">prior_std_frac</span> <span class="pre">*</span> <span class="pre">prior</span></code> (umol/m2/s), so a cell with more prior flux is allowed a larger
+error. The errors of two cells are correlated by <code class="docutils literal notranslate"><span class="pre">exp(-d</span> <span class="pre">/</span> <span class="pre">scale)</span></code>: in time with
+<code class="docutils literal notranslate"><span class="pre">prior_time_scale</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;32d&quot;</span></code>, so one month’s error mostly carries into the next), and
+in space with <code class="docutils literal notranslate"><span class="pre">prior_spatial_scale</span></code> (km, along the great circle between cell centers).
+The two factors multiply, and the covariance is kept as the two factors, not as one
+matrix over every cell and month.</p>
+<p><strong>The model-data mismatch.</strong> The error of each obs is the sum of independent components,
+each a variance added to the diagonal and, for the correlated ones, a correlation between
+obs of one site:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Component</p></th>
+<th class="head"><p>What it stands for</p></th>
+<th class="head"><p>Its error</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">part</span></code></p></td>
+<td><p>the finite number of particles in the footprint</p></td>
+<td><p>a fixed std, independent between obs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">instr</span></code></p></td>
+<td><p>the instrument</p></td>
+<td><p>a std by organization, independent between obs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">aggr</span></code></p></td>
+<td><p>spatial representativeness of an obs for its grid cell</p></td>
+<td><p>a fixed std, constant correlation within a site and day</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">subhour</span></code></p></td>
+<td><p>temporal representativeness: the hour-mean footprint cannot see the structure within the hour</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fraction</span></code> times each obs’s own within-hour std, independent between obs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bg</span></code></p></td>
+<td><p>the background</p></td>
+<td><p>a fixed std, correlated across days with a 7-day time scale (<code class="docutils literal notranslate"><span class="pre">shared</span></code> makes it one
+error for every site at a time)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">transport</span></code></p></td>
+<td><p>transport and representation, growing with the footprint</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fraction</span></code> times a per-obs scale (<code class="docutils literal notranslate"><span class="pre">scale_on</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;footprint&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;obs&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">&quot;prior&quot;</span></code>), correlated over <code class="docutils literal notranslate"><span class="pre">scale</span></code> within a day</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The defaults are <code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULT_MDM_CONFIG</span></code>; <code class="docutils literal notranslate"><span class="pre">mdm_config</span></code> overrides
+a parameter of a component, by name, and keeps the component’s other defaults. An
+unknown component or parameter raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. The defaults were calibrated on
+daily means (<code class="docutils literal notranslate"><span class="pre">aggregate_obs=&quot;1D&quot;</span></code>), and a change to them changes the cache key of the
+mismatch alone.</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [4]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion</span><span class="w"> </span><span class="kn">import</span> <span class="n">InversionConfig</span>
+
+<span class="gp">In [5]: </span><span class="n">cfg</span> <span class="o">=</span> <span class="n">InversionConfig</span><span class="p">(</span><span class="n">mdm_config</span><span class="o">=</span><span class="p">{</span><span class="s2">"bg"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"std"</span><span class="p">:</span> <span class="mf">0.02</span><span class="p">}})</span>
+
+<span class="gp">In [6]: </span><span class="p">{</span><span class="n">c</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]:</span> <span class="n">c</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"std"</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cfg</span><span class="o">.</span><span class="n">mdm_components</span><span class="p">}[</span><span class="s2">"bg"</span><span class="p">]</span>
+<span class="gh">Out[6]: </span><span class="go">0.02</span>
+
+<span class="gp">In [7]: </span><span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cfg</span><span class="o">.</span><span class="n">mdm_components</span><span class="p">]</span>
+<span class="gh">Out[7]: </span><span class="go">['part', 'instr', 'aggr', 'subhour', 'bg', 'transport']</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">gamma</span></code> divides the obs error covariance, so the std by the square root of <code class="docutils literal notranslate"><span class="pre">gamma</span></code>;
+it is the one knob for scaling every component at once.</p>
+</section>
+<section id="bias-offsets">
+<h2>Bias offsets<a class="headerlink" href="#bias-offsets" title="Link to this heading">#</a></h2>
+<p>An offset can be solved for with the fluxes: <code class="docutils literal notranslate"><span class="pre">bias_std</span></code> adds a bias block to the
+state, one offset per interval that has obs. The offset is added to the modeled value
+of every obs in its interval (its column in the forward operator is 1), so a positive
+offset means the model was low. The interval is the flux interval unless <code class="docutils literal notranslate"><span class="pre">bias_freq</span></code> says otherwise, and with the
+default <code class="docutils literal notranslate"><span class="pre">bias_grouping</span></code> the offset is shared by every site (<code class="docutils literal notranslate"><span class="pre">&quot;site&quot;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">&quot;site_group&quot;</span></code> give each site or organization its own). <code class="docutils literal notranslate"><span class="pre">bias_std</span></code> is one prior std
+for every offset, or a Series of std by the local date each interval starts on; the
+offsets are independent of one another. One offset a day under monthly fluxes, shared
+by a tower and a mobile site, with a prior std that differs by day:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [8]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="gp">In [9]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion</span><span class="w"> </span><span class="kn">import</span> <span class="n">InversionConfig</span>
+
+<span class="gp">In [10]: </span><span class="n">days</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2016-01-01"</span><span class="p">,</span> <span class="s2">"2016-12-31"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"D"</span><span class="p">)</span>
+
+<span class="gp">In [11]: </span><span class="n">std</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mf">0.010</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">days</span><span class="p">)</span>  <span class="c1"># ppm; e.g. larger on the days you trust less</span>
+
+<span class="gp">In [12]: </span><span class="n">config</span> <span class="o">=</span> <span class="n">InversionConfig</span><span class="p">(</span>
+<span class="gp">   ....: </span>    <span class="n">tstart</span><span class="o">=</span><span class="s2">"2016-01-01"</span><span class="p">,</span>
+<span class="gp">   ....: </span>    <span class="n">tend</span><span class="o">=</span><span class="s2">"2017-01-01"</span><span class="p">,</span>
+<span class="gp">   ....: </span>    <span class="n">flux_freq</span><span class="o">=</span><span class="s2">"MS"</span><span class="p">,</span>
+<span class="gp">   ....: </span>    <span class="n">sites</span><span class="o">=</span><span class="p">[</span><span class="s2">"wbb"</span><span class="p">,</span> <span class="s2">"trx01"</span><span class="p">],</span>
+<span class="gp">   ....: </span>    <span class="n">aggregate_obs</span><span class="o">=</span><span class="s2">"1D"</span><span class="p">,</span>
+<span class="gp">   ....: </span>    <span class="n">bias_freq</span><span class="o">=</span><span class="s2">"D"</span><span class="p">,</span>
+<span class="gp">   ....: </span>    <span class="n">bias_std</span><span class="o">=</span><span class="n">std</span><span class="p">,</span>
+<span class="gp">   ....: </span><span class="p">)</span>
+<span class="gp">   ....: </span>
+
+<span class="gp">In [13]: </span><span class="nb">len</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">bias_time_bins</span><span class="p">)</span>
+<span class="gh">Out[13]: </span><span class="go">366</span>
+</pre></div>
+</div>
+<p>Every interval that has obs needs a std, or <code class="docutils literal notranslate"><span class="pre">build_problem</span></code> raises and names the
+intervals that have none: fill them (with a typical value, say) or drop their obs.
+Entries for intervals without obs are ignored. The intervals are whole <code class="docutils literal notranslate"><span class="pre">bias_freq</span></code>
+periods of local standard time from <code class="docutils literal notranslate"><span class="pre">tstart</span></code> to <code class="docutils literal notranslate"><span class="pre">tend</span></code>, which must be on its
+boundaries as for <code class="docutils literal notranslate"><span class="pre">flux_freq</span></code> (any day for <code class="docutils literal notranslate"><span class="pre">&quot;D&quot;</span></code>); <code class="docutils literal notranslate"><span class="pre">config.bias_time_bins</span></code> lists
+them in UTC (a local day is 07:00 to 07:00 UTC at UTC-7), and each offset is labeled by
+its interval’s start in UTC. The posterior offsets are
+<code class="docutils literal notranslate"><span class="pre">post.estimate.to_series(&quot;bias&quot;)</span></code>.</p>
+</section>
+<section id="reading-the-result">
+<h2>Reading the result<a class="headerlink" href="#reading-the-result" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">run</span></code> returns a fips <a class="reference external" href="https://jmineau.github.io/fips/stable/reference/api/fips.Posterior.html#fips.Posterior" title="(in fips v0.2)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Posterior</span></code></a>. The parts used most:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)</span>  <span class="c1"># the posterior flux, by time and cell</span>
+<span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"bias"</span><span class="p">)</span>  <span class="c1"># the offsets, when bias_std is set</span>
+<span class="n">post</span><span class="o">.</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span>  <span class="c1"># the prior, a fips Vector</span>
+<span class="n">post</span><span class="o">.</span><span class="n">modeled_obs</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"concentration"</span><span class="p">)</span>  <span class="c1"># H x plus the background, at the obs</span>
+<span class="n">post</span><span class="o">.</span><span class="n">reduced_chi2</span><span class="p">,</span> <span class="n">post</span><span class="o">.</span><span class="n">dofs</span>  <span class="c1"># the fit and the information the obs hold</span>
+</pre></div>
+</div>
+<p>With the coverage filter on, <code class="docutils literal notranslate"><span class="pre">post.problem</span></code> holds only the cells that were solved for;
+the problem <code class="docutils literal notranslate"><span class="pre">build_problem</span></code> returned holds all of them.</p>
+<p><strong>Totals and units.</strong> The flux is in umol/m2/s. <a class="reference internal" href="../_autosummary/slv.inversion.report.summarize.html#slv.inversion.report.summarize" title="slv.inversion.report.summarize"><code class="xref py py-func docutils literal notranslate"><span class="pre">slv.inversion.report.summarize()</span></code></a>
+prints the fit and the domain totals; the totals are the flux of each cell integrated over
+its area and each flux interval’s duration, in <code class="docutils literal notranslate"><span class="pre">output_units</span></code> (Gg by default, so Gg
+per month for <code class="docutils literal notranslate"><span class="pre">flux_freq=&quot;MS&quot;</span></code>), summed over every cell, a cell the coverage filter
+left out at its prior. <a class="reference internal" href="../_autosummary/slv.inversion.report.domain_totals.html#slv.inversion.report.domain_totals" title="slv.inversion.report.domain_totals"><code class="xref py py-func docutils literal notranslate"><span class="pre">domain_totals()</span></code></a> returns the same two
+series (prior and posterior, by interval), and
+<a class="reference internal" href="../_autosummary/slv.inversion.report.run_metrics.html#slv.inversion.report.run_metrics" title="slv.inversion.report.run_metrics"><code class="xref py py-func docutils literal notranslate"><span class="pre">run_metrics()</span></code></a> the numbers a sweep tabulates, among them
+<code class="docutils literal notranslate"><span class="pre">prior_total_Gg_per_yr</span></code> and <code class="docutils literal notranslate"><span class="pre">posterior_total_Gg_per_yr</span></code>: the mass emitted from
+<code class="docutils literal notranslate"><span class="pre">tstart</span></code> to <code class="docutils literal notranslate"><span class="pre">tend</span></code> over that period in years of 365.25 days, which does not depend on
+<code class="docutils literal notranslate"><span class="pre">flux_freq</span></code> or <code class="docutils literal notranslate"><span class="pre">output_units</span></code>.</p>
+<section id="what-a-result-records">
+<h3>What a result records<a class="headerlink" href="#what-a-result-records" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">run</span></code> records the versions of slv, fips, pystilt, lair and uataq that solved the
+inversion, and the whole config, in <code class="docutils literal notranslate"><span class="pre">post.attrs</span></code>: a dict of strings, with the keys
+<code class="docutils literal notranslate"><span class="pre">slv_version</span></code>, <code class="docutils literal notranslate"><span class="pre">fips_version</span></code>, <code class="docutils literal notranslate"><span class="pre">pystilt_version</span></code>, <code class="docutils literal notranslate"><span class="pre">lair_version</span></code>,
+<code class="docutils literal notranslate"><span class="pre">uataq_version</span></code> and <code class="docutils literal notranslate"><span class="pre">config</span></code> (the config as JSON, every field). The versions are those of the installed packages; for an editable install
+(<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span></code>, <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span></code>) that is the version at the last install, so reinstall
+after a new tag. <a class="reference internal" href="../_autosummary/slv.inversion.provenance.record.html#slv.inversion.provenance.record" title="slv.inversion.provenance.record"><code class="xref py py-func docutils literal notranslate"><span class="pre">slv.inversion.provenance.record()</span></code></a> makes the same dict from a
+config:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [14]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="gp">In [15]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.provenance</span><span class="w"> </span><span class="kn">import</span> <span class="n">record</span>
+
+<span class="gp">In [16]: </span><span class="n">attrs</span> <span class="o">=</span> <span class="n">record</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+
+<span class="gp">In [17]: </span><span class="nb">sorted</span><span class="p">(</span><span class="n">attrs</span><span class="p">)</span>
+<span class="gh">Out[17]: </span>
+<span class="go">['config',</span>
+<span class="go"> 'fips_version',</span>
+<span class="go"> 'lair_version',</span>
+<span class="go"> 'pystilt_version',</span>
+<span class="go"> 'slv_version',</span>
+<span class="go"> 'uataq_version']</span>
+
+<span class="gp">In [18]: </span><span class="n">fields</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"config"</span><span class="p">])</span>
+
+<span class="gp">In [19]: </span><span class="n">fields</span><span class="p">[</span><span class="s2">"flux_freq"</span><span class="p">]</span>
+<span class="gh">Out[19]: </span><span class="go">'MS'</span>
+
+<span class="gp">In [20]: </span><span class="n">config_again</span> <span class="o">=</span> <span class="n">InversionConfig</span><span class="p">(</span><span class="o">**</span><span class="n">fields</span><span class="p">)</span>  <span class="c1"># the config again</span>
+</pre></div>
+</div>
+<p>With a solved <code class="docutils literal notranslate"><span class="pre">post</span></code>, <code class="docutils literal notranslate"><span class="pre">post.attrs[&quot;slv_version&quot;]</span></code> reads one. The versions are not
+part of the cache keys or of a config’s id, so recording them changes neither.</p>
+</section>
+</section>
+<section id="saving-a-result">
+<h2>Saving a result<a class="headerlink" href="#saving-a-result" title="Link to this heading">#</a></h2>
+<p>A posterior pickles: <code class="docutils literal notranslate"><span class="pre">pickle.dump(post,</span> <span class="pre">file)</span></code> saves it and <code class="docutils literal notranslate"><span class="pre">pickle.load</span></code> brings it
+back. <code class="docutils literal notranslate"><span class="pre">attrs</span></code> is slv’s own attribute on the fips <code class="docutils literal notranslate"><span class="pre">Posterior</span></code> (fips gives it none), so
+pickling drops it, and so does <code class="docutils literal notranslate"><span class="pre">post.with_gamma(...)</span></code>. To keep it, write the estimate
+and the attrs to a netCDF file, where the keys become attributes of the estimate:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">est</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">to_xarray</span><span class="p">()</span>  <span class="c1"># a DataArray, or a Dataset with several blocks</span>
+<span class="n">est</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">attrs</span><span class="p">)</span>
+<span class="n">est</span><span class="o">.</span><span class="n">to_netcdf</span><span class="p">(</span><span class="s2">"estimate.nc"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">xarray.open_dataset(&quot;estimate.nc&quot;)</span></code> reads it back; a DataArray’s attributes are those
+of its variable in the file (<code class="docutils literal notranslate"><span class="pre">xarray.open_dataset(&quot;estimate.nc&quot;)[&quot;flux&quot;].attrs</span></code>). The
+file holds the estimate only: the prior, the obs and the covariances are rebuilt by
+<code class="docutils literal notranslate"><span class="pre">build_problem(config)</span></code> from the config in the attrs.</p>
+<p>Next: <a class="reference internal" href="sweeps.html"><span class="doc">Sweeps</span></a>.</p>
 </section>
 </section>
 
@@ -650,11 +824,11 @@ in <a class="reference internal" href="../_autosummary/slv.inversion.report.html
       </div>
     </a>
     <a class="right-next"
-       href="bias-and-provenance.html"
+       href="sweeps.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Bias offsets and what a result records</p>
+        <p class="prev-next-title">Sweeps</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -679,6 +853,13 @@ in <a class="reference internal" href="../_autosummary/slv.inversion.report.html
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-to-set">What to set</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-it">Running it</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#errors">Errors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bias-offsets">Bias offsets</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-the-result">Reading the result</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-a-result-records">What a result records</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#saving-a-result">Saving a result</a></li>
 </ul>
   </nav></div>
 

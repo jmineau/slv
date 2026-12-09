@@ -5,14 +5,6 @@ slv.inversion.pipelines
    :no-members:
 
 
-.. rubric:: Attributes
-
-.. autosummary::
-   :toctree:
-   :nosignatures:
-
-   LABEL_DECIMALS
-
 
 
 .. rubric:: Functions
@@ -21,10 +13,8 @@ slv.inversion.pipelines
    :toctree:
    :nosignatures:
 
-   build_location_site_map
    build_problem
    filter_state_space
-   footprint_hours
    get_bias
    get_bias_std
    get_constant
@@ -32,11 +22,7 @@ slv.inversion.pipelines
    get_obs
    get_prior
    get_prior_error
-   obs_sites
-   project_jacobian
-   rounded
    run
-   stack_jacobians
 
 
 

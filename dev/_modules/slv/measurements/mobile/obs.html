@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../../guides/sweeps.html">
     Sweeps
@@ -363,13 +356,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../../guides/inversion.html">
     Running an inversion
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
   </a>
 </li>
 
@@ -561,7 +547,7 @@
 <span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_read_support</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">instrument</span><span class="p">,</span> <span class="n">time_range</span><span class="p">,</span> <span class="n">num_processes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_read_support</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">instrument</span><span class="p">,</span> <span class="n">time_range</span><span class="p">,</span> <span class="n">workers</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Unvalidated qaqc columns the rules need: CH4 as reported, flag, cavity pressure, ID.</span>
 
@@ -575,7 +561,7 @@
             <span class="n">instruments</span><span class="o">=</span><span class="n">instrument</span><span class="p">,</span>
             <span class="n">lvl</span><span class="o">=</span><span class="s2">"qaqc"</span><span class="p">,</span>
             <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
-            <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">,</span>
+            <span class="n">num_processes</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
         <span class="p">)[</span><span class="n">instrument</span><span class="p">]</span>
     <span class="k">except</span> <span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="n">uataq</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">ReaderError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  no </span><span class="si">{</span><span class="n">instrument</span><span class="si">}</span><span class="s2"> qaqc support: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -614,7 +600,7 @@
     <span class="n">lvl</span><span class="p">,</span>
     <span class="n">value_col</span><span class="p">,</span>
     <span class="n">time_range</span><span class="p">,</span>
-    <span class="n">num_processes</span><span class="p">,</span>
+    <span class="n">workers</span><span class="p">,</span>
     <span class="n">keep</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
     <span class="n">valid_flags</span><span class="p">:</span> <span class="nb">set</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
@@ -631,7 +617,7 @@
         <span class="n">instruments</span><span class="o">=</span><span class="n">instrument</span><span class="p">,</span>
         <span class="n">lvl</span><span class="o">=</span><span class="n">lvl</span><span class="p">,</span>
         <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
-        <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">,</span>
+        <span class="n">num_processes</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
     <span class="p">)[</span><span class="n">instrument</span><span class="p">]</span>
     <span class="k">if</span> <span class="s2">"Time_UTC"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
@@ -646,7 +632,7 @@
     <span class="n">site</span><span class="p">,</span>
     <span class="n">t0</span><span class="p">,</span>
     <span class="n">t1</span><span class="p">,</span>
-    <span class="n">num_processes</span><span class="p">,</span>
+    <span class="n">workers</span><span class="p">,</span>
     <span class="n">windows</span><span class="p">,</span>
     <span class="n">classify</span><span class="p">,</span>
     <span class="n">low_pressure</span><span class="p">,</span>
@@ -679,8 +665,8 @@
     <span class="n">support_range</span> <span class="o">=</span> <span class="p">(</span><span class="n">t0</span> <span class="o">-</span> <span class="n">pad</span><span class="p">,</span> <span class="n">t1</span> <span class="o">+</span> <span class="n">pad</span><span class="p">)</span>
     <span class="n">support</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
         <span class="p">[</span>
-            <span class="n">_read_support</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="s2">"lgr_ugga"</span><span class="p">,</span> <span class="n">support_range</span><span class="p">,</span> <span class="n">num_processes</span><span class="p">),</span>
-            <span class="n">_read_support</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="s2">"lgr_ugga_manual_cal"</span><span class="p">,</span> <span class="n">support_range</span><span class="p">,</span> <span class="n">num_processes</span><span class="p">),</span>
+            <span class="n">_read_support</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="s2">"lgr_ugga"</span><span class="p">,</span> <span class="n">support_range</span><span class="p">,</span> <span class="n">workers</span><span class="p">),</span>
+            <span class="n">_read_support</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="s2">"lgr_ugga_manual_cal"</span><span class="p">,</span> <span class="n">support_range</span><span class="p">,</span> <span class="n">workers</span><span class="p">),</span>
         <span class="p">],</span>
         <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span>
@@ -694,7 +680,7 @@
             <span class="s2">"calibrated"</span><span class="p">,</span>
             <span class="s2">"CH4d_ppm_cal"</span><span class="p">,</span>
             <span class="n">time_range</span><span class="p">,</span>
-            <span class="n">num_processes</span><span class="p">,</span>
+            <span class="n">workers</span><span class="p">,</span>
             <span class="n">keep</span><span class="o">=</span><span class="p">(</span><span class="s2">"CH4d_m"</span><span class="p">,</span> <span class="s2">"CH4d_b"</span><span class="p">,</span> <span class="s2">"QAQC_Flag"</span><span class="p">),</span>
         <span class="p">)</span>
     <span class="k">except</span> <span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="n">uataq</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">ReaderError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
@@ -725,7 +711,7 @@
             <span class="s2">"qaqc"</span><span class="p">,</span>
             <span class="s2">"CH4d_ppm"</span><span class="p">,</span>
             <span class="n">time_range</span><span class="p">,</span>
-            <span class="n">num_processes</span><span class="p">,</span>
+            <span class="n">workers</span><span class="p">,</span>
             <span class="n">keep</span><span class="o">=</span><span class="p">(</span><span class="s2">"QAQC_Flag"</span><span class="p">,</span> <span class="s2">"Cavity_P_torr"</span><span class="p">),</span>
             <span class="n">valid_flags</span><span class="o">=</span><span class="n">flags</span><span class="p">,</span>
         <span class="p">)</span>
@@ -757,7 +743,7 @@
             <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">q</span> <span class="o">=</span> <span class="n">_read_lgr</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="s2">"lgr_ugga"</span><span class="p">,</span> <span class="s2">"qaqc"</span><span class="p">,</span> <span class="s2">"CH4d_ppm"</span><span class="p">,</span> <span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">we</span><span class="p">),</span> <span class="n">num_processes</span><span class="p">)</span>
+            <span class="n">q</span> <span class="o">=</span> <span class="n">_read_lgr</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="s2">"lgr_ugga"</span><span class="p">,</span> <span class="s2">"qaqc"</span><span class="p">,</span> <span class="s2">"CH4d_ppm"</span><span class="p">,</span> <span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">we</span><span class="p">),</span> <span class="n">workers</span><span class="p">)</span>
         <span class="k">except</span> <span class="p">(</span>
             <span class="ne">FileNotFoundError</span><span class="p">,</span>
             <span class="ne">KeyError</span><span class="p">,</span>
@@ -803,13 +789,13 @@
         <span class="s2">"UATAQ"</span><span class="p">,</span>
         <span class="n">obs</span><span class="p">,</span>
         <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
-        <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span><span class="p">,</span>
+        <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
         <span class="o">**</span><span class="n">gps_kwargs</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="n">classify</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">t0</span><span class="si">:</span><span class="s2">%Y-%m-%d</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">t1</span><span class="si">:</span><span class="s2">%Y-%m-%d</span><span class="si">}</span><span class="s2">] classifying location ..."</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">label_trax_location</span><span class="p">(</span>
-            <span class="n">data</span><span class="p">,</span> <span class="n">site</span><span class="o">=</span><span class="n">site</span><span class="p">,</span> <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span> <span class="n">num_processes</span><span class="o">=</span><span class="n">num_processes</span>
+            <span class="n">data</span><span class="p">,</span> <span class="n">site</span><span class="o">=</span><span class="n">site</span><span class="p">,</span> <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">workers</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">data</span>
 
@@ -819,7 +805,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">build_trax_obs</span><span class="p">(</span>
     <span class="n">site</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"trx01"</span><span class="p">,</span>
     <span class="n">time_range</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-    <span class="n">num_processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="n">windows</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">classify</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">low_pressure</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">LOW_PRESSURE_BAND</span><span class="p">,</span>
@@ -851,7 +837,7 @@
 <span class="sd">    filter is applied at load time (:func:`load_trax_obs`). Pass ``routes`` /</span>
 <span class="sd">    ``storage_polygon`` in ``gps_kwargs`` to restore the old pre-filtering.</span>
 
-<span class="sd">    ``num_processes`` is the number of processes that read the pipeline files and, in</span>
+<span class="sd">    ``workers`` is the number of processes that read the pipeline files and, in</span>
 <span class="sd">    the location step, that read the GPS files and measure the fixes' distance to the</span>
 <span class="sd">    track and the yards (:func:`label_trax_location`).</span>
 
@@ -878,7 +864,7 @@
             <span class="n">site</span><span class="p">,</span>
             <span class="n">a</span><span class="p">,</span>
             <span class="n">b</span><span class="p">,</span>
-            <span class="n">num_processes</span><span class="p">,</span>
+            <span class="n">workers</span><span class="p">,</span>
             <span class="n">windows</span><span class="p">,</span>
             <span class="n">classify</span><span class="p">,</span>
             <span class="n">low_pressure</span><span class="p">,</span>
@@ -918,7 +904,7 @@
 
 <span class="c1">#: ``build_trax_obs`` arguments that ``load_trax_obs`` may be given while it reads the</span>
 <span class="c1">#: cache: they change no value of the record it holds.</span>
-<span class="n">_CACHE_READ_KWARGS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"num_processes"</span><span class="p">})</span>
+<span class="n">_CACHE_READ_KWARGS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"workers"</span><span class="p">})</span>
 
 
 <div class="viewcode-block" id="load_trax_obs">
@@ -959,8 +945,8 @@
 <span class="sd">    and the file does not record which settings built it, so a call that gives any of them</span>
 <span class="sd">    while the cache exists and ``rebuild`` is false raises ``ValueError`` instead of</span>
 <span class="sd">    returning a record they did not make: pass ``rebuild=True`` to rebuild (and overwrite)</span>
-<span class="sd">    the cache with them. ``site`` and ``num_processes`` are not such settings (``site``</span>
-<span class="sd">    names the record the cache holds, ``num_processes`` changes no value) and are accepted</span>
+<span class="sd">    the cache with them. ``site`` and ``workers`` are not such settings (``site``</span>
+<span class="sd">    names the record the cache holds, ``workers`` changes no value) and are accepted</span>
 <span class="sd">    either way.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>

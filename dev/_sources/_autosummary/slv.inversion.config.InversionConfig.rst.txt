@@ -23,6 +23,7 @@ slv.inversion.config.InversionConfig
    ~InversionConfig.extent
    ~InversionConfig.flux_time_bins
    ~InversionConfig.flux_times
+   ~InversionConfig.flux_window
    ~InversionConfig.grid
    ~InversionConfig.grid_coords
    ~InversionConfig.map_extent
@@ -33,7 +34,6 @@ slv.inversion.config.InversionConfig
    ~InversionConfig.state_grid
    ~InversionConfig.stilt_projects
    ~InversionConfig.subset_hours_utc
-   ~InversionConfig.time_range
 
 
 

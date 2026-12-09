@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=daeb6a49"></script>
+    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev84+g22a817e73" />
+  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -189,13 +189,6 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
-<li class=" ">
-  <a class="nav-link dropdown-item nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
-  </a>
-</li>
-
-
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../guides/sweeps.html">
     Sweeps
@@ -363,13 +356,6 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../guides/inversion.html">
     Running an inversion
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../guides/bias-and-provenance.html">
-    Bias offsets and what a result records
   </a>
 </li>
 
@@ -717,7 +703,7 @@
 <span class="sd">    so they hold the same annual emissions and differ only in seasonal timing. Sectors are</span>
 <span class="sd">    summed and regridded conservatively (needs ``xesmf``). With ``express=False`` it is</span>
 <span class="sd">    scaled by month: sectors with monthly scale factors vary by month, the rest hold their</span>
-<span class="sd">    annual rate. ``express=True`` keeps the annual rates (paper 1). A flux time after the</span>
+<span class="sd">    annual rate. ``express=True`` keeps the annual rates. A flux time after the</span>
 <span class="sd">    inventory ends takes its last year (EPA 2020 for 2021-2023): the same month of 2020</span>
 <span class="sd">    when scaled by month, see :func:`align_to_flux_times`.</span>
 
@@ -734,14 +720,14 @@
 <span class="sd">    units : str, optional</span>
 <span class="sd">        Convert to these units (e.g. ``"umol/m2/s"``).</span>
 <span class="sd">    express : bool</span>
-<span class="sd">        Keep the annual rates (True, paper 1) instead of scaling by month (False).</span>
+<span class="sd">        Keep the annual rates (True) instead of scaling by month (False).</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    pd.Series</span>
 <span class="sd">        The prior flux named ``"flux"``.</span>
 <span class="sd">    """</span>
-    <span class="c1"># Both options read EPA's express product, the one paper 1 used: the 2012-2018 base</span>
+    <span class="c1"># Both options read EPA's express product: the 2012-2018 base</span>
     <span class="c1"># inventory revised, extended to 2020, plus the supplemental post-meter sector. The</span>
     <span class="c1"># base product (26 sectors, to 2018) is ~13% lower in the SLV, ~7.5 points of it</span>
     <span class="c1"># post-meter. express=False scales it by month: lair holds sectors without monthly</span>
