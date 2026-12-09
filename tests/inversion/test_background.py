@@ -11,6 +11,8 @@ from slv.inversion import data
 from slv.measurements import concentrations
 from slv.measurements.sites import load_site_config
 
+from .conftest import obs_index
+
 SITE_CONFIG = load_site_config()
 HOURS = pd.date_range("2024-06-01", periods=24 * 10, freq="h")
 
@@ -204,10 +206,7 @@ def test_ct_stilt_background_rebuilt_when_the_csv_is_rewritten(tmp_path):
     from slv.inversion.pipelines import get_constant
 
     csv = tmp_path / "ct.csv"
-    idx = pd.MultiIndex.from_arrays(
-        [["wbb"] * 3, pd.date_range("2020-01-01 20:00", periods=3, freq="D")],
-        names=["obs_location", "obs_time"],
-    )
+    idx = obs_index(["wbb"] * 3, pd.date_range("2020-01-01 20:00", periods=3, freq="D"))
     obs = pd.Series([2.0, 2.1, 2.2], index=idx, name="obs")
 
     def background():

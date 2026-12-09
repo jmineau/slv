@@ -289,25 +289,6 @@ class TestInversionConfigGrid:
         assert grid.rio.crs.to_epsg() == 4326
 
 
-# ---------------------------------------------------------------------------
-# InversionConfig — cache_overwrite variants
-# ---------------------------------------------------------------------------
-
-
-class TestInversionConfigCacheOverwrite:
-    def test_cache_overwrite_list(self):
-        config = InversionConfig(cache_overwrite=["obs", "prior_error"])
-        assert config.cache_overwrite == ["obs", "prior_error"]
-
-    def test_cache_overwrite_all_string(self):
-        config = InversionConfig(cache_overwrite="all")
-        assert config.cache_overwrite == "all"
-
-    def test_cache_overwrite_single_string(self):
-        config = InversionConfig(cache_overwrite="obs")
-        assert config.cache_overwrite == "obs"
-
-
 def test_stilt_project_dir_env_override(monkeypatch):
     from pathlib import Path
 

@@ -9,6 +9,14 @@ from fips import Operator, Space
 from slv.inversion import mdm, pipelines, priors, report
 from slv.inversion.config import InversionConfig
 
+
+def obs_index(locations, times) -> pd.MultiIndex:
+    """An obs index: one location and one time per obs."""
+    return pd.MultiIndex.from_arrays(
+        [locations, pd.to_datetime(times)], names=["obs_location", "obs_time"]
+    )
+
+
 #: Two months, two by two cells, hourly obs at one tower over three days.
 TIMES = pd.DatetimeIndex(["2020-01-01", "2020-02-01"])
 LATS = [40.5, 40.6]
@@ -23,9 +31,7 @@ OBS_TIMES = pd.to_datetime(
         "2020-02-05 21:00",
     ]
 )
-OBS_INDEX = pd.MultiIndex.from_arrays(
-    [["wbb"] * len(OBS_TIMES), OBS_TIMES], names=["obs_location", "obs_time"]
-)
+OBS_INDEX = obs_index(["wbb"] * len(OBS_TIMES), OBS_TIMES)
 #: The obs without a background (2020-01-06 20:00) and the one without a footprint
 #: (2020-02-05 21:00).
 NO_BACKGROUND = OBS_INDEX[2]
@@ -52,10 +58,7 @@ def jacobian() -> Operator:
 
     One obs has no footprint, and one receptor is not an obs.
     """
-    extra = pd.MultiIndex.from_arrays(
-        [["wbb"], pd.to_datetime(["2020-01-07 20:00"])],
-        names=["obs_location", "obs_time"],
-    )
+    extra = obs_index(["wbb"], pd.to_datetime(["2020-01-07 20:00"]))
     rows = OBS_INDEX.drop(NO_FOOTPRINT).append(extra)
     cols = pd.MultiIndex.from_product([LONS, LATS, TIMES], names=["lon", "lat", "time"])
     rng = np.random.default_rng(0)

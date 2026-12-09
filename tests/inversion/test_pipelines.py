@@ -21,6 +21,7 @@ from .conftest import (
     TIMES,
     flux_index,
     jacobian,
+    obs_index,
     prior_series,
 )
 
@@ -30,10 +31,14 @@ from .conftest import (
 
 
 def obs_space(locations, times):
-    index = pd.MultiIndex.from_arrays(
-        [locations, pd.to_datetime(times)], names=["obs_location", "obs_time"]
-    )
+    index = obs_index(locations, pd.to_datetime(times))
     return Space({"concentration": index})
+
+
+def obs_series(times):
+    """One obs per time at one tower, valued 1.0, 2.0, ... as the pipeline's obs."""
+    index = obs_space(["wbb"] * len(times), times).select("concentration")
+    return pd.Series(np.arange(1.0, len(times) + 1), index=index)
 
 
 def bias_frame(config, space):
@@ -424,10 +429,7 @@ def test_filter_state_space_keeps_only_the_time_range():
             "2020-03-01 20:00",
         ]
     )
-    obs = pd.Series(
-        [1.0, 2.0, 3.0, 4.0, 5.0],
-        index=obs_space(["wbb"] * 5, times).select("concentration"),
-    )
+    obs = obs_series(times)
     assert pipelines.filter_state_space(cfg, obs).tolist() == [2.0, 3.0]
 
 
@@ -439,9 +441,7 @@ def test_filter_state_space_drops_obs_within_the_footprint_length_of_tstart(
     monkeypatch.setattr(pipelines, "footprint_hours", lambda config: 24)
     cfg = config(tstart="2020-01-01", tend="2020-03-01", min_obs_per_interval=1)
     times = pd.to_datetime(["2020-01-01 20:00", "2020-01-02 00:00", "2020-01-05 20:00"])
-    obs = pd.Series(
-        [1.0, 2.0, 3.0], index=obs_space(["wbb"] * 3, times).select("concentration")
-    )
+    obs = obs_series(times)
     obs = pipelines.filter_state_space(cfg, obs)
     assert obs.tolist() == [2.0, 3.0]
     assert "Dropping 1 obs before 2020-01-02" in capsys.readouterr().out
@@ -471,18 +471,14 @@ def test_footprint_hours_is_the_longest_backward_run(monkeypatch):
 def test_filter_state_space_leaves_the_count_to_build_problem():
     cfg = config(tstart="2020-01-01", tend="2020-03-01", min_obs_per_interval=2)
     times = pd.to_datetime(["2020-01-05 20:00", "2020-01-06 20:00", "2020-02-05 20:00"])
-    obs = pd.Series(
-        [1.0, 2.0, 3.0], index=obs_space(["wbb"] * 3, times).select("concentration")
-    )
+    obs = obs_series(times)
     assert pipelines.filter_state_space(cfg, obs).tolist() == [1.0, 2.0, 3.0]
 
 
 def test_drop_sparse_intervals_drops_the_obs_of_sparse_intervals():
     cfg = config(tstart="2020-01-01", tend="2020-03-01", min_obs_per_interval=2)
     times = pd.to_datetime(["2020-01-05 20:00", "2020-01-06 20:00", "2020-02-05 20:00"])
-    obs = pd.Series(
-        [1.0, 2.0, 3.0], index=obs_space(["wbb"] * 3, times).select("concentration")
-    )
+    obs = obs_series(times)
     # February has one obs: dropped; its flux stays in the state, held by the prior
     assert pipelines._drop_sparse_intervals(cfg, obs).tolist() == [1.0, 2.0]
 
@@ -508,10 +504,7 @@ def test_drop_sparse_intervals_counts_an_obs_at_midnight_in_its_own_month():
     times = pd.to_datetime(
         ["2020-01-01 00:00", "2020-01-05 20:00", "2020-02-01 00:00", "2020-02-05 20:00"]
     )
-    obs = pd.Series(
-        [1.0, 2.0, 3.0, 4.0],
-        index=obs_space(["wbb"] * 4, times).select("concentration"),
-    )
+    obs = obs_series(times)
     assert pipelines._drop_sparse_intervals(cfg, obs).tolist() == [1.0, 2.0, 3.0, 4.0]
 
 
@@ -596,12 +589,9 @@ def test_auto_location_map_is_not_written_to_config(monkeypatch):
 # Mobile (TRAX) obs through the MDM and the background
 # ---------------------------------------------------------------------------
 
-TRAX_OBS_INDEX = pd.MultiIndex.from_arrays(
-    [
-        ["wbb", "multi_aaaaaaaaaa"],
-        pd.to_datetime(["2024-06-02 20:00", "2024-06-02 20:13"]),
-    ],
-    names=["obs_location", "obs_time"],
+TRAX_OBS_INDEX = obs_index(
+    ["wbb", "multi_aaaaaaaaaa"],
+    pd.to_datetime(["2024-06-02 20:00", "2024-06-02 20:13"]),
 )
 TRAX_SPACE = Space({"concentration": TRAX_OBS_INDEX})
 

@@ -18,7 +18,8 @@ from slv.measurements.mobile.receptors import (
     find_dwells,
     find_segment_crossings,
 )
-from tests.measurements.mobile.test_receptors import _fixes, _network, _parked
+
+from .conftest import parked_fixes, route_fixes, route_network
 
 LAG_TABLE = pd.DataFrame(
     {
@@ -125,8 +126,8 @@ def _ch4_grid(fixes, value, pad_s=120, state="route"):
 def test_one_observation_per_receptor_keyed_like_the_simulations(tmp_path):
     import stilt
 
-    pts = _network()
-    fixes = _fixes()
+    pts = route_network()
+    fixes = route_fixes()
     f, cr = _write_crossing_receptors(tmp_path, fixes, pts)
     obs = trax_receptor_observations(
         f, cr, pd.DataFrame(columns=["dwell"]), _ch4_from_fixes(fixes, 2.0)
@@ -154,8 +155,8 @@ def _ramp(t0):
 
 
 def test_crossing_mean_is_over_its_own_window(tmp_path):
-    pts = _network()
-    fixes = _fixes()
+    pts = route_network()
+    fixes = route_fixes()
     f, cr = _write_crossing_receptors(tmp_path, fixes, pts)
     # CH4 rises linearly with time, so each crossing's mean is its window's midpoint value
     t0 = pd.Timestamp(fixes.Time_UTC.iloc[0])
@@ -175,8 +176,8 @@ def test_crossing_mean_is_over_its_own_window(tmp_path):
 
 
 def test_lag_shifts_the_window_later(tmp_path):
-    pts = _network()
-    fixes = _fixes()
+    pts = route_network()
+    fixes = route_fixes()
     f, cr = _write_crossing_receptors(tmp_path, fixes, pts)
     t0 = pd.Timestamp(fixes.Time_UTC.iloc[0])
     ramp = _ramp(t0)
@@ -194,8 +195,8 @@ def test_lag_shifts_the_window_later(tmp_path):
 
 
 def test_indoor_and_off_track_samples_are_excluded(tmp_path):
-    pts = _network()
-    fixes = _fixes()
+    pts = route_network()
+    fixes = route_fixes()
     f, cr = _write_crossing_receptors(tmp_path, fixes, pts)
     ch4 = _ch4_from_fixes(fixes, 2.0)
     # corrupt every other sample, but mark it as depot air: it must not reach the mean
@@ -205,8 +206,8 @@ def test_indoor_and_off_track_samples_are_excluded(tmp_path):
 
 
 def test_uncalibrated_switch_and_fraction(tmp_path):
-    pts = _network()
-    fixes = _fixes()
+    pts = route_network()
+    fixes = route_fixes()
     f, cr = _write_crossing_receptors(tmp_path, fixes, pts)
     ch4 = _ch4_from_fixes(fixes, 2.0)
     ch4.loc[ch4.index[::4], "cal_source"] = "uncalibrated"
@@ -220,8 +221,8 @@ def test_uncalibrated_switch_and_fraction(tmp_path):
 
 
 def test_min_samples_drops_thin_windows(tmp_path):
-    pts = _network()
-    fixes = _fixes()
+    pts = route_network()
+    fixes = route_fixes()
     f, cr = _write_crossing_receptors(tmp_path, fixes, pts)
     ch4 = _ch4_from_fixes(fixes, 2.0)
     few = trax_receptor_observations(
@@ -231,7 +232,9 @@ def test_min_samples_drops_thin_windows(tmp_path):
 
 
 def test_dwell_observation_covers_its_hour(tmp_path):
-    fixes = _parked(minutes=240, t0="2024-06-01 16:00:00")  # parked 16:00-20:00 UTC
+    fixes = parked_fixes(
+        minutes=240, t0="2024-06-01 16:00:00"
+    )  # parked 16:00-20:00 UTC
     d = find_dwells(fixes, min_duration="30min")
     rec = build_dwell_receptors(fixes, d, min_minutes=30)
     f = tmp_path / "receptors.csv"

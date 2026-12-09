@@ -20,12 +20,6 @@ from slv.inversion.config import InversionConfig
 
 from .conftest import jacobian
 
-
-def _cfg(**overrides) -> InversionConfig:
-    """Build an InversionConfig with keyword overrides (no I/O)."""
-    return InversionConfig(**overrides)
-
-
 # ---------------------------------------------------------------------------
 # Component hashes
 # ---------------------------------------------------------------------------
@@ -34,59 +28,54 @@ def _cfg(**overrides) -> InversionConfig:
 class TestComponentHash:
     """The cache hash should depend only on the fields listed in DEFAULT_COMPONENT_DEPS."""
 
-    def test_obs_hash_stable_for_irrelevant_change(self):
-        """Changing prior_base_std must NOT change the obs hash."""
-        c1 = _cfg(prior_base_std=0.01)
-        c2 = _cfg(prior_base_std=0.05)
-        fields = DEFAULT_COMPONENT_DEPS["obs"]
-        assert _component_hash(c1, fields) == _component_hash(c2, fields)
-
-    def test_obs_hash_changes_with_sites(self):
-        """Changing sites MUST change the obs hash."""
-        c1 = _cfg(sites=["wbb"])
-        c2 = _cfg(sites=["wbb", "hw"])
-        fields = DEFAULT_COMPONENT_DEPS["obs"]
-        assert _component_hash(c1, fields) != _component_hash(c2, fields)
-
-    def test_prior_error_hash_changes_with_prior_base_std(self):
-        """Changing prior_base_std MUST change the prior_error hash."""
-        c1 = _cfg(prior_base_std=0.01)
-        c2 = _cfg(prior_base_std=0.03)
-        fields = DEFAULT_COMPONENT_DEPS["prior_error"]
-        assert _component_hash(c1, fields) != _component_hash(c2, fields)
-
-    def test_prior_error_hash_stable_for_mdm_change(self):
-        """Changing mdm_config must NOT change the prior_error hash."""
-        c1 = _cfg(mdm_config={})
-        c2 = _cfg(mdm_config={"bg": {"std": 0.02}})
-        fields = DEFAULT_COMPONENT_DEPS["prior_error"]
-        assert _component_hash(c1, fields) == _component_hash(c2, fields)
-
-    def test_mdm_hash_changes_with_mdm_config(self):
-        """Changing mdm_config MUST change the modeldata_mismatch hash."""
-        c1 = _cfg(mdm_config={})
-        c2 = _cfg(mdm_config={"transport": {"fraction": 0.5}})
-        fields = DEFAULT_COMPONENT_DEPS["modeldata_mismatch"]
-        assert _component_hash(c1, fields) != _component_hash(c2, fields)
+    @pytest.mark.parametrize(
+        ("component", "one", "other", "rekeyed"),
+        [
+            ("obs", {"prior_base_std": 0.01}, {"prior_base_std": 0.05}, False),
+            ("obs", {"sites": ["wbb"]}, {"sites": ["wbb", "hw"]}, True),
+            ("prior_error", {"prior_base_std": 0.01}, {"prior_base_std": 0.03}, True),
+            (
+                "prior_error",
+                {"mdm_config": {}},
+                {"mdm_config": {"bg": {"std": 0.02}}},
+                False,
+            ),
+            (
+                "modeldata_mismatch",
+                {"mdm_config": {}},
+                {"mdm_config": {"transport": {"fraction": 0.5}}},
+                True,
+            ),
+            ("forward_operator", {"tend": "2023-01-01"}, {"tend": "2024-01-01"}, True),
+        ],
+    )
+    def test_the_hash_follows_the_fields_the_component_lists(
+        self, component, one, other, rekeyed
+    ):
+        fields = DEFAULT_COMPONENT_DEPS[component]
+        same = _component_hash(InversionConfig(**one), fields) == _component_hash(
+            InversionConfig(**other), fields
+        )
+        assert same is not rekeyed
 
     def test_mdm_hash_changes_only_when_bg_is_shared(self):
         """Sharing the background error re-keys the MDM; the default does not name it."""
         fields = DEFAULT_COMPONENT_DEPS["modeldata_mismatch"]
-        default = _cfg()
+        default = InversionConfig()
         assert all("shared" not in c for c in default.mdm_components)
-        shared = _cfg(mdm_config={"bg": {"shared": True}})
+        shared = InversionConfig(mdm_config={"bg": {"shared": True}})
         assert _component_hash(default, fields) != _component_hash(shared, fields)
 
     def test_forward_operator_hash_changes_with_time(self):
         """Changing tend MUST change the forward_operator hash (obs & prior dep)."""
-        c1 = _cfg(tend="2023-01-01")
-        c2 = _cfg(tend="2024-01-01")
+        c1 = InversionConfig(tend="2023-01-01")
+        c2 = InversionConfig(tend="2024-01-01")
         fields = DEFAULT_COMPONENT_DEPS["forward_operator"]
         assert _component_hash(c1, fields) != _component_hash(c2, fields)
 
     def test_hash_is_12_chars(self):
         """Hash length must be exactly 12 hex chars."""
-        c = _cfg()
+        c = InversionConfig()
         h = _component_hash(c, DEFAULT_COMPONENT_DEPS["obs"])
         assert len(h) == 12
         int(h, 16)  # must be valid hex
@@ -133,21 +122,21 @@ class TestFipsCache:
         monkeypatch.chdir(tmp_path)
         calls = []
         get_obs = self._get_obs(calls)
-        get_obs(_cfg())  # cache=False by default
-        get_obs(_cfg())
+        get_obs(InversionConfig())  # cache=False by default
+        get_obs(InversionConfig())
         assert len(calls) == 2
         assert not (tmp_path / ".fips").exists()
 
     def test_cache_miss_saves_file(self, tmp_path):
-        result = self._get_obs([])(_cfg(cache=str(tmp_path)))
+        result = self._get_obs([])(InversionConfig(cache=str(tmp_path)))
         assert result == {"val": 42}
         assert len(self._component_files(tmp_path, "obs")) == 1
 
     def test_cache_hit_loads_file(self, tmp_path):
         calls = []
         get_obs = self._get_obs(calls)
-        assert get_obs(_cfg(cache=str(tmp_path))) == {"val": 42}
-        assert get_obs(_cfg(cache=str(tmp_path))) == {"val": 42}
+        assert get_obs(InversionConfig(cache=str(tmp_path))) == {"val": 42}
+        assert get_obs(InversionConfig(cache=str(tmp_path))) == {"val": 42}
         assert len(calls) == 1
 
     def test_an_unknown_component_is_refused(self):
@@ -157,14 +146,14 @@ class TestFipsCache:
     def test_two_configs_sharing_obs_deps_share_cache_file(self, tmp_path):
         """Same sites/time → same obs hash → same cache file."""
         get_obs = self._get_obs([])
-        get_obs(_cfg(cache=str(tmp_path), prior_base_std=0.01))
-        get_obs(_cfg(cache=str(tmp_path), prior_base_std=0.05))
+        get_obs(InversionConfig(cache=str(tmp_path), prior_base_std=0.01))
+        get_obs(InversionConfig(cache=str(tmp_path), prior_base_std=0.05))
         assert len(self._component_files(tmp_path, "obs")) == 1
 
     def test_different_sites_produce_different_cache_files(self, tmp_path):
         get_obs = self._get_obs([])
-        get_obs(_cfg(cache=str(tmp_path), sites=["wbb"]))
-        get_obs(_cfg(cache=str(tmp_path), sites=["wbb", "hw"]))
+        get_obs(InversionConfig(cache=str(tmp_path), sites=["wbb"]))
+        get_obs(InversionConfig(cache=str(tmp_path), sites=["wbb", "hw"]))
         assert len(self._component_files(tmp_path, "obs")) == 2
 
     @pytest.mark.parametrize(
@@ -174,16 +163,16 @@ class TestFipsCache:
     def test_cache_overwrite(self, tmp_path, overwrite, calls):
         seen = []
         get_obs = self._get_obs(seen)
-        config = _cfg(cache=str(tmp_path), cache_overwrite=overwrite)
+        config = InversionConfig(cache=str(tmp_path), cache_overwrite=overwrite)
         get_obs(config)
         get_obs(config)
         assert len(seen) == calls
 
     def test_cache_overwrite_all_clears_component(self, tmp_path):
         get_obs = self._get_obs([])
-        get_obs(_cfg(cache=str(tmp_path)))
+        get_obs(InversionConfig(cache=str(tmp_path)))
         assert len(self._component_files(tmp_path, "obs")) == 1
-        get_obs(_cfg(cache=str(tmp_path), cache_overwrite="all"))
+        get_obs(InversionConfig(cache=str(tmp_path), cache_overwrite="all"))
         # File count stays 1 (old file deleted, new one written)
         assert len(self._component_files(tmp_path, "obs")) == 1
 

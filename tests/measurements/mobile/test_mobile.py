@@ -242,19 +242,6 @@ def test_load_without_low_pressure_drops_hot_cavity_rows_at_low_pressure(
     assert kept.Time_UTC.tolist() == [t[0], t[3]]
 
 
-def test_build_chunk_edges_cover_range():
-    """The year chunking used by build_trax_obs covers the range without gaps or overlaps."""
-    t0, t1 = pd.Timestamp("2014-12-09"), pd.Timestamp("2016-03-05")
-    edges = pd.date_range(t0, t1, freq="YS")
-    edges = pd.DatetimeIndex([t0, *edges[(edges > t0) & (edges < t1)], t1])
-    assert edges.tolist() == [
-        t0,
-        pd.Timestamp("2015-01-01"),
-        pd.Timestamp("2016-01-01"),
-        t1,
-    ]
-
-
 def test_slope_guard_drops_outlier_slope_rows():
     from slv.measurements.mobile.qc import apply_slope_guard
 

@@ -8,11 +8,12 @@ from fips import Space
 from slv.inversion.covariances import build_mdm_error
 from slv.measurements.sites import load_site_config
 
+from .conftest import obs_index
+
 SITE_CONFIG = load_site_config()
 # A tower obs is keyed by its site; a TRAX receptor by its PYSTILT location_id.
-OBS_INDEX = pd.MultiIndex.from_arrays(
-    [["wbb", "hw", "-111.9_40.7_4"], pd.to_datetime(["2024-01-01 20:00"] * 3)],
-    names=["obs_location", "obs_time"],
+OBS_INDEX = obs_index(
+    ["wbb", "hw", "-111.9_40.7_4"], pd.to_datetime(["2024-01-01 20:00"] * 3)
 )
 OBS_SITES = ["wbb", "hw", "trx01"]
 
@@ -67,9 +68,7 @@ def test_normalize_duration(value, expected):
 
 def test_correlated_components_stay_within_their_groups():
     times = pd.to_datetime(["2024-01-01 20:00", "2024-01-01 21:00", "2024-01-02 20:00"])
-    index = pd.MultiIndex.from_arrays(
-        [["wbb"] * 3, times], names=["obs_location", "obs_time"]
-    )
+    index = obs_index(["wbb"] * 3, times)
     space = Space({"concentration": index})
     within_day = build_mdm_error("aggr", index, std=0.1, scale=None).build(space)
     np.testing.assert_allclose(

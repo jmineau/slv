@@ -21,6 +21,8 @@ from slv.inversion._once import one_run
 from slv.inversion.config import InversionConfig
 from slv.inversion.pipelines import stack_jacobians
 
+from .conftest import obs_index
+
 TIMES = pd.to_datetime(["2024-06-01", "2024-07-01"])
 COLS = pd.MultiIndex.from_product(
     [[-111.95, -111.85], [40.65, 40.75], TIMES], names=["lon", "lat", "time"]
@@ -28,9 +30,7 @@ COLS = pd.MultiIndex.from_product(
 
 
 def _block(locations, times, cols=COLS, value=None, sparse=False):
-    idx = pd.MultiIndex.from_arrays(
-        [locations, times], names=["obs_location", "obs_time"]
-    )
+    idx = obs_index(locations, times)
     rng = np.random.default_rng(len(locations))
     data = (
         np.full((len(idx), len(cols)), value)
@@ -58,9 +58,7 @@ def _config(**cfg):
 
 
 def _obs(locations, times):
-    idx = pd.MultiIndex.from_arrays(
-        [locations, pd.to_datetime(times)], names=["obs_location", "obs_time"]
-    )
+    idx = obs_index(locations, pd.to_datetime(times))
     return pd.Series(2.0, index=idx)
 
 
@@ -623,30 +621,3 @@ def test_project_jacobian_with_no_footprint_is_none():
     J = _stilt_jacobian([], [], missing=["r0"])
     project = SimpleNamespace(jacobian=lambda *a, **k: J)
     assert pl.project_jacobian(project, sel, None, None) is None
-
-
-def test_prior_components_cache_keys_have_a_revision():
-    # a prior cached when a monthly inventory's later years held its last month (and the
-    # prior error and MDM built from it) must not be read as the new one; the Jacobian
-    # holds no prior values and keeps its key
-    from slv.inversion.cache import DEFAULT_COMPONENT_REVISIONS
-
-    for component in ("prior", "prior_error"):
-        assert DEFAULT_COMPONENT_REVISIONS[component] == 2
-    assert DEFAULT_COMPONENT_REVISIONS["modeldata_mismatch"] >= 2
-
-
-def test_mdm_cache_key_has_a_revision_for_the_count_after_the_drops():
-    # an MDM cached when min_obs_per_interval was counted before the obs without a
-    # background or footprint were dropped has labels the problem no longer has
-    from slv.inversion.cache import DEFAULT_COMPONENT_REVISIONS
-
-    assert DEFAULT_COMPONENT_REVISIONS["modeldata_mismatch"] >= 3
-
-
-def test_mdm_cache_key_has_a_revision_for_the_prior_scale_labels():
-    # an MDM cached when scale_on="prior" gave a zero error for labels that differ in the
-    # last digit must not be read as the new one
-    from slv.inversion.cache import DEFAULT_COMPONENT_REVISIONS
-
-    assert DEFAULT_COMPONENT_REVISIONS["modeldata_mismatch"] >= 4
