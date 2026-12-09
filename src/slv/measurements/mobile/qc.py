@@ -13,7 +13,7 @@ import pandas as pd
 #: pipeline's 135–145 window) are kept. Manual-cal rows inside it and outside 135–145 torr are
 #: tagged ``low_pressure``, whatever their flag (:func:`apply_low_pressure_rule`). LGR 13-0221 ran at 131–134 torr
 #: in Jan–Mar 2025 and 102–110 torr from Jul 2026 with CH4 within 0.02 ppm of its normal-pressure
-#: behaviour (measurements/trax/record/outputs/pressure_flag_check.md); the 5–30 torr pressure
+#: behaviour; the 5–30 torr pressure
 #: collapses of 2016/2017/2019 stay excluded.
 LOW_PRESSURE_BAND: tuple[float, float] = (100.0, 145.0)
 
@@ -37,7 +37,7 @@ DROPOUT_WINDOW_MIN: int = 8
 #: slope are dropped, or from 1 on a day whose median is itself more than this from 1
 #: (:func:`apply_slope_guard`). One bad reference period (a restart with air still in the line, a
 #: dying tank) is interpolated over the next hour by the pipeline's single-tank calibration; the
-#: ±100 ppm tolerances never catch it (measurements/trax/record/outputs/trax_cal_audit.txt).
+#: ±100 ppm tolerances never catch it.
 SLOPE_TOL: float | None = 0.05
 
 
@@ -150,7 +150,7 @@ def recover_hot_rows(
     hours of the record — never reach obs.parquet. The value is the pipeline's own calibration
     of the qaqc reading, ``(raw - CH4d_b) / CH4d_m``.
     Hot-cavity CH4 is unbiased: on the same days, the 10th percentile above 45 C differs from
-    below by -0.002 ppm (IQR -0.008..+0.010, 65 days; measurements/trax/audit).
+    below by -0.002 ppm (IQR -0.008..+0.010, 65 days).
 
     A blank ``CH4`` does not mean the row was air: ``normalize_pollutant`` also blanks the rows
     measuring the reference tank or flushing toward it. So the recovered value goes through

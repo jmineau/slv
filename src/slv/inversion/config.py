@@ -40,7 +40,7 @@ def _stilt_project_setting() -> str | None:
 
 def stilt_project_dir() -> Path:
     """
-    The paper-1 PYSTILT project, ``$SLV_STILT_DIR``. Use this in scripts instead of
+    The PYSTILT project with the footprints, ``$SLV_STILT_DIR``. Use this in scripts instead of
     spelling the path out; ``stilt.Project(stilt_project_dir())`` opens it.
 
     Raises
@@ -186,8 +186,8 @@ class InversionConfig:
     stilt_project : str, Path, or list of str or Path
         PYSTILT project(s) holding the footprints. Default ``$SLV_STILT_DIR``; with
         neither, building the Jacobian raises ``ValueError``. A list builds one Jacobian from several projects,
-        e.g. the paper-1 project (UOU, DAQ) and the TRAX project: each contributes the
-        rows for the obs it has footprints for (:attr:`stilt_projects`).
+        e.g. the project with the UOU and DAQ footprints and the TRAX project: each
+        contributes the rows for the obs it has footprints for (:attr:`stilt_projects`).
     variant : str, optional
         PYSTILT variant whose footprints make the Jacobian (``"hrrr"``); every project in
         ``stilt_project`` must define it. ``None`` takes each project's one variant with a
@@ -279,8 +279,8 @@ class InversionConfig:
 
     # Drop days with anomalously high within-hour CH4 variance: passing plumes /
     # non-steady conditions that a footprint (which convolves the period mean)
-    # cannot faithfully represent. Off by default; enabled for the WBB inversion
-    # (see inversions/wbb/_shared.py). Takes reduced chi^2 from ~2 to ~1.2 there.
+    # cannot faithfully represent. Off by default; in the WBB inversion it takes
+    # reduced chi^2 from ~2 to ~1.2.
     filter_spikes: bool = False
     spike_percentile: float = 0.90  # within-hour-std percentile flagged as spiky
 
@@ -301,9 +301,9 @@ class InversionConfig:
 
     # --- Jacobian ---
     # PYSTILT project(s) holding the footprints. Default: $SLV_STILT_DIR, else None
-    # (stilt_projects raises; the config itself builds without it). A list combines projects -- e.g. the
-    # paper-1 project (UOU, DAQ) and the TRAX project -- into one Jacobian: each project
-    # contributes the rows for the obs it has footprints for (see ``stilt_projects``).
+    # (stilt_projects raises; the config itself builds without it). A list combines projects --
+    # e.g. the project with the UOU and DAQ footprints and the TRAX project -- into one
+    # Jacobian: each project contributes the rows for the obs it has footprints for (see ``stilt_projects``).
     stilt_project: str | Path | list[str | Path] | None = field(
         default_factory=_stilt_project_setting
     )

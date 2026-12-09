@@ -21,9 +21,8 @@ if TYPE_CHECKING:  # config imports this module
 # Default MDM component parameters
 # Notes:
 # - `std`: absolute standard deviation in ppm (can be float or dict[site][season])
-# - Footprint-dependent terms recomputed 2026-06 on the full-hour PYSTILT sims
-#   (see inversions/mdm/): `part` = finite-particle SEM; `transport_wind` =
-#   median var(error)-var(regular). `aggr` right-sized from the inflated 60 ppb
+# - Footprint-dependent terms recomputed 2026-06 on the full-hour PYSTILT sims:
+#   `part` = finite-particle SEM; `transport_wind` = median var(error)-var(regular). `aggr` right-sized from the inflated 60 ppb
 #   placeholder to the measured TRAX per-pass spatial std (mean, Mallia 2020).
 #   `instr`/`bg`/`transport_pbl` unchanged (no footprints).
 DEFAULT_MDM_CONFIG = {
@@ -44,10 +43,10 @@ DEFAULT_MDM_CONFIG = {
     # footprint cannot represent sub-hour structure, so each obs is down-weighted by how unsteady
     # it actually was -- a passing-plume day gets a large error instead of being dropped. Replaces
     # the binary spike filter (top-10% within-hour-variance drop), which removed those days' real
-    # emission signal and biased the total low (see diagnostics/obs_qc/spike_filter_cost.py); this
+    # emission signal and biased the total low; this
     # keeps them, weighted. The temporal counterpart to aggr (spatial). fraction=2.0 calibrated
     # to reduced chi^2 ~ 1 with filter_spikes=False (headline 36 dropping them -> 37.6 keeping
-    # them weighted; see diagnostics/obs_qc/subhour_calibration.py). The ~2x factor absorbs the
+    # them weighted). The ~2x factor absorbs the
     # daily aggregation: the term is built per-hour then averaged to daily, which shrinks it.
     "subhour": {
         "per_obs": "subhour",
@@ -63,8 +62,7 @@ DEFAULT_MDM_CONFIG = {
     # winter dips (the strong footprint sees little) and biases the total low; scaling on the
     # prior under-weights exactly the low-EPA-cell footprints that over-leverage. Supersedes
     # the additive transport_wind + transport_pbl terms (recoverable from git history).
-    # fraction calibrated to reduced chi^2 ~ 1 on the WBB inversion (f=0.80; see
-    # diagnostics/transport_error/footprint_scale_sweep.py).
+    # fraction calibrated to reduced chi^2 ~ 1 on the WBB inversion (f=0.80).
     "transport": {
         "fraction": 0.8,
         "multiplicative": True,

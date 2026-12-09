@@ -418,7 +418,7 @@ def test_flux_time_bins_off_the_boundaries_raise_after_a_change():
     [("YS", 8), ("QS", 32), ("MS", 96), ("D", 2922)],
 )
 def test_flux_time_bins_cover_the_time_range(flux_freq, n):
-    # paper 1's range (2016 to 2023)
+    # 2016 to 2023
     config = InversionConfig(
         tstart="2016-01-01", tend="2024-01-01", flux_freq=flux_freq
     )
