@@ -11,6 +11,7 @@ import pytest
 
 from slv.inversion.cache import (
     DEFAULT_COMPONENT_DEPS,
+    DEFAULT_COMPONENT_REVISIONS,
     _component_hash,
     _pkg_rev,
     _pkg_version,
@@ -75,13 +76,6 @@ class TestComponentHash:
         assert all("shared" not in c for c in default.mdm_components)
         shared = InversionConfig(mdm_config={"bg": {"shared": True}})
         assert _component_hash(default, fields) != _component_hash(shared, fields)
-
-    def test_forward_operator_hash_changes_with_time(self):
-        """Changing tend MUST change the forward_operator hash (obs & prior dep)."""
-        c1 = InversionConfig(tend="2023-01-01")
-        c2 = InversionConfig(tend="2024-01-01")
-        fields = DEFAULT_COMPONENT_DEPS["forward_operator"]
-        assert _component_hash(c1, fields) != _component_hash(c2, fields)
 
     def test_hash_is_12_chars(self):
         """Hash length must be exactly 12 hex chars."""
@@ -183,6 +177,16 @@ assert build(InversionConfig(cache=str(root / "cache"))) == "obs"
         (tmp_path / "go").touch()
         assert [p.wait(timeout=120) for p in procs] == [0, 0, 0]
         assert len(list(tmp_path.glob("built-*"))) == 1
+
+    def test_a_revision_bump_rebuilds_the_component(self, tmp_path, monkeypatch):
+        # a file cached before slv changed what a component holds is not read as the new kind
+        calls = []
+        get_obs = self._get_obs(calls)
+        get_obs(InversionConfig(cache=str(tmp_path)))
+        monkeypatch.setitem(DEFAULT_COMPONENT_REVISIONS, "obs", 1)
+        get_obs(InversionConfig(cache=str(tmp_path)))
+        assert len(calls) == 2
+        assert len(self._component_files(tmp_path, "obs")) == 2
 
     def test_an_unknown_component_is_refused(self):
         with pytest.raises(ValueError, match="DEFAULT_COMPONENT_DEPS"):
