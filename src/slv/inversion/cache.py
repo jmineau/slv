@@ -68,10 +68,10 @@ _OBS_FILTER_DEPS: frozenset[str] = frozenset({"filter_spikes", "spike_percentile
 #: forward_operator (receptor-based, placed on the obs), obs (get_obs returns the full
 #: record) or constant (built from that full record; the count is applied downstream).
 _STATE_FILTER_DEPS: frozenset[str] = frozenset({"min_obs_per_interval"})
-_PRIOR_DEPS: frozenset[str] = frozenset(
+#: The state grid: the flux cells and intervals. The Jacobian keys on these, not on the
+#: prior, whose values it never reads.
+_GRID_DEPS: frozenset[str] = frozenset(
     {
-        "prior",
-        "prior_kwargs",
         "dx",
         "dy",
         "xmin",
@@ -83,6 +83,7 @@ _PRIOR_DEPS: frozenset[str] = frozenset(
         "tend",
     }
 )
+_PRIOR_DEPS: frozenset[str] = _GRID_DEPS | {"prior", "prior_kwargs"}
 
 #: Default mapping of pipeline component → config fields that affect it.
 DEFAULT_COMPONENT_DEPS: dict[str, frozenset[str]] = {
@@ -92,7 +93,7 @@ DEFAULT_COMPONENT_DEPS: dict[str, frozenset[str]] = {
     # location whose obs it removes entirely changes which receptors are selected, and the
     # footprint key (``_footprint_key``) sees that.
     "forward_operator": (_OBS_DEPS - {"filter_pcaps"})
-    | _PRIOR_DEPS
+    | _GRID_DEPS
     | {
         "stilt_project",
         "variant",
