@@ -21,6 +21,12 @@ def variances(component):
     return component.build(Space({"concentration": OBS_INDEX})).variances.values
 
 
+def test_time_dimension_is_obs_time():
+    # the obs index always has an obs_time level; there is no argument to rename it
+    with pytest.raises(TypeError, match="time_dim"):
+        build_mdm_error("part", OBS_INDEX, std=0.1, time_dim="time")  # type: ignore[call-arg]
+
+
 def test_organization_std_needs_the_obs_site():
     with pytest.raises(ValueError, match="not in site_config"):
         build_mdm_error(

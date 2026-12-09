@@ -69,7 +69,6 @@ def build_mdm_error(
     scale=None,
     interday=False,
     shared=False,
-    time_dim="obs_time",
     site_config=None,
     obs_sites=None,
 ) -> CovarianceModel:
@@ -102,8 +101,6 @@ def build_mdm_error(
         correlated only within one ``obs_location``. Needs ``correlated``. With
         ``interday`` too, every two obs are correlated, so the term is a dense matrix
         over all the obs (as it is over one site's obs when not shared).
-    time_dim : str
-        Name of the time dimension
     site_config : pd.DataFrame, optional
         Site configuration with 'organization' column, required for organization-based std
     obs_sites : sequence of str, optional
@@ -142,7 +139,7 @@ def build_mdm_error(
         raise ValueError(f"Component '{name}' is shared but not correlated.")
     # Check if std is a dict (site/season-specific or organization-specific) or scalar
     if isinstance(std, dict):
-        times = obs_index.get_level_values(time_dim)
+        times = obs_index.get_level_values("obs_time")
         locations = (
             pd.Index(obs_sites)
             if obs_sites is not None
@@ -209,10 +206,12 @@ def build_mdm_error(
     # Correlated errors: within groups of all non-time levels (e.g. 'obs_location', but
     # not it when ``shared``), and within a day unless ``interday`` (to sever midnight
     # correlations)
-    skip = {time_dim, "obs_location"} if shared else {time_dim}
+    skip = {"obs_time", "obs_location"} if shared else {"obs_time"}
     within = [level for level in obs_index.names if level not in skip]
     if not interday:
-        within.append(f"{time_dim}.date")
+        within.append("obs_time.date")
     if scale is None:
         return Constant(within=within).with_std(std)
-    return Exponential(time_dim, normalize_duration(scale), within=within).with_std(std)
+    return Exponential("obs_time", normalize_duration(scale), within=within).with_std(
+        std
+    )

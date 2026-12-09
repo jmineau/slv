@@ -129,9 +129,6 @@ def load_concentrations(
                 f"{sorted(site_config.index.unique())}"
             )
 
-    if isinstance(pollutants, str):
-        pollutants = [pollutants]
-
     time_range = TimeRange(time_range)
 
     # Initial loop through sites to determine if any are mobile
@@ -359,6 +356,9 @@ def load_concentrations(
             try:
                 obs[col] = pd.to_numeric(obs[col], errors="raise")
             except Exception as e:
-                print(f"Error converting column {col} to numeric: {e}")
+                warnings.warn(
+                    f"Could not convert column {col} to numeric ({e}); keeping it as text.",
+                    stacklevel=2,
+                )
 
     return obs
