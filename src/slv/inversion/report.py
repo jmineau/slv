@@ -328,7 +328,7 @@ def run_metrics(
         total_prior, total_posterior = domain_totals(
             config, post, whole, units="Gg/m2/s"
         )
-        tstart, tend = config.time_range
+        tstart, tend = config.flux_window
         years = (tend - tstart) / pd.Timedelta(days=365.25)
         prior_total = float(total_prior.sum() / years)
         posterior_total = float(total_posterior.sum() / years)
