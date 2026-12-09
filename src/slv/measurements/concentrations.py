@@ -8,6 +8,7 @@ import uataq
 from uataq.timerange import TimeRange
 
 from slv import get_data_dir
+from slv._time import local_time
 from slv.domain import UTC_OFFSET
 from slv.measurements import instruments
 from slv.measurements.mobile import merge_with_gps
@@ -330,10 +331,9 @@ def load_concentrations(
     obs = pd.concat(site_dfs, ignore_index=True)
     obs = obs.sort_values(["Time_UTC", "site"]).reset_index(drop=True)
 
-    # Calculate mountain standard time
+    # Local standard time (the column keeps its MST name)
     # TODO any easy way to get Local Standard Time offset for each site?
-    # local standard time (``utc_offset`` hours from UTC; the column keeps its MST name)
-    obs["Time_local"] = obs.Time_UTC + pd.Timedelta(hours=utc_offset)
+    obs["Time_local"] = local_time(obs.Time_UTC, utc_offset)
 
     obs = _filter_times(obs, subset_hours, filter_pcaps)
 

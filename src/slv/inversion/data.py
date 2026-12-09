@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from slv._time import naive_utc
+from slv._time import local_time, naive_utc
 from slv.domain import UTC_OFFSET
 from slv.inversion._once import once
 from slv.measurements import aggregate_obs, load_concentrations
@@ -85,7 +85,7 @@ def load_mobile_obs(
     t0, t1 = (naive_utc([x])[0] for x in time_range)
     keep = np.asarray((t >= t0) & (t < t1))
     if subset_hours is not None:
-        keep &= np.asarray((t + pd.Timedelta(hours=utc_offset)).hour.isin(subset_hours))
+        keep &= np.asarray(local_time(t, utc_offset).hour.isin(subset_hours))
     df = df.iloc[np.flatnonzero(keep)]
     if filter_pcaps and not df.empty:
         from slv.meteorology.pcaps import filter_pcap_events

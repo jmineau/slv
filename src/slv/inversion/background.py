@@ -18,6 +18,7 @@ def get_slv_background(
     time_range: tuple,
     num_processes: int = 1,
     filter_pcaps: bool = False,
+    utc_offset: int = UTC_OFFSET,
     **kwargs,
 ) -> pd.Series:
     """
@@ -34,6 +35,7 @@ def get_slv_background(
             time_range=time_range,
             num_processes=num_processes,
             filter_pcaps=filter_pcaps,
+            utc_offset=utc_offset,
             **kwargs,
         )
         obs_times = pd.DatetimeIndex(obs_times)
@@ -61,6 +63,7 @@ def get_rolling_background(
     baseline_window: str = "14d",
     min_periods: int = int(24 * 3.5),
     background_sites: list[str] | None = None,
+    utc_offset: int = UTC_OFFSET,
 ) -> pd.Series:
     """
     Hourly rolling 1st-percentile baseline, averaged over the stationary sites.
@@ -69,6 +72,8 @@ def get_rolling_background(
     sampling the urban core is not a background site, and its per-grid-point rows do not
     form one hourly series). ``background_sites`` picks the sites explicitly instead, e.g.
     towers for a TRAX-only inversion (``background_kwargs={"background_sites": [...]}``).
+    ``utc_offset`` is the config's: the baseline uses every hour and does not depend on it,
+    but a run reads the tower record once only when the background and the obs agree on it.
     """
     if background_sites is None:
         background_sites, _ = split_sites(sites, site_config)
@@ -85,7 +90,7 @@ def get_rolling_background(
         None,
         filter_pcaps,
         num_processes,
-        UTC_OFFSET,
+        utc_offset,
     )
     data = aggregate_obs(data, freq="1h", stationary_min_fraction=0.75)
     data = data.rename(columns={"Time_UTC": "obs_time"})

@@ -48,7 +48,7 @@ from scipy.spatial import KDTree
 
 from slv import get_data_dir
 from slv._files import replacing
-from slv._time import naive_utc
+from slv._time import local_time, naive_utc
 from slv.domain import UTC_OFFSET
 from slv.measurements.mobile.gps import sort_by_time
 from slv.measurements.mobile.network import (
@@ -535,7 +535,7 @@ def filter_receptor_hours(
     """
     if hours is None:
         return rec
-    local = pd.DatetimeIndex(rec["time"]) + pd.Timedelta(hours=utc_offset)
+    local = local_time(pd.DatetimeIndex(rec["time"]), utc_offset)
     return rec[local.hour.isin(list(hours))]
 
 
