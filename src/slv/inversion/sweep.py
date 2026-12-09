@@ -30,25 +30,8 @@ Quick start — single-node sweep
     results.plot_chi2("cfg_prior_base_std")
     cfg, pipeline = results.to_config(best.iloc[0])
 
-SLURM job-array usage
-----------------------
-.. code-block:: bash
-
-    # 1. Generate the grid without running (n_jobs=0)
-    python -c "
-    from slv.inversion.sweep import Sweep
-    sweep = Sweep(cache='/scratch/sweep/cache', ...)
-    sweep.run(results_dir='/scratch/sweep', n_jobs=0)
-    "
-
-    # 2. Submit one job per config
-    sbatch --array=0-80 job.sh
-
-    # job.sh:
-    # python -c "
-    # from slv.inversion.sweep import run_sweep_job
-    # run_sweep_job('/scratch/sweep')
-    # "
+A job array runs one config per task: the Sweeps guide (``docs/guides/sweeps.rst``)
+has the recipe.
 """
 
 from __future__ import annotations
@@ -298,16 +281,8 @@ class Sweep:
         )
         results = sweep.run(results_dir="./my_sweep", n_jobs=40, resume=True)
 
-    **SLURM job array:**
-
-    .. code-block:: python
-
-        # Generate grid without running
-        sweep = Sweep(cache="./cache", prior_base_std=[...], ...)
-        sweep.run(results_dir="./my_sweep", n_jobs=0)
-
-        # Submit SLURM job array (uses run_sweep_job)
-        # sbatch --array=0-N job.sh
+    **SLURM job array:** :doc:`/guides/sweeps` has the recipe (``n_jobs=0`` writes the
+    grid; :func:`run_sweep_job` runs one config of it in each task).
     """
 
     def __init__(
@@ -735,23 +710,13 @@ def run_sweep_job(results_dir: str | Path, index: int | None = None) -> None:
     Run a single config from a pre-serialised sweep grid (SLURM job arrays).
 
     ``index`` picks which config of the grid to run, by default the one at
-    ``$SLURM_ARRAY_TASK_ID``. Writes one row to ``{results_dir}/sweep_results.csv``.
+    ``$SLURM_ARRAY_TASK_ID``. Writes one row to ``{results_dir}/sweep_results.csv``. The
+    Sweeps guide (:doc:`/guides/sweeps`) has the job script.
 
     Raises
     ------
     ValueError
         Neither ``index`` nor ``$SLURM_ARRAY_TASK_ID`` is given.
-
-    Typical usage::
-
-        python -c "
-        from slv.inversion.sweep import run_sweep_job
-        run_sweep_job('/scratch/my_sweep')
-        "
-
-    Submitted as::
-
-        sbatch --array=0-<N-1> job.sh
     """
     if index is None:
         task = os.environ.get("SLURM_ARRAY_TASK_ID")

@@ -6,6 +6,7 @@ cli: ''
 copyright_year: '2026'
 distribution_name: slv
 docs_intersphinx:
+    fips: https://jmineau.github.io/fips/stable/
     pandas: https://pandas.pydata.org/docs/
 docs_notebooks: false
 email: jameskmineau@gmail.com
