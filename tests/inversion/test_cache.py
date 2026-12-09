@@ -204,13 +204,25 @@ assert build(InversionConfig(cache=str(root / "cache"))) == "obs"
         get_obs(config)
         assert len(seen) == calls
 
-    def test_cache_overwrite_all_clears_component(self, tmp_path):
+    def test_cache_overwrite_all_replaces_the_file(self, tmp_path):
         get_obs = self._get_obs([])
         get_obs(InversionConfig(cache=str(tmp_path)))
         assert len(self._component_files(tmp_path, "obs")) == 1
         get_obs(InversionConfig(cache=str(tmp_path), cache_overwrite="all"))
-        # File count stays 1 (old file deleted, new one written)
+        # File count stays 1 (the same key's file is rewritten)
         assert len(self._component_files(tmp_path, "obs")) == 1
+
+    def test_cache_overwrite_keeps_other_configs_files(self, tmp_path):
+        seen = []
+        get_obs = self._get_obs(seen)
+        get_obs(InversionConfig(cache=str(tmp_path), sites=["wbb"]))
+        get_obs(InversionConfig(cache=str(tmp_path), sites=["hw"]))
+        get_obs(
+            InversionConfig(cache=str(tmp_path), sites=["wbb"], cache_overwrite="obs")
+        )
+        get_obs(InversionConfig(cache=str(tmp_path), sites=["hw"]))
+        assert len(seen) == 3
+        assert len(self._component_files(tmp_path, "obs")) == 2
 
 
 def test_package_release_rekeys_obs_but_not_the_jacobian(tmp_path, monkeypatch):
