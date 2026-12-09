@@ -73,6 +73,16 @@ def _whole_periods(
     )
 
 
+def _as_time(value) -> str:
+    """
+    ``tstart`` or ``tend`` as the config keeps it: a date string (``"2020-01-01"``) at
+    midnight, else the timestamp's string. A Timestamp and the string for the same time
+    give one cache key and one sweep ``config_id``; a date string keeps the key it had.
+    """
+    t = pd.Timestamp(value)
+    return str(t.date()) if t == t.normalize() else str(t)
+
+
 def _as_bias_std(value):
     """
     ``bias_std`` as the config keeps it: ``None``, a float, or a Series of std by
@@ -123,8 +133,9 @@ class InversionConfig:
     Parameters
     ----------
     tstart, tend : str or pd.Timestamp
-        Inversion period; flux intervals start at ``tstart`` and the last one ends at
-        ``tend``, so both must be on ``flux_freq`` boundaries (see
+        Inversion period, kept as a string (a Timestamp becomes the same string, so
+        both give one cache key); flux intervals start at ``tstart`` and the last one
+        ends at ``tend``, so both must be on ``flux_freq`` boundaries (see
         :attr:`flux_time_bins`). Obs within one footprint length (the STILT run's
         ``n_hours``) after ``tstart`` are dropped: their footprints reach hours before
         ``tstart``, which have no flux interval.
@@ -368,6 +379,8 @@ class InversionConfig:
     def __setattr__(self, name, value):
         if name == "bias_std":
             value = _as_bias_std(value)
+        elif name in ("tstart", "tend"):
+            value = _as_time(value)
         super().__setattr__(name, value)
         if name in self.__dataclass_fields__:
             for attr in self._DERIVED:
