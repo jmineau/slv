@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -898,6 +899,29 @@ def test_run_sweep_job_rows_read_back(tmp_path, monkeypatch, summing):
     assert results.failed()["error"].tolist() == ["boom"]
     assert set(_RESULT_COLUMNS) <= set(results.df.columns)
     assert results.df["runtime_seconds"].notna().all()
+
+
+def test_run_sweep_job_index_argument_and_no_command_line(
+    tmp_path, monkeypatch, summing
+):
+    Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02]).run(
+        results_dir=tmp_path, n_jobs=0
+    )
+    grid = json.loads((tmp_path / "sweep_grid.json").read_text())
+    monkeypatch.setattr(pipelines, "build_problem", lambda config: _solved().problem)
+    monkeypatch.setattr(pipelines, "run", _fake_pipeline)
+
+    # the caller's own command line is none of its business
+    monkeypatch.delenv("SLURM_ARRAY_TASK_ID", raising=False)
+    monkeypatch.setattr(sys, "argv", ["script.py", "--index", "1"])
+    with pytest.raises(ValueError, match="SLURM_ARRAY_TASK_ID"):
+        run_sweep_job(tmp_path)
+
+    run_sweep_job(tmp_path, index=1)
+    row = pd.read_csv(tmp_path / "sweep_results.csv")
+    assert row["config_id"].tolist() == [
+        config_id(sweep._config_from_fields(grid[1]["fields"]))
+    ]
 
 
 def test_grid_only_sweep_returns_empty_results(tmp_path):

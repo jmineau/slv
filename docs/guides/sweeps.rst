@@ -42,8 +42,8 @@ the footprints, so it is not run when the docs build.
 A job array solves one config per task. ``n_jobs=0`` writes the grid
 (``sweep_grid.json``) without running anything, and
 :func:`~slv.inversion.sweep.run_sweep_job` runs the config at index
-``$SLURM_ARRAY_TASK_ID`` of it in each task (``--index N`` on the command line takes
-the place of the variable, so the same script runs without SLURM). A second sweep into
+``$SLURM_ARRAY_TASK_ID`` of it in each task (``run_sweep_job(results_dir, index=N)``
+takes the place of the variable, so the same script runs without SLURM). A second sweep into
 the same ``results_dir`` adds its configs to the grid after the ones already there, so
 the array tasks of the first still read their own configs.
 

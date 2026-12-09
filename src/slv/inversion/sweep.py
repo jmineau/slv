@@ -747,13 +747,17 @@ def _suppress_output():
 # ---------------------------------------------------------------------------
 
 
-def run_sweep_job(results_dir: str | Path) -> None:
+def run_sweep_job(results_dir: str | Path, index: int | None = None) -> None:
     """
     Run a single config from a pre-serialised sweep grid (SLURM job arrays).
 
-    Reads ``$SLURM_ARRAY_TASK_ID`` (falls back to ``--index`` CLI argument) to
-    pick which config to run.  Writes one row to
-    ``{results_dir}/sweep_results.csv``.
+    ``index`` picks which config of the grid to run, by default the one at
+    ``$SLURM_ARRAY_TASK_ID``. Writes one row to ``{results_dir}/sweep_results.csv``.
+
+    Raises
+    ------
+    ValueError
+        Neither ``index`` nor ``$SLURM_ARRAY_TASK_ID`` is given.
 
     Typical usage::
 
@@ -766,8 +770,13 @@ def run_sweep_job(results_dir: str | Path) -> None:
 
         sbatch --array=0-<N-1> job.sh
     """
-    import argparse
-
+    if index is None:
+        task = os.environ.get("SLURM_ARRAY_TASK_ID")
+        if task is None:
+            raise ValueError(
+                "Give index, or run as a SLURM array task ($SLURM_ARRAY_TASK_ID)."
+            )
+        index = int(task)
     results_dir = Path(results_dir)
     grid_path = results_dir / "sweep_grid.json"
 
@@ -777,22 +786,13 @@ def run_sweep_job(results_dir: str | Path) -> None:
             "Call Sweep(...).run(results_dir, n_jobs=0) first to generate the grid."
         )
 
-    # Resolve index: SLURM env var > --index CLI flag
-    idx_str = os.environ.get("SLURM_ARRAY_TASK_ID")
-    if idx_str is None:
-        parser = argparse.ArgumentParser(add_help=False)
-        parser.add_argument("--index", type=int, required=True)
-        args, _ = parser.parse_known_args()
-        idx_str = str(args.index)
-    idx = int(idx_str)
-
     with open(grid_path) as fh:
         grid = json.load(fh)
 
-    if idx >= len(grid):
-        raise IndexError(f"Index {idx} out of range (grid has {len(grid)} entries).")
+    if index >= len(grid):
+        raise IndexError(f"Index {index} out of range (grid has {len(grid)} entries).")
 
-    entry = grid[idx]
+    entry = grid[index]
     cfg = _config_from_fields(entry["fields"])
     pipeline = _import_pipeline(entry["pipeline"])
 
@@ -802,13 +802,13 @@ def run_sweep_job(results_dir: str | Path) -> None:
     # Skip if already done (e.g. job resubmitted after partial failure); a failed
     # config runs again
     if cid in _done_ids(csv_path):
-        print(f"[{idx}] {cid} already done — skipping.")
+        print(f"[{index}] {cid} already done — skipping.")
         return
 
     row = Sweep._run_single((cfg, pipeline, str(results_dir), None, False))
     _append_row(csv_path, row)
     status = "error" if row.get("error") else "ok"
-    print(f"[{idx}] {cid} → {status}")
+    print(f"[{index}] {cid} → {status}")
 
 
 # ---------------------------------------------------------------------------
