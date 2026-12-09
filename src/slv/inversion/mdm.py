@@ -11,10 +11,12 @@ import scipy.sparse as sp
 from fips import Covariance, Operator, Space
 from fips.covariance import CovarianceModel
 
+import slv.inversion.jacobian
 from slv._time import local_time
 from slv.inversion.cache import fips_cache
 from slv.inversion.covariances import build_mdm_error
 from slv.inversion.data import get_slv_subhour_std
+from slv.inversion.jacobian import rounded
 
 if TYPE_CHECKING:  # config imports this module
     from slv.inversion.config import InversionConfig
@@ -156,7 +158,7 @@ def multiplicative_scale(
     signal, so extreme shallow-PBL days the prior under-predicts still get a large error.
     ``scale_on="prior"`` gives ``|H x_prior|``, the prior-modeled enhancement (the
     prior's cells are matched to the Jacobian's columns by labels rounded to
-    :data:`~slv.inversion.pipelines.LABEL_DECIMALS`, and the function raises when none
+    :data:`~slv.inversion.jacobian.LABEL_DECIMALS`, and the function raises when none
     match); it under-scales where the EPA prior is low, exactly the over-leveraged days. Obs
     lacking the needed term get 0 (floor-only error). ``scale_on="footprint"`` gives
     ``|H| * mean(x_prior)``, the footprint strength in enhancement units. It
@@ -195,8 +197,6 @@ def multiplicative_scale(
     # Match the prior to the Jacobian columns by label, not position: their level
     # orders differ (the EPA prior is (time, lat, lon), the Jacobian (lon, lat, time)).
     # The labels are rounded as build_problem rounds them: a regrid moves the last digits.
-    # imported here: pipelines imports this module
-    from slv.inversion.pipelines import rounded
 
     cells = rounded(jacobian.cols.select("flux"))
     x = prior.reorder_levels(cells.names)
@@ -237,10 +237,7 @@ def per_obs_std(config: InversionConfig, obs: pd.Series, src: str) -> np.ndarray
 
 def _footprint_key(config: InversionConfig, obs: pd.Series, **_) -> list:
     """The footprints the MDM is built from, for its cache key (a multiplicative term scales with the Jacobian's rows)."""
-    # imported here: pipelines imports this module
-    from slv.inversion.pipelines import _footprint_key as footprints
-
-    return footprints(config, obs)
+    return slv.inversion.jacobian._footprint_key(config, obs)
 
 
 def _local_obs_space(config: InversionConfig, obs: pd.Series) -> Space:
@@ -323,7 +320,7 @@ def get_modeldata_mismatch(
     prior, jacobian, constant :
         The run's prior, flux Jacobian and background, for the multiplicative terms.
     obs_sites : pd.Index
-        The site of each obs (:func:`~slv.inversion.pipelines.obs_sites`).
+        The site of each obs (:func:`~slv.inversion.data.obs_sites`).
 
     Returns
     -------

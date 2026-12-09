@@ -1,6 +1,9 @@
 """Observations for the inversion: tower and TRAX CH4, and the per-obs within-hour std."""
 
+from __future__ import annotations
+
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
@@ -10,6 +13,9 @@ from slv.domain import UTC_OFFSET
 from slv.inversion._once import once
 from slv.measurements import aggregate_obs, load_concentrations
 from slv.measurements.concentrations import _filter_times
+
+if TYPE_CHECKING:
+    from slv.inversion.config import InversionConfig
 
 
 def split_sites(
@@ -22,6 +28,27 @@ def split_sites(
         if s in site_config.index and site_config.at[s, "type"] == "mobile"
     ]
     return [s for s in sites if s not in mobile], mobile
+
+
+def obs_sites(config: InversionConfig, locations: pd.Index) -> pd.Index:
+    """
+    The site of each obs location, for site- and organization-keyed MDM and bias terms.
+
+    A tower obs is keyed by its site; a mobile obs by its receptor's PYSTILT location_id,
+    which belongs to the (single) mobile site in ``config.sites``.
+    """
+    locations = pd.Index(locations)
+    known = locations.isin(config.site_config.index)
+    if known.all():
+        return locations
+    _, mobile = split_sites(config.sites, config.site_config)
+    if len(mobile) != 1:
+        raise ValueError(
+            f"{int((~known).sum())} obs are keyed by a location that is not a site, and "
+            f"config.sites has {len(mobile)} mobile sites ({mobile}) to assign them to; "
+            "exactly one is supported."
+        )
+    return pd.Index(np.where(known, locations, mobile[0]))
 
 
 def _hourly_std(obs: pd.DataFrame) -> pd.Series:

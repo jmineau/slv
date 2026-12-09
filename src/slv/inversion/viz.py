@@ -475,7 +475,7 @@ def by_site(obj: _Frame, site_of: Mapping | None) -> _Frame:
         Indexed by a MultiIndex with an ``obs_location`` level.
     site_of : mapping or None
         The site of each ``obs_location`` label (as
-        :func:`~slv.inversion.pipelines.obs_sites` gives it). None leaves ``obj`` as is.
+        :func:`~slv.inversion.data.obs_sites` gives it). None leaves ``obj`` as is.
 
     Returns
     -------

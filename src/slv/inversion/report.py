@@ -19,6 +19,7 @@ from lair import inventories
 from slv.basemap import cached_tiler
 from slv.inversion import viz
 from slv.inversion.config import InversionConfig
+from slv.inversion.data import obs_sites
 
 
 def fluxes_as_inventory(
@@ -544,8 +545,6 @@ def plot_inputs(
 
 def _site_of(config: InversionConfig, post: Posterior) -> dict:
     """The site of each ``obs_location`` label of ``post``'s obs, for the plots."""
-    from slv.inversion.pipelines import obs_sites  # pipelines imports this module
-
     locations = post.problem.obs.index.get_level_values("obs_location").unique()
     return dict(zip(locations, obs_sites(config, locations), strict=True))
 

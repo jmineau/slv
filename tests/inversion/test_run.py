@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 import xarray as xr
 
+import slv.inversion.jacobian
 from slv.inversion import pipelines, provenance, report, viz
 from slv.inversion.config import InversionConfig
 from slv.inversion.coverage import covered_state
@@ -179,6 +180,9 @@ def test_the_mdm_components_are_plotted_on_a_cache_hit_too(
     # the Jacobian and the footprint key read a STILT project: stub them
     monkeypatch.setattr(pipelines, "get_flux_jacobian", lambda config, obs: jacobian())
     monkeypatch.setattr(pipelines, "_footprint_key", lambda config, obs: [])
+    monkeypatch.setattr(
+        slv.inversion.jacobian, "_footprint_key", lambda config, obs: []
+    )
     config = synthetic(cache=str(tmp_path), plot_diagnostics=True)
     problem = pipelines.build_problem(config)  # a miss: builds and caches the MDM
     pipelines.build_problem(config)  # a hit

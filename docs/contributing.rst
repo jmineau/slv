@@ -61,6 +61,7 @@ and pipeline internals, in one place.
     src/slv/inversion/
       config.py        InversionConfig, the dataclass every step reads; state_grid
       pipelines.py     the get_* components, build_problem(config) and run(config)
+      jacobian.py      STILT footprints to Jacobian rows: simulation selection, footprint key
       cache.py         the component cache (fips_cache), below
       _once.py         one_run / once: what two steps of one build_problem need is made once
       mdm.py           the model-data mismatch components and their defaults
@@ -124,7 +125,7 @@ Notes on the pipeline
 ~~~~~~~~~~~~~~~~~~~~~
 
 - Mobile (TRAX) obs are keyed by PYSTILT location_id, not site. Anything keyed by
-  site must resolve through ``pipelines.obs_sites`` (receptor -> the single
+  site must resolve through ``data.obs_sites`` (receptor -> the single
   mobile site in ``config.sites``); the MDM and the bias Jacobian do. The rolling
   background uses stationary sites only (``split_sites``; override with
   ``background_kwargs={"background_sites": [...]}``) and each obs takes its hour's
@@ -156,7 +157,7 @@ Notes on the pipeline
   steps both need once: the tower CH4 record the obs, the within-hour std and the rolling
   background read (``data._load_tower_ch4`` reads every hour; each keeps its own hours and
   PCAP filter) and the PYSTILT project selection the footprint keys and the
-  Jacobian read (``pipelines._select_simulations``, ``_project_footprints``). Outside a run
+  Jacobian read (``jacobian._select_simulations``, ``_project_footprints``). Outside a run
   every call makes its own, so the ``get_*`` functions still work on their own. A new
   shared step needs a key that names every argument its result depends on.
 - ``InversionConfig.stilt_project`` defaults to ``SLV_STILT_DIR`` if set and not empty, else

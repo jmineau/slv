@@ -16,10 +16,11 @@ from fips import Operator, Space
 from fips.linalg import SparseOperator
 from stilt.footprint import Jacobian
 
+import slv.inversion.jacobian as jac
 import slv.inversion.pipelines as pl
 from slv.inversion._once import one_run
 from slv.inversion.config import InversionConfig
-from slv.inversion.pipelines import stack_jacobians
+from slv.inversion.jacobian import stack_jacobians
 
 from .conftest import obs_index
 
@@ -268,7 +269,7 @@ def test_project_jacobian_keeps_only_sims_matching_the_obs(monkeypatch):
         },
     )
     p = _config(stilt_project="/trax", location_site_map={"x": "y"})
-    H = pl._project_jacobian(p, Path("/trax"), {"multi_aaaaaaaaaa"})
+    H = jac._project_jacobian(p, Path("/trax"), {"multi_aaaaaaaaaa"})
     assert _FakeProject.calls[0]["locations"] == {"multi_aaaaaaaaaa"}
     assert H is not None
 
@@ -279,7 +280,7 @@ def test_project_with_no_matching_sims_returns_none(monkeypatch):
         {Path("/prod"): (["multi_cccccccccc"], {"hrrr": True})},
     )
     p = _config(stilt_project="/prod", location_site_map={"x": "y"})
-    assert pl._project_jacobian(p, Path("/prod"), {"wbb"}) is None
+    assert jac._project_jacobian(p, Path("/prod"), {"wbb"}) is None
     assert _FakeProject.calls == []
 
 
@@ -290,7 +291,7 @@ def test_variant_none_picks_the_one_variant_with_a_footprint(monkeypatch):
         {Path("/prod"): (["multi_aaaaaaaaaa"], {"hrrr": True, "hrrr-err": False})},
     )
     p = _config(stilt_project="/prod", location_site_map={"x": "y"})
-    pl._project_jacobian(p, Path("/prod"), {"multi_aaaaaaaaaa"})
+    jac._project_jacobian(p, Path("/prod"), {"multi_aaaaaaaaaa"})
     assert _FakeProject.calls[0]["variant"] == {"hrrr"}
 
 
@@ -301,7 +302,7 @@ def test_variant_none_with_several_footprint_variants_raises(monkeypatch):
     )
     p = _config(stilt_project="/prod", location_site_map={"x": "y"})
     with pytest.raises(ValueError, match="set InversionConfig.variant"):
-        pl._project_jacobian(p, Path("/prod"), {"multi_aaaaaaaaaa"})
+        jac._project_jacobian(p, Path("/prod"), {"multi_aaaaaaaaaa"})
 
 
 def test_named_variant_missing_from_a_project_raises(monkeypatch):
@@ -310,7 +311,7 @@ def test_named_variant_missing_from_a_project_raises(monkeypatch):
         stilt_project="/trax", variant="hrrr-zi08", location_site_map={"x": "y"}
     )
     with pytest.raises(ValueError, match="not in the STILT project"):
-        pl._project_jacobian(p, Path("/trax"), {"multi_aaaaaaaaaa"})
+        jac._project_jacobian(p, Path("/trax"), {"multi_aaaaaaaaaa"})
 
 
 def test_project_jacobian_drops_sims_outside_the_window_or_hours(monkeypatch):
@@ -336,7 +337,7 @@ def test_project_jacobian_drops_sims_outside_the_window_or_hours(monkeypatch):
     import stilt
 
     monkeypatch.setattr(stilt, "Project", project)
-    H = pl._project_jacobian(p, Path("/prod"), {"wbb"})
+    H = jac._project_jacobian(p, Path("/prod"), {"wbb"})
     assert list(H.rows.select("concentration")) == [("wbb", good)]
 
 
@@ -359,7 +360,7 @@ def test_footprint_key_counts_the_selected_receptors_with_a_footprint(monkeypatc
     monkeypatch.setattr(_FakeProject, "footprints", {"r0", "r2"})
     obs = _obs(["wbb"], TIMES[:1])
     # r0 and r1 are wbb's receptors (r2 is ldf's, not selected); only r0 has a footprint
-    assert pl._footprint_key(_key_config(), obs) == [
+    assert jac._footprint_key(_key_config(), obs) == [
         ("settings=hrrr-93278c", 1),
         {"loc_a": "wbb", "loc_b": "wbb", "loc_c": "ldf"},
     ]
@@ -371,12 +372,12 @@ def test_footprint_key_without_a_location_site_map_holds_only_the_projects(
     # the map matched from the site config adds nothing, so those keys do not move
     _fake_stilt(monkeypatch, {Path("/prod"): (["loc_a"], {"hrrr": True})})
     monkeypatch.setattr(
-        pl,
+        jac,
         "build_location_site_map",
         lambda ids, site_config: {"loc_a": "wbb"},
     )
     cfg = InversionConfig(cache=False, stilt_project="/prod", variant="hrrr")
-    assert pl._footprint_key(cfg, _obs(["wbb"], TIMES[:1])) == [
+    assert jac._footprint_key(cfg, _obs(["wbb"], TIMES[:1])) == [
         ("settings=hrrr-93278c", 1)
     ]
 
@@ -385,7 +386,7 @@ def test_footprint_key_leaves_out_a_project_with_no_matching_sims(monkeypatch):
     _fake_stilt(monkeypatch, {Path("/prod"): (["multi_cccccccccc"], {"hrrr": True})})
     cfg = _key_config()
     # only the map is left in the key
-    assert pl._footprint_key(cfg, _obs(["wbb"], TIMES[:1])) == [cfg.location_site_map]
+    assert jac._footprint_key(cfg, _obs(["wbb"], TIMES[:1])) == [cfg.location_site_map]
 
 
 def test_a_run_opens_each_project_once(monkeypatch):
@@ -401,17 +402,17 @@ def test_a_run_opens_each_project_once(monkeypatch):
     config, obs = _key_config(), _obs(["wbb"], TIMES[:1])
 
     def ask():
-        return pl._footprint_key(config, obs), pl._footprint_key(config, obs)
+        return jac._footprint_key(config, obs), jac._footprint_key(config, obs)
 
     alone = ask()
-    pl._project_jacobian(config, Path("/prod"), {"wbb"})
+    jac._project_jacobian(config, Path("/prod"), {"wbb"})
     assert len(opened) == 3
     opened.clear()
     with one_run():
         assert ask() == alone
-        pl._project_jacobian(config, Path("/prod"), {"wbb"})
+        jac._project_jacobian(config, Path("/prod"), {"wbb"})
         # other locations are another selection
-        pl._footprint_key(config, _obs(["ldf"], TIMES[:1]))
+        jac._footprint_key(config, _obs(["ldf"], TIMES[:1]))
     assert len(opened) == 2
 
 
@@ -564,7 +565,7 @@ def test_project_jacobian_labels_rows_by_location_and_time():
         [[1, 0, 0, 2], [0, 1e-20, 0, 0], [0, 3, 0, 0]], ["r0", "r1", "r2"]
     )
     project = SimpleNamespace(jacobian=lambda *a, **k: J)
-    H = pl.project_jacobian(project, sel, None, None, location_mapper={"loc_a": "wbb"})
+    H = jac.project_jacobian(project, sel, None, None, location_mapper={"loc_a": "wbb"})
     df = frame(H)
     assert list(df.index) == [
         ("wbb", TIMES[0]),
@@ -593,7 +594,7 @@ def test_project_jacobian_gives_an_empty_footprint_a_zero_row(capsys):
     )
     J = _stilt_jacobian([[1, 0, 0, 2]], ["r0"], empty=["r1"], missing=["r2"])
     project = SimpleNamespace(jacobian=lambda *a, **k: J)
-    H = pl.project_jacobian(project, sel, None, None, location_mapper={"loc_a": "wbb"})
+    H = jac.project_jacobian(project, sel, None, None, location_mapper={"loc_a": "wbb"})
     out = capsys.readouterr().out
     assert "1 receptors have no footprint yet" in out
     assert "1 receptors have an empty footprint" in out
@@ -607,7 +608,7 @@ def test_project_jacobian_stays_sparse():
         {"release": ["r0"], "variant": "hrrr", "time": TIMES[:1], "location": ["a"]}
     )
     J = _stilt_jacobian([[1, 0, 0, 0]], ["r0"])
-    H = pl.project_jacobian(
+    H = jac.project_jacobian(
         SimpleNamespace(jacobian=lambda *a, **k: J), sel, None, None
     )
     assert isinstance(H.data, SparseOperator)
@@ -620,4 +621,4 @@ def test_project_jacobian_with_no_footprint_is_none():
     )
     J = _stilt_jacobian([], [], missing=["r0"])
     project = SimpleNamespace(jacobian=lambda *a, **k: J)
-    assert pl.project_jacobian(project, sel, None, None) is None
+    assert jac.project_jacobian(project, sel, None, None) is None

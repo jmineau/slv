@@ -168,7 +168,7 @@ first line. `just build-docs` runs everything, as CI does.
 - `basemap.SaltLake` mutates a matplotlib figure with cartopy axes;
   it is not thread-safe.
 - Mobile (TRAX) obs are keyed by PYSTILT location_id, not site. Anything keyed by
-  site must resolve through `pipelines.obs_sites` (receptor -> the single
+  site must resolve through `data.obs_sites` (receptor -> the single
   mobile site in `config.sites`) -- the MDM and the bias Jacobian do (the rolling
   background and the subhour std use stationary sites only; see `docs/contributing.rst`,
   "Notes on the pipeline").
