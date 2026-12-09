@@ -55,7 +55,6 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
-import fcntl
 import hashlib
 import importlib
 import itertools
@@ -74,7 +73,7 @@ import pandas as pd
 from fips import Posterior, Problem
 from joblib import Parallel, delayed
 
-from slv._files import replacing
+from slv._files import locked, replacing
 from slv.inversion import pipelines
 from slv.inversion.config import InversionConfig
 from slv.inversion.provenance import (
@@ -161,22 +160,6 @@ def _error_row(
     return row
 
 
-@contextlib.contextmanager
-def _locked(csv_path: Path):
-    """
-    Hold an exclusive lock on ``<csv>.lock`` for the block.
-
-    Sweep jobs on several nodes write one results CSV; without the lock two first
-    writes, or an append during the rewrite below, lose a row.
-    """
-    with open(csv_path.with_name(csv_path.name + ".lock"), "a") as lock:
-        fcntl.lockf(lock, fcntl.LOCK_EX)
-        try:
-            yield
-        finally:
-            fcntl.lockf(lock, fcntl.LOCK_UN)
-
-
 def _done_ids(csv_path: Path) -> set[str]:
     """
     The ``config_id`` of every row in the results CSV that did not fail.
@@ -186,7 +169,7 @@ def _done_ids(csv_path: Path) -> set[str]:
     """
     if not csv_path.exists():
         return set()
-    with _locked(csv_path):
+    with locked(csv_path):
         existing = pd.read_csv(csv_path, dtype={"config_id": str})
     if "config_id" not in existing.columns:
         return set()
@@ -203,11 +186,11 @@ def _append_row(csv_path: Path, row: dict | None) -> None:
     header would land its values under the wrong columns. A row with a column the
     file lacks (e.g. a CSV written before the column existed) rewrites the file with
     the wider header. The file is locked while it is read and written (see
-    :func:`_locked`).
+    ``locked``).
     """
     if row is None:
         return
-    with _locked(csv_path):
+    with locked(csv_path):
         _write_row(csv_path, pd.DataFrame([row]))
 
 
@@ -625,7 +608,7 @@ class Sweep:
         The entries already in the grid keep their place, so a job array still running
         on it reads the same config at each index; this sweep's new configs follow.
         """
-        with _locked(path):
+        with locked(path):
             grid = json.loads(path.read_text()) if path.exists() else []
             known = {entry["config_id"] for entry in grid}
             for cfg, pipeline in self.configs:
