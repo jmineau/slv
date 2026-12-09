@@ -43,12 +43,11 @@ class TestRecord:
         assert set(rec) == {*provenance.VERSION_COLUMNS, "config"}
         assert all(isinstance(v, str) for v in rec.values())
 
-    def test_config_has_every_field_but_the_tiler(self):
+    def test_config_has_every_field(self):
         config = InversionConfig(prior_base_std=0.02, sites=["wbb", "trx01"])
         fields = json.loads(provenance.record(config)["config"])
         assert fields["prior_base_std"] == 0.02
         assert fields["sites"] == ["wbb", "trx01"]
-        assert "tiler" not in fields
         assert "cache" in fields and "stilt_project" in fields
 
     def test_config_rebuilds_the_config(self):

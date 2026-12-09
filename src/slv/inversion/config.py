@@ -9,11 +9,9 @@ from typing import Literal
 import numpy as np
 import pandas as pd
 import xarray as xr
-from cartopy.io.img_tiles import GoogleTiles
 from lair.geo import write_rio_crs
 
 from slv import get_data_dir
-from slv.basemap import cached_tiler
 from slv.domain import UTC_OFFSET, XMAX, XMIN, YMAX, YMIN
 from slv.inversion.cache import file_key
 from slv.inversion.mdm import get_mdm_comp_configs
@@ -49,17 +47,6 @@ def stilt_project_dir() -> Path:
         If ``SLV_STILT_DIR`` is unset or empty.
     """
     return Path(get_data_dir("SLV_STILT_DIR"))
-
-
-def _default_tiler() -> GoogleTiles:
-    """
-    Satellite tiles cached on disk: the default ``InversionConfig.tiler``.
-
-    Built by :func:`slv.basemap.cached_tiler`, so that parallel tests, or sweep jobs
-    on one node that each build a config, do not fail in a race for cartopy's cache
-    folder.
-    """
-    return cached_tiler(GoogleTiles, style="satellite")
 
 
 def _whole_periods(
@@ -245,11 +232,10 @@ class InversionConfig:
     plot_inputs, plot_results, plot_diagnostics : bool
         Which plots :func:`~slv.inversion.pipelines.run` draws. ``plot_diagnostics`` also
         has :func:`~slv.inversion.pipelines.build_problem` draw the RMS std of each MDM
-        component.
+        component. The maps are drawn on satellite tiles; for other tiles, call
+        :func:`~slv.inversion.report.plot_inputs` and the others with ``tiler``.
     output_units : str
         Flux units for domain totals (e.g. ``"Gg/m2/s"`` gives Gg per interval).
-    tiler, tiler_zoom
-        Map tiles for the plots.
     """
 
     # --- Space & Time ---
@@ -438,9 +424,6 @@ class InversionConfig:
     plot_diagnostics: bool = False
 
     output_units: str = "Gg/m2/s"
-
-    tiler: GoogleTiles = field(default_factory=_default_tiler)
-    tiler_zoom: int = 10
 
     @property
     def bbox(self):

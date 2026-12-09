@@ -238,8 +238,7 @@ What a result records
 ``run`` records the versions of slv, fips, pystilt, lair and uataq that solved the
 inversion, and the whole config, in ``post.attrs``: a dict of strings, with the keys
 ``slv_version``, ``fips_version``, ``pystilt_version``, ``lair_version``,
-``uataq_version`` and ``config`` (the config as JSON, every field except the map
-tiler). The versions are those of the installed packages; for an editable install
+``uataq_version`` and ``config`` (the config as JSON, every field). The versions are those of the installed packages; for an editable install
 (``uv sync``, ``pip install -e``) that is the version at the last install, so reinstall
 after a new tag. :func:`slv.inversion.provenance.record` makes the same dict from a
 config:

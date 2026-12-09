@@ -29,9 +29,6 @@ PACKAGES = ("slv", "fips", "pystilt", "lair", "uataq")
 #: ``<package>_version``: the column of each package's version in a sweep's results.
 VERSION_COLUMNS = tuple(f"{name}_version" for name in PACKAGES)
 
-#: The config fields left out of the record: the tiler is a cartopy object, not a setting.
-_UNRECORDED_FIELDS = frozenset({"tiler"})
-
 
 def to_json(v: Any) -> Any:
     """
@@ -100,17 +97,13 @@ def version_columns() -> dict[str, str]:
 
 
 def recorded_fields(config: InversionConfig) -> dict[str, Any]:
-    """Every field of ``config`` by name, except the tiler (see :func:`config_json`)."""
-    return {
-        f.name: getattr(config, f.name)
-        for f in dataclasses.fields(config)
-        if f.name not in _UNRECORDED_FIELDS
-    }
+    """Every field of ``config`` by name (see :func:`config_json`)."""
+    return {f.name: getattr(config, f.name) for f in dataclasses.fields(config)}
 
 
 def config_json(config: InversionConfig) -> str:
     """
-    Return every field of a config as a JSON string, except the tiler.
+    Return every field of a config as a JSON string.
 
     The same fields the sweep's grid file holds: a dict or list as itself, a per-interval
     ``bias_std`` as a dict by interval start, anything else (a path, a timestamp) as

@@ -72,8 +72,6 @@ _NON_SCIENTIFIC_FIELDS = frozenset(
     {
         "cache",
         "cache_overwrite",
-        "tiler",
-        "tiler_zoom",
         "plot_inputs",
         "plot_results",
         "plot_diagnostics",
@@ -179,8 +177,8 @@ def _write_row(csv_path: Path, new: pd.DataFrame) -> None:
 
 
 def _config_from_fields(fields: dict[str, Any]) -> InversionConfig:
-    """An :class:`InversionConfig` from a grid entry's ``fields`` (the tiler is not kept)."""
-    valid = {f.name for f in dataclasses.fields(InversionConfig) if f.name != "tiler"}
+    """An :class:`InversionConfig` from a grid entry's ``fields`` (unknown names are left out)."""
+    valid = {f.name for f in dataclasses.fields(InversionConfig)}
     return InversionConfig(**{k: v for k, v in fields.items() if k in valid})
 
 
@@ -287,7 +285,7 @@ class Sweep:
             If a swept name is not an :class:`InversionConfig` field, if its values
             are not a non-empty list, tuple or array, or if it is a field that
             :func:`config_id` leaves out (``cache``, ``stilt_project``,
-            ``workers``, the tiler and plot settings): its values would all get
+            ``workers`` and the plot settings): its values would all get
             one id and run as one config. To compare STILT projects, run one sweep per
             project, each with its own ``results_dir``.
         """
