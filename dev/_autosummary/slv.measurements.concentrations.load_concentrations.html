@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -880,7 +880,7 @@ level (qaqc for instruments flagged uncalibrated): UATAQ sites through
 <code class="docutils literal notranslate"><span class="pre">uataq.read_data</span></code>, DAQ Picarro G2307 sites from the files under
 <code class="docutils literal notranslate"><span class="pre">$SLV_DAQ_DIR</span></code>. Concentration columns are renamed to the pollutant name and
 cleaned (<a class="reference internal" href="slv.measurements.pollutants.normalize_pollutant.html#slv.measurements.pollutants.normalize_pollutant" title="slv.measurements.pollutants.normalize_pollutant"><code class="xref py py-func docutils literal notranslate"><span class="pre">normalize_pollutant()</span></code></a>). Mobile sites are
-merged with their GPS (<code class="xref py py-func docutils literal notranslate"><span class="pre">merge_with_gps()</span></code>). An
+merged with their GPS (<a class="reference internal" href="slv.measurements.mobile.gps.merge_with_gps.html#slv.measurements.mobile.gps.merge_with_gps" title="slv.measurements.mobile.gps.merge_with_gps"><code class="xref py py-func docutils literal notranslate"><span class="pre">merge_with_gps()</span></code></a>). An
 site or instrument that cannot be read (no instruments, an unknown instrument, files
 missing or unreadable, no data) is skipped with a <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code>; any other error in
 a reader is raised.</p>
@@ -900,7 +900,7 @@ forced on when a site is mobile, which also adds <code class="docutils literal n
 <li><p><strong>subset_hours</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Keep these local standard-time hours.</p></li>
 <li><p><strong>filter_pcaps</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Drop obs during persistent cold-air pool events.</p></li>
 <li><p><strong>workers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Processes for the uataq reads (uataq calls its keyword <code class="docutils literal notranslate"><span class="pre">num_processes</span></code>).</p></li>
-<li><p><strong>mobile_kwargs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Passed to <code class="xref py py-func docutils literal notranslate"><span class="pre">merge_with_gps()</span></code>.</p></li>
+<li><p><strong>mobile_kwargs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Passed to <a class="reference internal" href="slv.measurements.mobile.gps.merge_with_gps.html#slv.measurements.mobile.gps.merge_with_gps" title="slv.measurements.mobile.gps.merge_with_gps"><code class="xref py py-func docutils literal notranslate"><span class="pre">merge_with_gps()</span></code></a>.</p></li>
 <li><p><strong>utc_offset</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Hours from UTC to local standard time (the <code class="docutils literal notranslate"><span class="pre">Time_local</span></code> column).</p></li>
 </ul>
 </dd>

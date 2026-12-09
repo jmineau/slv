@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -874,9 +874,9 @@
 <dl class="py data">
 <dt class="sig sig-object py" id="slv.inversion.cache.DEFAULT_COMPONENT_REVISIONS">
 <span class="sig-prename descclassname"><span class="pre">slv.inversion.cache.</span></span><span class="sig-name descname"><span class="pre">DEFAULT_COMPONENT_REVISIONS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'forward_operator':</span> <span class="pre">2,</span> <span class="pre">'modeldata_mismatch':</span> <span class="pre">5,</span> <span class="pre">'prior':</span> <span class="pre">2,</span> <span class="pre">'prior_error':</span> <span class="pre">2}</span></span><a class="headerlink" href="#slv.inversion.cache.DEFAULT_COMPONENT_REVISIONS" title="Link to this definition">#</a></dt>
-<dd><p>bumped when slv changes what it builds for the same
+<dd><p>What a component holds, numbered. It is bumped when slv changes what it builds for the same
 config, so a file cached before the change is not read as the new kind. slv’s own
-revision is not in the key (see <code class="xref py py-func docutils literal notranslate"><span class="pre">_version_tag()</span></code>). forward_operator 2: receptors
+revision is not in the key (see <code class="docutils literal notranslate"><span class="pre">_version_tag</span></code>). forward_operator 2: receptors
 with an empty footprint have a row of zeros, so a missing row means no footprint.
 prior, prior_error and modeldata_mismatch 2: a monthly inventory’s flux times after
 its last year take the same month of that year, not its last month, so the prior’s
@@ -888,11 +888,6 @@ labels, so a term that got a zero error from labels differing in the last digit 
 nonzero one.
 modeldata_mismatch 5: the obs within the footprint length after <code class="docutils literal notranslate"><span class="pre">tstart</span></code> are dropped,
 so the MDM’s obs differ for the same config.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>What a component holds, numbered</p>
-</dd>
-</dl>
 </dd></dl>
 
 </section>

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../../../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -503,7 +503,7 @@
                 <article class="bd-article">
                   
   <h1>Source code for slv.inversion.config</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Configuration for an SLV methane inversion (:class:`InversionConfig`)."""</span>
+<span></span><span class="sd">"""Configuration for an SLV methane inversion (:class:`~.InversionConfig`)."""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
@@ -581,6 +581,16 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_as_time</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    ``tstart`` or ``tend`` as the config keeps it: a date string (``"2020-01-01"``) at</span>
+<span class="sd">    midnight, else the timestamp's string. A Timestamp and the string for the same time</span>
+<span class="sd">    give one cache key and one sweep ``config_id``; a date string keeps the key it had.</span>
+<span class="sd">    """</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">date</span><span class="p">())</span> <span class="k">if</span> <span class="n">t</span> <span class="o">==</span> <span class="n">t</span><span class="o">.</span><span class="n">normalize</span><span class="p">()</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_as_bias_std</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    ``bias_std`` as the config keeps it: ``None``, a float, or a Series of std by</span>
@@ -633,8 +643,9 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    tstart, tend : str or pd.Timestamp</span>
-<span class="sd">        Inversion period; flux intervals start at ``tstart`` and the last one ends at</span>
-<span class="sd">        ``tend``, so both must be on ``flux_freq`` boundaries (see</span>
+<span class="sd">        Inversion period, kept as a string (a Timestamp becomes the same string, so</span>
+<span class="sd">        both give one cache key); flux intervals start at ``tstart`` and the last one</span>
+<span class="sd">        ends at ``tend``, so both must be on ``flux_freq`` boundaries (see</span>
 <span class="sd">        :attr:`flux_time_bins`). Obs within one footprint length (the STILT run's</span>
 <span class="sd">        ``n_hours``) after ``tstart`` are dropped: their footprints reach hours before</span>
 <span class="sd">        ``tstart``, which have no flux interval.</span>
@@ -661,7 +672,7 @@
 <span class="sd">    mobile_obs : str or Path, optional</span>
 <span class="sd">        Receptor-paired obs for the mobile sites (parquet indexed</span>
 <span class="sd">        ``(obs_location, obs_time)``, from</span>
-<span class="sd">        :func:`~slv.measurements.mobile.trax_receptor_observations`)). Required when</span>
+<span class="sd">        :func:`~.trax_receptor_observations`)). Required when</span>
 <span class="sd">        ``sites`` has a mobile site.</span>
 <span class="sd">    filter_pcaps : bool</span>
 <span class="sd">        Drop obs during persistent cold-air pool events.</span>
@@ -680,7 +691,7 @@
 <span class="sd">        A frequency to average obs and Jacobian rows to, in local standard time for a</span>
 <span class="sd">        day or shorter (``"1D"``, ``"12h"``; a week or a month is in UTC); ``False``</span>
 <span class="sd">        or ``None`` leaves them as they are. ``True`` raises ``TypeError``. Default</span>
-<span class="sd">        ``"1D"``: the default MDM (:data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`) was</span>
+<span class="sd">        ``"1D"``: the default MDM (``slv.inversion.mdm.DEFAULT_MDM_CONFIG``) was</span>
 <span class="sd">        calibrated on daily means.</span>
 <span class="sd">    location_site_map : dict</span>
 <span class="sd">        STILT location id -&gt; site. Empty: matched from the site config coordinates.</span>
@@ -706,7 +717,7 @@
 <span class="sd">    prior_spatial_scale : float</span>
 <span class="sd">        e-folding distance of the prior error correlation, km.</span>
 <span class="sd">    mdm_config : dict</span>
-<span class="sd">        Overrides of :data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`, by component name.</span>
+<span class="sd">        Overrides of ``slv.inversion.mdm.DEFAULT_MDM_CONFIG``, by component name.</span>
 <span class="sd">        ``{"bg": {"shared": True}}`` makes the background error one error for every</span>
 <span class="sd">        site and TRAX receptor at a time (off by default: independent between them;</span>
 <span class="sd">        ``shared`` in :func:`~slv.inversion.covariances.build_mdm_error`).</span>
@@ -878,6 +889,8 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"bias_std"</span><span class="p">:</span>
             <span class="n">value</span> <span class="o">=</span> <span class="n">_as_bias_std</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"tstart"</span><span class="p">,</span> <span class="s2">"tend"</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">_as_time</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dataclass_fields__</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_DERIVED</span><span class="p">:</span>
@@ -950,7 +963,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">map_extent</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">""":attr:`extent` padded by 0.05 degrees, for maps."""</span>
+<span class="w">        </span><span class="sd">"""``extent`` padded by 0.05 degrees, for maps."""</span>
         <span class="n">buffer</span> <span class="o">=</span> <span class="mf">0.05</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">xmin</span> <span class="o">-</span> <span class="n">buffer</span><span class="p">,</span>
@@ -1111,7 +1124,7 @@
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">flux_time_bins</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">IntervalIndex</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        The flux intervals: whole ``flux_freq`` periods from ``tstart`` to ``tend``.</span>
+<span class="sd">        The flux intervals, whole ``flux_freq`` periods from ``tstart`` to ``tend``.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1135,7 +1148,7 @@
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">bias_time_bins</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">IntervalIndex</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        The bias intervals: whole ``bias_freq`` periods of local standard time from</span>
+<span class="sd">        The bias intervals, whole ``bias_freq`` periods of local standard time from</span>
 <span class="sd">        ``tstart`` to ``tend``, as UTC times.</span>
 
 <span class="sd">        The periods of :attr:`flux_time_bins` when ``bias_freq`` is ``None``. Each is</span>

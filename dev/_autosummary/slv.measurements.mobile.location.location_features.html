@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -884,11 +884,11 @@
 <code class="docutils literal notranslate"><span class="pre">d_yard</span></code> (median distance to the nearest storage polygon, 0 inside),
 <code class="docutils literal notranslate"><span class="pre">yard_name</span></code> (that polygon’s name where <code class="docutils literal notranslate"><span class="pre">d_yard</span></code> ≤ <a class="reference internal" href="slv.measurements.mobile.location.NEAR_YARD.html#slv.measurements.mobile.location.NEAR_YARD" title="slv.measurements.mobile.location.NEAR_YARD"><code class="xref py py-data docutils literal notranslate"><span class="pre">NEAR_YARD</span></code></a>),
 <code class="docutils literal notranslate"><span class="pre">in_yard</span></code> (fraction of fixes inside a polygon), <code class="docutils literal notranslate"><span class="pre">in_depot</span></code> (median position
-inside a <code class="xref py py-func docutils literal notranslate"><span class="pre">load_depot_footprint()</span></code> shed), <code class="docutils literal notranslate"><span class="pre">nsat</span></code> (median, if present; supporting
+inside a <a class="reference internal" href="slv.measurements.mobile.network.load_depot_footprint.html#slv.measurements.mobile.network.load_depot_footprint" title="slv.measurements.mobile.network.load_depot_footprint"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_depot_footprint()</span></code></a> shed), <code class="docutils literal notranslate"><span class="pre">nsat</span></code> (median, if present; supporting
 evidence, not used by <a class="reference internal" href="slv.measurements.mobile.location.classify_location.html#slv.measurements.mobile.location.classify_location" title="slv.measurements.mobile.location.classify_location"><code class="xref py py-func docutils literal notranslate"><span class="pre">classify_location()</span></code></a>), and
 from <code class="docutils literal notranslate"><span class="pre">cr1000</span></code> (when it has <code class="docutils literal notranslate"><span class="pre">Battery_Voltage_V</span></code>): <code class="docutils literal notranslate"><span class="pre">volt</span></code> (median),
 <code class="docutils literal notranslate"><span class="pre">volt_min</span></code>, and <code class="docutils literal notranslate"><span class="pre">amb_T</span></code>, <code class="docutils literal notranslate"><span class="pre">amb_RH</span></code> when it has the roof T/RH columns.
-<code class="docutils literal notranslate"><span class="pre">storage_polygons</span></code> defaults to <code class="xref py py-func docutils literal notranslate"><span class="pre">load_storage_polygons()</span></code> (all yards); pass a
+<code class="docutils literal notranslate"><span class="pre">storage_polygons</span></code> defaults to <a class="reference internal" href="slv.measurements.mobile.network.load_storage_polygons.html#slv.measurements.mobile.network.load_storage_polygons" title="slv.measurements.mobile.network.load_storage_polygons"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_storage_polygons()</span></code></a> (all yards); pass a
 frame with a <code class="docutils literal notranslate"><span class="pre">name</span></code> column to restrict or replace them. <code class="docutils literal notranslate"><span class="pre">workers</span></code> threads
 measure the distance of every fix to the track and to the yards (the slow part of
 a year of fixes; the result is the same for any number; <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> is every CPU the

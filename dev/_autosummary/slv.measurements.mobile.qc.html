@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -884,7 +884,7 @@ cavity rows, and their thresholds.</p>
 <td><p>Cavity-pressure band (torr) the LGR is specified for; the pipeline's own <code class="docutils literal notranslate"><span class="pre">-63</span></code> flag uses the same bounds.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="slv.measurements.mobile.qc.DROPOUT_CH4_PPM.html#slv.measurements.mobile.qc.DROPOUT_CH4_PPM" title="slv.measurements.mobile.qc.DROPOUT_CH4_PPM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DROPOUT_CH4_PPM</span></code></a></p></td>
-<td><p>the global background is ~1.85-2.0 ppm and the pipeline's valid range starts at 1.70, so the shoulder of a dropout passes QC.</p></td>
+<td><p>An atmosphere row below this (ppm) is a CH4 laser dropout, not air.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="slv.measurements.mobile.qc.DROPOUT_WINDOW_MIN.html#slv.measurements.mobile.qc.DROPOUT_WINDOW_MIN" title="slv.measurements.mobile.qc.DROPOUT_WINDOW_MIN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DROPOUT_WINDOW_MIN</span></code></a></p></td>
 <td><p>Minutes either side of a dropout row that are dropped with it (<a class="reference internal" href="slv.measurements.mobile.qc.apply_dropout_rule.html#slv.measurements.mobile.qc.apply_dropout_rule" title="slv.measurements.mobile.qc.apply_dropout_rule"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_dropout_rule()</span></code></a>).</p></td>

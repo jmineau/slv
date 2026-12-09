@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../../../../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -516,7 +516,7 @@
 <span class="sd">  1-min and unusable for classification), with battery voltage and roof T/RH; runs</span>
 <span class="sd">  on its own battery so it keeps recording when train power is off.</span>
 
-<span class="sd">:func:`read_trax_gps` picks by era; :func:`merge_with_gps` attaches positions to an</span>
+<span class="sd">:func:`~.read_trax_gps` picks by era; :func:`~.merge_with_gps` attaches positions to an</span>
 <span class="sd">observation frame (the pipeline's ``final`` GPS on the Pi clock).</span>
 <span class="sd">"""</span>
 
@@ -572,7 +572,7 @@
 <span class="c1">#: Post-pilot start of the horel logger (5-s GPS with speed and RMC status).</span>
 <span class="n">HOREL_POST_PILOT</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s2">"2018-11-19T20:04"</span><span class="p">)</span>
 
-<span class="c1">#: Lin-group GPS QAQC flags dropped before classifying: bad fix quality, &lt; 4</span>
+<span class="c1">#: Lin-group GPS QAQC flags dropped before classifying. They mark bad fix quality, &lt; 4</span>
 <span class="c1">#: satellites, invalid RMC status, pi-clock overlap. Flag 20 (storage box) and 0 stay.</span>
 <span class="n">LIN_GPS_DROP_FLAGS</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="mi">21</span><span class="p">,</span> <span class="o">-</span><span class="mi">22</span><span class="p">,</span> <span class="o">-</span><span class="mi">23</span><span class="p">,</span> <span class="o">-</span><span class="mi">200</span><span class="p">)</span>
 
@@ -593,10 +593,10 @@
 <span class="sd">    ``Logger_T_C``, ``Ambient_T_C``, ``Ambient_RH_pct``).</span>
 
 <span class="sd">    Indexed by GPS time, not the CR1000 clock (which runs 1-20 s ahead): see</span>
-<span class="sd">    :func:`_to_gps_time`, which also adds ``Logger_Offset_s``.</span>
+<span class="sd">    ``_to_gps_time``, which also adds ``Logger_Offset_s``.</span>
 
 <span class="sd">    Covers Nov 2014 on (pilot files, then the post-pilot tree). The pilot-phase files</span>
-<span class="sd">    (to :data:`HOREL_POST_PILOT`) are a different setup: one fix per minute (so the</span>
+<span class="sd">    (to :data:`~.HOREL_POST_PILOT`) are a different setup: one fix per minute (so the</span>
 <span class="sd">    scatter feature is undefined), a receiver that reports 3–8 satellites, and no</span>
 <span class="sd">    speed or RMC status. Do not classify from them — use :func:`read_lin_gps` for the</span>
 <span class="sd">    pilot era. ``time_range`` is any pair pandas can parse. ``workers`` is the number of</span>
@@ -707,7 +707,7 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Best GPS source for classifying, by era: lin-group GPS before</span>
-<span class="sd">    :data:`HOREL_POST_PILOT`, horel logger (with battery/T/RH) after.</span>
+<span class="sd">    :data:`~.HOREL_POST_PILOT`, horel logger (with battery/T/RH) after.</span>
 
 <span class="sd">    With ``fill_gaps`` (default), minutes the horel logger did not record are filled from the</span>
 <span class="sd">    lin GPS. The horel logger goes down for days at a time (its battery drained 2024-07-23 to</span>
@@ -717,7 +717,7 @@
 <span class="sd">    depot/yard rules fall back to their GPS-only form.</span>
 
 <span class="sd">    ``workers`` is the number of processes that read the GPS files</span>
-<span class="sd">    (:func:`read_lin_gps`, :func:`read_horel_cr1000`); the frame is the same for any number.</span>
+<span class="sd">    (:func:`read_lin_gps`, :func:`~.read_horel_cr1000`); the frame is the same for any number.</span>
 <span class="sd">    """</span>
     <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">time_range</span><span class="p">)</span>
     <span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
@@ -825,7 +825,7 @@
 <span class="sd">    136 days have LGR data but no lin GPS file at all (it was never archived) and many more have</span>
 <span class="sd">    partial outages — ~754 on-track hours, most of it 2019-2023. The horel CR1000 logger recorded</span>
 <span class="sd">    position throughout. Its own clock runs 1-20 s ahead of GPS time, but</span>
-<span class="sd">    :func:`read_horel_cr1000` puts its fixes on GPS time (from the receiver's time of day), so</span>
+<span class="sd">    :func:`~.read_horel_cr1000` puts its fixes on GPS time (from the receiver's time of day), so</span>
 <span class="sd">    both sides are on GPS time and it can stand in wherever the Pi clock is trustworthy</span>
 <span class="sd">    (:func:`clock_checked_days`). Adds ``gps_source`` (``"lin"`` / ``"horel"``) so the filled rows</span>
 <span class="sd">    can be dropped or compared at load time.</span>
@@ -897,7 +897,7 @@
     <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">altitude_range</span><span class="p">,</span> <span class="n">routes</span><span class="p">,</span> <span class="n">route_buffer</span><span class="p">,</span> <span class="n">storage_polygon</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    The positions :func:`merge_with_gps` keeps, lin fixes and horel-filled rows alike.</span>
+<span class="sd">    The positions :func:`~.merge_with_gps` keeps, lin fixes and horel-filled rows alike.</span>
 
 <span class="sd">    Drops the rows with an ``Altitude_msl`` outside ``altitude_range`` (rows without one</span>
 <span class="sd">    are kept), those farther than ``route_buffer`` from ``routes`` and those inside</span>

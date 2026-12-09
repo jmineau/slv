@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -887,19 +887,19 @@ Apr 2023, single 9-s inlet lag, built from the duplicated-row parquet) — read 
 <a class="reference internal" href="slv.measurements.mobile.transects.load_transects.html#slv.measurements.mobile.transects.load_transects" title="slv.measurements.mobile.transects.load_transects"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_transects()</span></code></a>. Provenance and cross-checks only.</p></li>
 </ul>
 <p>The builder is Mitchell et al. (2018)’s algorithm on the generic pieces in
-<code class="xref py py-mod docutils literal notranslate"><span class="pre">lair.transects</span></code>, with the TRAX specifics here:</p>
+<code class="docutils literal notranslate"><span class="pre">lair.transects</span></code>, with the TRAX specifics here:</p>
 <ol class="arabic simple">
 <li><p>the on-track rows of <code class="docutils literal notranslate"><span class="pre">obs.parquet</span></code> (<a class="reference internal" href="slv.measurements.mobile.obs.load_trax_obs.html#slv.measurements.mobile.obs.load_trax_obs" title="slv.measurements.mobile.obs.load_trax_obs"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_obs()</span></code></a>,
 so calibration provenance, the epoch offsets and the location classifier all apply);</p></li>
 <li><p>each sample is moved to where its air was taken in, <code class="docutils literal notranslate"><span class="pre">lag_s</span></code> earlier along the track
-(<code class="xref py py-func docutils literal notranslate"><span class="pre">lair.transects.lag_positions()</span></code>), with the lag of its instrument epoch
+(<code class="docutils literal notranslate"><span class="pre">lair.transects.lag_positions</span></code>), with the lag of its instrument epoch
 (<a class="reference internal" href="slv.measurements.mobile.release_obs.inlet_lag_seconds.html#slv.measurements.mobile.release_obs.inlet_lag_seconds" title="slv.measurements.mobile.release_obs.inlet_lag_seconds"><code class="xref py py-func docutils literal notranslate"><span class="pre">inlet_lag_seconds()</span></code></a>);</p></li>
 <li><p>samples snap to the nearest network point (60 m, like the STILT crossings);</p></li>
 <li><p>the line the train is on is resolved per sample by a vote among the letters of its own
 point: the line with the most single-line points hit within ±30 min (<a class="reference internal" href="slv.measurements.mobile.transects.assign_lines.html#slv.measurements.mobile.transects.assign_lines" title="slv.measurements.mobile.transects.assign_lines"><code class="xref py py-func docutils literal notranslate"><span class="pre">assign_lines()</span></code></a>);</p></li>
 <li><p>that line’s along-route coordinate is cut into one-way transits at reversals of travel
-and at gaps (<code class="xref py py-func docutils literal notranslate"><span class="pre">lair.transects.split_transits()</span></code>), and the samples are averaged onto
-<code class="docutils literal notranslate"><span class="pre">[transit,</span> <span class="pre">point]</span></code> with terminus dwells trimmed (<code class="xref py py-func docutils literal notranslate"><span class="pre">lair.transects.transect_matrix()</span></code>).</p></li>
+and at gaps (<code class="docutils literal notranslate"><span class="pre">lair.transects.split_transits</span></code>), and the samples are averaged onto
+<code class="docutils literal notranslate"><span class="pre">[transit,</span> <span class="pre">point]</span></code> with terminus dwells trimmed (<code class="docutils literal notranslate"><span class="pre">lair.transects.transect_matrix</span></code>).</p></li>
 </ol>
 <p><strong>Coverage and short transits.</strong> Unlike the archived per-line matrices – built by chasing
 terminus polygons, so every row was (close to) a full end-to-end run – this builder keeps
@@ -908,7 +908,7 @@ line’s ends (a car shuttling Salt Lake Central &lt;-&gt; a few km out, real UT
 Red and ~29% of Green transits by span in the 2014-2026 record) and partial runs cut short
 by a mid-route reversal. Each transit’s <code class="docutils literal notranslate"><span class="pre">coverage</span></code> coordinate is its span over that line’s
 full known extent; a persistence metric that baselines a transit against its own low
-percentile (<code class="xref py py-func docutils literal notranslate"><span class="pre">lair.transects.enhancement()</span></code>) should filter on <code class="docutils literal notranslate"><span class="pre">coverage</span></code> first; a short
+percentile (<code class="docutils literal notranslate"><span class="pre">lair.transects.enhancement</span></code>) should filter on <code class="docutils literal notranslate"><span class="pre">coverage</span></code> first; a short
 loop that sits in a plume the whole way reads as background against itself. See
 <code class="docutils literal notranslate"><span class="pre">sources/persistence/</span></code> for the filter in use.</p>
 <p class="rubric">Attributes</p>

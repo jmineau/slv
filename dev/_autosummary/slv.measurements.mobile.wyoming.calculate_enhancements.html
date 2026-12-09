@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -877,7 +877,7 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="slv.measurements.mobile.wyoming.calculate_enhancements">
 <span class="sig-prename descclassname"><span class="pre">slv.measurements.mobile.wyoming.</span></span><span class="sig-name descname"><span class="pre">calculate_enhancements</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'1h'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/measurements/mobile/wyoming.html#calculate_enhancements"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.measurements.mobile.wyoming.calculate_enhancements" title="Link to this definition">#</a></dt>
-<dd><p>Add <code class="docutils literal notranslate"><span class="pre">CH4_base</span></code>/<code class="docutils literal notranslate"><span class="pre">C2H6_base</span></code> (<code class="xref py py-func docutils literal notranslate"><span class="pre">lair.background.rolling_baseline()</span></code>) and the
+<dd><p>Add <code class="docutils literal notranslate"><span class="pre">CH4_base</span></code>/<code class="docutils literal notranslate"><span class="pre">C2H6_base</span></code> (<code class="docutils literal notranslate"><span class="pre">lair.background.rolling_baseline</span></code>) and the
 enhancements over them, <code class="docutils literal notranslate"><span class="pre">CH4_ex</span></code>/<code class="docutils literal notranslate"><span class="pre">C2H6_ex</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">window</span></code> is the baseline window: anything <code class="docutils literal notranslate"><span class="pre">pd.Timedelta</span></code> takes, or a number of hours
 (rolling_baseline’s old integer-hours convention; a bare number would otherwise be read

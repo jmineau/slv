@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -868,7 +868,7 @@
 <dl class="py property">
 <dt class="sig sig-object py" id="slv.inversion.config.InversionConfig.flux_time_bins">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">InversionConfig.</span></span><span class="sig-name descname"><span class="pre">flux_time_bins</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.IntervalIndex.html#pandas.IntervalIndex" title="(in pandas v3.1)"><span class="pre">IntervalIndex</span></a></span><a class="headerlink" href="#slv.inversion.config.InversionConfig.flux_time_bins" title="Link to this definition">#</a></dt>
-<dd><p>whole <code class="docutils literal notranslate"><span class="pre">flux_freq</span></code> periods from <code class="docutils literal notranslate"><span class="pre">tstart</span></code> to <code class="docutils literal notranslate"><span class="pre">tend</span></code>.</p>
+<dd><p>The flux intervals, whole <code class="docutils literal notranslate"><span class="pre">flux_freq</span></code> periods from <code class="docutils literal notranslate"><span class="pre">tstart</span></code> to <code class="docutils literal notranslate"><span class="pre">tend</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">tstart</span></code> or <code class="docutils literal notranslate"><span class="pre">tend</span></code> is not on a <code class="docutils literal notranslate"><span class="pre">flux_freq</span></code> boundary, so whole periods
@@ -886,11 +886,6 @@
 <span class="go">['2016-01-01', '2017-01-01']</span>
 </pre></div>
 </div>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The flux intervals</p>
-</dd>
-</dl>
 </dd></dl>
 
 </section>

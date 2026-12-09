@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -878,7 +878,7 @@
 <dt class="sig sig-object py" id="slv.measurements.mobile.calibration.apply_epoch_offset">
 <span class="sig-prename descclassname"><span class="pre">slv.measurements.mobile.calibration.</span></span><span class="sig-name descname"><span class="pre">apply_epoch_offset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">apply</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/measurements/mobile/calibration.html#apply_epoch_offset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.measurements.mobile.calibration.apply_epoch_offset" title="Link to this definition">#</a></dt>
 <dd><p>Subtract the analyzer-epoch offset from <code class="docutils literal notranslate"><span class="pre">CH4_ppm</span></code> (no-op when <code class="docutils literal notranslate"><span class="pre">apply</span></code> is False).</p>
-<p>Uses the <code class="docutils literal notranslate"><span class="pre">epoch_offset_ppm</span></code> column written by <code class="xref py py-func docutils literal notranslate"><span class="pre">build_trax_obs()</span></code>; a frame built
+<p>Uses the <code class="docutils literal notranslate"><span class="pre">epoch_offset_ppm</span></code> column written by <a class="reference internal" href="slv.measurements.mobile.obs.build_trax_obs.html#slv.measurements.mobile.obs.build_trax_obs" title="slv.measurements.mobile.obs.build_trax_obs"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_trax_obs()</span></code></a>; a frame built
 before that column existed (<code class="docutils literal notranslate"><span class="pre">obs.parquet</span></code> of 2026-09-21 and earlier) gets it computed
 here from the packaged table (<a class="reference internal" href="slv.measurements.mobile.calibration.epoch_offset_column.html#slv.measurements.mobile.calibration.epoch_offset_column" title="slv.measurements.mobile.calibration.epoch_offset_column"><code class="xref py py-func docutils literal notranslate"><span class="pre">epoch_offset_column()</span></code></a>), so the correction is applied
 either way. The returned frame records what was done: <code class="docutils literal notranslate"><span class="pre">epoch_offset_applied_ppm</span></code> holds

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -875,7 +875,7 @@
 <p>An inversion of TRAX obs samples the TRAX CH4 at the staged 2-km network points
 (<a class="reference internal" href="slv.measurements.mobile.network.load_trax_points.html#slv.measurements.mobile.network.load_trax_points" title="slv.measurements.mobile.network.load_trax_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_points()</span></code></a>). Each staged point owns a
 <em>segment</em>: the 50-m network points nearest to it. Both point sets are generated the same
-way, <code class="docutils literal notranslate"><span class="pre">lair.geo.points_along_line</span></code> on the UTA line network (<code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_points()</span></code>), so
+way, <code class="docutils literal notranslate"><span class="pre">lair.geo.points_along_line</span></code> on the UTA line network (<a class="reference internal" href="slv.measurements.mobile.network.load_trax_points.html#slv.measurements.mobile.network.load_trax_points" title="slv.measurements.mobile.network.load_trax_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_points()</span></code></a>), so
 shared track is one row of points (<a class="reference internal" href="slv.measurements.mobile.receptors.load_trax_network_points.html#slv.measurements.mobile.receptors.load_trax_network_points" title="slv.measurements.mobile.receptors.load_trax_network_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_network_points()</span></code></a>); a crossing on one
 line releases only from that line’s points of the segment (<a class="reference internal" href="slv.measurements.mobile.receptors.release_points.html#slv.measurements.mobile.receptors.release_points" title="slv.measurements.mobile.receptors.release_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">release_points()</span></code></a>).
 Every time the train crosses a segment
@@ -905,7 +905,7 @@ the rest later without rebuilding what it already has.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="slv.measurements.mobile.receptors.LINE_LETTERS.html#slv.measurements.mobile.receptors.LINE_LETTERS" title="slv.measurements.mobile.receptors.LINE_LETTERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LINE_LETTERS</span></code></a></p></td>
-<td><p>Letters of the TRAX lines as <code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_points()</span></code> tags them (bit i of a line mask).</p></td>
+<td><p>Letters of the TRAX lines as <a class="reference internal" href="slv.measurements.mobile.network.load_trax_points.html#slv.measurements.mobile.network.load_trax_points" title="slv.measurements.mobile.network.load_trax_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_points()</span></code></a> tags them (bit i of a line mask).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="slv.measurements.mobile.receptors.RELEASE_COLUMNS.html#slv.measurements.mobile.receptors.RELEASE_COLUMNS" title="slv.measurements.mobile.receptors.RELEASE_COLUMNS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RELEASE_COLUMNS</span></code></a></p></td>
 <td><p>Column order of a PYSTILT releases CSV (<code class="docutils literal notranslate"><span class="pre">group</span></code> groups rows into one receptor).</p></td>

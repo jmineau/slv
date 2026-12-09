@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../../../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -560,8 +560,8 @@
 <span class="sd">    level (qaqc for instruments flagged uncalibrated): UATAQ sites through</span>
 <span class="sd">    ``uataq.read_data``, DAQ Picarro G2307 sites from the files under</span>
 <span class="sd">    ``$SLV_DAQ_DIR``. Concentration columns are renamed to the pollutant name and</span>
-<span class="sd">    cleaned (:func:`~slv.measurements.pollutants.normalize_pollutant`). Mobile sites are</span>
-<span class="sd">    merged with their GPS (:func:`~slv.measurements.mobile.merge_with_gps`). An</span>
+<span class="sd">    cleaned (:func:`~.normalize_pollutant`). Mobile sites are</span>
+<span class="sd">    merged with their GPS (:func:`~.merge_with_gps`). An</span>
 <span class="sd">    site or instrument that cannot be read (no instruments, an unknown instrument, files</span>
 <span class="sd">    missing or unreadable, no data) is skipped with a ``UserWarning``; any other error in</span>
 <span class="sd">    a reader is raised.</span>
@@ -593,7 +593,7 @@
 <span class="sd">    workers : int</span>
 <span class="sd">        Processes for the uataq reads (uataq calls its keyword ``num_processes``).</span>
 <span class="sd">    mobile_kwargs : dict, optional</span>
-<span class="sd">        Passed to :func:`~slv.measurements.mobile.merge_with_gps`.</span>
+<span class="sd">        Passed to :func:`~.merge_with_gps`.</span>
 <span class="sd">    utc_offset : int</span>
 <span class="sd">        Hours from UTC to local standard time (the ``Time_local`` column).</span>
 

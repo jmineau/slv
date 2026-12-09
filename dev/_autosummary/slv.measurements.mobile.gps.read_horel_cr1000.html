@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -885,7 +885,7 @@ Columns follow the uataq convention with <code class="docutils literal notransla
 (<code class="docutils literal notranslate"><span class="pre">Latitude_deg</span></code>, <code class="docutils literal notranslate"><span class="pre">Speed_m_s</span></code>, <code class="docutils literal notranslate"><span class="pre">N_Sat</span></code>, <code class="docutils literal notranslate"><span class="pre">Status</span></code>, <code class="docutils literal notranslate"><span class="pre">Battery_Voltage_V</span></code>,
 <code class="docutils literal notranslate"><span class="pre">Logger_T_C</span></code>, <code class="docutils literal notranslate"><span class="pre">Ambient_T_C</span></code>, <code class="docutils literal notranslate"><span class="pre">Ambient_RH_pct</span></code>).</p>
 <p>Indexed by GPS time, not the CR1000 clock (which runs 1-20 s ahead): see
-<code class="xref py py-func docutils literal notranslate"><span class="pre">_to_gps_time()</span></code>, which also adds <code class="docutils literal notranslate"><span class="pre">Logger_Offset_s</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">_to_gps_time</span></code>, which also adds <code class="docutils literal notranslate"><span class="pre">Logger_Offset_s</span></code>.</p>
 <p>Covers Nov 2014 on (pilot files, then the post-pilot tree). The pilot-phase files
 (to <a class="reference internal" href="slv.measurements.mobile.gps.HOREL_POST_PILOT.html#slv.measurements.mobile.gps.HOREL_POST_PILOT" title="slv.measurements.mobile.gps.HOREL_POST_PILOT"><code class="xref py py-data docutils literal notranslate"><span class="pre">HOREL_POST_PILOT</span></code></a>) are a different setup: one fix per minute (so the
 scatter feature is undefined), a receiver that reports 3–8 satellites, and no

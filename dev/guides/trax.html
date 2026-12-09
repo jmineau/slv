@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -528,9 +528,9 @@ an observation, and hand the result to an inversion. All of it needs the TRAX da
 docs build.</p>
 <section id="the-record">
 <h2>1. The record<a class="headerlink" href="#the-record" title="Link to this heading">#</a></h2>
-<p><code class="xref py py-func docutils literal notranslate"><span class="pre">build_trax_obs()</span></code> builds the georeferenced CH4 record from
+<p><a class="reference internal" href="../_autosummary/slv.measurements.mobile.obs.build_trax_obs.html#slv.measurements.mobile.obs.build_trax_obs" title="slv.measurements.mobile.obs.build_trax_obs"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_trax_obs()</span></code></a> builds the georeferenced CH4 record from
 the pipeline files, a year at a time, and returns it; it is heavy, so run it through
-SLURM. <code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_obs()</span></code> loads it from the cache,
+SLURM. <a class="reference internal" href="../_autosummary/slv.measurements.mobile.obs.load_trax_obs.html#slv.measurements.mobile.obs.load_trax_obs" title="slv.measurements.mobile.obs.load_trax_obs"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_obs()</span></code></a> loads it from the cache,
 <code class="docutils literal notranslate"><span class="pre">$SLV_USER_DATA_DIR/trax/obs.parquet</span></code>, building and caching it first if it is
 missing. The build tags every row (<code class="docutils literal notranslate"><span class="pre">cal_source</span></code>, <code class="docutils literal notranslate"><span class="pre">low_pressure</span></code>) and labels each
 minute with where the train was (<code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">indoor</span></code>, <code class="docutils literal notranslate"><span class="pre">yard_name</span></code>), and the load
@@ -544,7 +544,7 @@ chooses what to keep:</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">time_range</span></code> reads one slice of the file, so a year costs seconds. The settings of the
 build (the QC thresholds below) take effect only when the cache is built;
-<code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_obs()</span></code> raises rather than return a record they
+<a class="reference internal" href="../_autosummary/slv.measurements.mobile.obs.load_trax_obs.html#slv.measurements.mobile.obs.load_trax_obs" title="slv.measurements.mobile.obs.load_trax_obs"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_trax_obs()</span></code></a> raises rather than return a record they
 did not make, and <code class="docutils literal notranslate"><span class="pre">rebuild=True</span></code> rebuilds the cache with them.</p>
 <section id="quality-control">
 <h3>Quality control<a class="headerlink" href="#quality-control" title="Link to this heading">#</a></h3>
@@ -615,7 +615,7 @@ run the receptor CSV that was saved, unchanged.</p>
 </section>
 <section id="observations">
 <h2>4. Observations<a class="headerlink" href="#observations" title="Link to this heading">#</a></h2>
-<p><code class="xref py py-func docutils literal notranslate"><span class="pre">trax_receptor_observations()</span></code> takes the CH4 sampled
+<p><a class="reference internal" href="../_autosummary/slv.measurements.mobile.release_obs.trax_receptor_observations.html#slv.measurements.mobile.release_obs.trax_receptor_observations" title="slv.measurements.mobile.release_obs.trax_receptor_observations"><code class="xref py py-func docutils literal notranslate"><span class="pre">trax_receptor_observations()</span></code></a> takes the CH4 sampled
 during each receptor’s pass or dwell hour and returns one observation per receptor, indexed <code class="docutils literal notranslate"><span class="pre">(obs_location,</span> <span class="pre">obs_time)</span></code> as the inversion joins
 them to the footprints. The sampled window is shifted by the inlet lag only when you
 pass <code class="docutils literal notranslate"><span class="pre">lag</span></code> (seconds, or a per-epoch table); the default <code class="docutils literal notranslate"><span class="pre">lag=None</span></code> applies no shift.</p>

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../../../../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -511,29 +511,29 @@
 <span class="sd">* **Network matrices** (this builder, 2026-09-24) — one matrix over the 50-m *network*</span>
 <span class="sd">  points of :func:`~slv.measurements.mobile.receptors.load_trax_network_points` (1,397</span>
 <span class="sd">  points; shared track is one row of points), built from ``obs.parquet`` by</span>
-<span class="sd">  :func:`build_network_transects`. Every transit of every line is a row, tagged with its</span>
+<span class="sd">  :func:`~.build_network_transects`. Every transit of every line is a row, tagged with its</span>
 <span class="sd">  line, direction and time, so pooling the lines is a concatenation and a source on the</span>
 <span class="sd">  downtown trunk is scored once from all passes. Written per year by</span>
-<span class="sd">  :func:`build_trax_transects` to ``$SLV_USER_DATA_DIR/trax/transects/network/`` and read</span>
-<span class="sd">  back by :func:`load_network_transects`.</span>
+<span class="sd">  :func:`~.build_trax_transects` to ``$SLV_USER_DATA_DIR/trax/transects/network/`` and read</span>
+<span class="sd">  back by :func:`~.load_network_transects`.</span>
 <span class="sd">* **Archived per-line matrices** (Logan Mitchell's algorithm as rewritten in 2022; Dec 2014 –</span>
 <span class="sd">  Apr 2023, single 9-s inlet lag, built from the duplicated-row parquet) — read by</span>
-<span class="sd">  :func:`load_transects`. Provenance and cross-checks only.</span>
+<span class="sd">  :func:`~.load_transects`. Provenance and cross-checks only.</span>
 
 <span class="sd">The builder is Mitchell et al. (2018)'s algorithm on the generic pieces in</span>
-<span class="sd">:mod:`lair.transects`, with the TRAX specifics here:</span>
+<span class="sd">``lair.transects``, with the TRAX specifics here:</span>
 
 <span class="sd">1. the on-track rows of ``obs.parquet`` (:func:`~slv.measurements.mobile.obs.load_trax_obs`,</span>
 <span class="sd">   so calibration provenance, the epoch offsets and the location classifier all apply);</span>
 <span class="sd">2. each sample is moved to where its air was taken in, ``lag_s`` earlier along the track</span>
-<span class="sd">   (:func:`lair.transects.lag_positions`), with the lag of its instrument epoch</span>
+<span class="sd">   (``lair.transects.lag_positions``), with the lag of its instrument epoch</span>
 <span class="sd">   (:func:`~slv.measurements.mobile.release_obs.inlet_lag_seconds`);</span>
 <span class="sd">3. samples snap to the nearest network point (60 m, like the STILT crossings);</span>
 <span class="sd">4. the line the train is on is resolved per sample by a vote among the letters of its own</span>
 <span class="sd">   point: the line with the most single-line points hit within ±30 min (:func:`assign_lines`);</span>
 <span class="sd">5. that line's along-route coordinate is cut into one-way transits at reversals of travel</span>
-<span class="sd">   and at gaps (:func:`lair.transects.split_transits`), and the samples are averaged onto</span>
-<span class="sd">   ``[transit, point]`` with terminus dwells trimmed (:func:`lair.transects.transect_matrix`).</span>
+<span class="sd">   and at gaps (``lair.transects.split_transits``), and the samples are averaged onto</span>
+<span class="sd">   ``[transit, point]`` with terminus dwells trimmed (``lair.transects.transect_matrix``).</span>
 
 <span class="sd">**Coverage and short transits.** Unlike the archived per-line matrices -- built by chasing</span>
 <span class="sd">terminus polygons, so every row was (close to) a full end-to-end run -- this builder keeps</span>
@@ -542,7 +542,7 @@
 <span class="sd">Red and ~29% of Green transits by span in the 2014-2026 record) and partial runs cut short</span>
 <span class="sd">by a mid-route reversal. Each transit's ``coverage`` coordinate is its span over that line's</span>
 <span class="sd">full known extent; a persistence metric that baselines a transit against its own low</span>
-<span class="sd">percentile (:func:`lair.transects.enhancement`) should filter on ``coverage`` first; a short</span>
+<span class="sd">percentile (``lair.transects.enhancement``) should filter on ``coverage`` first; a short</span>
 <span class="sd">loop that sits in a plume the whole way reads as background against itself. See</span>
 <span class="sd">``sources/persistence/`` for the filter in use.</span>
 <span class="sd">"""</span>
@@ -711,10 +711,10 @@
 <span class="sd">    max_gap</span>
 <span class="sd">        A transit (and a run for the line assignment and lag) ends at a longer gap.</span>
 <span class="sd">    reversal_m, min_span_m</span>
-<span class="sd">        :func:`lair.transects.split_transits`: turning-point prominence that ends a transit,</span>
+<span class="sd">        ``lair.transects.split_transits``: turning-point prominence that ends a transit,</span>
 <span class="sd">        and the shortest along-route span kept.</span>
 <span class="sd">    max_dwell_s</span>
-<span class="sd">        :func:`lair.transects.transect_matrix`: samples at a point later than this after</span>
+<span class="sd">        ``lair.transects.transect_matrix``: samples at a point later than this after</span>
 <span class="sd">        the transit first reached it are dropped (terminus dwells).</span>
 <span class="sd">    return_samples</span>
 <span class="sd">        Also return the per-sample assignment (``Time_UTC``, ``x``, ``y`` lagged UTM</span>
@@ -947,7 +947,7 @@
 
 <span class="sd">    Each year is read from ``obs.parquet`` on its own (``load_trax_obs(time_range=...)``,</span>
 <span class="sd">    ``load_kwargs`` forwarded, default location ``on_track``), built with</span>
-<span class="sd">    :func:`build_network_transects` (``lag`` and ``build_kwargs`` forwarded) and written to</span>
+<span class="sd">    :func:`~.build_network_transects` (``lag`` and ``build_kwargs`` forwarded) and written to</span>
 <span class="sd">    ``&lt;transects_dir&gt;/network/&lt;site&gt;_CH4_&lt;year&gt;.nc``. Returns the files written; a year with</span>
 <span class="sd">    no transits is skipped.</span>
 <span class="sd">    """</span>
@@ -999,7 +999,7 @@
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The network transect matrices of ``years`` (all on disk by default), concatenated</span>
-<span class="sd">    along ``transect`` with a fresh 0..N-1 index. See :func:`build_network_transects` for</span>
+<span class="sd">    along ``transect`` with a fresh 0..N-1 index. See :func:`~.build_network_transects` for</span>
 <span class="sd">    the layout.</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>

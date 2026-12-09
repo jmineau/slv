@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../../../../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -509,7 +509,7 @@
 <span class="sd">An inversion of TRAX obs samples the TRAX CH4 at the staged 2-km network points</span>
 <span class="sd">(:func:`~slv.measurements.mobile.network.load_trax_points`). Each staged point owns a</span>
 <span class="sd">*segment*: the 50-m network points nearest to it. Both point sets are generated the same</span>
-<span class="sd">way, ``lair.geo.points_along_line`` on the UTA line network (:func:`load_trax_points`), so</span>
+<span class="sd">way, ``lair.geo.points_along_line`` on the UTA line network (:func:`~.load_trax_points`), so</span>
 <span class="sd">shared track is one row of points (:func:`load_trax_network_points`); a crossing on one</span>
 <span class="sd">line releases only from that line's points of the segment (:func:`release_points`).</span>
 <span class="sd">Every time the train crosses a segment</span>
@@ -562,7 +562,7 @@
     <span class="n">load_trax_points</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="c1">#: Letters of the TRAX lines as :func:`load_trax_points` tags them (bit i of a line mask).</span>
+<span class="c1">#: Letters of the TRAX lines as :func:`~.load_trax_points` tags them (bit i of a line mask).</span>
 <span class="n">LINE_LETTERS</span> <span class="o">=</span> <span class="s2">"RGBS"</span>
 <span class="c1">#: Column order of a PYSTILT releases CSV (``group`` groups rows into one receptor).</span>
 <span class="n">RELEASE_COLUMNS</span> <span class="o">=</span> <span class="p">[</span>
@@ -615,7 +615,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The 50-m network points with their 2-km segment membership.</span>
 
-<span class="sd">    Both point sets come from :func:`load_trax_points` (``lair.geo.points_along_line`` on</span>
+<span class="sd">    Both point sets come from :func:`~.load_trax_points` (``lair.geo.points_along_line`` on</span>
 <span class="sd">    the UTA line network, so shared track is one row of points and every pair is at least</span>
 <span class="sd">    ``spacing`` apart; each point is tagged with the letters of the lines within</span>
 <span class="sd">    ``spacing/2`` of it). Columns: ``point`` (stable integer id), ``lines`` (e.g. ``"BGR"``</span>
@@ -978,7 +978,7 @@
     <span class="n">utc_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">UTC_OFFSET</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    PYSTILT receptor table (:data:`RELEASE_COLUMNS`) for the dwell periods.</span>
+<span class="sd">    PYSTILT receptor table (:data:`~.RELEASE_COLUMNS`) for the dwell periods.</span>
 
 <span class="sd">    One single-point receptor per ``freq`` bin of each dwell that holds at least</span>
 <span class="sd">    ``min_minutes`` *distinct minutes* of data (counting minutes, not fixes, so the rule</span>
@@ -1080,7 +1080,7 @@
     <span class="n">utc_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">UTC_OFFSET</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    PYSTILT receptor table (:data:`RELEASE_COLUMNS`) from a crossings table.</span>
+<span class="sd">    PYSTILT receptor table (:data:`~.RELEASE_COLUMNS`) from a crossings table.</span>
 
 <span class="sd">    One ``group`` (= ``crossing``) per crossing that drove at least ``min_coverage`` of its</span>
 <span class="sd">    release geometry along the route (and at least ``min_span_m`` of it in metres, if set),</span>

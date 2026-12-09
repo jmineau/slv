@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../../../../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -522,7 +522,7 @@
 <span class="sd">  satellites anywhere (by mid-2021 about 60 % of trx01's and trx02's route minutes had</span>
 <span class="sd">  6 or fewer, until their GPS units were replaced that autumn). The scattered fixes'</span>
 <span class="sd">  medians cluster inside the shed footprints</span>
-<span class="sd">  (:func:`load_depot_footprint`, derived from 2025 data), but the multipath throws</span>
+<span class="sd">  (:func:`~.load_depot_footprint`, derived from 2025 data), but the multipath throws</span>
 <span class="sd">  some of them tens to hundreds of meters out of the yard: a stationary minute within</span>
 <span class="sd">  :data:`NEAR_YARD` m of a storage polygon with a scattered fix is ``depot`` too.</span>
 <span class="sd">* **yard** (outdoor) — stationary (or creeping) with a clean fix inside a storage</span>
@@ -567,7 +567,7 @@
 <span class="sd">speed: uataq estimates ``Speed_m_s`` from consecutive fixes there, and a minute with no</span>
 <span class="sd">speed at all is moving on ``speed_est`` alone. Either the lin-group GPS</span>
 <span class="sd">(``uataq.read_data('trx01', 'gps', lvl='qaqc')``) or the horel-group logger GPS</span>
-<span class="sd">(:func:`read_horel_cr1000`) works; :func:`read_trax_gps` picks by era (lin GPS for the</span>
+<span class="sd">(:func:`~.read_horel_cr1000`) works; :func:`~.read_trax_gps` picks by era (lin GPS for the</span>
 <span class="sd">pilot years, horel logger from 19 Nov 2018, which runs on its own battery and keeps</span>
 <span class="sd">recording when train power is off). trx03 has no lin-group GPS; its horel record starts Nov 2019.</span>
 <span class="sd">"""</span>
@@ -594,7 +594,7 @@
 <span class="c1">#: Speed (m/s, per-minute maximum) a moving minute reaches, where a speed was recorded.</span>
 <span class="c1">#: Not enough on its own: shed multipath gives standing trains 2–15 m/s.</span>
 <span class="n">MOVING_SPEED</span> <span class="o">=</span> <span class="mf">2.0</span>
-<span class="c1">#: Position-derived speed (m/s) at or above which a minute is moving: displacement</span>
+<span class="c1">#: Position-derived speed (m/s) at or above which a minute is moving. It is the displacement</span>
 <span class="c1">#: between the minute medians one minute before and after, over 120 s. Standing shed</span>
 <span class="c1">#: minutes with multipath speeds have a median of 0.2 m/s (99 % below 1.5); 98 % of</span>
 <span class="c1">#: moving minutes more than 2 km from a yard are above it (all cars, 2018-11..2026-09).</span>
@@ -603,7 +603,7 @@
 <span class="n">LINE_DISTANCE</span> <span class="o">=</span> <span class="mf">50.0</span>
 <span class="c1">#: Per-minute position std (m, max of x/y) above which the fix is degraded.</span>
 <span class="n">SCATTER_M</span> <span class="o">=</span> <span class="mf">1.0</span>
-<span class="c1">#: Buffer (m) around the storage polygon: scattered depot fixes leak past its edge.</span>
+<span class="c1">#: Buffer (m) around the storage polygon, since scattered depot fixes leak past its edge.</span>
 <span class="n">YARD_BUFFER</span> <span class="o">=</span> <span class="mf">30.0</span>
 <span class="c1">#: Radius (m) around the storage polygon inside which a minute outside the yard buffer</span>
 <span class="c1">#: can be the shed's multipath ejecta rather than a real stop: ``depot`` when stationary</span>
@@ -669,11 +669,11 @@
 <span class="sd">    ``d_yard`` (median distance to the nearest storage polygon, 0 inside),</span>
 <span class="sd">    ``yard_name`` (that polygon's name where ``d_yard`` ≤ :data:`NEAR_YARD`),</span>
 <span class="sd">    ``in_yard`` (fraction of fixes inside a polygon), ``in_depot`` (median position</span>
-<span class="sd">    inside a :func:`load_depot_footprint` shed), ``nsat`` (median, if present; supporting</span>
-<span class="sd">    evidence, not used by :func:`classify_location`), and</span>
+<span class="sd">    inside a :func:`~.load_depot_footprint` shed), ``nsat`` (median, if present; supporting</span>
+<span class="sd">    evidence, not used by :func:`~.classify_location`), and</span>
 <span class="sd">    from ``cr1000`` (when it has ``Battery_Voltage_V``): ``volt`` (median),</span>
 <span class="sd">    ``volt_min``, and ``amb_T``, ``amb_RH`` when it has the roof T/RH columns.</span>
-<span class="sd">    ``storage_polygons`` defaults to :func:`load_storage_polygons` (all yards); pass a</span>
+<span class="sd">    ``storage_polygons`` defaults to :func:`~.load_storage_polygons` (all yards); pass a</span>
 <span class="sd">    frame with a ``name`` column to restrict or replace them. ``workers`` threads</span>
 <span class="sd">    measure the distance of every fix to the track and to the yards (the slow part of</span>
 <span class="sd">    a year of fixes; the result is the same for any number; ``"max"`` is every CPU the</span>
@@ -764,7 +764,7 @@
     <span class="n">use_footprint</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Classify each row of :func:`location_features` into one of :data:`STATES`.</span>
+<span class="sd">    Classify each row of :func:`~.location_features` into one of ``STATES``.</span>
 
 <span class="sd">    Rules, per minute:</span>
 
@@ -914,7 +914,7 @@
     <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"on_track"</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Keep rows whose ``state`` is in ``location`` (a :data:`LOCATION_SETS` name or a</span>
+<span class="sd">    Keep rows whose ``state`` is in ``location`` (a ``LOCATION_SETS`` name or a</span>
 <span class="sd">    tuple of states). ``None``/``"all"`` keeps every row.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">location</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="s2">"state"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>

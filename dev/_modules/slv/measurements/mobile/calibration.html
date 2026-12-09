@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../../../../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -587,7 +587,7 @@
 <span class="sd">    median TRAX-minus-UOU afternoon difference measured where the train runs within 2 km of</span>
 <span class="sd">    the UOU tower, against a tank-calibrated reference level of 0.000 ppm (the tank epochs</span>
 <span class="sd">    sit at -0.005 to +0.009 ppm, which is the method's own uncertainty). Values are</span>
-<span class="sd">    -0.002 to -0.024 ppm; :func:`apply_epoch_offset` subtracts them.</span>
+<span class="sd">    -0.002 to -0.024 ppm; :func:`~.apply_epoch_offset` subtracts them.</span>
 
 <span class="sd">    Recompute the table after an analyzer swap or a rebuild of ``obs.parquet``.</span>
 <span class="sd">    """</span>
@@ -602,7 +602,7 @@
 <span class="sd">    The epoch offset (ppm) in force at each time, 0.0 outside every epoch.</span>
 
 <span class="sd">    Stored in ``obs.parquet`` as ``epoch_offset_ppm`` so the correction can be applied or</span>
-<span class="sd">    removed at load time without rebuilding (:func:`apply_epoch_offset`).</span>
+<span class="sd">    removed at load time without rebuilding (:func:`~.apply_epoch_offset`).</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">offsets</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">offsets</span> <span class="o">=</span> <span class="n">load_trax_epoch_offsets</span><span class="p">()</span>
@@ -622,7 +622,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Subtract the analyzer-epoch offset from ``CH4_ppm`` (no-op when ``apply`` is False).</span>
 
-<span class="sd">    Uses the ``epoch_offset_ppm`` column written by :func:`build_trax_obs`; a frame built</span>
+<span class="sd">    Uses the ``epoch_offset_ppm`` column written by :func:`~.build_trax_obs`; a frame built</span>
 <span class="sd">    before that column existed (``obs.parquet`` of 2026-09-21 and earlier) gets it computed</span>
 <span class="sd">    here from the packaged table (:func:`epoch_offset_column`), so the correction is applied</span>
 <span class="sd">    either way. The returned frame records what was done: ``epoch_offset_applied_ppm`` holds</span>
@@ -657,7 +657,7 @@
 <span class="sd">    Rows of a qaqc-level LGR frame that fall inside the uncalibrated windows.</span>
 
 <span class="sd">    ``qaqc`` must have a ``Time_UTC`` column (or a datetime index) and a ``CH4`` column that</span>
-<span class="sd">    has already passed :func:`slv.measurements.pollutants.normalize_pollutant`. Rows whose</span>
+<span class="sd">    has already passed :func:`~.normalize_pollutant`. Rows whose</span>
 <span class="sd">    time is in ``exclude_times`` (e.g. times that do have a pipeline calibration) are dropped.</span>
 <span class="sd">    Returns ``Time_UTC``, ``CH4`` and ``cal_source == "uncalibrated"``.</span>
 <span class="sd">    """</span>

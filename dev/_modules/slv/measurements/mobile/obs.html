@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../../../../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -551,7 +551,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Unvalidated qaqc columns the rules need: CH4 as reported, flag, cavity pressure, ID.</span>
 
-<span class="sd">    Deliberately skips :func:`~slv.measurements.pollutants.normalize_pollutant`: the dropout rule</span>
+<span class="sd">    Deliberately skips :func:`~.normalize_pollutant`: the dropout rule</span>
 <span class="sd">    has to see the sub-1.70 ppm rows that validation removes, and the pressure rule has to see</span>
 <span class="sd">    rows whose ``-63`` was overwritten by ``-64``.</span>
 <span class="sd">    """</span>
@@ -644,7 +644,7 @@
     <span class="n">recover_hot</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    One time chunk of :func:`build_trax_obs` (see there); returns a plain DataFrame.</span>
+<span class="sd">    One time chunk of :func:`~.build_trax_obs` (see there); returns a plain DataFrame.</span>
 
 <span class="sd">    uataq time ranges include both ends, so unless this is the ``last`` chunk, LGR rows at</span>
 <span class="sd">    exactly ``t1`` are left to the next chunk.</span>
@@ -819,27 +819,27 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Build the georeferenced TRAX CH4 record from the pipeline levels.</span>
 
-<span class="sd">    Sources, each tagged in ``cal_source`` (see :data:`CAL_SOURCES`):</span>
+<span class="sd">    Sources, each tagged in ``cal_source`` (see ``CAL_SOURCES``):</span>
 <span class="sd">    ``lgr_ugga`` calibrated → ``pipeline``; ``lgr_ugga_manual_cal`` qaqc → ``manual_cal``;</span>
 <span class="sd">    ``lgr_ugga`` qaqc inside the uncalibrated windows (default: the packaged table) →</span>
-<span class="sd">    ``uncalibrated``. QC via :func:`normalize_pollutant` (flags {0,1,2,-64,-140}, ID −10,</span>
+<span class="sd">    ``uncalibrated``. QC via :func:`~.normalize_pollutant` (flags {0,1,2,-64,-140}, ID −10,</span>
 <span class="sd">    valid range). Manual-cal rows flagged −63 (cavity pressure outside 135–145 torr) are kept</span>
-<span class="sd">    when the pressure is inside ``low_pressure`` (default :data:`LOW_PRESSURE_BAND`), and</span>
+<span class="sd">    when the pressure is inside ``low_pressure`` (default :data:`~.LOW_PRESSURE_BAND`), and</span>
 <span class="sd">    every manual-cal row whose measured pressure is inside that band and outside 135–145 torr is</span>
-<span class="sd">    tagged ``low_pressure=True``, whatever its flag (:func:`apply_low_pressure_rule`);</span>
+<span class="sd">    tagged ``low_pressure=True``, whatever its flag (:func:`~.apply_low_pressure_rule`);</span>
 <span class="sd">    ``low_pressure=None`` drops the −63 rows and tags none. Pipeline-calibrated rows whose slope deviates more than ``slope_tol`` from the</span>
 <span class="sd">    day's median slope, or from 1 where that median is itself more than ``slope_tol`` from 1,</span>
-<span class="sd">    are dropped (:func:`apply_slope_guard`; one bad reference period</span>
+<span class="sd">    are dropped (:func:`~.apply_slope_guard`; one bad reference period</span>
 <span class="sd">    otherwise miscalibrates the next hour by 20–100 %), the hot-cavity rows that</span>
-<span class="sd">    :func:`recover_hot_rows` brings back included. Then merged with *every* GPS fix by :func:`merge_with_gps` (no route buffer,</span>
+<span class="sd">    :func:`~.recover_hot_rows` brings back included. Then merged with *every* GPS fix by :func:`~.merge_with_gps` (no route buffer,</span>
 <span class="sd">    no storage-yard removal) and, with ``classify``, labelled per minute by</span>
-<span class="sd">    :func:`label_trax_location` (``state``, ``indoor``, ``yard_name``) so that the location</span>
-<span class="sd">    filter is applied at load time (:func:`load_trax_obs`). Pass ``routes`` /</span>
+<span class="sd">    :func:`~.label_trax_location` (``state``, ``indoor``, ``yard_name``) so that the location</span>
+<span class="sd">    filter is applied at load time (:func:`~.load_trax_obs`). Pass ``routes`` /</span>
 <span class="sd">    ``storage_polygon`` in ``gps_kwargs`` to restore the old pre-filtering.</span>
 
 <span class="sd">    ``workers`` is the number of processes that read the pipeline files and, in</span>
 <span class="sd">    the location step, that read the GPS files and measure the fixes' distance to the</span>
-<span class="sd">    track and the yards (:func:`label_trax_location`).</span>
+<span class="sd">    track and the yards (:func:`~.label_trax_location`).</span>
 
 <span class="sd">    The archive is processed in ``chunk``-sized pieces (pandas offset alias, default one</span>
 <span class="sd">    year) so that only one chunk of full-width pipeline files is in memory at a time (the</span>
@@ -887,7 +887,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_empty_obs</span><span class="p">(</span><span class="n">classify</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The columns :func:`build_trax_obs` always returns, with no rows."""</span>
+<span class="w">    </span><span class="sd">"""The columns :func:`~.build_trax_obs` always returns, with no rows."""</span>
     <span class="n">cols</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"Time_UTC"</span><span class="p">:</span> <span class="s2">"datetime64[ns]"</span><span class="p">,</span>
         <span class="s2">"CH4_ppm"</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -924,12 +924,12 @@
 
 <span class="sd">    ``include_uncalibrated=False`` drops the tank-out windows so their effect can be tested;</span>
 <span class="sd">    the ``cal_source`` column is always present for finer filtering. ``location`` selects</span>
-<span class="sd">    where the train was (:data:`LOCATION_SETS`): ``"on_track"`` (default) keeps</span>
+<span class="sd">    where the train was (``LOCATION_SETS``): ``"on_track"`` (default) keeps</span>
 <span class="sd">    route / line / stopped, ``"outdoor"`` also keeps yard-parked minutes, ``"all"`` keeps</span>
 <span class="sd">    everything (indoor shed air and untrusted positions included); the ``state``,</span>
 <span class="sd">    ``indoor`` and ``yard_name`` columns are always present. ``include_low_pressure=False``</span>
 <span class="sd">    drops the manual-cal rows measured at low cavity pressure (``low_pressure`` column,</span>
-<span class="sd">    see :func:`build_trax_obs`). ``time_range=(start, end)`` reads only ``start &lt;= Time_UTC &lt;</span>
+<span class="sd">    see :func:`~.build_trax_obs`). ``time_range=(start, end)`` reads only ``start &lt;= Time_UTC &lt;</span>
 <span class="sd">    end`` from the cache (a parquet row-group filter: the file is time-ordered, so one year</span>
 <span class="sd">    of the 92 M rows costs a few seconds and a few GB rather than the whole record).</span>
 <span class="sd">    The default cache holds trx01's record: another ``site`` (in ``build_kwargs``) raises</span>
@@ -938,9 +938,9 @@
 <span class="sd">    ``CH4_ppm`` is corrected by the analyzer-epoch offset (``epoch_offset=False`` leaves it</span>
 <span class="sd">    as stored): ``epoch_offset_applied_ppm`` holds the offset that was subtracted and</span>
 <span class="sd">    ``epoch_offset_ppm`` is 0, whereas ``obs.parquet`` itself is uncorrected</span>
-<span class="sd">    (see :func:`apply_epoch_offset`).</span>
+<span class="sd">    (see :func:`~.apply_epoch_offset`).</span>
 
-<span class="sd">    ``build_kwargs`` are the settings of :func:`build_trax_obs` (``slope_tol``,</span>
+<span class="sd">    ``build_kwargs`` are the settings of :func:`~.build_trax_obs` (``slope_tol``,</span>
 <span class="sd">    ``low_pressure``, ``recover_hot``, ...). They take effect only when the cache is built,</span>
 <span class="sd">    and the file does not record which settings built it, so a call that gives any of them</span>
 <span class="sd">    while the cache exists and ``rebuild`` is false raises ``ValueError`` instead of</span>

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../../../../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -510,7 +510,7 @@
 <span class="sd">mobile receptor ``obs_location`` is the receptor's PYSTILT ``location_id`` (it has no site</span>
 <span class="sd">name to map to) and ``obs_time`` is its release time. So every observation here is built</span>
 <span class="sd">from the receptor it belongs to, and keyed with the *same* identifiers the simulations were</span>
-<span class="sd">given -- the receptors are read back with :func:`stilt.read_releases`, the function the</span>
+<span class="sd">given -- the receptors are read back with ``stilt.read_releases``, the function the</span>
 <span class="sd">batch workers use, so the keys cannot drift from the footprints.</span>
 
 <span class="sd">Two receptor types (see :mod:`.receptors`):</span>
@@ -592,7 +592,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_receptor_keys</span><span class="p">(</span><span class="n">receptors_csv</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    ``group``, ``obs_location`` and ``obs_time`` for every receptor in a PYSTILT CSV,</span>
-<span class="sd">    computed by :func:`stilt.read_releases` exactly as the batch workers compute them.</span>
+<span class="sd">    computed by ``stilt.read_releases`` exactly as the batch workers compute them.</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">stilt</span>
 
@@ -676,7 +676,7 @@
 <span class="sd">        The tables that built those receptors (``crossings_YYYY.parquet``,</span>
 <span class="sd">        ``dwells_YYYY.parquet``), which carry each receptor's sample window.</span>
 <span class="sd">    ch4</span>
-<span class="sd">        The georeferenced CH4 record from :func:`load_trax_obs` with ``location="all"``</span>
+<span class="sd">        The georeferenced CH4 record from :func:`~.load_trax_obs` with ``location="all"``</span>
 <span class="sd">        (it applies the epoch offset; the raw ``obs.parquet`` does not), with ``Time_UTC``, ``CH4_ppm``, ``state``, ``cal_source`` and</span>
 <span class="sd">        ``low_pressure``.</span>
 <span class="sd">    lag</span>
@@ -686,7 +686,7 @@
 <span class="sd">    crossing_states, dwell_states</span>
 <span class="sd">        The ``state`` values whose CH4 counts for each receptor type. A crossing is a</span>
 <span class="sd">        traverse, so on-track only; a dwell may be parked on a yard track</span>
-<span class="sd">        (:data:`~slv.measurements.mobile.location.LOCATION_SETS` ``"on_track"`` and</span>
+<span class="sd">        (``LOCATION_SETS`` ``"on_track"`` and</span>
 <span class="sd">        ``"outdoor"``). Indoor shed air is never ambient and is excluded for both.</span>
 
 <span class="sd">    Returns</span>

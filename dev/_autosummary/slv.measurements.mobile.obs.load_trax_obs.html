@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=d803ff2f"></script>
+    <script src="../_static/documentation_options.js?v=829c7b2f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev103+g9660240e6" />
+  <meta name="docsearch:version" content="2026.11.3.dev105+gbd06b03bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -868,7 +868,7 @@
 <dd><p>Load the cached TRAX CH4 record (<code class="docutils literal notranslate"><span class="pre">$SLV_USER_DATA_DIR/trax/obs.parquet</span></code>), building it if needed.</p>
 <p><code class="docutils literal notranslate"><span class="pre">include_uncalibrated=False</span></code> drops the tank-out windows so their effect can be tested;
 the <code class="docutils literal notranslate"><span class="pre">cal_source</span></code> column is always present for finer filtering. <code class="docutils literal notranslate"><span class="pre">location</span></code> selects
-where the train was (<code class="xref py py-data docutils literal notranslate"><span class="pre">LOCATION_SETS</span></code>): <code class="docutils literal notranslate"><span class="pre">&quot;on_track&quot;</span></code> (default) keeps
+where the train was (<code class="docutils literal notranslate"><span class="pre">LOCATION_SETS</span></code>): <code class="docutils literal notranslate"><span class="pre">&quot;on_track&quot;</span></code> (default) keeps
 route / line / stopped, <code class="docutils literal notranslate"><span class="pre">&quot;outdoor&quot;</span></code> also keeps yard-parked minutes, <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code> keeps
 everything (indoor shed air and untrusted positions included); the <code class="docutils literal notranslate"><span class="pre">state</span></code>,
 <code class="docutils literal notranslate"><span class="pre">indoor</span></code> and <code class="docutils literal notranslate"><span class="pre">yard_name</span></code> columns are always present. <code class="docutils literal notranslate"><span class="pre">include_low_pressure=False</span></code>
@@ -881,7 +881,7 @@ The default cache holds trx01’s record: another <code class="docutils literal 
 <p><code class="docutils literal notranslate"><span class="pre">CH4_ppm</span></code> is corrected by the analyzer-epoch offset (<code class="docutils literal notranslate"><span class="pre">epoch_offset=False</span></code> leaves it
 as stored): <code class="docutils literal notranslate"><span class="pre">epoch_offset_applied_ppm</span></code> holds the offset that was subtracted and
 <code class="docutils literal notranslate"><span class="pre">epoch_offset_ppm</span></code> is 0, whereas <code class="docutils literal notranslate"><span class="pre">obs.parquet</span></code> itself is uncorrected
-(see <code class="xref py py-func docutils literal notranslate"><span class="pre">apply_epoch_offset()</span></code>).</p>
+(see <a class="reference internal" href="slv.measurements.mobile.calibration.apply_epoch_offset.html#slv.measurements.mobile.calibration.apply_epoch_offset" title="slv.measurements.mobile.calibration.apply_epoch_offset"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_epoch_offset()</span></code></a>).</p>
 <p><code class="docutils literal notranslate"><span class="pre">build_kwargs</span></code> are the settings of <a class="reference internal" href="slv.measurements.mobile.obs.build_trax_obs.html#slv.measurements.mobile.obs.build_trax_obs" title="slv.measurements.mobile.obs.build_trax_obs"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_trax_obs()</span></code></a> (<code class="docutils literal notranslate"><span class="pre">slope_tol</span></code>,
 <code class="docutils literal notranslate"><span class="pre">low_pressure</span></code>, <code class="docutils literal notranslate"><span class="pre">recover_hot</span></code>, …). They take effect only when the cache is built,
 and the file does not record which settings built it, so a call that gives any of them
