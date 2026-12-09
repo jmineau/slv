@@ -71,8 +71,9 @@ def load_concentrations(
     site_config : pd.DataFrame, optional
         Default :func:`~slv.measurements.sites.load_site_config`.
     include_location : bool
-        Add ``latitude``, ``longitude`` and ``height``; forced on when a site is mobile,
-        which also adds ``is_mobile``.
+        Add ``latitude``, ``longitude`` and ``height`` (the inlet, m above ground);
+        forced on when a site is mobile, which also adds ``is_mobile`` and the GPS
+        ``altitude_msl`` (m above sea level).
     valid_range : dict, optional
         Pollutant -> ``(min, max)``; values outside become NaN.
     valid_flags : dict, optional
@@ -300,7 +301,7 @@ def load_concentrations(
                     columns={
                         "Latitude_deg": "latitude",
                         "Longitude_deg": "longitude",
-                        "Altitude_msl": "altitude",
+                        "Altitude_msl": "altitude_msl",
                     }
                 )
 
@@ -340,7 +341,7 @@ def load_concentrations(
     column_order = (
         ["Time_UTC", "Time_local", "site", "org", "instrument"]
         + pollutants
-        + ["is_mobile", "latitude", "longitude", "height", "altitude"]
+        + ["is_mobile", "latitude", "longitude", "height", "altitude_msl"]
     )
     columns_to_keep = [c for c in column_order if c in obs.columns]
     obs = obs[columns_to_keep]
