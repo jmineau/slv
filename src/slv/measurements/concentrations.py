@@ -53,8 +53,8 @@ def load_concentrations(
     level (qaqc for instruments flagged uncalibrated): UATAQ sites through
     ``uataq.read_data``, DAQ Picarro G2307 sites from the files under
     ``$SLV_DAQ_DIR``. Concentration columns are renamed to the pollutant name and
-    cleaned (:func:`~slv.measurements.pollutants.normalize_pollutant`). Mobile sites are
-    merged with their GPS (:func:`~slv.measurements.mobile.merge_with_gps`). An
+    cleaned (:func:`~.normalize_pollutant`). Mobile sites are
+    merged with their GPS (:func:`~.merge_with_gps`). An
     site or instrument that cannot be read (no instruments, an unknown instrument, files
     missing or unreadable, no data) is skipped with a ``UserWarning``; any other error in
     a reader is raised.
@@ -86,7 +86,7 @@ def load_concentrations(
     workers : int
         Processes for the uataq reads (uataq calls its keyword ``num_processes``).
     mobile_kwargs : dict, optional
-        Passed to :func:`~slv.measurements.mobile.merge_with_gps`.
+        Passed to :func:`~.merge_with_gps`.
     utc_offset : int
         Hours from UTC to local standard time (the ``Time_local`` column).
 

@@ -6,29 +6,29 @@ Two generations of matrices:
 * **Network matrices** (this builder, 2026-09-24) — one matrix over the 50-m *network*
   points of :func:`~slv.measurements.mobile.receptors.load_trax_network_points` (1,397
   points; shared track is one row of points), built from ``obs.parquet`` by
-  :func:`build_network_transects`. Every transit of every line is a row, tagged with its
+  :func:`~.build_network_transects`. Every transit of every line is a row, tagged with its
   line, direction and time, so pooling the lines is a concatenation and a source on the
   downtown trunk is scored once from all passes. Written per year by
-  :func:`build_trax_transects` to ``$SLV_USER_DATA_DIR/trax/transects/network/`` and read
-  back by :func:`load_network_transects`.
+  :func:`~.build_trax_transects` to ``$SLV_USER_DATA_DIR/trax/transects/network/`` and read
+  back by :func:`~.load_network_transects`.
 * **Archived per-line matrices** (Logan Mitchell's algorithm as rewritten in 2022; Dec 2014 –
   Apr 2023, single 9-s inlet lag, built from the duplicated-row parquet) — read by
-  :func:`load_transects`. Provenance and cross-checks only.
+  :func:`~.load_transects`. Provenance and cross-checks only.
 
 The builder is Mitchell et al. (2018)'s algorithm on the generic pieces in
-:mod:`lair.transects`, with the TRAX specifics here:
+``lair.transects``, with the TRAX specifics here:
 
 1. the on-track rows of ``obs.parquet`` (:func:`~slv.measurements.mobile.obs.load_trax_obs`,
    so calibration provenance, the epoch offsets and the location classifier all apply);
 2. each sample is moved to where its air was taken in, ``lag_s`` earlier along the track
-   (:func:`lair.transects.lag_positions`), with the lag of its instrument epoch
+   (``lair.transects.lag_positions``), with the lag of its instrument epoch
    (:func:`~slv.measurements.mobile.release_obs.inlet_lag_seconds`);
 3. samples snap to the nearest network point (60 m, like the STILT crossings);
 4. the line the train is on is resolved per sample by a vote among the letters of its own
    point: the line with the most single-line points hit within ±30 min (:func:`assign_lines`);
 5. that line's along-route coordinate is cut into one-way transits at reversals of travel
-   and at gaps (:func:`lair.transects.split_transits`), and the samples are averaged onto
-   ``[transit, point]`` with terminus dwells trimmed (:func:`lair.transects.transect_matrix`).
+   and at gaps (``lair.transects.split_transits``), and the samples are averaged onto
+   ``[transit, point]`` with terminus dwells trimmed (``lair.transects.transect_matrix``).
 
 **Coverage and short transits.** Unlike the archived per-line matrices -- built by chasing
 terminus polygons, so every row was (close to) a full end-to-end run -- this builder keeps
@@ -37,7 +37,7 @@ line's ends (a car shuttling Salt Lake Central <-> a few km out, real UTA servic
 Red and ~29% of Green transits by span in the 2014-2026 record) and partial runs cut short
 by a mid-route reversal. Each transit's ``coverage`` coordinate is its span over that line's
 full known extent; a persistence metric that baselines a transit against its own low
-percentile (:func:`lair.transects.enhancement`) should filter on ``coverage`` first; a short
+percentile (``lair.transects.enhancement``) should filter on ``coverage`` first; a short
 loop that sits in a plume the whole way reads as background against itself. See
 ``sources/persistence/`` for the filter in use.
 """
@@ -198,10 +198,10 @@ def build_network_transects(
     max_gap
         A transit (and a run for the line assignment and lag) ends at a longer gap.
     reversal_m, min_span_m
-        :func:`lair.transects.split_transits`: turning-point prominence that ends a transit,
+        ``lair.transects.split_transits``: turning-point prominence that ends a transit,
         and the shortest along-route span kept.
     max_dwell_s
-        :func:`lair.transects.transect_matrix`: samples at a point later than this after
+        ``lair.transects.transect_matrix``: samples at a point later than this after
         the transit first reached it are dropped (terminus dwells).
     return_samples
         Also return the per-sample assignment (``Time_UTC``, ``x``, ``y`` lagged UTM
@@ -428,7 +428,7 @@ def build_trax_transects(
 
     Each year is read from ``obs.parquet`` on its own (``load_trax_obs(time_range=...)``,
     ``load_kwargs`` forwarded, default location ``on_track``), built with
-    :func:`build_network_transects` (``lag`` and ``build_kwargs`` forwarded) and written to
+    :func:`~.build_network_transects` (``lag`` and ``build_kwargs`` forwarded) and written to
     ``<transects_dir>/network/<site>_CH4_<year>.nc``. Returns the files written; a year with
     no transits is skipped.
     """
@@ -477,7 +477,7 @@ def load_network_transects(
 ):
     """
     The network transect matrices of ``years`` (all on disk by default), concatenated
-    along ``transect`` with a fresh 0..N-1 index. See :func:`build_network_transects` for
+    along ``transect`` with a fresh 0..N-1 index. See :func:`~.build_network_transects` for
     the layout.
     """
     import xarray as xr

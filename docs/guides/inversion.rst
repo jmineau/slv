@@ -145,7 +145,7 @@ obs of one site:
      - ``fraction`` times a per-obs scale (``scale_on``: ``"footprint"``, ``"obs"`` or
        ``"prior"``), correlated over ``scale`` within a day
 
-The defaults are :data:`~slv.inversion.mdm.DEFAULT_MDM_CONFIG`; ``mdm_config`` overrides
+The defaults are ``slv.inversion.mdm.DEFAULT_MDM_CONFIG``; ``mdm_config`` overrides
 a parameter of a component, by name, and keeps the component's other defaults. An
 unknown component or parameter raises ``ValueError``. The defaults were calibrated on
 daily means (``aggregate_obs="1D"``), and a change to them changes the cache key of the

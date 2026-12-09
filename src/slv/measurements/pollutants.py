@@ -1,4 +1,4 @@
-"""Per-pollutant QC: valid ranges and flags, applied by :func:`normalize_pollutant`."""
+"""Per-pollutant QC: valid ranges and flags, applied by :func:`~.normalize_pollutant`."""
 
 from typing import Any
 

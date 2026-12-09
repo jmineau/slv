@@ -11,9 +11,9 @@ docs build.
 1. The record
 -------------
 
-:func:`~slv.measurements.mobile.build_trax_obs` builds the georeferenced CH4 record from
+:func:`~.build_trax_obs` builds the georeferenced CH4 record from
 the pipeline files, a year at a time, and returns it; it is heavy, so run it through
-SLURM. :func:`~slv.measurements.mobile.load_trax_obs` loads it from the cache,
+SLURM. :func:`~.load_trax_obs` loads it from the cache,
 ``$SLV_USER_DATA_DIR/trax/obs.parquet``, building and caching it first if it is
 missing. The build tags every row (``cal_source``, ``low_pressure``) and labels each
 minute with where the train was (``state``, ``indoor``, ``yard_name``), and the load
@@ -29,7 +29,7 @@ chooses what to keep:
 
 ``time_range`` reads one slice of the file, so a year costs seconds. The settings of the
 build (the QC thresholds below) take effect only when the cache is built;
-:func:`~slv.measurements.mobile.load_trax_obs` raises rather than return a record they
+:func:`~.load_trax_obs` raises rather than return a record they
 did not make, and ``rebuild=True`` rebuilds the cache with them.
 
 Quality control
@@ -105,7 +105,7 @@ run the receptor CSV that was saved, unchanged.
 4. Observations
 ---------------
 
-:func:`~slv.measurements.mobile.trax_receptor_observations` takes the CH4 sampled
+:func:`~.trax_receptor_observations` takes the CH4 sampled
 during each receptor's pass or dwell hour and returns one observation per receptor, indexed ``(obs_location, obs_time)`` as the inversion joins
 them to the footprints. The sampled window is shifted by the inlet lag only when you
 pass ``lag`` (seconds, or a per-epoch table); the default ``lag=None`` applies no shift.

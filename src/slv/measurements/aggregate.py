@@ -82,7 +82,7 @@ def aggregate_obs(
         Pandas frequency of the time bins.
     func : str
         How each numeric column is combined within a group (``"mean"``, ``"median"``,
-        ...: any name :meth:`pandas.core.groupby.DataFrameGroupBy.agg` takes).
+        ...: any name ``pandas.core.groupby.DataFrameGroupBy.agg`` takes).
     mobile_points : geopandas.GeoDataFrame, optional
         Points that each mobile row is assigned to, the nearest one.
     mobile_grid_res : float, optional

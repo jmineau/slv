@@ -17,7 +17,7 @@ the train is not on the line and **indoor** minutes dropped:
   satellites anywhere (by mid-2021 about 60 % of trx01's and trx02's route minutes had
   6 or fewer, until their GPS units were replaced that autumn). The scattered fixes'
   medians cluster inside the shed footprints
-  (:func:`load_depot_footprint`, derived from 2025 data), but the multipath throws
+  (:func:`~.load_depot_footprint`, derived from 2025 data), but the multipath throws
   some of them tens to hundreds of meters out of the yard: a stationary minute within
   :data:`NEAR_YARD` m of a storage polygon with a scattered fix is ``depot`` too.
 * **yard** (outdoor) — stationary (or creeping) with a clean fix inside a storage
@@ -62,7 +62,7 @@ Dec 2015 – 19 Jan 2018; horel pilot logger Nov 2014 – Nov 2018) the receiver
 speed: uataq estimates ``Speed_m_s`` from consecutive fixes there, and a minute with no
 speed at all is moving on ``speed_est`` alone. Either the lin-group GPS
 (``uataq.read_data('trx01', 'gps', lvl='qaqc')``) or the horel-group logger GPS
-(:func:`read_horel_cr1000`) works; :func:`read_trax_gps` picks by era (lin GPS for the
+(:func:`~.read_horel_cr1000`) works; :func:`~.read_trax_gps` picks by era (lin GPS for the
 pilot years, horel logger from 19 Nov 2018, which runs on its own battery and keeps
 recording when train power is off). trx03 has no lin-group GPS; its horel record starts Nov 2019.
 """
@@ -89,7 +89,7 @@ from slv.measurements.mobile.network import (
 #: Speed (m/s, per-minute maximum) a moving minute reaches, where a speed was recorded.
 #: Not enough on its own: shed multipath gives standing trains 2–15 m/s.
 MOVING_SPEED = 2.0
-#: Position-derived speed (m/s) at or above which a minute is moving: displacement
+#: Position-derived speed (m/s) at or above which a minute is moving. It is the displacement
 #: between the minute medians one minute before and after, over 120 s. Standing shed
 #: minutes with multipath speeds have a median of 0.2 m/s (99 % below 1.5); 98 % of
 #: moving minutes more than 2 km from a yard are above it (all cars, 2018-11..2026-09).
@@ -98,7 +98,7 @@ MOVING_SPEED_EST = 1.5
 LINE_DISTANCE = 50.0
 #: Per-minute position std (m, max of x/y) above which the fix is degraded.
 SCATTER_M = 1.0
-#: Buffer (m) around the storage polygon: scattered depot fixes leak past its edge.
+#: Buffer (m) around the storage polygon, since scattered depot fixes leak past its edge.
 YARD_BUFFER = 30.0
 #: Radius (m) around the storage polygon inside which a minute outside the yard buffer
 #: can be the shed's multipath ejecta rather than a real stop: ``depot`` when stationary
@@ -162,11 +162,11 @@ def location_features(
     ``d_yard`` (median distance to the nearest storage polygon, 0 inside),
     ``yard_name`` (that polygon's name where ``d_yard`` ≤ :data:`NEAR_YARD`),
     ``in_yard`` (fraction of fixes inside a polygon), ``in_depot`` (median position
-    inside a :func:`load_depot_footprint` shed), ``nsat`` (median, if present; supporting
-    evidence, not used by :func:`classify_location`), and
+    inside a :func:`~.load_depot_footprint` shed), ``nsat`` (median, if present; supporting
+    evidence, not used by :func:`~.classify_location`), and
     from ``cr1000`` (when it has ``Battery_Voltage_V``): ``volt`` (median),
     ``volt_min``, and ``amb_T``, ``amb_RH`` when it has the roof T/RH columns.
-    ``storage_polygons`` defaults to :func:`load_storage_polygons` (all yards); pass a
+    ``storage_polygons`` defaults to :func:`~.load_storage_polygons` (all yards); pass a
     frame with a ``name`` column to restrict or replace them. ``workers`` threads
     measure the distance of every fix to the track and to the yards (the slow part of
     a year of fixes; the result is the same for any number; ``"max"`` is every CPU the
@@ -254,7 +254,7 @@ def classify_location(
     use_footprint: bool = False,
 ) -> pd.DataFrame:
     """
-    Classify each row of :func:`location_features` into one of :data:`STATES`.
+    Classify each row of :func:`~.location_features` into one of ``STATES``.
 
     Rules, per minute:
 
@@ -395,7 +395,7 @@ def filter_location(
     df: pd.DataFrame, location: str | tuple[str, ...] | None = "on_track"
 ) -> pd.DataFrame:
     """
-    Keep rows whose ``state`` is in ``location`` (a :data:`LOCATION_SETS` name or a
+    Keep rows whose ``state`` is in ``location`` (a ``LOCATION_SETS`` name or a
     tuple of states). ``None``/``"all"`` keeps every row.
     """
     if location is None or "state" not in df.columns:

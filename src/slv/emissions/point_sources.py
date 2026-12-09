@@ -23,7 +23,7 @@ def load_point_sources() -> pd.DataFrame:
 
     Returns a copy of ``ch4_point_sources.csv`` with ``category``, ``name``,
     ``longitude`` and ``latitude``. Categories match the keys of
-    :data:`markers`: landfill, refinery, wastewater, powerplant, industrial,
+    ``markers``: landfill, refinery, wastewater, powerplant, industrial,
     cng, lpg, unknown.
 
     The frame is copied on every call so a caller can add columns without

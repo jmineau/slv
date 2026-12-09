@@ -6,17 +6,17 @@ Submodules, one concern each:
 * :mod:`.network` — TRAX lines, staged points, storage yards (JRRSC, MRSC), shed
   footprints, route-buffer filter.
 * :mod:`.gps` — GPS readers (lin-group air-trend, horel-group CR1000 logger,
-  era-based :func:`read_trax_gps`) and :func:`merge_with_gps`.
+  era-based :func:`~.read_trax_gps`) and :func:`~.merge_with_gps`.
 * :mod:`.location` — per-minute location classifier: indoor (shed) vs outdoor
   (yard / pass-by / route / stopped), ``state`` / ``indoor`` / ``yard_name``.
 * :mod:`.calibration` — ``cal_source`` provenance and the uncalibrated windows.
-* :mod:`.obs` — :func:`build_trax_obs` / :func:`load_trax_obs`, the cached CH4 record
-  with both tag sets and a load-time ``location`` filter, and :func:`load_trax_fixes`.
+* :mod:`.obs` — :func:`~.build_trax_obs` / :func:`~.load_trax_obs`, the cached CH4 record
+  with both tag sets and a load-time ``location`` filter, and :func:`~.load_trax_fixes`.
 * :mod:`.qc` — the QC rules the build applies (pressure, dropout, slope guard, hot
   rows) and their thresholds.
 * :mod:`.transects` — transect matrices ``obs[transect, point]``: the network builder
-  (:func:`build_network_transects` / :func:`build_trax_transects` /
-  :func:`load_network_transects`) and the archived per-line matrices (:func:`load_transects`).
+  (:func:`~.build_network_transects` / :func:`~.build_trax_transects` /
+  :func:`~.load_network_transects`) and the archived per-line matrices (:func:`~.load_transects`).
 * :mod:`.receptors` — STILT receptors: 50-m network points, 2-km segment crossings,
   one PYSTILT multipoint receptor per crossing, and dwell (parked-train) receptors.
 * :mod:`.release_obs` — the CH4 observation for each of those receptors, keyed

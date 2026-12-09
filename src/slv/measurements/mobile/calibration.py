@@ -77,7 +77,7 @@ def load_trax_epoch_offsets(
     median TRAX-minus-UOU afternoon difference measured where the train runs within 2 km of
     the UOU tower, against a tank-calibrated reference level of 0.000 ppm (the tank epochs
     sit at -0.005 to +0.009 ppm, which is the method's own uncertainty). Values are
-    -0.002 to -0.024 ppm; :func:`apply_epoch_offset` subtracts them.
+    -0.002 to -0.024 ppm; :func:`~.apply_epoch_offset` subtracts them.
 
     Recompute the table after an analyzer swap or a rebuild of ``obs.parquet``.
     """
@@ -89,7 +89,7 @@ def epoch_offset_column(times, offsets: pd.DataFrame | None = None) -> pd.Series
     The epoch offset (ppm) in force at each time, 0.0 outside every epoch.
 
     Stored in ``obs.parquet`` as ``epoch_offset_ppm`` so the correction can be applied or
-    removed at load time without rebuilding (:func:`apply_epoch_offset`).
+    removed at load time without rebuilding (:func:`~.apply_epoch_offset`).
     """
     if offsets is None:
         offsets = load_trax_epoch_offsets()
@@ -106,7 +106,7 @@ def apply_epoch_offset(df: pd.DataFrame, apply: bool = True) -> pd.DataFrame:
     """
     Subtract the analyzer-epoch offset from ``CH4_ppm`` (no-op when ``apply`` is False).
 
-    Uses the ``epoch_offset_ppm`` column written by :func:`build_trax_obs`; a frame built
+    Uses the ``epoch_offset_ppm`` column written by :func:`~.build_trax_obs`; a frame built
     before that column existed (``obs.parquet`` of 2026-09-21 and earlier) gets it computed
     here from the packaged table (:func:`epoch_offset_column`), so the correction is applied
     either way. The returned frame records what was done: ``epoch_offset_applied_ppm`` holds
@@ -138,7 +138,7 @@ def select_uncalibrated(
     Rows of a qaqc-level LGR frame that fall inside the uncalibrated windows.
 
     ``qaqc`` must have a ``Time_UTC`` column (or a datetime index) and a ``CH4`` column that
-    has already passed :func:`slv.measurements.pollutants.normalize_pollutant`. Rows whose
+    has already passed :func:`~.normalize_pollutant`. Rows whose
     time is in ``exclude_times`` (e.g. times that do have a pipeline calibration) are dropped.
     Returns ``Time_UTC``, ``CH4`` and ``cal_source == "uncalibrated"``.
     """

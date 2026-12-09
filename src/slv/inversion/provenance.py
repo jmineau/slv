@@ -23,7 +23,7 @@ import pandas as pd
 if TYPE_CHECKING:
     from slv.inversion.config import InversionConfig
 
-#: The distributions whose versions are recorded: slv and the packages it computes with.
+#: The distributions whose versions are recorded, slv and the packages it computes with.
 PACKAGES = ("slv", "fips", "pystilt", "lair", "uataq")
 
 #: ``<package>_version``: the column of each package's version in a sweep's results.

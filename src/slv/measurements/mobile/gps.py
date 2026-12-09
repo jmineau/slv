@@ -11,7 +11,7 @@ Two GPS sources exist for the TRAX trains:
   1-min and unusable for classification), with battery voltage and roof T/RH; runs
   on its own battery so it keeps recording when train power is off.
 
-:func:`read_trax_gps` picks by era; :func:`merge_with_gps` attaches positions to an
+:func:`~.read_trax_gps` picks by era; :func:`~.merge_with_gps` attaches positions to an
 observation frame (the pipeline's ``final`` GPS on the Pi clock).
 """
 
@@ -67,7 +67,7 @@ def _coerce_numeric(df: pd.DataFrame, cols=GPS_NUMERIC) -> pd.DataFrame:
 #: Post-pilot start of the horel logger (5-s GPS with speed and RMC status).
 HOREL_POST_PILOT = pd.Timestamp("2018-11-19T20:04")
 
-#: Lin-group GPS QAQC flags dropped before classifying: bad fix quality, < 4
+#: Lin-group GPS QAQC flags dropped before classifying. They mark bad fix quality, < 4
 #: satellites, invalid RMC status, pi-clock overlap. Flag 20 (storage box) and 0 stay.
 LIN_GPS_DROP_FLAGS = (-21, -22, -23, -200)
 
@@ -86,10 +86,10 @@ def read_horel_cr1000(
     ``Logger_T_C``, ``Ambient_T_C``, ``Ambient_RH_pct``).
 
     Indexed by GPS time, not the CR1000 clock (which runs 1-20 s ahead): see
-    :func:`_to_gps_time`, which also adds ``Logger_Offset_s``.
+    ``_to_gps_time``, which also adds ``Logger_Offset_s``.
 
     Covers Nov 2014 on (pilot files, then the post-pilot tree). The pilot-phase files
-    (to :data:`HOREL_POST_PILOT`) are a different setup: one fix per minute (so the
+    (to :data:`~.HOREL_POST_PILOT`) are a different setup: one fix per minute (so the
     scatter feature is undefined), a receiver that reports 3–8 satellites, and no
     speed or RMC status. Do not classify from them — use :func:`read_lin_gps` for the
     pilot era. ``time_range`` is any pair pandas can parse. ``workers`` is the number of
@@ -194,7 +194,7 @@ def read_trax_gps(
 ) -> pd.DataFrame:
     """
     Best GPS source for classifying, by era: lin-group GPS before
-    :data:`HOREL_POST_PILOT`, horel logger (with battery/T/RH) after.
+    :data:`~.HOREL_POST_PILOT`, horel logger (with battery/T/RH) after.
 
     With ``fill_gaps`` (default), minutes the horel logger did not record are filled from the
     lin GPS. The horel logger goes down for days at a time (its battery drained 2024-07-23 to
@@ -204,7 +204,7 @@ def read_trax_gps(
     depot/yard rules fall back to their GPS-only form.
 
     ``workers`` is the number of processes that read the GPS files
-    (:func:`read_lin_gps`, :func:`read_horel_cr1000`); the frame is the same for any number.
+    (:func:`read_lin_gps`, :func:`~.read_horel_cr1000`); the frame is the same for any number.
     """
     start, end = (pd.Timestamp(t) for t in time_range)
     parts = []
@@ -303,7 +303,7 @@ def fill_gps_gaps_with_horel(
     136 days have LGR data but no lin GPS file at all (it was never archived) and many more have
     partial outages — ~754 on-track hours, most of it 2019-2023. The horel CR1000 logger recorded
     position throughout. Its own clock runs 1-20 s ahead of GPS time, but
-    :func:`read_horel_cr1000` puts its fixes on GPS time (from the receiver's time of day), so
+    :func:`~.read_horel_cr1000` puts its fixes on GPS time (from the receiver's time of day), so
     both sides are on GPS time and it can stand in wherever the Pi clock is trustworthy
     (:func:`clock_checked_days`). Adds ``gps_source`` (``"lin"`` / ``"horel"``) so the filled rows
     can be dropped or compared at load time.
@@ -374,7 +374,7 @@ def _filter_fixes(
     df: pd.DataFrame, altitude_range, routes, route_buffer, storage_polygon
 ) -> pd.DataFrame:
     """
-    The positions :func:`merge_with_gps` keeps, lin fixes and horel-filled rows alike.
+    The positions :func:`~.merge_with_gps` keeps, lin fixes and horel-filled rows alike.
 
     Drops the rows with an ``Altitude_msl`` outside ``altitude_range`` (rows without one
     are kept), those farther than ``route_buffer`` from ``routes`` and those inside

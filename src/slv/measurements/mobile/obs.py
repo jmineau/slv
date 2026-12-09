@@ -46,7 +46,7 @@ def _read_support(site, instrument, time_range, workers) -> pd.DataFrame:
     """
     Unvalidated qaqc columns the rules need: CH4 as reported, flag, cavity pressure, ID.
 
-    Deliberately skips :func:`~slv.measurements.pollutants.normalize_pollutant`: the dropout rule
+    Deliberately skips :func:`~.normalize_pollutant`: the dropout rule
     has to see the sub-1.70 ppm rows that validation removes, and the pressure rule has to see
     rows whose ``-63`` was overwritten by ``-64``.
     """
@@ -139,7 +139,7 @@ def _build_chunk(
     recover_hot=True,
 ):
     """
-    One time chunk of :func:`build_trax_obs` (see there); returns a plain DataFrame.
+    One time chunk of :func:`~.build_trax_obs` (see there); returns a plain DataFrame.
 
     uataq time ranges include both ends, so unless this is the ``last`` chunk, LGR rows at
     exactly ``t1`` are left to the next chunk.
@@ -312,27 +312,27 @@ def build_trax_obs(
     """
     Build the georeferenced TRAX CH4 record from the pipeline levels.
 
-    Sources, each tagged in ``cal_source`` (see :data:`CAL_SOURCES`):
+    Sources, each tagged in ``cal_source`` (see ``CAL_SOURCES``):
     ``lgr_ugga`` calibrated → ``pipeline``; ``lgr_ugga_manual_cal`` qaqc → ``manual_cal``;
     ``lgr_ugga`` qaqc inside the uncalibrated windows (default: the packaged table) →
-    ``uncalibrated``. QC via :func:`normalize_pollutant` (flags {0,1,2,-64,-140}, ID −10,
+    ``uncalibrated``. QC via :func:`~.normalize_pollutant` (flags {0,1,2,-64,-140}, ID −10,
     valid range). Manual-cal rows flagged −63 (cavity pressure outside 135–145 torr) are kept
-    when the pressure is inside ``low_pressure`` (default :data:`LOW_PRESSURE_BAND`), and
+    when the pressure is inside ``low_pressure`` (default :data:`~.LOW_PRESSURE_BAND`), and
     every manual-cal row whose measured pressure is inside that band and outside 135–145 torr is
-    tagged ``low_pressure=True``, whatever its flag (:func:`apply_low_pressure_rule`);
+    tagged ``low_pressure=True``, whatever its flag (:func:`~.apply_low_pressure_rule`);
     ``low_pressure=None`` drops the −63 rows and tags none. Pipeline-calibrated rows whose slope deviates more than ``slope_tol`` from the
     day's median slope, or from 1 where that median is itself more than ``slope_tol`` from 1,
-    are dropped (:func:`apply_slope_guard`; one bad reference period
+    are dropped (:func:`~.apply_slope_guard`; one bad reference period
     otherwise miscalibrates the next hour by 20–100 %), the hot-cavity rows that
-    :func:`recover_hot_rows` brings back included. Then merged with *every* GPS fix by :func:`merge_with_gps` (no route buffer,
+    :func:`~.recover_hot_rows` brings back included. Then merged with *every* GPS fix by :func:`~.merge_with_gps` (no route buffer,
     no storage-yard removal) and, with ``classify``, labelled per minute by
-    :func:`label_trax_location` (``state``, ``indoor``, ``yard_name``) so that the location
-    filter is applied at load time (:func:`load_trax_obs`). Pass ``routes`` /
+    :func:`~.label_trax_location` (``state``, ``indoor``, ``yard_name``) so that the location
+    filter is applied at load time (:func:`~.load_trax_obs`). Pass ``routes`` /
     ``storage_polygon`` in ``gps_kwargs`` to restore the old pre-filtering.
 
     ``workers`` is the number of processes that read the pipeline files and, in
     the location step, that read the GPS files and measure the fixes' distance to the
-    track and the yards (:func:`label_trax_location`).
+    track and the yards (:func:`~.label_trax_location`).
 
     The archive is processed in ``chunk``-sized pieces (pandas offset alias, default one
     year) so that only one chunk of full-width pipeline files is in memory at a time (the
@@ -379,7 +379,7 @@ def build_trax_obs(
 
 
 def _empty_obs(classify: bool) -> pd.DataFrame:
-    """The columns :func:`build_trax_obs` always returns, with no rows."""
+    """The columns :func:`~.build_trax_obs` always returns, with no rows."""
     cols = {
         "Time_UTC": "datetime64[ns]",
         "CH4_ppm": float,
@@ -414,12 +414,12 @@ def load_trax_obs(
 
     ``include_uncalibrated=False`` drops the tank-out windows so their effect can be tested;
     the ``cal_source`` column is always present for finer filtering. ``location`` selects
-    where the train was (:data:`LOCATION_SETS`): ``"on_track"`` (default) keeps
+    where the train was (``LOCATION_SETS``): ``"on_track"`` (default) keeps
     route / line / stopped, ``"outdoor"`` also keeps yard-parked minutes, ``"all"`` keeps
     everything (indoor shed air and untrusted positions included); the ``state``,
     ``indoor`` and ``yard_name`` columns are always present. ``include_low_pressure=False``
     drops the manual-cal rows measured at low cavity pressure (``low_pressure`` column,
-    see :func:`build_trax_obs`). ``time_range=(start, end)`` reads only ``start <= Time_UTC <
+    see :func:`~.build_trax_obs`). ``time_range=(start, end)`` reads only ``start <= Time_UTC <
     end`` from the cache (a parquet row-group filter: the file is time-ordered, so one year
     of the 92 M rows costs a few seconds and a few GB rather than the whole record).
     The default cache holds trx01's record: another ``site`` (in ``build_kwargs``) raises
@@ -428,9 +428,9 @@ def load_trax_obs(
     ``CH4_ppm`` is corrected by the analyzer-epoch offset (``epoch_offset=False`` leaves it
     as stored): ``epoch_offset_applied_ppm`` holds the offset that was subtracted and
     ``epoch_offset_ppm`` is 0, whereas ``obs.parquet`` itself is uncorrected
-    (see :func:`apply_epoch_offset`).
+    (see :func:`~.apply_epoch_offset`).
 
-    ``build_kwargs`` are the settings of :func:`build_trax_obs` (``slope_tol``,
+    ``build_kwargs`` are the settings of :func:`~.build_trax_obs` (``slope_tol``,
     ``low_pressure``, ``recover_hot``, ...). They take effect only when the cache is built,
     and the file does not record which settings built it, so a call that gives any of them
     while the cache exists and ``rebuild`` is false raises ``ValueError`` instead of

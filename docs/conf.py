@@ -45,6 +45,18 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 # forward references cannot be resolved and are not ours to fix.
 suppress_warnings = ["sphinx_autodoc_typehints.forward_reference"]
 
+# A cross-reference that does not resolve fails the build. What is ignored is not ours:
+# type names from packages without an intersphinx entry, and the free text numpydoc
+# type fields hold ("optional", `"terrain", cartopy tiler or None`, `{"mean", "std"}`).
+nitpicky = True
+nitpick_ignore_regex = [
+    (
+        "py:class",
+        r"(pd|xr|np|geopandas|xarray|matplotlib|cartopy|lair|uataq|stilt)\..*",
+    ),
+    ("py:class", r"optional|sequence|mapping|label|True|False|GeoDataFrame|.*[^\w.].*"),
+]
+
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
