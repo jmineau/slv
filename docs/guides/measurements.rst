@@ -31,7 +31,7 @@ Aggregation
 :func:`~slv.measurements.aggregate_obs` bins the table in time, per site. ``freq`` is a
 fixed frequency (``"15min"``, ``"1h"``, ``"1D"``) or a calendar one (``"W"``);
 ``stationary_min_fraction`` drops a bin an instrument filled less than that share of.
-Mobile rows bin in space as well (``mobile_points``, ``mobile_grid_res``).
+Mobile rows (TRAX) are not binned: ``freq`` raises for them.
 
 .. ipython:: python
 
