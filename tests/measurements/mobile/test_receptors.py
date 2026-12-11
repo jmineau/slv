@@ -53,6 +53,19 @@ def test_off_track_fixes_are_dropped():
     assert kept.n_fix.iloc[0] == clean.n_fix.iloc[0]
 
 
+def test_fixes_inside_a_dwell_are_left_out():
+    pts = route_network()
+    f = route_fixes()
+    clean = find_segment_crossings(f, pts)
+    t = f["Time_UTC"]
+    dwells = pd.DataFrame({"t_start": [t[0]], "t_end": [t[10]]})
+    cr = find_segment_crossings(f, pts, dwells=dwells)
+    # [t_start, t_end): the first 10 fixes go, the fix at t_end stays
+    assert cr.n_fix.iloc[0] == clean.n_fix.iloc[0] - 10
+    assert cr.t_start.iloc[0] == t[10]
+    pd.testing.assert_series_equal(cr.n_fix.iloc[1:], clean.n_fix.iloc[1:])
+
+
 def test_receptors_one_multipoint_per_crossing():
     pts = route_network()
     cr = find_segment_crossings(route_fixes(), pts)

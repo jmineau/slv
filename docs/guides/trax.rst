@@ -60,7 +60,6 @@ before the crossings are found, so a parked train does not also count as a pass.
 
 .. code-block:: python
 
-   import numpy as np
    from slv.measurements.mobile import (
        build_dwell_releases,
        build_trax_releases,
@@ -74,17 +73,7 @@ before the crossings are found, so a parked train does not also count as a pass.
    fixes = load_trax_fixes(location="outdoor")  # on-track and yard-parked, no shed air
 
    dwells = find_dwells(fixes)
-
-   # drop the fixes inside a dwell (fixes are time-sorted)
-   t = fixes["Time_UTC"].to_numpy("datetime64[ns]")
-   lo = np.searchsorted(t, dwells["t_start"].to_numpy("datetime64[ns]"), "left")
-   hi = np.searchsorted(t, dwells["t_end"].to_numpy("datetime64[ns]"), "left")
-   edge = np.zeros(len(t) + 1, int)
-   np.add.at(edge, lo, 1)
-   np.add.at(edge, hi, -1)
-   in_dwell = np.cumsum(edge[:-1]) > 0
-
-   crossings = find_segment_crossings(fixes[~in_dwell], points)
+   crossings = find_segment_crossings(fixes, points, dwells=dwells)  # dwells left out
    hours = range(12, 17)  # local standard-time hours, the inversion's afternoon
    receptors = build_trax_releases(crossings, points, hours=hours)
    dwell_receptors = build_dwell_releases(fixes, dwells, hours=hours)
