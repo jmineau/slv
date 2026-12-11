@@ -328,3 +328,13 @@ def test_daily_bins_follow_the_local_day():
     assert result["Time_UTC"].tolist() == [pd.Timestamp("2024-01-15 07:00")]
     assert result["Time_local"].tolist() == [pd.Timestamp("2024-01-15")]
     assert result["CH4"].tolist() == [0.5]
+
+
+@pytest.mark.parametrize("freq", ["W", "M"])
+def test_calendar_bins_drop_time_local(freq):
+    # a calendar bin has no local start: Time_local must not be the first row's time
+    obs = make_times(["2024-01-03 20:00", "2024-01-04 20:00"])
+    obs["Time_local"] = obs["Time_UTC"] - pd.Timedelta(hours=7)
+    result = aggregate_obs(obs, freq=freq)
+    assert result["Time_UTC"].tolist() == [pd.Timestamp("2024-01-01")]
+    assert "Time_local" not in result.columns

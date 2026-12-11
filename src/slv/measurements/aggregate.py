@@ -59,7 +59,8 @@ def aggregate_obs(
     ("W", "M"); ``stationary_min_fraction`` needs a fixed one. Where ``obs`` has
     ``Time_local``, fixed bins follow local time, as the inversion's do: a "1D" bin is a
     local day (07-07 UTC at UTC-7), labeled ``Time_UTC`` by its UTC start and
-    ``Time_local`` by its local start. Calendar bins stay UTC. ``freq`` bins stationary
+    ``Time_local`` by its local start. Calendar bins stay UTC and have
+    no ``Time_local`` column. ``freq`` bins stationary
     sites only: a mobile row (``is_mobile``) moves within a bin, so it raises (TRAX obs
     are averaged per receptor by
     :func:`~slv.measurements.mobile.release_obs.trax_receptor_observations`).
@@ -153,7 +154,7 @@ def aggregate_obs(
         col: func for col in numeric_cols if col not in group_keys
     }
     agg_dict["instrument"] = lambda x: " ".join(sorted(x.unique()))
-    if freq is not None and "Time_local" in obs.columns:
+    if freq is not None and _is_fixed_freq(freq) and "Time_local" in obs.columns:
         agg_dict["Time_local"] = "first"
     grouped = obs.groupby(group_keys).agg(agg_dict).reset_index()
     return grouped.rename(columns={"agg_time": "Time_UTC"})
