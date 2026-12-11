@@ -680,6 +680,13 @@ def run_sweep_job(results_dir: str | Path, index: int | None = None) -> None:
     ``$SLURM_ARRAY_TASK_ID``. Writes one row to ``{results_dir}/sweep_results.csv``. The
     Sweeps guide (:doc:`/guides/sweeps`) has the job script.
 
+    Parameters
+    ----------
+    results_dir : str or pathlib.Path
+        The sweep's folder, holding the grid :meth:`Sweep.run` wrote.
+    index : int, optional
+        The config's row in the grid; default ``$SLURM_ARRAY_TASK_ID``.
+
     Raises
     ------
     ValueError
@@ -863,10 +870,19 @@ class SweepResults:
         the lowest when there is no target. A value of None (an empty cell in the
         CSV) is a group of its own; its ``best_value`` reads NaN.
 
+        Parameters
+        ----------
+        metric : str
+            A results column of :data:`~slv.inversion.report.METRIC_NAMES`.
+        target : float, optional
+            The value of *metric* that is best; default 1 for ``reduced_chi2``, else
+            the lowest is best.
+
         Returns
         -------
-        DataFrame sorted by sensitivity (most influential first); empty when no run
-        has *metric*.
+        pd.DataFrame
+            Sorted by sensitivity (most influential first); empty when no run has
+            *metric*.
 
         Raises
         ------
