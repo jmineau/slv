@@ -137,6 +137,15 @@ def stadia_tiles(style="stamen_terrain") -> cimgt.StadiaMapsTiles:
 
     Fetched from tiles.stadiamaps.com when the map is drawn. Their terms ask for
     :data:`STADIA_ATTRIBUTION` on the map, which :class:`SaltLake` adds by default.
+
+    Parameters
+    ----------
+    style : str
+        The Stadia Maps style.
+
+    Returns
+    -------
+    cartopy.io.img_tiles.StadiaMapsTiles
     """
     key = os.environ.get("STADIA_API_KEY")
     if not key:
@@ -268,8 +277,25 @@ class SaltLake:
         """
         Block-group population density (people km⁻²) with a colorbar panel.
 
-        ``population`` defaults to :func:`load_population`; block groups below
-        ``min_density`` are left unshaded.
+        Parameters
+        ----------
+        population : GeoDataFrame, optional
+            Block groups with their density; default :func:`load_population`.
+        cmap : str
+            The matplotlib colormap.
+        vmax : float
+            The density at the top of the color scale [people km⁻²].
+        min_density : float
+            Block groups below it are left unshaded [people km⁻²].
+        alpha : float
+            The fill's opacity.
+        colorbar : bool
+            Draw the colorbar panel.
+
+        Returns
+        -------
+        SaltLake
+            This map, so calls chain.
         """
         gdf = load_population(self.bbox) if population is None else population
         gdf = gdf[gdf["density_km2"] >= min_density]
@@ -303,7 +329,23 @@ class SaltLake:
         """
         TRAX lines by their letters (R, G, B, S), in UTA's line colours.
 
-        ``trax`` defaults to :func:`slv.measurements.mobile.network.load_trax_lines`.
+        Parameters
+        ----------
+        lines : str
+            The letters of the lines to draw.
+        trax : GeoDataFrame, optional
+            The lines; default :func:`slv.measurements.mobile.network.load_trax_lines`.
+        colors : dict, optional
+            Line letter to color, over UTA's colors.
+        linewidth : float
+            The line width [points].
+        label : str
+            The legend entry.
+
+        Returns
+        -------
+        SaltLake
+            This map, so calls chain.
         """
         if trax is None:
             from slv.measurements.mobile.network import load_trax_lines
@@ -330,7 +372,29 @@ class SaltLake:
     def add_points(
         self, points, marker="o", size=60, color="black", label=None, **kwargs
     ):
-        """Point markers from a GeoDataFrame or a frame with longitude / latitude columns."""
+        """
+        Point markers from a GeoDataFrame or a frame with longitude / latitude columns.
+
+        Parameters
+        ----------
+        points : GeoDataFrame or pd.DataFrame
+            Points, or rows with ``longitude`` and ``latitude``.
+        marker : str
+            The matplotlib marker.
+        size : float
+            The marker area [points²].
+        color : str
+            The marker color.
+        label : str, optional
+            The legend entry.
+        **kwargs
+            Passed to ``Axes.scatter``.
+
+        Returns
+        -------
+        SaltLake
+            This map, so calls chain.
+        """
         if isinstance(points, gpd.GeoDataFrame):
             lon, lat = points.geometry.x, points.geometry.y
         else:
@@ -370,6 +434,28 @@ class SaltLake:
         ``labels=True`` writes each site's ID in capitals beside it; a dict maps IDs to
         the text to write instead (e.g. ``{"wbb": "UOU"}``). ``label_offset`` is in
         points from the site, one (x, y) for all or a dict of them by site.
+
+        Parameters
+        ----------
+        sites : list of str
+            The site IDs.
+        site_config : pd.DataFrame, optional
+            The site table; default :func:`slv.measurements.load_site_config`.
+        labels : bool or dict
+            Write each site's ID, or the text a dict maps it to.
+        label_offset : tuple of float or dict
+            Where the text goes, in points from the site.
+        size : float
+            The marker area [points²].
+        label : str
+            The legend entry.
+        color : str
+            The circle color.
+
+        Returns
+        -------
+        SaltLake
+            This map, so calls chain.
         """
         if site_config is None:
             from slv.measurements.sites import load_site_config
@@ -427,6 +513,18 @@ class SaltLake:
         :data:`POINT_SOURCE_COLORS`, which leaves the CNG and LPG filling stations
         off (as on every inversion flux map). To draw them, add them to ``kinds``:
         ``POINT_SOURCE_COLORS | {"cng": "gray", "lpg": "black"}``.
+
+        Parameters
+        ----------
+        kinds : dict, optional
+            Kind to color; default :data:`POINT_SOURCE_COLORS`.
+        size : float
+            The marker area [points²].
+
+        Returns
+        -------
+        SaltLake
+            This map, so calls chain.
         """
         points = load_point_sources()
         for kind, color in (POINT_SOURCE_COLORS if kinds is None else kinds).items():
@@ -443,6 +541,20 @@ class SaltLake:
         """
         MesoWest stations as crosses; ``stations`` defaults to the stations slv has
         hourly data for (:func:`slv.meteorology.mesowest.load_station_metadata`).
+
+        Parameters
+        ----------
+        stations : pd.DataFrame, optional
+            Rows with ``longitude`` and ``latitude``.
+        label : str
+            The legend entry.
+        **kwargs
+            Passed to :meth:`add_points`.
+
+        Returns
+        -------
+        SaltLake
+            This map, so calls chain.
         """
         gdf = load_station_metadata() if stations is None else stations
         style = {"marker": "x", "size": 60, "linewidths": 2}
@@ -451,7 +563,21 @@ class SaltLake:
     # ----- furniture -----
 
     def add_legend(self, loc="upper left", **kwargs):
-        """A legend of the layers added so far, in the order they were added."""
+        """
+        A legend of the layers added so far, in the order they were added.
+
+        Parameters
+        ----------
+        loc : str
+            Where the legend goes, as matplotlib's ``loc``.
+        **kwargs
+            Passed to ``Axes.legend``.
+
+        Returns
+        -------
+        SaltLake
+            This map, so calls chain.
+        """
         handles = [h for h, _ in self._legend]
         labels = [label for _, label in self._legend]
         # Keyword arguments of mixed types. Left to inference, the dict's values are one
@@ -502,7 +628,21 @@ class SaltLake:
         return self
 
     def add_north_arrow(self, xy=(0.95, 0.07), fontsize=16):
-        """A north arrow (▲ N) in axes coordinates."""
+        """
+        A north arrow (▲ N) in axes coordinates.
+
+        Parameters
+        ----------
+        xy : tuple of float
+            Where the arrow goes, in axes coordinates.
+        fontsize : float
+            The text size.
+
+        Returns
+        -------
+        SaltLake
+            This map, so calls chain.
+        """
         x, y = xy
         self.ax.text(
             x,
