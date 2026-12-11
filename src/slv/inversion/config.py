@@ -491,9 +491,10 @@ class InversionConfig:
         ``(tstart, tend)`` as timestamps: the inversion's window, ``tend`` excluded.
 
         The flux intervals are half-open, so the obs at ``tend`` belong to the next
-        window. uataq's readers include the end of a ``time_range``: given this window,
-        they return the obs at ``tend`` too, which
-        :func:`~slv.inversion.pipelines.filter_state_space` then drops.
+        window. slv's DAQ and MesoWest readers include the end of a ``time_range``: given
+        this window, they return the obs at ``tend`` too, which
+        :func:`~slv.inversion.pipelines.filter_state_space` then drops. uataq's readers
+        leave it out.
         """
         return (pd.Timestamp(self.tstart), pd.Timestamp(self.tend))
 
