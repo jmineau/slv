@@ -101,7 +101,6 @@ def _in_utm12(points: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 def load_trax_network_points(
     spacing: int = 50,
-    segment_spacing: int = 2000,
     meters: bool = False,
     rebuild: bool = False,
 ) -> gpd.GeoDataFrame:
@@ -131,7 +130,7 @@ def load_trax_network_points(
         pts = gpd.read_file(cache)
     else:
         fine = load_trax_points(spacing, meters=True)
-        segs = load_trax_points(segment_spacing, meters=True)
+        segs = load_trax_points(2000, meters=True)
         xy = np.c_[fine.geometry.x, fine.geometry.y]
         d, seg = KDTree(np.c_[segs.geometry.x, segs.geometry.y]).query(xy)
         pts = gpd.GeoDataFrame(
