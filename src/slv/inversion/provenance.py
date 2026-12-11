@@ -3,18 +3,17 @@ Which code and settings made an inversion result.
 
 :func:`~slv.inversion.pipelines.run` stores :func:`record` as ``post.attrs`` and the
 sweep writes :func:`version_columns` into each row of its results CSV, so a result
-says which versions of slv and of the packages it computes with produced it. The
-versions are read from the installed packages' metadata, not from the source tree:
-for an editable install they are the version at the last install, so reinstall after
-a new tag. They stay out of the cache keys (``docs/contributing.rst``, "The component
-cache").
+says which versions of slv and of the packages it computes with produced it. A package
+installed from a git checkout (editable) records ``git describe`` of the checkout, with
+``-dirty`` for uncommitted edits, so the record names the code that ran, not the last
+install; any other install records its version as a tag (``v2026.11.2``). They stay out
+of the cache keys (``docs/contributing.rst``, "The component cache").
 """
 
 from __future__ import annotations
 
 import dataclasses
 import json
-from importlib.metadata import PackageNotFoundError, version
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -25,6 +24,9 @@ if TYPE_CHECKING:
 
 #: The distributions whose versions are recorded, slv and the packages it computes with.
 PACKAGES = ("slv", "fips", "pystilt", "lair", "uataq")
+
+#: The import name of each of :data:`PACKAGES` (pystilt imports as ``stilt``).
+_IMPORT_NAMES = {"pystilt": "stilt"}
 
 #: ``<package>_version``: the column of each package's version in a sweep's results.
 VERSION_COLUMNS = tuple(f"{name}_version" for name in PACKAGES)
@@ -55,13 +57,15 @@ def to_json(v: Any) -> Any:
 
 def package_versions() -> dict[str, str]:
     """
-    Return the installed version of slv, fips, pystilt, lair and uataq.
+    Return the version of slv, fips, pystilt, lair and uataq that is imported.
 
     Returns
     -------
     dict
-        Distribution name to version string, in the order of :data:`PACKAGES`. A
-        package that is not installed reads ``"unknown"``.
+        Distribution name to version string, in the order of :data:`PACKAGES`:
+        ``git describe`` of an editable checkout (``v2026.11.2-106-gbf35bd45``, with
+        ``-dirty`` for uncommitted edits), else the installed version as a tag
+        (``v2026.11.2``). A package that is not installed reads ``"unknown"``.
 
     Examples
     --------
@@ -69,13 +73,9 @@ def package_versions() -> dict[str, str]:
     >>> list(package_versions())
     ['slv', 'fips', 'pystilt', 'lair', 'uataq']
     """
-    versions = {}
-    for name in PACKAGES:
-        try:
-            versions[name] = version(name)
-        except PackageNotFoundError:
-            versions[name] = "unknown"
-    return versions
+    from slv.inversion.cache import _pkg_rev  # cache imports this module
+
+    return {name: _pkg_rev(_IMPORT_NAMES.get(name, name), name) for name in PACKAGES}
 
 
 def version_columns() -> dict[str, str]:
