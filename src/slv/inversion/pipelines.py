@@ -331,6 +331,11 @@ def build_problem(config: InversionConfig) -> Problem:
     ``config.aggregate_obs`` (a local day) when it is set. The Jacobian's rows for the obs are
     placed on them, and the float labels are rounded to :data:`~slv.inversion.jacobian.LABEL_DECIMALS`.
 
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion's settings.
+
     Returns
     -------
     Problem

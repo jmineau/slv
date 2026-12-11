@@ -38,8 +38,7 @@ Red and ~29% of Green transits by span in the 2014-2026 record) and partial runs
 by a mid-route reversal. Each transit's ``coverage`` coordinate is its span over that line's
 full known extent; a persistence metric that baselines a transit against its own low
 percentile (``lair.transects.enhancement``) should filter on ``coverage`` first; a short
-loop that sits in a plume the whole way reads as background against itself. See
-``sources/persistence/`` for the filter in use.
+loop that sits in a plume the whole way reads as background against itself.
 """
 
 from __future__ import annotations
@@ -69,8 +68,21 @@ def load_transects(line: str, months=None, transects_dir: str | Path | None = No
 
     Files: ``$SLV_USER_DATA_DIR/trax/transects/trx01_CH4_<line>_YYYY-MM.nc`` (dims
     ``transect`` x ``point``; variables ``obs`` [ppm], ``time`` [POSIX s], ``n``; point
-    coords ``lat``/``lon``). ``months`` is an optional iterable of ``"YYYY-MM"`` strings.
-    Returns the Dataset with a ``month`` coordinate on the transect dimension.
+    coords ``lat``/``lon``).
+
+    Parameters
+    ----------
+    line : str
+        The TRAX line, as in the file names.
+    months : iterable of str, optional
+        ``"YYYY-MM"`` months to read; default every month on disk.
+    transects_dir : str or Path, optional
+        The folder of the files; default ``$SLV_USER_DATA_DIR/trax/transects``.
+
+    Returns
+    -------
+    xarray.Dataset
+        The matrices with a ``month`` coordinate on the transect dimension.
     """
     import xarray as xr
 
@@ -196,13 +208,17 @@ def build_network_transects(
     max_point_dist
         Snap radius to a network point [m]; farther samples are off-network.
     max_gap
-        A transit (and a run for the line assignment and lag) ends at a longer gap.
+        A transit ends at a longer gap between samples, and the lagged position is not
+        interpolated across one. The line assignment (:func:`assign_lines`) takes no gap:
+        a sample after a 20-minute gap still gets votes from the samples before it.
     reversal_m, min_span_m
         ``lair.transects.split_transits``: turning-point prominence that ends a transit,
         and the shortest along-route span kept.
     max_dwell_s
         ``lair.transects.transect_matrix``: samples at a point later than this after
         the transit first reached it are dropped (terminus dwells).
+    species
+        The column of ``obs`` that fills the matrix (``CH4_ppm``).
     return_samples
         Also return the per-sample assignment (``Time_UTC``, ``x``, ``y`` lagged UTM
         position, ``point`` (-1 off-network), ``line`` (``""`` unresolved), ``transit``
@@ -431,6 +447,29 @@ def build_trax_transects(
     :func:`~.build_network_transects` (``lag`` and ``build_kwargs`` forwarded) and written to
     ``<transects_dir>/network/<site>_CH4_<year>.nc``. Returns the files written; a year with
     no transits is skipped.
+
+    Parameters
+    ----------
+    years : iterable of int
+        The calendar years to build.
+    lag : float, DataFrame or None, optional
+        Inlet lag, passed to :func:`~.build_network_transects`.
+    transects_dir : str or Path, optional
+        The transects folder; the files go in its ``network/``. Default
+        ``$SLV_USER_DATA_DIR/trax/transects``.
+    points : GeoDataFrame, optional
+        The network points; default :func:`~.load_trax_network_points`.
+    site : str
+        The TRAX site whose record is read (its name is in the file names).
+    load_kwargs : dict, optional
+        Passed to :func:`~.load_trax_obs`.
+    **build_kwargs
+        Passed to :func:`~.build_network_transects`.
+
+    Returns
+    -------
+    list of Path
+        The files written.
     """
     from slv.measurements.mobile.obs import load_trax_obs
     from slv.measurements.mobile.receptors import load_trax_network_points
@@ -479,6 +518,20 @@ def load_network_transects(
     The network transect matrices of ``years`` (all on disk by default), concatenated
     along ``transect`` with a fresh 0..N-1 index. See :func:`~.build_network_transects` for
     the layout.
+
+    Parameters
+    ----------
+    years : iterable of int, optional
+        The calendar years to read; default every year on disk.
+    transects_dir : str or Path, optional
+        The transects folder whose ``network/`` :func:`build_trax_transects` wrote to;
+        default ``$SLV_USER_DATA_DIR/trax/transects``.
+    site : str
+        The TRAX site.
+
+    Returns
+    -------
+    xarray.Dataset
     """
     import xarray as xr
 
