@@ -69,6 +69,41 @@ def test_read_lin_gps_without_files_is_empty(monkeypatch):
 # --------------------------------------------------------------------------- horel
 
 
+def _lin_beside_a_horel_logger_without_gps(t0):
+    """A horel logger writing every 5 s with its GPS down, and a lin GPS at 1 s."""
+    horel = _frame(
+        pd.date_range(t0, periods=12, freq="5s"),
+        Latitude_deg=np.nan,
+        Longitude_deg=np.nan,
+        Battery_Voltage_V=13.4,
+        Ambient_T_C=2.0,
+        Ambient_RH_pct=60.0,
+    )
+    lin = _frame(
+        pd.date_range(t0, periods=60, freq="1s"),
+        Latitude_deg=40.76,
+        Longitude_deg=-111.89,
+    )
+    return horel, lin
+
+
+def test_read_trax_gps_fills_a_horel_row_without_position_from_lin(monkeypatch):
+    t0 = HOREL_POST_PILOT + pd.Timedelta("1D")
+    horel, lin = _lin_beside_a_horel_logger_without_gps(t0)
+    monkeypatch.setattr(gps, "read_horel_cr1000", lambda *a, **k: horel)
+    monkeypatch.setattr(gps, "read_lin_gps", lambda *a, **k: lin)
+    out = gps.read_trax_gps((t0, t0 + pd.Timedelta("1min")))
+    assert len(out) == 60
+    assert (out["Latitude_deg"] == 40.76).all()
+    # the horel row keeps its logger columns on a second lin also has
+    shared = out.loc[horel.index]
+    assert (shared["Battery_Voltage_V"] == 13.4).all()
+    assert (shared["Ambient_T_C"] == 2.0).all() and (
+        shared["Ambient_RH_pct"] == 60.0
+    ).all()
+    assert out["Battery_Voltage_V"].notna().sum() == len(horel)
+
+
 def test_read_horel_cr1000_joins_gps_and_logger(monkeypatch):
     t = ["2020-01-01 00:00:05", "2020-01-01 00:00:00", "2020-01-01 00:00:05"]
     gps_raw = _frame(

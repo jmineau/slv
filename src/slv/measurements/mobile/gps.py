@@ -201,7 +201,8 @@ def read_trax_gps(
     08-02; the logger was offline around 2025-09-02) and without this the classifier calls every
     such minute ``unknown`` — ~235 on-track hours of a normally running train, mostly Jul 2024,
     Jan 2025, Sep 2025 and Jul 2026. Filled rows carry no ``Battery_Voltage_V``, so the
-    depot/yard rules fall back to their GPS-only form.
+    depot/yard rules fall back to their GPS-only form. A horel row with no position, on a
+    second the lin GPS also has, keeps its logger columns and takes the lin position.
 
     ``workers`` is the number of processes that read the GPS files
     (:func:`read_lin_gps`, :func:`~.read_horel_cr1000`); the frame is the same for any number.
@@ -235,7 +236,6 @@ def read_trax_gps(
     if end >= HOREL_POST_PILOT:
         post = (max(start, HOREL_POST_PILOT), end)
         horel = read_horel_cr1000(post, site, workers=workers)
-        parts.append(horel)
         if fill_gaps:
             lin = read_lin_gps(post, site, workers=workers)
             if len(lin):
@@ -248,13 +248,22 @@ def read_trax_gps(
                 )
                 covered = pd.DatetimeIndex(located).floor("min").unique()
                 gap = lin[~pd.DatetimeIndex(lin.index).floor("min").isin(covered)]
+                # a second both loggers have: the horel row keeps its voltage and T/RH and
+                # takes the lin fix's position (and the other columns lin has)
+                shared = gap.index.isin(horel.index)
+                fix = gap[shared]
+                fix = fix[~fix.index.duplicated()]
+                cols = fix.columns.intersection(horel.columns)
+                horel.loc[fix.index, cols] = fix[cols]
+                gap = gap[~shared]
                 if len(gap):
                     print(f"Filling {len(gap):,} lin-GPS rows into horel gaps")
                     parts.append(gap)
+        parts.append(horel)
     parts = [p for p in parts if len(p)]
     if not parts:
         return pd.DataFrame()
-    out = pd.concat(parts).sort_index()
+    out = pd.concat(parts).sort_index(kind="stable")
     return out[~out.index.duplicated(keep="first")]
 
 
