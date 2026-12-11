@@ -134,13 +134,18 @@ def test_daq_site_reads_its_files_for_the_time_range(monkeypatch, tmp_path):
             "H2COd_ppm_cal": 1.0,
             "ID": [-10.0, -10.0, 0.0, -10.0],  # the third is a zero or flush, not air
         }
-    ).to_csv(folder / "bv_2024-01.dat", index=False)
+    ).to_csv(folder / "2024_01_calibrated.dat", index=False)
+    # a month outside the range is not parsed (this file would not parse)
+    (folder / "2024_03_calibrated.dat").write_text("not a DAQ file\n")
 
     obs = load_concentrations(
-        "CH4", sites="bv", time_range=("2024-01-01 01:00", "2024-01-01 03:00")
+        "CH4",
+        sites="bv",
+        time_range=(pd.Timestamp("2024-01-01 01:00"), pd.Timestamp("2024-01-01 03:00")),
     )
 
-    # 00:00 is outside the range; 02:00 fails the ID check, and a row with no CH4 is dropped
+    # 00:00 is outside the range; 03:00, its end, is kept (a window includes its end);
+    # 02:00 fails the ID check
     assert obs["Time_UTC"].tolist() == list(
         pd.to_datetime(["2024-01-01 01:00", "2024-01-01 03:00"])
     )
