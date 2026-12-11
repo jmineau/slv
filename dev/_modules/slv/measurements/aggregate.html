@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=b926f66c"></script>
+    <script src="../../../_static/documentation_options.js?v=d3ad07ad"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev130+gd41ff5ed8" />
+  <meta name="docsearch:version" content="2026.11.3.dev131+g975cfed4a" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -563,7 +563,11 @@
 <span class="sd">    both raises. With neither, the rows pass through unchanged.</span>
 
 <span class="sd">    ``freq`` may be a fixed frequency ("15min", "1h", "1D") or a calendar one</span>
-<span class="sd">    ("W", "M"); ``stationary_min_fraction`` needs a fixed one. ``freq`` bins stationary</span>
+<span class="sd">    ("W", "M"); ``stationary_min_fraction`` needs a fixed one. Where ``obs`` has</span>
+<span class="sd">    ``Time_local``, fixed bins follow local time, as the inversion's do: a "1D" bin is a</span>
+<span class="sd">    local day (07-07 UTC at UTC-7), labeled ``Time_UTC`` by its UTC start and</span>
+<span class="sd">    ``Time_local`` by its local start. Calendar bins stay UTC and have</span>
+<span class="sd">    no ``Time_local`` column. ``freq`` bins stationary</span>
 <span class="sd">    sites only: a mobile row (``is_mobile``) moves within a bin, so it raises (TRAX obs</span>
 <span class="sd">    are averaged per receptor by</span>
 <span class="sd">    :func:`~slv.measurements.mobile.release_obs.trax_receptor_observations`).</span>
@@ -612,7 +616,14 @@
                 <span class="s2">"drop them, or average TRAX obs per receptor with "</span>
                 <span class="s2">"trax_receptor_observations."</span>
             <span class="p">)</span>
-        <span class="n">obs</span><span class="p">[</span><span class="s2">"agg_time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_bin_start</span><span class="p">(</span><span class="n">obs</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">],</span> <span class="n">freq</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"Time_local"</span> <span class="ow">in</span> <span class="n">obs</span><span class="o">.</span><span class="n">columns</span> <span class="ow">and</span> <span class="n">_is_fixed_freq</span><span class="p">(</span><span class="n">freq</span><span class="p">):</span>
+            <span class="c1"># bins of local time (a day is 07-07 UTC at UTC-7), labeled by their UTC</span>
+            <span class="c1"># start, as the inversion bins them</span>
+            <span class="n">shift</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">obs</span><span class="p">[</span><span class="s2">"Time_local"</span><span class="p">])</span> <span class="o">-</span> <span class="n">obs</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">]</span>
+            <span class="n">obs</span><span class="p">[</span><span class="s2">"agg_time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_bin_start</span><span class="p">(</span><span class="n">obs</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">]</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">freq</span><span class="p">)</span> <span class="o">-</span> <span class="n">shift</span>
+            <span class="n">obs</span><span class="p">[</span><span class="s2">"Time_local"</span><span class="p">]</span> <span class="o">=</span> <span class="n">obs</span><span class="p">[</span><span class="s2">"agg_time"</span><span class="p">]</span> <span class="o">+</span> <span class="n">shift</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">obs</span><span class="p">[</span><span class="s2">"agg_time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_bin_start</span><span class="p">(</span><span class="n">obs</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">],</span> <span class="n">freq</span><span class="p">)</span>
         <span class="n">group_keys</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"agg_time"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span>
             <span class="n">c</span>
             <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">,</span> <span class="s2">"altitude_msl"</span><span class="p">,</span> <span class="s2">"is_mobile"</span><span class="p">]</span>
@@ -650,6 +661,8 @@
         <span class="n">col</span><span class="p">:</span> <span class="n">func</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">numeric_cols</span> <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">group_keys</span>
     <span class="p">}</span>
     <span class="n">agg_dict</span><span class="p">[</span><span class="s2">"instrument"</span><span class="p">]</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">unique</span><span class="p">()))</span>
+    <span class="k">if</span> <span class="n">freq</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">_is_fixed_freq</span><span class="p">(</span><span class="n">freq</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"Time_local"</span> <span class="ow">in</span> <span class="n">obs</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+        <span class="n">agg_dict</span><span class="p">[</span><span class="s2">"Time_local"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"first"</span>
     <span class="n">grouped</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">group_keys</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">agg_dict</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">grouped</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"agg_time"</span><span class="p">:</span> <span class="s2">"Time_UTC"</span><span class="p">})</span></div>
 

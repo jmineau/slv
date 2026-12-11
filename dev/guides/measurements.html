@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=b926f66c"></script>
+    <script src="../_static/documentation_options.js?v=d3ad07ad"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev130+gd41ff5ed8" />
+  <meta name="docsearch:version" content="2026.11.3.dev131+g975cfed4a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -546,7 +546,9 @@ skipped with a warning.</p>
 <p><a class="reference internal" href="../_autosummary/slv.measurements.aggregate_obs.html#slv.measurements.aggregate_obs" title="slv.measurements.aggregate_obs"><code class="xref py py-func docutils literal notranslate"><span class="pre">aggregate_obs()</span></code></a> bins the table in time, per site. <code class="docutils literal notranslate"><span class="pre">freq</span></code> is a
 fixed frequency (<code class="docutils literal notranslate"><span class="pre">&quot;15min&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;1h&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;1D&quot;</span></code>) or a calendar one (<code class="docutils literal notranslate"><span class="pre">&quot;W&quot;</span></code>);
 <code class="docutils literal notranslate"><span class="pre">stationary_min_fraction</span></code> drops a bin an instrument filled less than that share of.
-Mobile rows (TRAX) are not binned: <code class="docutils literal notranslate"><span class="pre">freq</span></code> raises for them.</p>
+Where the table has <code class="docutils literal notranslate"><span class="pre">Time_local</span></code> (as <code class="docutils literal notranslate"><span class="pre">load_concentrations</span></code> gives it), fixed bins
+follow local time, as the inversion’s do: a <code class="docutils literal notranslate"><span class="pre">&quot;1D&quot;</span></code> bin is a local day, labeled by its
+UTC start. Mobile rows (TRAX) are not binned: <code class="docutils literal notranslate"><span class="pre">freq</span></code> raises for them.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="gp">In [2]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
