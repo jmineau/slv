@@ -151,12 +151,11 @@ def _distance(
 def location_features(
     gps: pd.DataFrame,
     cr1000: pd.DataFrame | None = None,
-    freq: str = "1min",
     storage_polygons: gpd.GeoDataFrame | None = None,
     workers: int | Literal["max"] = 1,
 ) -> pd.DataFrame:
     """
-    Per-``freq`` GPS features that the classifier needs (plus power, if available).
+    Per-minute GPS features that the classifier needs (plus power, if available).
 
     Columns: ``n_gps``, ``x``/``y`` (UTM median), ``scatter`` (max of x/y std, m),
     ``speed`` (median m/s), ``speed_max``, ``speed_est`` (position-derived, see
@@ -191,7 +190,7 @@ def location_features(
     g["d_yard"] = _distance(g.geometry, yard_geom, workers)
     g["in_yard"] = g.geometry.within(yard_geom)
 
-    r = g.drop(columns="geometry").resample(freq)
+    r = g.drop(columns="geometry").resample("1min")
     f = pd.DataFrame(
         {
             "n_gps": r.size(),
@@ -232,7 +231,7 @@ def location_features(
     f["yard_name"] = nearest.where((dists.min(axis=1) <= NEAR_YARD) & f.x.notna())
 
     if cr1000 is not None and len(cr1000) and "Battery_Voltage_V" in cr1000.columns:
-        c = cr1000.resample(freq)
+        c = cr1000.resample("1min")
         f["volt"] = c.Battery_Voltage_V.median()
         f["volt_min"] = c.Battery_Voltage_V.min()
         # roof T/RH only where the logger has the sensor (trx02 had none in Nov-Dec 2018)
