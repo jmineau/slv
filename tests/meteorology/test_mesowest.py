@@ -97,6 +97,18 @@ def test_metadata_network_is_nan_where_unknown(archive):
     assert pd.isna(network["FIX1"])  # the fixed pull names no network
 
 
+def test_metadata_from_our_pull_alone(archive):
+    (archive / "stations_metadata.csv").unlink()
+    assert set(mesowest.load_station_metadata().index) == {"BOTH", "NEW"}
+
+
+def test_metadata_without_a_station_table_raises(archive):
+    (archive / "stations_metadata.csv").unlink()
+    (archive / "synoptic" / "stations.csv").unlink()
+    with pytest.raises(FileNotFoundError, match="stations.csv"):
+        mesowest.load_station_metadata()
+
+
 def test_missing_station_raises(archive):
     with pytest.raises(FileNotFoundError, match="NOFILE"):
         mesowest.station_hourly("NOFILE")
