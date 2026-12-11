@@ -140,7 +140,8 @@ class TestConfigId:
     def test_id_does_not_see_the_package_versions(self, monkeypatch):
         # a sweep resumed on a newer release must still find its finished configs
         before = config_id(InversionConfig())
-        monkeypatch.setattr(provenance, "version", lambda name: "9999.1.0")
+        newer = dict.fromkeys(provenance.PACKAGES, "v9999.1.0")
+        monkeypatch.setattr(provenance, "package_versions", lambda: newer)
         assert config_id(InversionConfig()) == before
 
     def test_id_sees_every_value_of_a_std_series(self):
