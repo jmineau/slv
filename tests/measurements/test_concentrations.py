@@ -45,53 +45,21 @@ def test_site_without_instruments_skipped(fake_uataq):
     assert set(obs["site"]) == {"wbb"}
 
 
-@pytest.fixture
-def fake_uataq_without_co2(monkeypatch):
-    def read_data(site, instruments, **kwargs):
-        data = fake_calibrated_lgr(site, instruments, **kwargs)
-        return {k: v.drop(columns=["CO2d_ppm_cal", "ID_CO2"]) for k, v in data.items()}
-
-    monkeypatch.setattr(concentrations.uataq, "read_data", read_data)
-
-
-def test_missing_pollutant_column_skipped(fake_uataq_without_co2):
-    # A file without the CO2 column: CH4 should still load
-    with pytest.warns(UserWarning, match="No CO2 column"):
-        obs = load_concentrations(["CH4", "CO2"], sites="wbb")
+def test_missing_pollutant_column_skipped(fake_uataq):
+    # Calibrated lgr_ugga files have no H2O; CH4 should still load
+    with pytest.warns(UserWarning, match="No H2O column"):
+        obs = load_concentrations(["CH4", "H2O"], sites="wbb")
     assert "CH4" in obs.columns
-    assert "CO2" not in obs.columns
+    assert "H2O" not in obs.columns
     assert len(obs) == 4
 
 
-def test_lgr_h2o_is_not_loaded_from_qaqc_rows_with_a_reference_tank(monkeypatch):
-    """The qaqc files have no ID_H2O to blank the tank rows by, so H2O is not offered."""
-
-    def fake_qaqc_lgr(site, instruments, **kwargs):
-        df = pd.DataFrame(  # one ambient row, one reference-tank row
-            {
-                "Time_UTC": pd.date_range("2024-01-01", periods=2, freq="10s"),
-                "CH4d_ppm": [2.05, 1.82],
-                "ID_CH4": [-10.0, 1.82],
-                "H2O_ppm": [13770.0, 35.0],
-                "QAQC_Flag": 0,
-            }
-        ).set_index("Time_UTC")
-        return {instruments: df}
-
-    monkeypatch.setattr(concentrations.uataq, "read_data", fake_qaqc_lgr)
-    site_config = load_site_config()
-    site_config.loc["wbb", "instruments"] = "lgr_ugga_manual_cal"
-    obs = load_concentrations(["CH4", "H2O"], sites="wbb", site_config=site_config)
-    assert "H2O" not in obs.columns
-    assert obs["CH4"].tolist() == [2.05]
-
-
-def test_only_missing_pollutant_raises_no_data(fake_uataq_without_co2):
+def test_only_missing_pollutant_raises_no_data(fake_uataq):
     with (
-        pytest.warns(UserWarning, match="No CO2 column"),
+        pytest.warns(UserWarning, match="No H2O column"),
         pytest.raises(ValueError, match="No data loaded"),
     ):
-        load_concentrations("CO2", sites="wbb")
+        load_concentrations("H2O", sites="wbb")
 
 
 def test_time_local_uses_domain_offset(fake_uataq):
@@ -209,3 +177,30 @@ def test_mobile_site_is_merged_with_its_gps_and_gets_its_location(monkeypatch):
     station = obs[obs.site == "wbb"]
     assert not station.is_mobile.any()
     assert (station.latitude == 40.766189).all()  # from site_config
+
+
+def test_lgr_h2o_is_blank_where_id_co2_marks_the_period_bad(monkeypatch):
+    # #291: the qaqc files have ID_CO2 and ID_CH4 but no ID_H2O
+    def fake_qaqc_lgr(site, instruments, **kwargs):
+        df = pd.DataFrame(  # CO2 is a reference tank in the second row only
+            {
+                "Time_UTC": pd.date_range("2024-01-01", periods=2, freq="10s"),
+                "CH4d_ppm": [2.05, 2.06],
+                "CO2d_ppm": [420.0, 380.0],
+                "H2O_ppm": [13770.0, 35.0],
+                "ID_CH4": [-10.0, -10.0],
+                "ID_CO2": [-10.0, 380.0],
+                "QAQC_Flag": 0,
+            }
+        ).set_index("Time_UTC")
+        return {instruments: df}
+
+    monkeypatch.setattr(concentrations.uataq, "read_data", fake_qaqc_lgr)
+    site_config = load_site_config()
+    site_config.loc["wbb", "instruments"] = "lgr_ugga_manual_cal"
+    obs = load_concentrations(["CH4", "H2O"], sites="wbb", site_config=site_config)
+    assert obs["CH4"].tolist() == [2.05, 2.06]
+    assert obs["H2O"].isna().tolist() == [False, True]
+    assert obs["H2O"].iloc[0] == 13770.0
+    h2o = load_concentrations("H2O", sites="wbb", site_config=site_config)
+    assert h2o["H2O"].tolist() == [13770.0]

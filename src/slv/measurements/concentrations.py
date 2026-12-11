@@ -213,6 +213,9 @@ def load_concentrations(
                         f"Failed to load {instr_name} for {site}: {e}", stacklevel=2
                     )
                     continue
+                if instr_name.startswith("lgr_ugga") and "ID_CO2" in df.columns:
+                    # the LGR files have no ID_H2O: H2O is blanked where CO2 is
+                    df["ID_H2O"] = df["ID_CO2"]
 
             # -- DAQ with Picarro G2307 ---
             elif org == "DAQ" and instr_name == "picarro_g2307":

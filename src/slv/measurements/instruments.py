@@ -17,7 +17,7 @@ class Instrument:
 
 
 class LGR_UGGA(Instrument):
-    """Los Gatos Research Ultraportable Greenhouse Gas Analyzer (CH4, CO2)."""
+    """Los Gatos Research Ultraportable Greenhouse Gas Analyzer (CH4, CO2, H2O)."""
 
     name = "lgr_ugga"
     sample_rate = "10s"
@@ -25,6 +25,7 @@ class LGR_UGGA(Instrument):
     pollutants = {
         "CH4": "CH4d_ppm_cal",
         "CO2": "CO2d_ppm_cal",
+        "H2O": "H2O_ppm",
     }
 
 
@@ -36,6 +37,7 @@ class LGR_UGGA_Manual_Cal(LGR_UGGA):
     pollutants = {
         "CH4": "CH4d_ppm",
         "CO2": "CO2d_ppm",
+        "H2O": "H2O_ppm",
     }
 
 
