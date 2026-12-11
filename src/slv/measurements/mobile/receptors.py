@@ -1,5 +1,5 @@
 """
-STILT receptors for the TRAX record: one multipoint receptor per 2-km segment crossing.
+STILT receptors for the TRAX record: one multipoint release per 2-km segment crossing.
 
 An inversion of TRAX obs samples the TRAX CH4 at the staged 2-km network points
 (:func:`~slv.measurements.mobile.network.load_trax_points`). Each staged point owns a

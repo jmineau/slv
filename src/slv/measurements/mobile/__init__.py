@@ -18,7 +18,7 @@ Submodules, one concern each:
   (:func:`~.build_network_transects` / :func:`~.build_trax_transects` /
   :func:`~.load_network_transects`) and the archived per-line matrices (:func:`~.load_transects`).
 * :mod:`.receptors` — STILT receptors: 50-m network points, 2-km segment crossings,
-  one PYSTILT multipoint receptor per crossing, and dwell (parked-train) receptors.
+  one PYSTILT multipoint release per crossing, and dwell (parked-train) releases.
 * :mod:`.release_obs` — the CH4 observation for each of those receptors, keyed
   ``(obs_location, obs_time)`` exactly as the inversion joins them to the footprints.
 * :mod:`.wyoming` — the Wyoming mobile lab (Aeris + met readers, enhancement

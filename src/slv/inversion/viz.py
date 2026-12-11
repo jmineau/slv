@@ -512,8 +512,6 @@ def plot_desroziers(
         Temporally-aggregated Desroziers diagnostic with 'ratio' column.
         Index should have 'obs_location' and 'obs_time' levels.
     """
-    import seaborn as sns
-
     fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(12, 13))
 
     # --- Panel 1: side-by-side variance bars by site ---
@@ -551,15 +549,17 @@ def plot_desroziers(
     # --- Panel 2: box-whisker of ratio by site ---
     plot_data = per_obs.reset_index()
     upper = plot_data["ratio"].quantile(0.95)
-    sns.boxplot(
-        data=plot_data,
-        x="obs_location",
-        y="ratio",
-        ax=ax2,
+    by_location = list(plot_data.groupby("obs_location", sort=False)["ratio"])
+    boxes = ax2.boxplot(
+        [ratio.dropna() for _, ratio in by_location],
         showfliers=False,
-        hue="obs_location",
-        palette="Set2",
-        legend=False,
+        patch_artist=True,
+        medianprops={"color": "black"},
+    )
+    for i, box in enumerate(boxes["boxes"]):
+        box.set_facecolor(plt.get_cmap("Set2")(i))  # an integer picks the i-th color
+    ax2.set_xticks(
+        range(1, len(by_location) + 1), [str(site) for site, _ in by_location]
     )
     ax2.set_ylim(top=max(upper * 1.1, 1.5))
     ax2.axhline(1.0, color="black", linestyle="--", linewidth=1)

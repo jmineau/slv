@@ -340,8 +340,7 @@ def load_concentrations(
     obs = pd.concat(site_dfs, ignore_index=True)
     obs = obs.sort_values(["Time_UTC", "site"]).reset_index(drop=True)
 
-    # Local standard time (the column keeps its MST name)
-    # TODO any easy way to get Local Standard Time offset for each site?
+    # Local standard time, one fixed offset for every site (``utc_offset``)
     obs["Time_local"] = local_time(obs.Time_UTC, utc_offset)
 
     obs = _filter_times(obs, subset_hours, filter_pcaps)

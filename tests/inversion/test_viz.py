@@ -220,6 +220,7 @@ def test_plot_desroziers_three_panels():
     fig, (ax1, ax2, ax3) = viz.plot_desroziers(by_site, per_obs, per_obs)
     heights = [bar.get_height() for bar in ax1.patches]
     assert heights == [1.0, 2.0, 2.0, 1.0]  # specified (wbb, hdp), then diagnosed
+    assert len(ax2.patches) == 2  # one box per site
     sites = [ln.get_label() for ln in ax3.get_lines() if ln.get_label()[0] != "_"]
     assert sites == ["hdp", "wbb"]
 
