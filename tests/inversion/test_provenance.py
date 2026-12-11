@@ -3,38 +3,43 @@
 from __future__ import annotations
 
 import json
-from importlib.metadata import version
 
 import pandas as pd
 
-from slv.inversion import provenance
+from slv.inversion import cache, provenance
 from slv.inversion.config import InversionConfig
 from slv.inversion.sweep import config_id
 
 VERSIONS = ("slv", "fips", "pystilt", "lair", "uataq")
+IMPORTS = ("slv", "fips", "stilt", "lair", "uataq")
 
 
 class TestPackageVersions:
     def test_the_five_packages_in_order(self):
         assert tuple(provenance.package_versions()) == VERSIONS
 
-    def test_versions_are_the_installed_ones(self):
-        assert provenance.package_versions() == {p: version(p) for p in VERSIONS}
+    def test_versions_are_the_code_that_runs(self):
+        # slv is an editable checkout in the test env: git describe, not the last install
+        expected = {
+            p: cache._pkg_rev(i, p) for p, i in zip(VERSIONS, IMPORTS, strict=True)
+        }
+        assert provenance.package_versions() == expected
 
     def test_a_missing_package_reads_unknown(self, monkeypatch):
         def fake(name):
             if name == "uataq":
-                raise provenance.PackageNotFoundError(name)
+                raise cache.PackageNotFoundError(name)
             return "1.0"
 
-        monkeypatch.setattr(provenance, "version", fake)
+        monkeypatch.setattr(cache, "_source_dir", lambda import_name: None)
+        monkeypatch.setattr(cache, "_dist_version", fake)
         found = provenance.package_versions()
-        assert found["uataq"] == "unknown" and found["slv"] == "1.0"
+        assert found["uataq"] == "unknown" and found["slv"] == "v1.0"
 
     def test_columns_are_named_for_the_package(self):
         cols = provenance.version_columns()
         assert tuple(cols) == provenance.VERSION_COLUMNS
-        assert cols["pystilt_version"] == version("pystilt")
+        assert cols["pystilt_version"] == cache._pkg_rev("stilt", "pystilt")
 
 
 class TestRecord:

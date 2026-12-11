@@ -1,7 +1,6 @@
 """Tests for run and the plot hooks, on the made-up inversion of conftest.py."""
 
 import json
-from importlib.metadata import version
 
 import fips
 import numpy as np
@@ -10,6 +9,7 @@ import xarray as xr
 
 import slv.inversion.jacobian
 from slv.inversion import pipelines, provenance, report, viz
+from slv.inversion.cache import _pkg_rev
 from slv.inversion.config import InversionConfig
 from slv.inversion.coverage import covered_state
 
@@ -39,7 +39,7 @@ def test_run_records_the_versions_and_the_config(synthetic, steps):
     config = synthetic()
     post = pipelines.run(config)
     assert post.attrs == provenance.record(config)
-    assert post.attrs["slv_version"] == version("slv")
+    assert post.attrs["slv_version"] == _pkg_rev("slv", "slv")
 
 
 def test_the_record_writes_to_netcdf_and_back(synthetic, steps, tmp_path):
