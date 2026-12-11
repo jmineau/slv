@@ -7,7 +7,7 @@ says which versions of slv and of the packages it computes with produced it. A p
 installed from a git checkout (editable) records ``git describe`` of the checkout, with
 ``-dirty`` for uncommitted edits, so the record names the code that ran, not the last
 install; any other install records its version as a tag (``v2026.11.2``). They stay out
-of the cache keys (``docs/contributing.rst``, "The component cache").
+of the cache keys (``docs/development/contributing.rst``, "The component cache").
 """
 
 from __future__ import annotations

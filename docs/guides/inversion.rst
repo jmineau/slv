@@ -7,7 +7,7 @@ background, prior, Jacobian from the PYSTILT footprints, covariances), and
 :func:`~slv.inversion.pipelines.run` builds it, solves it and prints a summary.
 Building the Jacobian reads every footprint in the period: run it through SLURM, not
 on a login node, and in the pixi environment (the default prior needs ``xesmf``;
-:doc:`../installation`). On Python 3.14 a script needs an ``if __name__ ==
+:doc:`/getting_started/installation`). On Python 3.14 a script needs an ``if __name__ ==
 "__main__":`` guard, because the workers start by forkserver.
 
 What to set

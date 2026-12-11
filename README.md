@@ -19,7 +19,7 @@ cd slv
 uv sync  # or: pip install -e ".[inversion]"
 ```
 
-The [installation guide](https://jmineau.github.io/slv/stable/installation.html) covers
+The [installation guide](https://jmineau.github.io/slv/stable/getting_started/installation.html) covers
 the pixi environment (needed for the EPA and EDGAR priors) and the data locations.
 
 ## Usage
@@ -38,7 +38,7 @@ m = (SaltLake(tiles="terrain")          # Stadia stamen_terrain; needs $STADIA_A
 m.fig.savefig("slv.png", dpi=300)
 ```
 
-The [quickstart](https://jmineau.github.io/slv/stable/quickstart.html) runs without any
+The [quickstart](https://jmineau.github.io/slv/stable/getting_started/quickstart.html) runs without any
 data, and the guides cover
 [measurements](https://jmineau.github.io/slv/stable/guides/measurements.html),
 [TRAX receptors](https://jmineau.github.io/slv/stable/guides/trax.html),

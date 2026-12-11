@@ -3,7 +3,7 @@ Quickstart
 
 Two things that run with nothing but the package installed: a map of the valley
 with some measurement sites on it, and an hourly mean of a CH4 record. The record
-here is made up; the :doc:`measurements guide <guides/measurements>` loads the real
+here is made up; the :doc:`measurements guide </guides/measurements>` loads the real
 one.
 
 A map of the valley
@@ -55,6 +55,6 @@ Where next
 * The data behind real runs is found through environment variables:
   :doc:`installation`.
 * Reading towers and the TRAX trains, background and PCAP filtering:
-  :doc:`guides/measurements` and :doc:`guides/trax`.
+  :doc:`/guides/measurements` and :doc:`/guides/trax`.
 * A flux inversion, its bias offsets and sweeps over its settings:
-  :doc:`guides/inversion` and :doc:`guides/sweeps`.
+  :doc:`/guides/inversion` and :doc:`/guides/sweeps`.

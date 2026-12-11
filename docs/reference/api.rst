@@ -10,7 +10,7 @@ Domain and maps
 ---------------
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    slv.domain
@@ -23,7 +23,7 @@ Measurements
 ------------
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    slv.measurements.load_concentrations
@@ -36,7 +36,7 @@ TRAX
 ----
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    slv.measurements.mobile.obs.build_trax_obs
@@ -60,7 +60,7 @@ Meteorology
 -----------
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    slv.meteorology.mesowest.station_hourly
@@ -73,7 +73,7 @@ Inversion
 ---------
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    slv.inversion.config.InversionConfig
@@ -94,7 +94,7 @@ Modules
 Everything the package defines, a page per module.
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :recursive:
 
    slv
