@@ -2,6 +2,7 @@
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from slv.measurements.mobile.location import (
     STATES,
@@ -186,6 +187,10 @@ def test_location_features_without_speed_column(monkeypatch):
     assert (f.speed_est > 0.5).all()
 
 
+# shapely warns on the distance of the empty minute's NaN median
+@pytest.mark.filterwarnings(
+    "ignore:invalid value encountered in distance:RuntimeWarning"
+)
 def test_speed_est_beside_a_minute_with_no_fixes(monkeypatch):
     # #274: a moving minute next to a GPS gap was stationary (NaN speed_est)
     from pyproj import Transformer
