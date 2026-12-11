@@ -5,12 +5,16 @@ import pandas as pd
 import pytest
 from pyproj import Transformer
 
+from slv.measurements.mobile import obs as mobile_obs
 from slv.measurements.mobile.network import UTM12
 from slv.measurements.mobile.transects import (
     assign_lines,
     build_network_transects,
+    build_trax_transects,
     load_network_transects,
 )
+
+from .conftest import route_fixes, route_network
 
 gpd = pytest.importorskip("geopandas")
 pytest.importorskip("scipy")
@@ -226,3 +230,28 @@ def test_roundtrip_netcdf(tmp_path):
     only = load_network_transects(years=[2025], transects_dir=tmp_path)
     assert only.sizes["transect"] == ds.sizes["transect"]
     assert str(only.t_start.dtype).startswith("datetime64")
+
+
+def test_a_transit_through_new_year_is_whole_in_the_year_it_starts(
+    tmp_path, monkeypatch
+):
+    """Out at 23:52 on 31 December and back at 00:21 on 1 January: two whole transits."""
+    fx = route_fixes(t0="2024-12-31 23:52:00", gap_min=20)
+    fx["CH4_ppm"] = 2.0
+    fx["geometry"] = None
+
+    def load(time_range, **_):
+        t0, t1 = time_range
+        return fx[(fx.Time_UTC >= t0) & (fx.Time_UTC < t1)]
+
+    monkeypatch.setattr(mobile_obs, "load_trax_obs", load)
+    files = build_trax_transects(
+        [2024, 2025], transects_dir=tmp_path, points=route_network()
+    )
+    got = [load_network_transects([y], transects_dir=tmp_path) for y in (2024, 2025)]
+    assert [f.name for f in files] == ["trx01_CH4_2024.nc", "trx01_CH4_2025.nc"]
+    assert [ds.t_start.dt.strftime("%m-%d %H:%M:%S").item() for ds in got] == [
+        "12-31 23:52:00",
+        "01-01 00:21:55",
+    ]
+    assert all(ds.coverage.item() == 1.0 for ds in got)

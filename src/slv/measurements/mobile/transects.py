@@ -430,6 +430,10 @@ def network_transects_dir(transects_dir: str | Path | None = None) -> Path:
     return base / NETWORK_DIR
 
 
+# Longer than any one-way transit (an end-to-end run takes under an hour).
+_YEAR_PAD = pd.Timedelta("2h")
+
+
 def build_trax_transects(
     years,
     lag: float | pd.DataFrame | None = None,
@@ -447,6 +451,11 @@ def build_trax_transects(
     :func:`~.build_network_transects` (``lag`` and ``build_kwargs`` forwarded) and written to
     ``<transects_dir>/network/<site>_CH4_<year>.nc``. Returns the files written; a year with
     no transits is skipped.
+
+    A year is read with two hours of padding on each side and keeps the transits whose
+    ``t_start`` falls in it, so a transit through 00:00 UTC on 1 January (17:00 local on
+    31 December) is whole, in the year it starts. The padding is longer than any one-way
+    transit; the ``n_*`` sample counts in the attributes include it.
 
     Parameters
     ----------
@@ -482,7 +491,8 @@ def build_trax_transects(
     written = []
     for year in years:
         year = int(year)
-        obs = load_trax_obs(time_range=(f"{year}-01-01", f"{year + 1}-01-01"), **kwargs)
+        start, end = pd.Timestamp(f"{year}-01-01"), pd.Timestamp(f"{year + 1}-01-01")
+        obs = load_trax_obs(time_range=(start - _YEAR_PAD, end + _YEAR_PAD), **kwargs)
         obs = pd.DataFrame(obs.drop(columns="geometry"))
         if obs.empty:
             print(f"{year}: no observations")
@@ -490,6 +500,7 @@ def build_trax_transects(
         built = build_network_transects(obs, pts, lag=lag, **build_kwargs)
         # With `return_samples` in `build_kwargs` it also returns the samples.
         ds = built[0] if isinstance(built, tuple) else built
+        ds = ds.isel(transect=((ds.t_start >= start) & (ds.t_start < end)).values)
         if ds.sizes["transect"] == 0:
             print(f"{year}: no transits")
             continue
