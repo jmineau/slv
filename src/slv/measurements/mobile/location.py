@@ -34,7 +34,8 @@ the train is not on the line and **indoor** minutes dropped:
   neither on a track nor inside the yard buffer, with a clean fix or moving.
 
 A minute is **moving** when its median position moves: ``speed_est``, the displacement
-between the minute medians one minute before and after over 120 s, is at least
+between the minute medians one minute before and after over 120 s (over 60 s from the
+minute itself when a neighbor has no fixes), is at least
 :data:`MOVING_SPEED_EST`, and where the receiver gave a speed its maximum in the minute
 is at least :data:`MOVING_SPEED` too. A speed alone is not enough: inside the sheds the
 multipath gives a standing train speeds of 2–15 m/s while its median position stays put
@@ -90,7 +91,8 @@ from slv.measurements.mobile.network import (
 #: Not enough on its own: shed multipath gives standing trains 2–15 m/s.
 MOVING_SPEED = 2.0
 #: Position-derived speed (m/s) at or above which a minute is moving. It is the displacement
-#: between the minute medians one minute before and after, over 120 s. Standing shed
+#: between the minute medians one minute before and after, over 120 s (one-sided over 60 s
+#: beside a minute with no fixes). Standing shed
 #: minutes with multipath speeds have a median of 0.2 m/s (99 % below 1.5); 98 % of
 #: moving minutes more than 2 km from a yard are above it (all cars, 2018-11..2026-09).
 MOVING_SPEED_EST = 1.5
@@ -203,11 +205,15 @@ def location_features(
             "in_yard": r.in_yard.mean(),
         }
     )
+
     # position-derived speed for minutes/eras without a recorded speed:
-    # displacement between the minute medians one minute before and after, over 120 s
-    f["speed_est"] = (
-        np.hypot(f.x.shift(-1) - f.x.shift(1), f.y.shift(-1) - f.y.shift(1)) / 120
-    )
+    # displacement between the minute medians one minute before and after, over 120 s;
+    # beside a minute with no fixes (or at the ends), the one-sided displacement over 60 s
+    def _step(a: int, b: int, seconds: float) -> pd.Series:
+        dx, dy = f.x.shift(a) - f.x.shift(b), f.y.shift(a) - f.y.shift(b)
+        return (dx**2 + dy**2) ** 0.5 / seconds
+
+    f["speed_est"] = _step(-1, 1, 120).fillna(_step(-1, 0, 60)).fillna(_step(0, 1, 60))
     if "N_Sat" in g.columns:
         f["nsat"] = r.N_Sat.median()
 

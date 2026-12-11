@@ -181,8 +181,29 @@ def test_location_features_without_speed_column(monkeypatch):
     )
     f = location_features(gps)
     assert f.yard_name.tolist() == ["JRRSC"] * 3
-    assert len(f) == 3 and f.speed_max.isna().all() and f.speed_est.notna().sum() == 1
-    assert f.speed_est.dropna().iloc[0] > 0.5
+    # the first and last minutes have one neighbor each: one-sided over 60 s
+    assert len(f) == 3 and f.speed_max.isna().all() and f.speed_est.notna().all()
+    assert (f.speed_est > 0.5).all()
+
+
+def test_speed_est_beside_a_minute_with_no_fixes(monkeypatch):
+    # #274: a moving minute next to a GPS gap was stationary (NaN speed_est)
+    from pyproj import Transformer
+
+    from slv.measurements.mobile.location import location_features
+
+    _use_stand_in_track(monkeypatch)
+    to_ll = Transformer.from_crs("EPSG:32612", "EPSG:4326", always_xy=True)
+    idx = pd.date_range("2025-03-01", periods=5 * 60, freq="1s")
+    lon, lat = to_ll.transform(
+        422_000 + 5.0 * np.arange(len(idx)), np.full(len(idx), 4_508_000.0)
+    )
+    gps = pd.DataFrame({"Latitude_deg": lat, "Longitude_deg": lon}, index=idx)
+    gps = gps[gps.index.floor("min") != pd.Timestamp("2025-03-01 00:02")]
+    f = location_features(gps)
+    assert f.n_gps.tolist() == [60, 60, 0, 60, 60]
+    assert f.speed_est.round(6).tolist()[:2] == [5.0, 5.0]
+    assert f.speed_est.round(6).tolist()[3:] == [5.0, 5.0]
 
 
 def test_location_features_from_a_logger_without_roof_sensor(monkeypatch):
