@@ -424,7 +424,9 @@ class SaltLake:
         and legend entry per kind.
 
         ``kinds`` maps each kind to draw to its color; it defaults to
-        :data:`POINT_SOURCE_COLORS`.
+        :data:`POINT_SOURCE_COLORS`, which leaves the CNG and LPG filling stations
+        off (as on every inversion flux map). To draw them, add them to ``kinds``:
+        ``POINT_SOURCE_COLORS | {"cng": "gray", "lpg": "black"}``.
         """
         points = load_point_sources()
         for kind, color in (POINT_SOURCE_COLORS if kinds is None else kinds).items():
