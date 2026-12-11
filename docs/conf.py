@@ -152,5 +152,8 @@ intersphinx_mapping = {
     # The rest come from the `docs_intersphinx` Copier answer (name: docs URL);
     # change them with `copier update --data docs_intersphinx=...`, not here.
     "fips": ("https://jmineau.github.io/fips/stable/", None),
+    "lair": ("https://jmineau.github.io/lair/stable/", None),
     "pandas": ("https://pandas.pydata.org/docs/", None),
+    "stilt": ("https://jmineau.github.io/PYSTILT/stable/", None),
+    "uataq": ("https://jmineau.github.io/uataq/stable/", None),
 }

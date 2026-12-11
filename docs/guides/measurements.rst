@@ -10,7 +10,7 @@ ask for: each site's instruments are read at the calibrated level through ``uata
 renamed to the pollutant. The site names and their coordinates are those of
 :func:`~slv.measurements.load_site_config` and
 :func:`~slv.measurements.get_site_coordinates`. The data must be reachable (see
-:doc:`../installation`), so this block is not run when the docs build.
+:doc:`/getting_started/installation`), so this block is not run when the docs build.
 
 .. code-block:: python
 

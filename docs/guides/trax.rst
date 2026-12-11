@@ -5,7 +5,7 @@ The TRAX record is a CH4 analyzer on a light-rail train, with a GPS position for
 reading. This guide follows it in the order a run needs: build and load the record,
 find the pieces of it that act as receptors, run STILT on them, pair each receptor with
 an observation, and hand the result to an inversion. All of it needs the TRAX data
-(:doc:`../installation`) and most of it a compute node, so the blocks are not run when the
+(:doc:`/getting_started/installation`) and most of it a compute node, so the blocks are not run when the
 docs build.
 
 1. The record

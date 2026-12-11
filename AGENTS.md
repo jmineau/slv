@@ -19,7 +19,7 @@ code; calendar-versioned (e.g. `2026.2.0`).
 PyPI/import name: `slv`. Source in `src/slv/`. Contribution mechanics are in
 [CONTRIBUTING.md](CONTRIBUTING.md); the longer developer notes (module layout, the
 inversion package and its cache, writing the docs, a note on the tests) are on the
-Contributing page, [docs/contributing.rst](docs/contributing.rst).
+Contributing page, [docs/development/contributing.rst](docs/development/contributing.rst).
 
 ## What slv is
 
@@ -36,7 +36,7 @@ Contributing page, [docs/contributing.rst](docs/contributing.rst).
 Subpackages: `domain`, `basemap`, `measurements` (`mobile/` holds the TRAX code),
 `emissions`, `meteorology`, `inversion`. `slv.__init__` is intentionally small (just
 `get_data_dir` and version metadata); the subpackages are the API surface. The
-module-by-module tour is in `docs/contributing.rst` ("Module layout", "The inversion
+module-by-module tour is in `docs/development/contributing.rst` ("Module layout", "The inversion
 package"). Packaged data files (CSVs, GeoJSON) ship via
 `[tool.setuptools.package-data]` in `pyproject.toml`: don't move them without updating
 that.
@@ -84,7 +84,7 @@ What each CI workflow does, the pixi job and the monthly `pixi update` are in
   "Cache layout" is read as more parameters.
 - **Give each public class attribute and property a docstring that says what it is**
   (and See Also or Examples where they help, as in pandas): it has its own API page,
-  and one with no docstring shows an empty row (`docs/contributing.rst`, "Writing the
+  and one with no docstring shows an empty row (`docs/development/contributing.rst`, "Writing the
   docs", says how the pages are generated).
 - **Never edit the `gh-pages` branch by hand**: `.github/scripts/docs_versions.py`
   maintains it.
@@ -123,7 +123,7 @@ What each CI workflow does, the pixi job and the monthly `pixi update` are in
 - **Packaged CSVs are part of the API contract.** Schema changes break
   downstream notebooks.
 - **Inversion cache keying** (`inversion/cache.py`; how the folder, version tag,
-  release hashes and input-file keys work: `docs/contributing.rst`, "The component
+  release hashes and input-file keys work: `docs/development/contributing.rst`, "The component
   cache"). Input files are keyed by more than their path (path, size, mtime). Caveats:
   (1) slv's *own* rev is deliberately
   not in the key, so when you change slv component-building logic
@@ -140,7 +140,7 @@ Examples run when the docs build, so they show real output, and the build fails
 when one breaks. A figure in a docstring is a `.. plot::` directive in its Examples
 section; code in an `.rst` page is a `.. ipython:: python` block (a worked example of
 each, the `@savefig`, `:okexcept:` and `:okwarning:` options, and the notebook switch:
-`docs/contributing.rst`, "Writing the docs"). All `.rst` pages share one session, so
+`docs/development/contributing.rst`, "Writing the docs"). All `.rst` pages share one session, so
 each page imports and defines what it uses. Split a long block so that no multi-line
 statement is its 10th (or 100th) statement: the directive runs only that statement's
 first line. `just build-docs` runs everything, as CI does.
@@ -170,7 +170,7 @@ first line. `just build-docs` runs everything, as CI does.
 - Mobile (TRAX) obs are keyed by PYSTILT location_id, not site. Anything keyed by
   site must resolve through `data.obs_sites` (receptor -> the single
   mobile site in `config.sites`) -- the MDM and the bias Jacobian do (the rolling
-  background and the subhour std use stationary sites only; see `docs/contributing.rst`,
+  background and the subhour std use stationary sites only; see `docs/development/contributing.rst`,
   "Notes on the pipeline").
 - Build a cached cartopy tiler with `basemap.cached_tiler(GoogleTiles, style=...)`,
   never with `cache=True`: two processes building one at the same moment (test workers,
@@ -190,7 +190,7 @@ first line. `just build-docs` runs everything, as CI does.
   `GMLDiscrete` stub `noaa.GMLData.download`. A test that looks for fips cache
   files builds the path the way the cache does (`_version_tag()`). Measure coverage with
   `--cov=slv`: `--cov=slv.inversion.viz` imports numpy twice and fails collection. Why the
-  pixi env pins the no-MPI ESMF build: `docs/contributing.rst`, "Notes on the tests".
+  pixi env pins the no-MPI ESMF build: `docs/development/contributing.rst`, "Notes on the tests".
 - Two TRAX readings can share a `Time_UTC` (one located by the lin GPS, one by the horel
   fallback, or two in one GPS second). Anything that walks the record in time order sorts
   with `gps.sort_by_time`, never a bare `sort_values("Time_UTC")`, or ties reorder its result.
