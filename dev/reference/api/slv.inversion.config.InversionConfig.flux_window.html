@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=fa4fda4a"></script>
+    <script src="../../_static/documentation_options.js?v=2846ec90"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev135+gfea15187a" />
+  <meta name="docsearch:version" content="2026.11.3.dev136+g8f4986a7a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -618,9 +618,10 @@
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">InversionConfig.</span></span><span class="sig-name descname"><span class="pre">flux_window</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Timestamp.html#pandas.Timestamp" title="(in pandas v3.1)"><span class="pre">Timestamp</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Timestamp.html#pandas.Timestamp" title="(in pandas v3.1)"><span class="pre">Timestamp</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#slv.inversion.config.InversionConfig.flux_window" title="Link to this definition">#</a></dt>
 <dd><p>the inversion’s window, <code class="docutils literal notranslate"><span class="pre">tend</span></code> excluded.</p>
 <p>The flux intervals are half-open, so the obs at <code class="docutils literal notranslate"><span class="pre">tend</span></code> belong to the next
-window. uataq’s readers include the end of a <code class="docutils literal notranslate"><span class="pre">time_range</span></code>: given this window,
-they return the obs at <code class="docutils literal notranslate"><span class="pre">tend</span></code> too, which
-<a class="reference internal" href="slv.inversion.pipelines.filter_state_space.html#slv.inversion.pipelines.filter_state_space" title="slv.inversion.pipelines.filter_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">filter_state_space()</span></code></a> then drops.</p>
+window. slv’s DAQ and MesoWest readers include the end of a <code class="docutils literal notranslate"><span class="pre">time_range</span></code>: given
+this window, they return the obs at <code class="docutils literal notranslate"><span class="pre">tend</span></code> too, which
+<a class="reference internal" href="slv.inversion.pipelines.filter_state_space.html#slv.inversion.pipelines.filter_state_space" title="slv.inversion.pipelines.filter_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">filter_state_space()</span></code></a> then drops. uataq’s readers
+leave it out.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(tstart,</span> <span class="pre">tend)</span></code> as timestamps</p>
