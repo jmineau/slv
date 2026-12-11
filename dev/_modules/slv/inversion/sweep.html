@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=255f546a"></script>
+    <script src="../../../_static/documentation_options.js?v=7b444238"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev108+gfdc7140cf" />
+  <meta name="docsearch:version" content="2026.11.3.dev109+gb1e116950" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -682,9 +682,16 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_config_from_fields</span><span class="p">(</span><span class="n">fields</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">InversionConfig</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""An :class:`~.InversionConfig` from a grid entry's ``fields`` (unknown names are left out)."""</span>
-    <span class="n">valid</span> <span class="o">=</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">fields</span><span class="p">(</span><span class="n">InversionConfig</span><span class="p">)}</span>
-    <span class="k">return</span> <span class="n">InversionConfig</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">fields</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">valid</span><span class="p">})</span>
+<span class="w">    </span><span class="sd">"""An :class:`~.InversionConfig` from a grid entry's ``fields``; a name it lacks raises."""</span>
+    <span class="n">unknown</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+        <span class="nb">set</span><span class="p">(</span><span class="n">fields</span><span class="p">)</span> <span class="o">-</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">fields</span><span class="p">(</span><span class="n">InversionConfig</span><span class="p">)}</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"The sweep grid has fields InversionConfig no longer has (</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">unknown</span><span class="p">)</span><span class="si">}</span><span class="s2">): "</span>
+            <span class="s2">"it was written by an older slv. Write a new grid."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">InversionConfig</span><span class="p">(</span><span class="o">**</span><span class="n">fields</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_solve</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Posterior</span><span class="p">,</span> <span class="n">Problem</span><span class="p">]:</span>
@@ -1594,7 +1601,8 @@
 <span class="sd">        FileNotFoundError</span>
 <span class="sd">            If there is no ``sweep_grid.json`` next to the results CSV.</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If the grid has no config with the row's ``config_id``.</span>
+<span class="sd">            If the grid has no config with the row's ``config_id``, or the config has</span>
+<span class="sd">            a field :class:`~.InversionConfig` no longer has.</span>
 <span class="sd">        """</span>
         <span class="n">grid_path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="s2">"sweep_grid.json"</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">grid_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
@@ -1609,11 +1617,6 @@
         <span class="k">if</span> <span class="n">entry</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Config </span><span class="si">{</span><span class="n">cid</span><span class="si">}</span><span class="s2"> is not in </span><span class="si">{</span><span class="n">grid_path</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
         <span class="n">cfg</span> <span class="o">=</span> <span class="n">_config_from_fields</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s2">"fields"</span><span class="p">])</span>
-        <span class="k">if</span> <span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span> <span class="o">!=</span> <span class="n">cid</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"The grid's config </span><span class="si">{</span><span class="n">cid</span><span class="si">}</span><span class="s2"> rebuilds as </span><span class="si">{</span><span class="n">config_id</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span><span class="si">}</span><span class="s2">: the grid was "</span>
-                <span class="s2">"written by a version of slv whose config ids differ."</span>
-            <span class="p">)</span>
         <span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">cfg</span><span class="o">.</span><span class="n">cache</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">cache</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">cfg</span></div>
