@@ -147,14 +147,3 @@ def test_wind_sector_fewer_sectors_and_missing_direction():
     out = mesowest.wind_sector(pd.Series([44.0, 46.0, np.nan]), n_sectors=4)
     assert out.iloc[0] == "N" and out.iloc[1] == "E" and pd.isna(out.iloc[2])
     assert mesowest.wind_sector(pd.Series([225.0]), n_sectors=8).iloc[0] == "SW"
-
-
-def test_nearest_station_is_the_closest_with_its_distance_in_km(archive):
-    meta = mesowest.load_station_metadata()
-    code, km = mesowest.nearest_station(40.6, -112.0, meta)
-    assert code == "BOTH" and km < 2  # BOTH sits 0.01 deg of lon from the point
-    code, km = mesowest.nearest_station(40.8, -111.8, meta)
-    assert code == "NEW" and km == pytest.approx(0.0, abs=1e-9)
-    # one degree of latitude is 111.32 km on this flat-earth approximation
-    _, km = mesowest.nearest_station(41.8, -111.8, meta)
-    assert km == pytest.approx(111.32, rel=0.01)

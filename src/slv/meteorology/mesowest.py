@@ -105,25 +105,6 @@ def load_station_metadata() -> pd.DataFrame:
     return meta.set_index("station_code").sort_index()
 
 
-def nearest_station(
-    latitude: float, longitude: float, metadata: pd.DataFrame | None = None
-):
-    """
-    The archived station closest to a point, as ``(station_code, distance_km)``.
-
-    Distance is a local flat-earth approximation, which is well under a percent
-    of error at the scale of the Salt Lake Valley.
-    """
-    meta = load_station_metadata() if metadata is None else metadata
-    dx = (meta["longitude"] - longitude) * 111.32 * np.cos(np.radians(latitude))
-    dy = (meta["latitude"] - latitude) * 111.32
-    distance = np.hypot(dx, dy)
-    # `distance` is a Series (the stubs type a numpy ufunc's result as an ndarray).
-    # pyrefly: ignore[missing-attribute]
-    code = distance.idxmin()
-    return code, float(distance[code])
-
-
 def station_hourly(
     station_code: str,
     columns: list[str] | None = None,
