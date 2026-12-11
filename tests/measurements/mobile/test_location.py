@@ -337,3 +337,34 @@ def test_scattered_ejecta_by_the_yard_are_depot():
         "stopped",
         "unknown",
     ]
+
+
+def test_location_features_keep_voltage_where_lin_fills_the_position(monkeypatch):
+    # #290: a horel logger with its GPS down, a lin GPS on the same seconds
+    from slv.measurements.mobile import gps as gps_module
+    from slv.measurements.mobile.gps import HOREL_POST_PILOT, read_trax_gps
+    from slv.measurements.mobile.location import location_features
+
+    _use_stand_in_track(monkeypatch)
+    t0 = HOREL_POST_PILOT + pd.Timedelta("1D")
+    horel = pd.DataFrame(
+        {
+            "Latitude_deg": np.nan,
+            "Longitude_deg": np.nan,
+            "Battery_Voltage_V": 13.4,
+            "Ambient_T_C": 2.0,
+            "Ambient_RH_pct": 60.0,
+        },
+        index=pd.date_range(t0, periods=36, freq="5s", name="Time_UTC"),
+    )
+    lin = pd.DataFrame(
+        {"Latitude_deg": 40.7235, "Longitude_deg": -111.92},
+        index=pd.date_range(t0, periods=180, freq="1s", name="Time_UTC"),
+    )
+    monkeypatch.setattr(gps_module, "read_horel_cr1000", lambda *a, **k: horel)
+    monkeypatch.setattr(gps_module, "read_lin_gps", lambda *a, **k: lin)
+    gps = read_trax_gps((t0, t0 + pd.Timedelta("3min")))
+    f = location_features(gps, cr1000=gps)
+    assert f.n_gps.tolist() == [60] * 3
+    assert f.volt.tolist() == [13.4] * 3 and f.volt_min.tolist() == [13.4] * 3
+    assert f.amb_T.tolist() == [2.0] * 3 and f.amb_RH.tolist() == [60.0] * 3
