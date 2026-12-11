@@ -26,9 +26,9 @@ if TYPE_CHECKING:  # config imports this module
 # Notes:
 # - `std`: absolute standard deviation in ppm (can be float or dict[site][season])
 # - Footprint-dependent terms recomputed 2026-06 on the full-hour PYSTILT sims:
-#   `part` = finite-particle SEM; `transport_wind` = median var(error)-var(regular). `aggr` right-sized from the inflated 60 ppb
+#   `part` = finite-particle SEM. `aggr` right-sized from the inflated 60 ppb
 #   placeholder to the measured TRAX per-pass spatial std (mean, Mallia 2020).
-#   `instr`/`bg`/`transport_pbl` unchanged (no footprints).
+#   `instr`/`bg` unchanged (no footprints).
 DEFAULT_MDM_CONFIG = {
     "part": {
         "std": 0.000765,

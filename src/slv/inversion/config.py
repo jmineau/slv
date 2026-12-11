@@ -258,7 +258,6 @@ class InversionConfig:
     flux_freq: str = "MS"
     utc_offset: int = UTC_OFFSET
 
-    # Hours of day (local time) to subset obs for inversion (e.g., afternoon hours when boundary layer is typically more developed).
     subset_hours: list[int] = field(
         default_factory=lambda: [
             12,
@@ -266,10 +265,9 @@ class InversionConfig:
             14,
             15,
             16,
-        ]  # Local afternoon hours (12 PM to 4 PM)
+        ]
     )
 
-    # Grid boundaries and resolution
     xmin: float = XMIN
     xmax: float = XMAX
     ymin: float = YMIN
@@ -279,28 +277,17 @@ class InversionConfig:
 
     # --- Obs & Background ---
     sites: list[str] = field(default_factory=lambda: ["wbb"])
-    # Prebuilt receptor-paired observations for the mobile sites (a parquet indexed
-    # (obs_location, obs_time) with a CH4 column, from
-    # slv.measurements.mobile.trax_receptor_observations). When set, mobile sites take
-    # their obs from here instead of the hourly point aggregation, so each obs is keyed
-    # exactly like the TRAX receptor it pairs with. A mobile site needs it.
     mobile_obs: str | Path | None = None
     filter_pcaps: bool = True
 
-    # Drop days with anomalously high within-hour CH4 variance: passing plumes /
-    # non-steady conditions that a footprint (which convolves the period mean)
-    # cannot faithfully represent. Off by default; in the WBB inversion it takes
-    # reduced chi^2 from ~2 to ~1.2.
     filter_spikes: bool = False
-    spike_quantile: float = 0.90  # within-hour-std quantile flagged as spiky
+    spike_quantile: float = 0.90
 
     background: str = "rolling"
     background_kwargs: dict = field(default_factory=dict)
 
     aggregate_obs: str | Literal[False] | None = "1D"
 
-    # Maps STILT simulation IDs (format: "lon_lat_height") to site names.
-    # If empty (default), auto-generated from site_config and simulation paths.
     location_site_map: dict[str, str] = field(default_factory=dict)
 
     # --- Prior ---
@@ -308,16 +295,9 @@ class InversionConfig:
     prior_kwargs: dict = field(default_factory=dict)
 
     # --- Jacobian ---
-    # PYSTILT project(s) holding the footprints. Default: $SLV_STILT_DIR, else None
-    # (stilt_projects raises; the config itself builds without it). A list combines projects --
-    # e.g. the project with the UOU and DAQ footprints and the TRAX project -- into one
-    # Jacobian: each project contributes the rows for the obs it has footprints for (see ``stilt_projects``).
     stilt_project: str | Path | list[str | Path] | None = field(
         default_factory=_stilt_project_setting
     )
-    # PYSTILT variant whose footprints make the Jacobian; None = the project's one variant
-    # with a footprint. The cache key sees only this value, not what None resolved to: set
-    # it explicitly if a project may gain a second variant with a footprint.
     variant: str | None = None
 
     # --- Prior Error Covariance (S_0) ---
@@ -395,40 +375,20 @@ class InversionConfig:
         return get_mdm_comp_configs(self.mdm_config)
 
     # --- Bias ---
-    # Set bias_std to enable the bias block: one std for every bias state, or a Series
-    # of std by bias interval start (None = disabled).
     bias_std: float | pd.Series | None = None
-    # Bias grouping strategy:
-    #   None or "time": one bias per time interval, shared by every site
-    #   "site": one bias per (time, obs_location)
-    #   "site_group": one bias per (time, organization)
     bias_grouping: str | None = None
-    # Bias interval; None = flux_freq. "D" gives one offset a day.
     bias_freq: str | None = None
 
     # --- Jacobian Coverage Filter ---
-    # Percentile threshold for Jacobian coverage filtering.  Per-cell coverage
-    # is the mean absolute Jacobian sensitivity per observation location.
-    # Cells below this percentile are removed from the state vector across all
-    # time steps and held fixed at the prior.
-    # E.g., 10 removes the least-sensitive 10% of cells.
-    # None = no filtering (default).
     jacobian_coverage_percentile: float | None = None
 
     # --- Inversion Solver Settings ---
     min_obs_per_interval: int = 1
 
-    # Regularization parameter: divides the obs error covariance by gamma (the std by sqrt(gamma)).
-    # gamma > 1: reduces obs error weight, forces solution toward data
-    # gamma < 1: increases obs error weight, stays closer to prior
-    # gamma = 1: no scaling (default)
     gamma: float | None = None
 
     # --- Cache ---
-    # False/None = no caching, True = cache in cwd, str/Path = cache in that directory
     cache: bool | str | Path = False
-    # Recompute cached outputs by stem (e.g. ["obs", "prior_error"]).
-    # Set to "all" to recompute every cached output.
     cache_overwrite: str | list[str] = field(default_factory=list)
 
     # --- Compute ---
