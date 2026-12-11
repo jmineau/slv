@@ -91,7 +91,7 @@ the orientation file it should read.
 CI (`.github/workflows/`) runs the same `just` recipes:
 
 - `tests.yml` runs `just cov` from `uv.lock` on Linux and Python 3.11 to 3.14.
-  xesmf is not in `uv.lock` (conda-forge only), so the tests that need it skip there.
+  xesmf is not in `uv.lock` (conda-forge only); no test needs it.
   Its `pixi` job runs the whole suite in the pixi environment (`[tool.pixi]` in
   `pyproject.toml`, locked in `pixi.lock`): conda-forge supplies ESMF and xesmf, and
   everything else comes from the dependencies in `pyproject.toml`, so nothing is

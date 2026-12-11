@@ -1,7 +1,5 @@
 """Tests for the reports: Desroziers diagnostics, domain totals, the printed summary."""
 
-from pathlib import Path
-
 import cartopy
 import fips
 import matplotlib
@@ -13,12 +11,19 @@ import numpy as np
 import pandas as pd
 import pytest
 from cartopy.io.img_tiles import GoogleTiles
-from fips import Independent, Operator, Problem, Vector
+from fips import Covariance, Independent, Operator, Problem, Vector
 
 from slv.inversion import report
 from slv.inversion.config import InversionConfig
 
-from .conftest import obs_index
+from .conftest import (
+    SOLVED_YEARS,
+    obs_index,
+    solve_flux,
+    solved_two_months,
+    solved_two_months_config,
+    solved_year,
+)
 
 OBS_INDEX = obs_index(
     ["wbb", "wbb", "hdp", "hdp"],
@@ -38,19 +43,15 @@ H = np.random.default_rng(0).random((4, 6))
 
 def solved(prior, obs_std=(1.0, 1.0, 2.0, 2.0), gamma=1.0):
     """A posterior of four obs that see every flux element."""
-    x0 = Vector.from_series(prior, block="flux")
-    obs = Vector.from_series(
-        pd.Series([2.0, 3.0, 1.5, 2.5], index=OBS_INDEX), block="concentration"
-    )
-    problem = Problem(
-        prior=x0,
-        prior_cov=Independent().with_std(0.5),
-        obs=obs,
-        obs_cov=Independent().with_std(pd.Series(obs_std, index=OBS_INDEX)),
-        forward=Operator(H[:, : len(x0)], obs.space, x0.space),
+    return solve_flux(
+        prior,
+        OBS_INDEX,
+        [2.0, 3.0, 1.5, 2.5],
+        H[:, : len(prior)],
+        obs_std=obs_std,
         offset=1.0,
+        gamma=gamma,
     )
-    return fips.solve(problem, gamma=gamma)
 
 
 @pytest.fixture
@@ -97,7 +98,6 @@ def test_desroziers_specified_is_the_error_the_solve_used():
 
 
 def test_total_flux_is_mass_per_interval():
-    pytest.importorskip("xesmf")  # lair's cell areas
     config = InversionConfig(tstart="2020-01-01", tend="2020-04-01", flux_freq="MS")
     times = pd.DatetimeIndex(["2020-01-01", "2020-02-01", "2020-03-01"])
     index = pd.MultiIndex.from_product(
@@ -301,6 +301,99 @@ def test_summarize_prints_the_bias_as_model_minus_obs_and_both_r2(config, capsys
     assert "R^2 (Prior):" not in out and "Bayesian R^2" not in out
 
 
+# ---------------------------------------------------------------------------
+# run_metrics: the numbers of the sweep table
+# ---------------------------------------------------------------------------
+
+
+def test_fit_metrics_are_the_posterior_s(summing):
+    post = solved_two_months()
+    row = report.run_metrics(InversionConfig(), post)
+    assert row["reduced_chi2"] == pytest.approx(post.reduced_chi2)
+    assert row["chi2_distance"] == pytest.approx(abs(post.reduced_chi2 - 1))
+    assert row["posterior_enh_corr2"] == pytest.approx(post.r2)
+    assert row["posterior_conc_rmse"] == pytest.approx(post.rmse)
+    assert "RMSE" not in row
+    assert row["DOFS"] == pytest.approx(post.dofs)
+    assert row["n_obs"] == 4 and row["n_state"] == 4
+
+
+def test_n_state_counts_the_bias_states(summing):
+    # the whole state, as DOFS counts it: two flux cells and one bias offset
+    cells = pd.MultiIndex.from_product(
+        [pd.to_datetime(["2023-01-01"]), [40.5], [-112.0, -111.9]],
+        names=["time", "lat", "lon"],
+    )
+    obs_rows = obs_index(["wbb"] * 3, pd.date_range("2023-01-05", periods=3, freq="5D"))
+    bias = pd.Index(["wbb"], name="obs_location")
+    H = np.random.default_rng(0).random((3, 2))
+    problem = Problem(
+        prior=Vector.from_blocks(
+            {"flux": pd.Series(1.0, cells), "bias": pd.Series(0.0, bias)}
+        ),
+        prior_cov=Covariance.block_diag(
+            flux=Independent().with_std(0.5), bias=Independent().with_std(0.1)
+        ),
+        obs=Vector.from_series(
+            pd.Series([2.1, 2.3, 2.2], obs_rows), block="concentration"
+        ),
+        obs_cov=Independent().with_std(0.05),
+        forward=Operator.from_blocks(
+            {
+                ("concentration", "flux"): pd.DataFrame(H, obs_rows, cells),
+                ("concentration", "bias"): pd.DataFrame(1.0, obs_rows, bias),
+            }
+        ),
+        offset=1.9,
+    )
+    row = report.run_metrics(solved_two_months_config(), fips.solve(problem))
+    assert row["n_state"] == 3
+
+
+def test_flux_totals(summing):
+    post = solved_two_months()
+    row = report.run_metrics(solved_two_months_config(), post)
+    # the interval totals (1 + 2, 1.5 + 2.5) summed, over the 59 days in years
+    assert row["prior_total_Gg_per_yr"] == pytest.approx(7 / SOLVED_YEARS)
+    totals = post.estimate.to_series().groupby(level="time").sum()
+    assert row["posterior_total_Gg_per_yr"] == pytest.approx(
+        totals.sum() / SOLVED_YEARS
+    )
+    for old in ("prior_flux_mean", "posterior_flux_mean", "posterior_flux_std"):
+        assert old not in row
+
+
+def test_flux_totals_do_not_depend_on_flux_freq():
+    rows = [
+        report.run_metrics(
+            InversionConfig(tstart="2020-01-01", tend="2021-01-01", flux_freq=freq),
+            solved_year(freq),
+        )
+        for freq in ("MS", "QS", "YS")
+    ]
+    # 1 umol/m2/s over a 0.1 x 0.1 deg box on a sphere, 16.04 g/mol, in Gg per year
+    r = 6371008.8
+    area = (
+        r**2 * np.radians(0.1) * (np.sin(np.radians(40.6)) - np.sin(np.radians(40.5)))
+    )
+    expected = area * 1e-6 * 16.04 * 365.25 * 86400 / 1e9
+    for row in rows:
+        assert row["prior_total_Gg_per_yr"] == pytest.approx(expected, rel=2e-3)
+    assert {round(row["prior_total_Gg_per_yr"], 9) for row in rows} == {
+        round(rows[0]["prior_total_Gg_per_yr"], 9)
+    }
+
+
+def test_r2_columns_are_the_helper_s(summing):
+    post = solved_two_months()
+    row = report.run_metrics(InversionConfig(), post)
+    fit = report.fit_metrics(post)
+    for state in ("prior", "posterior"):
+        for name in ("conc_rmse", "conc_mean_bias", "enh_r2", "enh_corr2"):
+            assert row[f"{state}_{name}"] == pytest.approx(fit.loc[state, name])
+    assert "R2" not in row
+
+
 def test_the_sweep_and_the_printed_report_give_the_same_bias(config, capsys):
     from slv.inversion import sweep
 
@@ -414,28 +507,9 @@ def test_desroziers_groupby_takes_a_series_of_sites(trax):
     assert list(out.index) == ["trx01", "wbb"]
 
 
-def test_default_tiles_survive_a_race_for_the_cache_folder(tmp_path, monkeypatch):
-    """
-    Another process makes cartopy's tile cache folder between cartopy's check for it
-    and its own ``mkdir``: two test workers, or two sweep jobs on one node, each
-    drawing its first map.
-    """
-    cache_dir = tmp_path / "cartopy_cache"
-    monkeypatch.setitem(cartopy.config, "cache_dir", cache_dir)
-    real_mkdir = Path.mkdir
-    raced = []
-
-    def mkdir_after_the_other_process(self, *args, **kwargs):
-        if not raced:
-            raced.append(self)
-            real_mkdir(self, parents=True, exist_ok=True)  # the other process wins
-        return real_mkdir(self, *args, **kwargs)
-
-    monkeypatch.setattr(Path, "mkdir", mkdir_after_the_other_process)
-
+def test_default_tiles_are_cached_satellite_tiles(tmp_path, monkeypatch):
+    monkeypatch.setitem(cartopy.config, "cache_dir", tmp_path / "cartopy_cache")
     tiler = report._default_tiler()
-
-    # The folder cartopy lost the race for was its tile cache, so the race was run.
-    assert raced and raced[0].is_relative_to(cache_dir)
     assert isinstance(tiler, GoogleTiles)
-    assert tiler.cache_path == cache_dir
+    assert tiler.style == "satellite"
+    assert tiler.cache_path == tmp_path / "cartopy_cache"

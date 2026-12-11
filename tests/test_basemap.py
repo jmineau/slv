@@ -26,12 +26,6 @@ from slv.emissions.point_sources import _load_points
 BBOX = (-112.2, 40.5, -111.7, 40.9)
 
 
-@pytest.fixture(autouse=True)
-def close_figures():
-    yield
-    plt.close("all")
-
-
 @pytest.fixture
 def data_dirs(tmp_path, monkeypatch):
     spatial, user = tmp_path / "spatial", tmp_path / "user"

@@ -11,12 +11,11 @@ import fips
 import numpy as np
 import pandas as pd
 import pytest
-from fips import Covariance, Independent, Operator, Problem, Vector
+from fips import Independent, Operator, Problem, Vector
 
 from slv.inversion import pipelines, provenance, report, sweep
 from slv.inversion.config import InversionConfig
 from slv.inversion.provenance import to_json
-from slv.inversion.report import fit_metrics
 from slv.inversion.sweep import (
     _RESULT_COLUMNS,
     Sweep,
@@ -28,7 +27,11 @@ from slv.inversion.sweep import (
     run_sweep_job,
 )
 
-from .conftest import obs_index
+from .conftest import (
+    SOLVED_YEARS,
+    obs_index,
+    solved_two_months,
+)
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -170,189 +173,20 @@ class TestConfigId:
 # ---------------------------------------------------------------------------
 
 
-def _solved():
-    """A small solved inversion: four obs, a flux block over two months and two cells."""
-    index = pd.MultiIndex.from_product(
-        [pd.to_datetime(["2023-01-01", "2023-02-01"]), [40.5], [-112.0, -111.9]],
-        names=["time", "lat", "lon"],
-    )
-    prior = Vector.from_series(
-        pd.Series([1.0, 2.0, 1.5, 2.5], index=index), block="flux"
-    )
-    obs_rows = obs_index(
-        ["wbb"] * 4, pd.date_range("2023-01-05", periods=4, freq="10D")
-    )
-    obs = Vector.from_series(
-        pd.Series([2.1, 2.3, 2.2, 2.6], index=obs_rows), block="concentration"
-    )
-    H = np.random.default_rng(0).random((4, 4)) * 0.1
-    problem = Problem(
-        prior=prior,
-        prior_cov=Independent().with_std(0.5),
-        obs=obs,
-        obs_cov=Independent().with_std(0.05),
-        forward=Operator(H, obs.space, prior.space),
-        offset=1.9,
-    )
-    return fips.solve(problem)
-
-
-#: ``_solved``'s flux intervals are Jan and Feb 2023: 59 days, in years of 365.25 days.
-SOLVED_YEARS = 59 / 365.25
-
-
-def _solved_cfg() -> InversionConfig:
-    """The config of ``_solved``: its two months."""
-    return InversionConfig(tstart="2023-01-01", tend="2023-03-01")
-
-
-def _flat_solved(freq):
-    """A solved inversion over 2020 whose prior is 1 umol/m2/s in every cell."""
-    times = pd.date_range("2020-01-01", "2020-12-31", freq=freq)
-    index = pd.MultiIndex.from_product(
-        [times, [40.525, 40.575], [-111.975, -111.925]], names=["time", "lat", "lon"]
-    )
-    prior = Vector.from_series(pd.Series(1.0, index=index), block="flux")
-    obs_rows = obs_index(
-        ["wbb"] * 4, pd.date_range("2020-03-05", periods=4, freq="10D")
-    )
-    obs = Vector.from_series(
-        pd.Series([2.1, 2.3, 2.2, 2.6], index=obs_rows), block="concentration"
-    )
-    H = np.random.default_rng(0).random((4, len(index))) * 0.1
-    return fips.solve(
-        Problem(
-            prior=prior,
-            prior_cov=Independent().with_std(0.5),
-            obs=obs,
-            obs_cov=Independent().with_std(0.05),
-            forward=Operator(H, obs.space, prior.space),
-            offset=1.9,
-        )
-    )
-
-
 class TestCollectMetrics:
     def test_basic_metrics_present(self, summing):
-        row = collect_metrics(_solved(), InversionConfig())
+        row = collect_metrics(solved_two_months(), InversionConfig())
         for key in ("reduced_chi2", "chi2_distance", "DOFS", "uncertainty_reduction"):
             assert key in row
         assert row["config_id"] == config_id(InversionConfig())
         assert list(row)[: len(_RESULT_COLUMNS)] == list(_RESULT_COLUMNS)
 
-    def test_fit_metrics_are_the_posterior_s(self, summing):
-        post = _solved()
-        row = collect_metrics(post, InversionConfig())
-        assert row["reduced_chi2"] == pytest.approx(post.reduced_chi2)
-        assert row["chi2_distance"] == pytest.approx(abs(post.reduced_chi2 - 1))
-        assert row["posterior_enh_corr2"] == pytest.approx(post.r2)
-        assert row["posterior_conc_rmse"] == pytest.approx(post.rmse)
-        assert "RMSE" not in row
-        assert row["DOFS"] == pytest.approx(post.dofs)
-        assert row["n_obs"] == 4 and row["n_state"] == 4
-
-    def test_n_state_counts_the_bias_states(self, summing):
-        # the whole state, as DOFS counts it: two flux cells and one bias offset
-        cells = pd.MultiIndex.from_product(
-            [pd.to_datetime(["2023-01-01"]), [40.5], [-112.0, -111.9]],
-            names=["time", "lat", "lon"],
-        )
-        obs_rows = obs_index(
-            ["wbb"] * 3, pd.date_range("2023-01-05", periods=3, freq="5D")
-        )
-        bias = pd.Index(["wbb"], name="obs_location")
-        H = np.random.default_rng(0).random((3, 2))
-        problem = Problem(
-            prior=Vector.from_blocks(
-                {"flux": pd.Series(1.0, cells), "bias": pd.Series(0.0, bias)}
-            ),
-            prior_cov=Covariance.block_diag(
-                flux=Independent().with_std(0.5), bias=Independent().with_std(0.1)
-            ),
-            obs=Vector.from_series(
-                pd.Series([2.1, 2.3, 2.2], obs_rows), block="concentration"
-            ),
-            obs_cov=Independent().with_std(0.05),
-            forward=Operator.from_blocks(
-                {
-                    ("concentration", "flux"): pd.DataFrame(H, obs_rows, cells),
-                    ("concentration", "bias"): pd.DataFrame(1.0, obs_rows, bias),
-                }
-            ),
-            offset=1.9,
-        )
-        row = collect_metrics(fips.solve(problem), _solved_cfg())
-        assert row["n_state"] == 3
-
-    def test_flux_totals(self, summing):
-        post = _solved()
-        row = collect_metrics(post, _solved_cfg())
-        # the interval totals (1 + 2, 1.5 + 2.5) summed, over the 59 days in years
-        assert row["prior_total_Gg_per_yr"] == pytest.approx(7 / SOLVED_YEARS)
-        totals = post.estimate.to_series().groupby(level="time").sum()
-        assert row["posterior_total_Gg_per_yr"] == pytest.approx(
-            totals.sum() / SOLVED_YEARS
-        )
-        for old in ("prior_flux_mean", "posterior_flux_mean", "posterior_flux_std"):
-            assert old not in row
-
-    def test_flux_totals_do_not_depend_on_flux_freq(self):
-        rows = [
-            collect_metrics(
-                _flat_solved(freq),
-                InversionConfig(tstart="2020-01-01", tend="2021-01-01", flux_freq=freq),
-            )
-            for freq in ("MS", "QS", "YS")
-        ]
-        # 1 umol/m2/s over a 0.1 x 0.1 deg box on a sphere, 16.04 g/mol, in Gg per year
-        r = 6371008.8
-        area = (
-            r**2
-            * np.radians(0.1)
-            * (np.sin(np.radians(40.6)) - np.sin(np.radians(40.5)))
-        )
-        expected = area * 1e-6 * 16.04 * 365.25 * 86400 / 1e9
-        for row in rows:
-            assert row["prior_total_Gg_per_yr"] == pytest.approx(expected, rel=2e-3)
-        assert {round(row["prior_total_Gg_per_yr"], 9) for row in rows} == {
-            round(rows[0]["prior_total_Gg_per_yr"], 9)
-        }
-
-    def test_flux_totals_cover_the_cells_left_out(self, summing):
-        # #76: with the coverage filter on, post.problem holds only the kept cells;
-        # the totals cover the whole problem, the left-out cell at its prior
-        full = _solved().problem
-        cells = full.prior.space.select("flux")
-        keep = fips.Space({"flux": cells[cells.get_level_values("lon") == -111.9]})
-        post = fips.solve(full.restrict(keep))
-
-        row = collect_metrics(post, _solved_cfg(), problem=full)
-
-        kept = post.estimate.to_series().groupby(level="time").sum()
-        totals = kept + np.array([1.0, 1.5])  # lon -112.0's prior in each month
-        prior_total = 7 / SOLVED_YEARS  # as without the filter
-        assert row["prior_total_Gg_per_yr"] == pytest.approx(prior_total)
-        assert row["posterior_total_Gg_per_yr"] == pytest.approx(
-            totals.sum() / SOLVED_YEARS
-        )
-        assert row["flux_change_pct"] == pytest.approx(
-            (totals.sum() / SOLVED_YEARS / prior_total - 1) * 100
-        )
-        assert row["n_state"] == 2  # the solved state
-
-    def test_r2_columns_are_the_helper_s(self, summing):
-        post = _solved()
-        row = collect_metrics(post, InversionConfig())
-        fit = fit_metrics(post)
-        for state in ("prior", "posterior"):
-            for name in ("conc_rmse", "conc_mean_bias", "enh_r2", "enh_corr2"):
-                assert row[f"{state}_{name}"] == pytest.approx(fit.loc[state, name])
-        assert "R2" not in row
-
     def test_swept_params_captured(self, summing):
         config = InversionConfig(prior_base_std=0.019, prior_std_frac=0.5)
         row = collect_metrics(
-            _solved(), config, swept_params=["prior_base_std", "prior_std_frac"]
+            solved_two_months(),
+            config,
+            swept_params=["prior_base_std", "prior_std_frac"],
         )
         assert row["cfg_prior_base_std"] == pytest.approx(0.019)
         assert row["cfg_prior_std_frac"] == pytest.approx(0.5)
@@ -560,7 +394,7 @@ class TestSweepRun:
         sweep = Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02])
         cid = config_id(sweep.configs[1])
         post = sweep.get_posterior(cid)
-        assert post.reduced_chi2 == pytest.approx(_solved().reduced_chi2)
+        assert post.reduced_chi2 == pytest.approx(solved_two_months().reduced_chi2)
         with pytest.raises(ValueError, match="not found in sweep"):
             sweep.get_posterior("nope")
 
@@ -692,7 +526,7 @@ class TestSweepResults:
 
 def _fake_pipeline(config, problem=None):
     """Returns a solved inversion instead of running one."""
-    return _solved()
+    return solved_two_months()
 
 
 def _failing_pipeline(config, problem=None):
@@ -702,7 +536,9 @@ def _failing_pipeline(config, problem=None):
 class TestResultRows:
     @pytest.fixture
     def sweep(self, tmp_path, monkeypatch):
-        monkeypatch.setattr(pipelines, "build_problem", lambda c: _solved().problem)
+        monkeypatch.setattr(
+            pipelines, "build_problem", lambda c: solved_two_months().problem
+        )
         return Sweep(cache=str(tmp_path / "cache"), prior_base_std=[0.01, 0.02])
 
     def _row(self, sweep, monkeypatch, run, tmp_path, i=0):
@@ -735,13 +571,13 @@ class TestResultRows:
         assert len(results.df) == 2
         assert results.failed()["config_id"].tolist() == [rows["error"]["config_id"]]
         ok = results.df.set_index("config_id").loc[rows["ok"]["config_id"]]
-        assert ok["reduced_chi2"] == pytest.approx(_solved().reduced_chi2)
+        assert ok["reduced_chi2"] == pytest.approx(solved_two_months().reduced_chi2)
 
     def test_totals_cover_the_cells_the_coverage_filter_left_out(
         self, tmp_path, monkeypatch, summing
     ):
         # #76: the sweep hands run the whole problem and totals over it, as summarize
-        full = _solved().problem
+        full = solved_two_months().problem
         monkeypatch.setattr(pipelines, "build_problem", lambda config: full)
         config = InversionConfig(
             jacobian_coverage_percentile=30, tstart="2023-01-01", tend="2023-03-01"
@@ -759,7 +595,7 @@ class TestResultRows:
 
 class TestVersionColumns:
     def test_a_result_row_has_the_versions(self, summing):
-        row = collect_metrics(_solved(), InversionConfig())
+        row = collect_metrics(solved_two_months(), InversionConfig())
         assert {k: row[k] for k in provenance.VERSION_COLUMNS} == (
             provenance.version_columns()
         )
@@ -822,7 +658,9 @@ def test_run_sweep_job_rows_read_back(tmp_path, monkeypatch, summing):
 
     monkeypatch.setenv("SLURM_ARRAY_TASK_ID", "0")
     # run is handed the problem the sweep builds
-    monkeypatch.setattr(pipelines, "build_problem", lambda config: _solved().problem)
+    monkeypatch.setattr(
+        pipelines, "build_problem", lambda config: solved_two_months().problem
+    )
     monkeypatch.setattr(pipelines, "run", _fake_pipeline)
     run_sweep_job(tmp_path)
     monkeypatch.setenv("SLURM_ARRAY_TASK_ID", "1")
@@ -843,7 +681,9 @@ def test_run_sweep_job_index_argument_and_no_command_line(
         results_dir=tmp_path, workers=0
     )
     grid = json.loads((tmp_path / "sweep_grid.json").read_text())
-    monkeypatch.setattr(pipelines, "build_problem", lambda config: _solved().problem)
+    monkeypatch.setattr(
+        pipelines, "build_problem", lambda config: solved_two_months().problem
+    )
     monkeypatch.setattr(pipelines, "run", _fake_pipeline)
 
     # the caller's own command line is none of its business
@@ -868,9 +708,11 @@ def test_run_sweep_job_skips_a_config_that_is_done(tmp_path, monkeypatch, summin
 
     def counting(config, problem=None):
         calls.append(config)
-        return _solved()
+        return solved_two_months()
 
-    monkeypatch.setattr(pipelines, "build_problem", lambda config: _solved().problem)
+    monkeypatch.setattr(
+        pipelines, "build_problem", lambda config: solved_two_months().problem
+    )
     monkeypatch.setattr(pipelines, "run", counting)
     run_sweep_job(tmp_path, index=0)
     run_sweep_job(tmp_path, index=0)
@@ -1023,7 +865,7 @@ def test_a_metric_that_fails_is_a_warning_not_an_error(monkeypatch, caplog):
         raise ImportError("xesmf")
 
     monkeypatch.setattr(report, "calculate_total_flux", broken)
-    row = collect_metrics(_solved(), InversionConfig())
+    row = collect_metrics(solved_two_months(), InversionConfig())
     assert row["error"] is None
     assert row["posterior_total_Gg_per_yr"] is None
     assert "flux totals failed" in row["warning"]

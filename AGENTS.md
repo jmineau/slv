@@ -63,8 +63,8 @@ What each CI workflow does, the pixi job and the monthly `pixi update` are in
 
 - **After changing a dependency, run `pixi lock` as well as `uv lock`**: the pixi job
   fails on a `pixi.lock` that is out of date. xesmf is not in `uv.lock` (conda-forge
-  only), so there the tests that need it skip; the `inversion` extra keeps
-  `# "xesmf"` commented out on purpose.
+  only): no test needs it, and the `inversion` extra keeps `# "xesmf"` commented out on
+  purpose.
 - **No CHPC data roots are set in CI**: tests must not read group data.
 - **Warnings are errors in the tests**; a test that expects one asserts it with
   `pytest.warns`, and a third-party one is ignored by message in `[tool.pytest]`.
@@ -187,8 +187,7 @@ first line. `just build-docs` runs everything, as CI does.
   inversion: `tests/inversion/conftest.py`'s `synthetic` fixture stubs the loaders and
   makes a config; viz tests stub `GeoAxes.add_image` so no tiles are fetched; the TRAX loaders run
   on a synthetic two-line network (`tests/measurements/mobile/test_network.py`); tests of
-  `GMLDiscrete` stub `noaa.GMLData.download`. Tests needing xesmf (lair cell areas)
-  `importorskip` it: they run in the pixi env / CI only. A test that looks for fips cache
+  `GMLDiscrete` stub `noaa.GMLData.download`. A test that looks for fips cache
   files builds the path the way the cache does (`_version_tag()`). Measure coverage with
   `--cov=slv`: `--cov=slv.inversion.viz` imports numpy twice and fails collection. Why the
   pixi env pins the no-MPI ESMF build: `docs/contributing.rst`, "Notes on the tests".
