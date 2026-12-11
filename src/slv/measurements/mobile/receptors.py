@@ -120,6 +120,19 @@ def load_trax_network_points(
     first time takes ~1 h (pure-Python graph walk over a 5-m graph of the network; 1,397
     points, 2026-09-17) — do it on a compute node; afterwards ``load_trax_points`` reads its
     own cache in seconds.
+
+    Parameters
+    ----------
+    spacing : int
+        Distance between the network points [m].
+    meters : bool
+        Return UTM 12 N coordinates instead of lon/lat.
+    rebuild : bool
+        Build the points and overwrite the cache even when it exists.
+
+    Returns
+    -------
+    GeoDataFrame
     """
     cache = (
         get_data_dir("SLV_USER_DATA_DIR")
@@ -198,6 +211,23 @@ def find_segment_crossings(
     ``points`` may be in any CRS (``load_trax_network_points()`` gives lon/lat,
     ``meters=True`` gives UTM 12 N); one with no CRS raises ``ValueError``. The default is
     ``load_trax_network_points(meters=True)``.
+
+    Parameters
+    ----------
+    fixes : pd.DataFrame
+        GPS fixes with ``Time_UTC``, ``Longitude_deg`` and ``Latitude_deg``
+        (:func:`~.load_trax_fixes`).
+    points : GeoDataFrame, optional
+        The network points.
+    max_gap : str or Timedelta
+        A crossing ends at a longer gap between fixes.
+    max_point_dist : float
+        Snap radius to a network point [m].
+
+    Returns
+    -------
+    pd.DataFrame
+        One row per crossing.
     """
     points = load_trax_network_points(meters=True) if points is None else points
     points = _in_utm12(points)
@@ -351,6 +381,22 @@ def find_dwells(
 
     Pass fixes loaded with ``location="outdoor"`` so yard-parked minutes are present and
     indoor shed air is not.
+
+    Parameters
+    ----------
+    fixes : pd.DataFrame
+        GPS fixes with ``Time_UTC``, ``Longitude_deg`` and ``Latitude_deg``.
+    radius : float
+        How far [m] the train may move from the first minute of a dwell.
+    min_duration : str or Timedelta
+        The shortest dwell kept.
+    max_gap : str or Timedelta
+        A dwell ends at a longer gap between minutes.
+
+    Returns
+    -------
+    pd.DataFrame
+        One row per dwell.
     """
     mins = _minute_positions(fixes)
     if mins.empty:
@@ -472,6 +518,30 @@ def build_dwell_releases(
 
     ``hours`` restricts output to those local-time hours (see
     :func:`filter_release_hours`), e.g. ``range(12, 17)`` for the afternoon.
+
+    Parameters
+    ----------
+    fixes : pd.DataFrame
+        The GPS fixes the dwells were found in.
+    dwells : pd.DataFrame
+        :func:`find_dwells`.
+    freq : str
+        The bin of one receptor; must be an hour.
+    min_minutes : int
+        The fewest distinct minutes of data a bin needs.
+    altitude : float
+        The inlet height [m].
+    altitude_ref : str
+        What ``altitude`` is above: ``"agl"`` (ground) or ``"msl"`` (sea level).
+    hours : list of int, optional
+        Local-time hours to keep (:func:`filter_release_hours`); default all.
+    utc_offset : int
+        Hours from UTC of the local time ``hours`` are in (fixed, no DST).
+
+    Returns
+    -------
+    pd.DataFrame
+        The receptor table, :data:`~.RELEASE_COLUMNS`.
     """
     step = pd.date_range("2000-01-01", periods=2, freq=freq)
     if step[1] - step[0] != pd.Timedelta(hours=1):
@@ -569,6 +639,34 @@ def build_trax_releases(
 
     ``points`` may be in any CRS (see :func:`find_segment_crossings`); one with no CRS
     raises ``ValueError``. Pass the same ``points`` the crossings were found with.
+
+    Parameters
+    ----------
+    crossings : pd.DataFrame
+        :func:`find_segment_crossings`.
+    points : GeoDataFrame, optional
+        The network points; default ``load_trax_network_points(meters=True)``.
+    min_coverage : float
+        The smallest fraction of the release geometry a crossing must drive.
+    min_span_m : float
+        The shortest along-route span a crossing must drive [m].
+    max_duration : str, Timedelta or None
+        Longer passes are dropped; ``None`` keeps them.
+    altitude : float
+        The inlet height [m].
+    altitude_ref : str
+        What ``altitude`` is above: ``"agl"`` (ground) or ``"msl"`` (sea level).
+    time_round : str
+        The release time is the median fix time rounded to this.
+    hours : list of int, optional
+        Local-time hours to keep (:func:`filter_release_hours`); default all.
+    utc_offset : int
+        Hours from UTC of the local time ``hours`` are in (fixed, no DST).
+
+    Returns
+    -------
+    pd.DataFrame
+        The receptor table, :data:`~.RELEASE_COLUMNS`.
     """
     points = load_trax_network_points(meters=True) if points is None else points
     points = _in_utm12(points)
