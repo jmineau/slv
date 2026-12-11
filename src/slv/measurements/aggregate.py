@@ -56,7 +56,10 @@ def aggregate_obs(
     both raises. With neither, the rows pass through unchanged.
 
     ``freq`` may be a fixed frequency ("15min", "1h", "1D") or a calendar one
-    ("W", "M"); ``stationary_min_fraction`` needs a fixed one. ``freq`` bins stationary
+    ("W", "M"); ``stationary_min_fraction`` needs a fixed one. Where ``obs`` has
+    ``Time_local``, fixed bins follow local time, as the inversion's do: a "1D" bin is a
+    local day (07-07 UTC at UTC-7), labeled ``Time_UTC`` by its UTC start and
+    ``Time_local`` by its local start. Calendar bins stay UTC. ``freq`` bins stationary
     sites only: a mobile row (``is_mobile``) moves within a bin, so it raises (TRAX obs
     are averaged per receptor by
     :func:`~slv.measurements.mobile.release_obs.trax_receptor_observations`).
@@ -105,7 +108,14 @@ def aggregate_obs(
                 "drop them, or average TRAX obs per receptor with "
                 "trax_receptor_observations."
             )
-        obs["agg_time"] = _bin_start(obs["Time_UTC"], freq)
+        if "Time_local" in obs.columns and _is_fixed_freq(freq):
+            # bins of local time (a day is 07-07 UTC at UTC-7), labeled by their UTC
+            # start, as the inversion bins them
+            shift = pd.to_datetime(obs["Time_local"]) - obs["Time_UTC"]
+            obs["agg_time"] = _bin_start(obs["Time_UTC"] + shift, freq) - shift
+            obs["Time_local"] = obs["agg_time"] + shift
+        else:
+            obs["agg_time"] = _bin_start(obs["Time_UTC"], freq)
         group_keys = ["site", "agg_time"] + [
             c
             for c in ["latitude", "longitude", "height", "altitude_msl", "is_mobile"]
@@ -143,5 +153,7 @@ def aggregate_obs(
         col: func for col in numeric_cols if col not in group_keys
     }
     agg_dict["instrument"] = lambda x: " ".join(sorted(x.unique()))
+    if freq is not None and "Time_local" in obs.columns:
+        agg_dict["Time_local"] = "first"
     grouped = obs.groupby(group_keys).agg(agg_dict).reset_index()
     return grouped.rename(columns={"agg_time": "Time_UTC"})

@@ -31,7 +31,9 @@ Aggregation
 :func:`~slv.measurements.aggregate_obs` bins the table in time, per site. ``freq`` is a
 fixed frequency (``"15min"``, ``"1h"``, ``"1D"``) or a calendar one (``"W"``);
 ``stationary_min_fraction`` drops a bin an instrument filled less than that share of.
-Mobile rows (TRAX) are not binned: ``freq`` raises for them.
+Where the table has ``Time_local`` (as ``load_concentrations`` gives it), fixed bins
+follow local time, as the inversion's do: a ``"1D"`` bin is a local day, labeled by its
+UTC start. Mobile rows (TRAX) are not binned: ``freq`` raises for them.
 
 .. ipython:: python
 
