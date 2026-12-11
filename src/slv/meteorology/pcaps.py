@@ -191,14 +191,14 @@ def filter_pcap_events(data: pd.Series | pd.DataFrame, level=None):
 
     Parameters
     ----------
-    data : Series or DataFrame
+    data : pd.Series or pd.DataFrame
         Indexed by time.
     level : str or int, optional
         For a MultiIndex, the time level.
 
     Returns
     -------
-    Series or DataFrame
+    pd.Series or pd.DataFrame
         ``data`` without the rows in an event.
     """
     times = data.index.get_level_values(level) if level is not None else data.index

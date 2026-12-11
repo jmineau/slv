@@ -342,20 +342,20 @@ def build_trax_obs(
     ----------
     site : str
         The TRAX site.
-    time_range : (start, end), optional
+    time_range : tuple, optional
         The span to build; default 2014-12-01 to the end of today (UTC).
     workers : int
         Processes for the file reads and the distance step.
-    windows : DataFrame, optional
+    windows : pd.DataFrame, optional
         The uncalibrated windows; default :func:`~.load_trax_uncalibrated_windows`.
     classify : bool
         Label every row's location (:func:`~.label_trax_location`).
-    low_pressure : (float, float) or None
+    low_pressure : tuple of float or None
         The cavity-pressure band [torr] of the low-pressure rule
         (:func:`~.apply_low_pressure_rule`); ``None`` drops every −63 row and tags none.
     slope_tol : float or None
         The slope guard's tolerance (:func:`~.apply_slope_guard`); ``None`` turns it off.
-    pressure_band : (float, float) or None
+    pressure_band : tuple of float or None
         Pipeline and uncalibrated rows whose cavity pressure [torr] is outside it are
         dropped (:func:`~.apply_pressure_rule`); ``None`` keeps them.
     dropout_window : int or None
@@ -489,7 +489,7 @@ def load_trax_obs(
         A key of ``LOCATION_SETS``, the ``state`` values to keep, or ``None`` for all.
     rebuild : bool
         Build the record and overwrite the cache even when it exists.
-    time_range : (start, end), optional
+    time_range : tuple, optional
         Keep ``start <= Time_UTC < end``.
     **build_kwargs
         Passed to :func:`~.build_trax_obs`.
@@ -572,7 +572,7 @@ def load_trax_fixes(
 
     Returns
     -------
-    DataFrame
+    pd.DataFrame
     """
     import pyarrow.parquet as pq
 

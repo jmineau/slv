@@ -74,7 +74,7 @@ def load_transects(line: str, months=None, transects_dir: str | Path | None = No
     ----------
     line : str
         The TRAX line, as in the file names.
-    months : iterable of str, optional
+    months : list of str, optional
         ``"YYYY-MM"`` months to read; default every month on disk.
     transects_dir : str or Path, optional
         The folder of the files; default ``$SLV_USER_DATA_DIR/trax/transects``.
@@ -450,7 +450,7 @@ def build_trax_transects(
 
     Parameters
     ----------
-    years : iterable of int
+    years : list of int
         The calendar years to build.
     lag : float, DataFrame or None, optional
         Inlet lag, passed to :func:`~.build_network_transects`.
@@ -521,7 +521,7 @@ def load_network_transects(
 
     Parameters
     ----------
-    years : iterable of int, optional
+    years : list of int, optional
         The calendar years to read; default every year on disk.
     transects_dir : str or Path, optional
         The transects folder whose ``network/`` :func:`build_trax_transects` wrote to;

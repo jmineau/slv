@@ -208,7 +208,7 @@ def read_trax_gps(
 
     Parameters
     ----------
-    time_range : (start, end)
+    time_range : tuple
         The span to read.
     site : str
         The TRAX site.
@@ -219,7 +219,7 @@ def read_trax_gps(
 
     Returns
     -------
-    DataFrame
+    pd.DataFrame
         The fixes, indexed by time.
     """
     start, end = (pd.Timestamp(t) for t in time_range)

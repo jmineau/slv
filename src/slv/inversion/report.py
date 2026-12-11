@@ -135,7 +135,7 @@ def domain_totals(
 
     Returns
     -------
-    prior, posterior : Series
+    prior, posterior : pd.Series
         The totals per flux interval.
     """
     estimate = post.estimate.combine_first(problem.prior)
