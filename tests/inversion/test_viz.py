@@ -30,12 +30,6 @@ TIMES = pd.date_range("2020-01-01", periods=3, freq="MS")
 EXTENT = (-112.1, -111.7, 40.4, 40.9)
 
 
-@pytest.fixture(autouse=True)
-def _close_figures():
-    yield
-    plt.close("all")
-
-
 @pytest.fixture
 def tiler(monkeypatch):
     """A stand-in tile source: its CRS only; add_image is recorded, never fetched."""

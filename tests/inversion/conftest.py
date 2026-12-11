@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import scipy.sparse as sp
-from fips import Operator, Space
+from fips import Independent, Operator, Problem, Space, Vector, solve
 
 from slv.inversion import mdm, pipelines, priors, report
 from slv.inversion.config import InversionConfig
@@ -15,6 +15,68 @@ def obs_index(locations, times) -> pd.MultiIndex:
     return pd.MultiIndex.from_arrays(
         [locations, pd.to_datetime(times)], names=["obs_location", "obs_time"]
     )
+
+
+def solve_flux(prior, obs_rows, obs_values, H, *, obs_std=0.05, offset=1.9, **options):
+    """
+    A solved flux inversion: ``prior`` (a flux series) and the obs at ``obs_rows`` seen
+    through the forward matrix ``H``. ``obs_std`` is one value or one per obs; ``options``
+    go to ``fips.solve``.
+    """
+    x0 = Vector.from_series(prior, block="flux")
+    obs = Vector.from_series(
+        pd.Series(obs_values, index=obs_rows), block="concentration"
+    )
+    std = obs_std if np.isscalar(obs_std) else pd.Series(obs_std, index=obs_rows)
+    problem = Problem(
+        prior=x0,
+        prior_cov=Independent().with_std(0.5),
+        obs=obs,
+        obs_cov=Independent().with_std(std),
+        forward=Operator(H, obs.space, x0.space),
+        offset=offset,
+    )
+    return solve(problem, **options)
+
+
+def solved_two_months():
+    """A small solved inversion: four obs, a flux block over two months and two cells."""
+    index = pd.MultiIndex.from_product(
+        [pd.to_datetime(["2023-01-01", "2023-02-01"]), [40.5], [-112.0, -111.9]],
+        names=["time", "lat", "lon"],
+    )
+    obs_rows = obs_index(
+        ["wbb"] * 4, pd.date_range("2023-01-05", periods=4, freq="10D")
+    )
+    H = np.random.default_rng(0).random((4, 4)) * 0.1
+    return solve_flux(
+        pd.Series([1.0, 2.0, 1.5, 2.5], index=index),
+        obs_rows,
+        [2.1, 2.3, 2.2, 2.6],
+        H,
+    )
+
+
+#: ``solved_two_months``'s flux intervals are Jan and Feb 2023: 59 days, in years of 365.25 days.
+SOLVED_YEARS = 59 / 365.25
+
+
+def solved_two_months_config() -> InversionConfig:
+    """The config of ``solved_two_months``: its two months."""
+    return InversionConfig(tstart="2023-01-01", tend="2023-03-01")
+
+
+def solved_year(freq):
+    """A solved inversion over 2020 whose prior is 1 umol/m2/s in every cell."""
+    times = pd.date_range("2020-01-01", "2020-12-31", freq=freq)
+    index = pd.MultiIndex.from_product(
+        [times, [40.525, 40.575], [-111.975, -111.925]], names=["time", "lat", "lon"]
+    )
+    obs_rows = obs_index(
+        ["wbb"] * 4, pd.date_range("2020-03-05", periods=4, freq="10D")
+    )
+    H = np.random.default_rng(0).random((4, len(index))) * 0.1
+    return solve_flux(pd.Series(1.0, index=index), obs_rows, [2.1, 2.3, 2.2, 2.6], H)
 
 
 #: Two months, two by two cells, hourly obs at one tower over three days.
