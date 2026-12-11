@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=d3ad07ad"></script>
+    <script src="../../../_static/documentation_options.js?v=30a06389"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev131+g975cfed4a" />
+  <meta name="docsearch:version" content="2026.11.3.dev132+g8bbc93a73" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -720,6 +720,9 @@
                         <span class="sa">f</span><span class="s2">"Failed to load </span><span class="si">{</span><span class="n">instr_name</span><span class="si">}</span><span class="s2"> for </span><span class="si">{</span><span class="n">site</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span>
                     <span class="p">)</span>
                     <span class="k">continue</span>
+                <span class="k">if</span> <span class="n">instr_name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"lgr_ugga"</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"ID_CO2"</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+                    <span class="c1"># the LGR files have no ID_H2O: H2O is blanked where CO2 is</span>
+                    <span class="n">df</span><span class="p">[</span><span class="s2">"ID_H2O"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"ID_CO2"</span><span class="p">]</span>
 
             <span class="c1"># -- DAQ with Picarro G2307 ---</span>
             <span class="k">elif</span> <span class="n">org</span> <span class="o">==</span> <span class="s2">"DAQ"</span> <span class="ow">and</span> <span class="n">instr_name</span> <span class="o">==</span> <span class="s2">"picarro_g2307"</span><span class="p">:</span>
