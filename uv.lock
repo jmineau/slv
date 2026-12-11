@@ -4486,7 +4486,7 @@ requires-dist = [
     { name = "pandas" },
     { name = "pyarrow", specifier = ">=14.0" },
     { name = "pyproj" },
-    { name = "pystilt", marker = "extra == 'inversion'", specifier = ">=0.1.0a32" },
+    { name = "pystilt", marker = "extra == 'inversion'", specifier = ">=0.1.0a32,<0.1.0a33" },
     { name = "scipy" },
     { name = "seaborn", marker = "extra == 'inversion'" },
     { name = "shapely", specifier = ">=2.0" },

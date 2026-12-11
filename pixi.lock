@@ -1595,7 +1595,7 @@ packages:
   - uataq @ git+https://github.com/jmineau/uataq@v2026.11.1
   - xarray
   - fips[viz]>=0.2.0b2,<0.2.0b3 ; extra == 'inversion'
-  - pystilt>=0.1.0a32 ; extra == 'inversion'
+  - pystilt>=0.1.0a32,<0.1.0a33 ; extra == 'inversion'
   - joblib>=1.5.3 ; extra == 'inversion'
   - seaborn ; extra == 'inversion'
   - tqdm ; extra == 'inversion'
