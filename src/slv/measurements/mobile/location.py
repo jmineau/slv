@@ -282,11 +282,38 @@ def classify_location(
        outside the buffer, with ``scatter > scatter_m`` is ``depot``, on the line or
        off it: the shed's multipath threw its median out of the yard.
 
-    Returns a frame with ``state`` (categorical), ``indoor`` (nullable boolean:
-    depot → True, other located states → False, unknown → NA), ``yard_name``
-    (copied from ``feat`` if present), ``degraded`` (raw per-minute flag),
-    ``degraded_smooth`` and, when battery voltage is present, ``powered``
-    (``volt_min >= POWER_OFF_V``).
+    Parameters
+    ----------
+    feat : pd.DataFrame
+        :func:`~.location_features`.
+    moving_speed : float
+        The recorded speed [m/s] a moving minute reaches (:data:`MOVING_SPEED`).
+    moving_speed_est : float
+        The position-derived speed [m/s] of a moving minute (:data:`MOVING_SPEED_EST`).
+    line_distance : float
+        The distance [m] from a track within which a moving train is on the line
+        (:data:`LINE_DISTANCE`).
+    scatter_m : float
+        The position scatter [m] above which a fix is degraded (:data:`SCATTER_M`).
+    yard_buffer : float
+        The buffer [m] around the storage polygons (:data:`YARD_BUFFER`).
+    near_yard_m : float
+        The radius [m] around the storage polygons of rules 2, 5 and 6 (:data:`NEAR_YARD`).
+    off_track_m : float
+        The distance [m] from any track beyond which a minute is ``unknown``
+        (:data:`OFF_TRACK`).
+    smooth_min : int
+        The window [minutes] of the degraded-fix vote (:data:`SMOOTH_MIN`).
+    use_footprint : bool
+        Also call a clean stationary fix inside the depot footprint ``depot`` (rule 3).
+
+    Returns
+    -------
+    pd.DataFrame
+        ``state`` (categorical), ``indoor`` (nullable boolean: depot → True, other
+        located states → False, unknown → NA), ``yard_name`` (copied from ``feat`` if
+        present), ``degraded`` (raw per-minute flag), ``degraded_smooth`` and, when
+        battery voltage is present, ``powered`` (``volt_min >= POWER_OFF_V``).
     """
     out = pd.DataFrame(index=feat.index)
     has_fix = feat.n_gps.fillna(0) > 0
