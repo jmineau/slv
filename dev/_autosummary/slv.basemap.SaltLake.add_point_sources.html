@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -512,7 +512,6 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.station_hourly.html">slv.meteorology.mesowest.station_hourly</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.load_station_metadata.html">slv.meteorology.mesowest.load_station_metadata</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.nearest_station.html">slv.meteorology.mesowest.nearest_station</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.wind_sector.html">slv.meteorology.mesowest.wind_sector</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.pcaps.get_pcap_events.html">slv.meteorology.pcaps.get_pcap_events</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.pcaps.filter_pcap_events.html">slv.meteorology.pcaps.filter_pcap_events</a></li>
@@ -785,7 +784,6 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.meteorology.mesowest.html">slv.meteorology.mesowest</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.load_station_metadata.html">slv.meteorology.mesowest.load_station_metadata</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.mesowest_dir.html">slv.meteorology.mesowest.mesowest_dir</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.nearest_station.html">slv.meteorology.mesowest.nearest_station</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.station_hourly.html">slv.meteorology.mesowest.station_hourly</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.wind_sector.html">slv.meteorology.mesowest.wind_sector</a></li>
 </ul>
@@ -871,7 +869,23 @@
 <dd><p>CH4 point sources (<a class="reference internal" href="slv.emissions.load_point_sources.html#slv.emissions.load_point_sources" title="slv.emissions.load_point_sources"><code class="xref py py-func docutils literal notranslate"><span class="pre">slv.emissions.load_point_sources()</span></code></a>), one marker shape
 and legend entry per kind.</p>
 <p><code class="docutils literal notranslate"><span class="pre">kinds</span></code> maps each kind to draw to its color; it defaults to
-<a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html#slv.basemap.POINT_SOURCE_COLORS" title="slv.basemap.POINT_SOURCE_COLORS"><code class="xref py py-data docutils literal notranslate"><span class="pre">POINT_SOURCE_COLORS</span></code></a>.</p>
+<a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html#slv.basemap.POINT_SOURCE_COLORS" title="slv.basemap.POINT_SOURCE_COLORS"><code class="xref py py-data docutils literal notranslate"><span class="pre">POINT_SOURCE_COLORS</span></code></a>, which leaves the CNG and LPG filling stations
+off (as on every inversion flux map). To draw them, add them to <code class="docutils literal notranslate"><span class="pre">kinds</span></code>:
+<code class="docutils literal notranslate"><span class="pre">POINT_SOURCE_COLORS</span> <span class="pre">|</span> <span class="pre">{&quot;cng&quot;:</span> <span class="pre">&quot;gray&quot;,</span> <span class="pre">&quot;lpg&quot;:</span> <span class="pre">&quot;black&quot;}</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>kinds</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>, </em><em>optional</em>) – Kind to color; default <a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html#slv.basemap.POINT_SOURCE_COLORS" title="slv.basemap.POINT_SOURCE_COLORS"><code class="xref py py-data docutils literal notranslate"><span class="pre">POINT_SOURCE_COLORS</span></code></a>.</p></li>
+<li><p><strong>size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – The marker area [points²].</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>This map, so calls chain.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="slv.basemap.SaltLake.html#slv.basemap.SaltLake" title="slv.basemap.SaltLake">SaltLake</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 </section>

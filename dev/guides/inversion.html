@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -754,9 +754,11 @@ series (prior and posterior, by interval), and
 <p><code class="docutils literal notranslate"><span class="pre">run</span></code> records the versions of slv, fips, pystilt, lair and uataq that solved the
 inversion, and the whole config, in <code class="docutils literal notranslate"><span class="pre">post.attrs</span></code>: a dict of strings, with the keys
 <code class="docutils literal notranslate"><span class="pre">slv_version</span></code>, <code class="docutils literal notranslate"><span class="pre">fips_version</span></code>, <code class="docutils literal notranslate"><span class="pre">pystilt_version</span></code>, <code class="docutils literal notranslate"><span class="pre">lair_version</span></code>,
-<code class="docutils literal notranslate"><span class="pre">uataq_version</span></code> and <code class="docutils literal notranslate"><span class="pre">config</span></code> (the config as JSON, every field). The versions are those of the installed packages; for an editable install
-(<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span></code>, <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span></code>) that is the version at the last install, so reinstall
-after a new tag. <a class="reference internal" href="../_autosummary/slv.inversion.provenance.record.html#slv.inversion.provenance.record" title="slv.inversion.provenance.record"><code class="xref py py-func docutils literal notranslate"><span class="pre">slv.inversion.provenance.record()</span></code></a> makes the same dict from a
+<code class="docutils literal notranslate"><span class="pre">uataq_version</span></code> and <code class="docutils literal notranslate"><span class="pre">config</span></code> (the config as JSON, every field). A package installed from a git checkout (editable: <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span></code>,
+<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span></code>) records <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">describe</span></code> of the checkout (<code class="docutils literal notranslate"><span class="pre">v2026.11.2-106-gbf35bd45</span></code>,
+with <code class="docutils literal notranslate"><span class="pre">-dirty</span></code> for uncommitted edits), so the record names the code that ran even when
+the checkout was pulled after its last install; any other install records its version
+as a tag (<code class="docutils literal notranslate"><span class="pre">v2026.11.2</span></code>). <a class="reference internal" href="../_autosummary/slv.inversion.provenance.record.html#slv.inversion.provenance.record" title="slv.inversion.provenance.record"><code class="xref py py-func docutils literal notranslate"><span class="pre">slv.inversion.provenance.record()</span></code></a> makes the same dict from a
 config:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [14]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 

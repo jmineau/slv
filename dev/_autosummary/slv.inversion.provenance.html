@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -512,7 +512,6 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.station_hourly.html">slv.meteorology.mesowest.station_hourly</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.load_station_metadata.html">slv.meteorology.mesowest.load_station_metadata</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.nearest_station.html">slv.meteorology.mesowest.nearest_station</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.wind_sector.html">slv.meteorology.mesowest.wind_sector</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.pcaps.get_pcap_events.html">slv.meteorology.pcaps.get_pcap_events</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.pcaps.filter_pcap_events.html">slv.meteorology.pcaps.filter_pcap_events</a></li>
@@ -785,7 +784,6 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.meteorology.mesowest.html">slv.meteorology.mesowest</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.load_station_metadata.html">slv.meteorology.mesowest.load_station_metadata</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.mesowest_dir.html">slv.meteorology.mesowest.mesowest_dir</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.nearest_station.html">slv.meteorology.mesowest.nearest_station</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.station_hourly.html">slv.meteorology.mesowest.station_hourly</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.wind_sector.html">slv.meteorology.mesowest.wind_sector</a></li>
 </ul>
@@ -871,11 +869,11 @@
 <p>Which code and settings made an inversion result.</p>
 <p><a class="reference internal" href="slv.inversion.pipelines.run.html#slv.inversion.pipelines.run" title="slv.inversion.pipelines.run"><code class="xref py py-func docutils literal notranslate"><span class="pre">run()</span></code></a> stores <a class="reference internal" href="slv.inversion.provenance.record.html#slv.inversion.provenance.record" title="slv.inversion.provenance.record"><code class="xref py py-func docutils literal notranslate"><span class="pre">record()</span></code></a> as <code class="docutils literal notranslate"><span class="pre">post.attrs</span></code> and the
 sweep writes <a class="reference internal" href="slv.inversion.provenance.version_columns.html#slv.inversion.provenance.version_columns" title="slv.inversion.provenance.version_columns"><code class="xref py py-func docutils literal notranslate"><span class="pre">version_columns()</span></code></a> into each row of its results CSV, so a result
-says which versions of slv and of the packages it computes with produced it. The
-versions are read from the installed packages’ metadata, not from the source tree:
-for an editable install they are the version at the last install, so reinstall after
-a new tag. They stay out of the cache keys (<code class="docutils literal notranslate"><span class="pre">docs/contributing.rst</span></code>, “The component
-cache”).</p>
+says which versions of slv and of the packages it computes with produced it. A package
+installed from a git checkout (editable) records <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">describe</span></code> of the checkout, with
+<code class="docutils literal notranslate"><span class="pre">-dirty</span></code> for uncommitted edits, so the record names the code that ran, not the last
+install; any other install records its version as a tag (<code class="docutils literal notranslate"><span class="pre">v2026.11.2</span></code>). They stay out
+of the cache keys (<code class="docutils literal notranslate"><span class="pre">docs/contributing.rst</span></code>, “The component cache”).</p>
 <p class="rubric">Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
@@ -895,7 +893,7 @@ cache”).</p>
 <td><p>Return every field of a config as a JSON string.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="slv.inversion.provenance.package_versions.html#slv.inversion.provenance.package_versions" title="slv.inversion.provenance.package_versions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">package_versions</span></code></a></p></td>
-<td><p>Return the installed version of slv, fips, pystilt, lair and uataq.</p></td>
+<td><p>Return the version of slv, fips, pystilt, lair and uataq that is imported.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="slv.inversion.provenance.record.html#slv.inversion.provenance.record" title="slv.inversion.provenance.record"><code class="xref py py-obj docutils literal notranslate"><span class="pre">record</span></code></a></p></td>
 <td><p>Return the record of a run: the package versions and the config, all strings.</p></td>

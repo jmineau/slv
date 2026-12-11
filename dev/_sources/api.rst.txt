@@ -65,7 +65,6 @@ Meteorology
 
    slv.meteorology.mesowest.station_hourly
    slv.meteorology.mesowest.load_station_metadata
-   slv.meteorology.mesowest.nearest_station
    slv.meteorology.mesowest.wind_sector
    slv.meteorology.pcaps.get_pcap_events
    slv.meteorology.pcaps.filter_pcap_events

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -512,7 +512,6 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.station_hourly.html">slv.meteorology.mesowest.station_hourly</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.load_station_metadata.html">slv.meteorology.mesowest.load_station_metadata</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.nearest_station.html">slv.meteorology.mesowest.nearest_station</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.wind_sector.html">slv.meteorology.mesowest.wind_sector</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.pcaps.get_pcap_events.html">slv.meteorology.pcaps.get_pcap_events</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.pcaps.filter_pcap_events.html">slv.meteorology.pcaps.filter_pcap_events</a></li>
@@ -785,7 +784,6 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.meteorology.mesowest.html">slv.meteorology.mesowest</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.load_station_metadata.html">slv.meteorology.mesowest.load_station_metadata</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.mesowest_dir.html">slv.meteorology.mesowest.mesowest_dir</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.nearest_station.html">slv.meteorology.mesowest.nearest_station</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.station_hourly.html">slv.meteorology.mesowest.station_hourly</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.wind_sector.html">slv.meteorology.mesowest.wind_sector</a></li>
 </ul>
@@ -880,6 +878,21 @@ averages only its first hour.</p>
 <p><code class="docutils literal notranslate"><span class="pre">hours</span></code> restricts output to those local-time hours (see
 <a class="reference internal" href="slv.measurements.mobile.receptors.filter_release_hours.html#slv.measurements.mobile.receptors.filter_release_hours" title="slv.measurements.mobile.receptors.filter_release_hours"><code class="xref py py-func docutils literal notranslate"><span class="pre">filter_release_hours()</span></code></a>), e.g. <code class="docutils literal notranslate"><span class="pre">range(12,</span> <span class="pre">17)</span></code> for the afternoon.</p>
 <dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fixes</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span>) – The GPS fixes the dwells were found in.</p></li>
+<li><p><strong>dwells</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span>) – <a class="reference internal" href="slv.measurements.mobile.receptors.find_dwells.html#slv.measurements.mobile.receptors.find_dwells" title="slv.measurements.mobile.receptors.find_dwells"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_dwells()</span></code></a>.</p></li>
+<li><p><strong>freq</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – The bin of one receptor; must be an hour.</p></li>
+<li><p><strong>min_minutes</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The fewest distinct minutes of data a bin needs.</p></li>
+<li><p><strong>altitude</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The inlet height [m].</p></li>
+<li><p><strong>altitude_ref</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – What <code class="docutils literal notranslate"><span class="pre">altitude</span></code> is above: <code class="docutils literal notranslate"><span class="pre">&quot;agl&quot;</span></code> (ground) or <code class="docutils literal notranslate"><span class="pre">&quot;msl&quot;</span></code> (sea level).</p></li>
+<li><p><strong>hours</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Local-time hours to keep (<a class="reference internal" href="slv.measurements.mobile.receptors.filter_release_hours.html#slv.measurements.mobile.receptors.filter_release_hours" title="slv.measurements.mobile.receptors.filter_release_hours"><code class="xref py py-func docutils literal notranslate"><span class="pre">filter_release_hours()</span></code></a>); default all.</p></li>
+<li><p><strong>utc_offset</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Hours from UTC of the local time <code class="docutils literal notranslate"><span class="pre">hours</span></code> are in (fixed, no DST).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The receptor table, <a class="reference internal" href="slv.measurements.mobile.receptors.RELEASE_COLUMNS.html#slv.measurements.mobile.receptors.RELEASE_COLUMNS" title="slv.measurements.mobile.receptors.RELEASE_COLUMNS"><code class="xref py py-data docutils literal notranslate"><span class="pre">RELEASE_COLUMNS</span></code></a>.</p>
+</dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span></p>
 </dd>

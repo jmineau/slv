@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../../../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -531,9 +531,9 @@
 <span class="c1"># Notes:</span>
 <span class="c1"># - `std`: absolute standard deviation in ppm (can be float or dict[site][season])</span>
 <span class="c1"># - Footprint-dependent terms recomputed 2026-06 on the full-hour PYSTILT sims:</span>
-<span class="c1">#   `part` = finite-particle SEM; `transport_wind` = median var(error)-var(regular). `aggr` right-sized from the inflated 60 ppb</span>
+<span class="c1">#   `part` = finite-particle SEM. `aggr` right-sized from the inflated 60 ppb</span>
 <span class="c1">#   placeholder to the measured TRAX per-pass spatial std (mean, Mallia 2020).</span>
-<span class="c1">#   `instr`/`bg`/`transport_pbl` unchanged (no footprints).</span>
+<span class="c1">#   `instr`/`bg` unchanged (no footprints).</span>
 <span class="n">DEFAULT_MDM_CONFIG</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"part"</span><span class="p">:</span> <span class="p">{</span>
         <span class="s2">"std"</span><span class="p">:</span> <span class="mf">0.000765</span><span class="p">,</span>

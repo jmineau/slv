@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -512,7 +512,6 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.station_hourly.html">slv.meteorology.mesowest.station_hourly</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.load_station_metadata.html">slv.meteorology.mesowest.load_station_metadata</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.nearest_station.html">slv.meteorology.mesowest.nearest_station</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.wind_sector.html">slv.meteorology.mesowest.wind_sector</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.pcaps.get_pcap_events.html">slv.meteorology.pcaps.get_pcap_events</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.pcaps.filter_pcap_events.html">slv.meteorology.pcaps.filter_pcap_events</a></li>
@@ -785,7 +784,6 @@
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.meteorology.mesowest.html">slv.meteorology.mesowest</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.load_station_metadata.html">slv.meteorology.mesowest.load_station_metadata</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.mesowest_dir.html">slv.meteorology.mesowest.mesowest_dir</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.nearest_station.html">slv.meteorology.mesowest.nearest_station</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.station_hourly.html">slv.meteorology.mesowest.station_hourly</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.wind_sector.html">slv.meteorology.mesowest.wind_sector</a></li>
 </ul>
@@ -874,11 +872,13 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="slv.inversion.provenance.package_versions">
 <span class="sig-prename descclassname"><span class="pre">slv.inversion.provenance.</span></span><span class="sig-name descname"><span class="pre">package_versions</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/provenance.html#package_versions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.provenance.package_versions" title="Link to this definition">#</a></dt>
-<dd><p>Return the installed version of slv, fips, pystilt, lair and uataq.</p>
+<dd><p>Return the version of slv, fips, pystilt, lair and uataq that is imported.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Distribution name to version string, in the order of <a class="reference internal" href="slv.inversion.provenance.PACKAGES.html#slv.inversion.provenance.PACKAGES" title="slv.inversion.provenance.PACKAGES"><code class="xref py py-data docutils literal notranslate"><span class="pre">PACKAGES</span></code></a>. A
-package that is not installed reads <code class="docutils literal notranslate"><span class="pre">&quot;unknown&quot;</span></code>.</p>
+<dd class="field-odd"><p>Distribution name to version string, in the order of <a class="reference internal" href="slv.inversion.provenance.PACKAGES.html#slv.inversion.provenance.PACKAGES" title="slv.inversion.provenance.PACKAGES"><code class="xref py py-data docutils literal notranslate"><span class="pre">PACKAGES</span></code></a>:
+<code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">describe</span></code> of an editable checkout (<code class="docutils literal notranslate"><span class="pre">v2026.11.2-106-gbf35bd45</span></code>, with
+<code class="docutils literal notranslate"><span class="pre">-dirty</span></code> for uncommitted edits), else the installed version as a tag
+(<code class="docutils literal notranslate"><span class="pre">v2026.11.2</span></code>). A package that is not installed reads <code class="docutils literal notranslate"><span class="pre">&quot;unknown&quot;</span></code>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>

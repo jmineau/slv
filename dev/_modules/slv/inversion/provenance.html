@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../../../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -508,18 +508,17 @@
 
 <span class="sd">:func:`~slv.inversion.pipelines.run` stores :func:`record` as ``post.attrs`` and the</span>
 <span class="sd">sweep writes :func:`version_columns` into each row of its results CSV, so a result</span>
-<span class="sd">says which versions of slv and of the packages it computes with produced it. The</span>
-<span class="sd">versions are read from the installed packages' metadata, not from the source tree:</span>
-<span class="sd">for an editable install they are the version at the last install, so reinstall after</span>
-<span class="sd">a new tag. They stay out of the cache keys (``docs/contributing.rst``, "The component</span>
-<span class="sd">cache").</span>
+<span class="sd">says which versions of slv and of the packages it computes with produced it. A package</span>
+<span class="sd">installed from a git checkout (editable) records ``git describe`` of the checkout, with</span>
+<span class="sd">``-dirty`` for uncommitted edits, so the record names the code that ran, not the last</span>
+<span class="sd">install; any other install records its version as a tag (``v2026.11.2``). They stay out</span>
+<span class="sd">of the cache keys (``docs/contributing.rst``, "The component cache").</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">PackageNotFoundError</span><span class="p">,</span> <span class="n">version</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -530,6 +529,9 @@
 
 <span class="c1">#: The distributions whose versions are recorded, slv and the packages it computes with.</span>
 <span class="n">PACKAGES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"slv"</span><span class="p">,</span> <span class="s2">"fips"</span><span class="p">,</span> <span class="s2">"pystilt"</span><span class="p">,</span> <span class="s2">"lair"</span><span class="p">,</span> <span class="s2">"uataq"</span><span class="p">)</span>
+
+<span class="c1">#: The import name of each of :data:`PACKAGES` (pystilt imports as ``stilt``).</span>
+<span class="n">_IMPORT_NAMES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"pystilt"</span><span class="p">:</span> <span class="s2">"stilt"</span><span class="p">}</span>
 
 <span class="c1">#: ``&lt;package&gt;_version``: the column of each package's version in a sweep's results.</span>
 <span class="n">VERSION_COLUMNS</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_version"</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">PACKAGES</span><span class="p">)</span>
@@ -565,13 +567,15 @@
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.provenance.package_versions.html#slv.inversion.provenance.package_versions">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">package_versions</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return the installed version of slv, fips, pystilt, lair and uataq.</span>
+<span class="sd">    Return the version of slv, fips, pystilt, lair and uataq that is imported.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    dict</span>
-<span class="sd">        Distribution name to version string, in the order of :data:`PACKAGES`. A</span>
-<span class="sd">        package that is not installed reads ``"unknown"``.</span>
+<span class="sd">        Distribution name to version string, in the order of :data:`PACKAGES`:</span>
+<span class="sd">        ``git describe`` of an editable checkout (``v2026.11.2-106-gbf35bd45``, with</span>
+<span class="sd">        ``-dirty`` for uncommitted edits), else the installed version as a tag</span>
+<span class="sd">        (``v2026.11.2``). A package that is not installed reads ``"unknown"``.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -579,13 +583,9 @@
 <span class="sd">    &gt;&gt;&gt; list(package_versions())</span>
 <span class="sd">    ['slv', 'fips', 'pystilt', 'lair', 'uataq']</span>
 <span class="sd">    """</span>
-    <span class="n">versions</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">PACKAGES</span><span class="p">:</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">versions</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">version</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-        <span class="k">except</span> <span class="n">PackageNotFoundError</span><span class="p">:</span>
-            <span class="n">versions</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"unknown"</span>
-    <span class="k">return</span> <span class="n">versions</span></div>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.cache</span><span class="w"> </span><span class="kn">import</span> <span class="n">_pkg_rev</span>  <span class="c1"># cache imports this module</span>
+
+    <span class="k">return</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">_pkg_rev</span><span class="p">(</span><span class="n">_IMPORT_NAMES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">name</span><span class="p">),</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">PACKAGES</span><span class="p">}</span></div>
 
 
 

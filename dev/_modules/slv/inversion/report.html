@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../../../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -640,6 +640,22 @@
 
 <span class="sd">    With the coverage filter on, the cells left out of ``post.problem`` are at their</span>
 <span class="sd">    prior in the posterior.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : InversionConfig</span>
+<span class="sd">        The config of the solve.</span>
+<span class="sd">    post : fips.Posterior</span>
+<span class="sd">        The solved problem.</span>
+<span class="sd">    problem : fips.Problem</span>
+<span class="sd">        The problem whose cells are totaled.</span>
+<span class="sd">    units : str, optional</span>
+<span class="sd">        Flux units to convert to before integrating; default ``config.output_units``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    prior, posterior : pd.Series</span>
+<span class="sd">        The totals per flux interval.</span>
 <span class="sd">    """</span>
     <span class="n">estimate</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">combine_first</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="p">)</span>
     <span class="n">prior</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"prior"</span><span class="p">)</span>
@@ -977,6 +993,15 @@
 <span class="sd">    default): with the coverage filter on, the cells left out of the solve are at their</span>
 <span class="sd">    prior, so both totals cover the full domain. With more than two intervals a linear</span>
 <span class="sd">    trend of the posterior is printed.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : InversionConfig</span>
+<span class="sd">        The config of the solve.</span>
+<span class="sd">    post : fips.Posterior</span>
+<span class="sd">        The solved problem.</span>
+<span class="sd">    problem : fips.Problem, optional</span>
+<span class="sd">        The problem whose cells are totaled; default ``post.problem``.</span>
 <span class="sd">    """</span>
     <span class="n">problem</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">problem</span> <span class="k">if</span> <span class="n">problem</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">problem</span>
     <span class="n">_print_fit</span><span class="p">(</span><span class="n">post</span><span class="p">)</span>

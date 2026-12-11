@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../../../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -506,13 +506,17 @@
 <span></span><span class="sd">"""</span>
 <span class="sd">MesoWest surface observations for the SLV sites.</span>
 
-<span class="sd">Reads the hourly station archives staged under ``$SLV_USER_DATA_DIR/mesowest``:</span>
+<span class="sd">Reads the hourly station archives staged under ``$SLV_USER_DATA_DIR/mesowest``; either</span>
+<span class="sd">one is enough:</span>
 
-<span class="sd">- ``synoptic/``: our own Synoptic API pull (``lair.synoptic``; stations near the TRAX</span>
-<span class="sd">  sources, Dec 2014 -&gt; present; ``meteorology/data/mesowest/synoptic_pull``), with</span>
-<span class="sd">  ``hourly/`` files and a ``stations.csv``. Used whenever it has the station.</span>
-<span class="sd">- ``hourly/``: the fixed ``john_data`` pull (96 stations, 2015-01 -&gt; 2025-09-30), with</span>
-<span class="sd">  ``stations_metadata.csv``.</span>
+<span class="sd">- ``synoptic/``: a pull from the Synoptic API with ``lair.synoptic``.</span>
+<span class="sd">  ``hourly/&lt;STID&gt;_hourly.parquet`` is ``lair.synoptic.hourly_mean`` of the station's</span>
+<span class="sd">  ``lair.synoptic.timeseries``, and ``stations.csv`` is ``lair.synoptic.metadata`` for</span>
+<span class="sd">  the stations pulled (``stid``, ``name``, ``latitude``, ``longitude``, ``elevation_ft``,</span>
+<span class="sd">  ``network``). Used whenever it has the station.</span>
+<span class="sd">- ``hourly/``: an older fixed pull of MesoWest hourly files (2015-01 -&gt; 2025-09-30), with</span>
+<span class="sd">  ``stations_metadata.csv`` (``station_code``, ``station_name``, ``LAT``, ``LON``,</span>
+<span class="sd">  ``ELEVATION.ft``).</span>
 
 <span class="sd">Each station is one parquet file of hourly values with a ``Time`` column in UTC; the</span>
 <span class="sd">columns vary by station, but wind speed, wind direction and air temperature are</span>
@@ -583,16 +587,9 @@
 <span class="sd">        meta = load_station_metadata()</span>
 <span class="sd">        SaltLake().add_mesowest(meta[meta.network == "UTAH DOT"])</span>
 <span class="sd">    """</span>
-    <span class="n">meta</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">mesowest_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"stations_metadata.csv"</span><span class="p">)</span>
-    <span class="n">meta</span> <span class="o">=</span> <span class="n">meta</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
-        <span class="n">columns</span><span class="o">=</span><span class="p">{</span>
-            <span class="s2">"LAT"</span><span class="p">:</span> <span class="s2">"latitude"</span><span class="p">,</span>
-            <span class="s2">"LON"</span><span class="p">:</span> <span class="s2">"longitude"</span><span class="p">,</span>
-            <span class="s2">"ELEVATION.ft"</span><span class="p">:</span> <span class="s2">"elevation_ft"</span><span class="p">,</span>
-        <span class="p">}</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">network</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>  <span class="c1"># the fixed pull names no network</span>
+    <span class="n">tables</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">ours</span> <span class="o">=</span> <span class="n">mesowest_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"synoptic"</span> <span class="o">/</span> <span class="s2">"stations.csv"</span>
-    <span class="k">if</span> <span class="n">ours</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>  <span class="c1"># stations the fixed pull never had; ours wins where both do</span>
+    <span class="k">if</span> <span class="n">ours</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>  <span class="c1"># ours first: it wins where both pulls have a station</span>
         <span class="n">extra</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">ours</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
             <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"stid"</span><span class="p">:</span> <span class="s2">"station_code"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"station_name"</span><span class="p">}</span>
         <span class="p">)[</span>
@@ -605,7 +602,20 @@
                 <span class="s2">"network"</span><span class="p">,</span>
             <span class="p">]</span>
         <span class="p">]</span>
-        <span class="n">meta</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">extra</span><span class="p">,</span> <span class="n">meta</span><span class="p">])</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"station_code"</span><span class="p">)</span>
+        <span class="n">tables</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">extra</span><span class="p">)</span>
+    <span class="n">fixed</span> <span class="o">=</span> <span class="n">mesowest_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"stations_metadata.csv"</span>
+    <span class="k">if</span> <span class="n">fixed</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">meta</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">fixed</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
+            <span class="n">columns</span><span class="o">=</span><span class="p">{</span>
+                <span class="s2">"LAT"</span><span class="p">:</span> <span class="s2">"latitude"</span><span class="p">,</span>
+                <span class="s2">"LON"</span><span class="p">:</span> <span class="s2">"longitude"</span><span class="p">,</span>
+                <span class="s2">"ELEVATION.ft"</span><span class="p">:</span> <span class="s2">"elevation_ft"</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="n">tables</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">meta</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">network</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">))</span>  <span class="c1"># the fixed pull names no network</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">tables</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No </span><span class="si">{</span><span class="n">ours</span><span class="si">}</span><span class="s2"> or </span><span class="si">{</span><span class="n">fixed</span><span class="si">}</span><span class="s2">: see slv.meteorology.mesowest"</span><span class="p">)</span>
+    <span class="n">meta</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">tables</span><span class="p">)</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"station_code"</span><span class="p">)</span>
     <span class="n">available</span> <span class="o">=</span> <span class="p">{</span>
         <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_hourly.parquet"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">sub</span> <span class="ow">in</span> <span class="n">_ARCHIVES</span>
@@ -613,28 +623,6 @@
     <span class="p">}</span>
     <span class="n">meta</span> <span class="o">=</span> <span class="n">meta</span><span class="p">[</span><span class="n">meta</span><span class="p">[</span><span class="s2">"station_code"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">available</span><span class="p">)]</span>
     <span class="k">return</span> <span class="n">meta</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"station_code"</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span></div>
-
-
-
-<div class="viewcode-block" id="nearest_station">
-<a class="viewcode-back" href="../../../_autosummary/slv.meteorology.mesowest.nearest_station.html#slv.meteorology.mesowest.nearest_station">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">nearest_station</span><span class="p">(</span>
-    <span class="n">latitude</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">longitude</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">metadata</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    The archived station closest to a point, as ``(station_code, distance_km)``.</span>
-
-<span class="sd">    Distance is a local flat-earth approximation, which is well under a percent</span>
-<span class="sd">    of error at the scale of the Salt Lake Valley.</span>
-<span class="sd">    """</span>
-    <span class="n">meta</span> <span class="o">=</span> <span class="n">load_station_metadata</span><span class="p">()</span> <span class="k">if</span> <span class="n">metadata</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">metadata</span>
-    <span class="n">dx</span> <span class="o">=</span> <span class="p">(</span><span class="n">meta</span><span class="p">[</span><span class="s2">"longitude"</span><span class="p">]</span> <span class="o">-</span> <span class="n">longitude</span><span class="p">)</span> <span class="o">*</span> <span class="mf">111.32</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">latitude</span><span class="p">))</span>
-    <span class="n">dy</span> <span class="o">=</span> <span class="p">(</span><span class="n">meta</span><span class="p">[</span><span class="s2">"latitude"</span><span class="p">]</span> <span class="o">-</span> <span class="n">latitude</span><span class="p">)</span> <span class="o">*</span> <span class="mf">111.32</span>
-    <span class="n">distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">dx</span><span class="p">,</span> <span class="n">dy</span><span class="p">)</span>
-    <span class="c1"># `distance` is a Series (the stubs type a numpy ufunc's result as an ndarray).</span>
-    <span class="c1"># pyrefly: ignore[missing-attribute]</span>
-    <span class="n">code</span> <span class="o">=</span> <span class="n">distance</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">code</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">distance</span><span class="p">[</span><span class="n">code</span><span class="p">])</span></div>
 
 
 
@@ -657,6 +645,19 @@
 <span class="sd">    hour (U = V = 0) NaN. Callers that bin by direction should still drop light winds.</span>
 <span class="sd">    ``time_range`` is a ``(start, stop)`` pair, either end None for no bound: a naive</span>
 <span class="sd">    time is UTC, a time zone-aware one is converted to UTC.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    station_code : str</span>
+<span class="sd">        The MesoWest station ID, e.g. ``"WBB"``.</span>
+<span class="sd">    columns : list of str, optional</span>
+<span class="sd">        The columns to keep, by their renamed names; default all.</span>
+<span class="sd">    time_range : tuple, optional</span>
+<span class="sd">        ``(start, stop)``, both included.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.DataFrame</span>
 <span class="sd">    """</span>
     <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">_hourly_path</span><span class="p">(</span><span class="n">station_code</span><span class="p">))</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">_RENAME</span><span class="p">)</span>
     <span class="k">if</span> <span class="p">{</span><span class="s2">"Uwind"</span><span class="p">,</span> <span class="s2">"Vwind"</span><span class="p">}</span><span class="o">.</span><span class="n">issubset</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">):</span>
@@ -685,8 +686,20 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Compass sector label (N, NNE, ...) for a wind direction in degrees.</span>
 
-<span class="sd">    ``n_sectors`` must be 4, 8 or 16. Directions are binned centred on each</span>
-<span class="sd">    label, so N covers 348.75-11.25 degrees for 16 sectors.</span>
+<span class="sd">    Directions are binned centred on each label, so N covers 348.75-11.25 degrees for</span>
+<span class="sd">    16 sectors.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    direction : pd.Series</span>
+<span class="sd">        Wind direction [degrees from north]; NaN gives no sector.</span>
+<span class="sd">    n_sectors : int</span>
+<span class="sd">        4, 8 or 16.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.Series</span>
+<span class="sd">        The sector label of each direction.</span>
 <span class="sd">    """</span>
     <span class="n">labels</span> <span class="o">=</span> <span class="p">{</span>
         <span class="mi">4</span><span class="p">:</span> <span class="p">[</span><span class="s2">"N"</span><span class="p">,</span> <span class="s2">"E"</span><span class="p">,</span> <span class="s2">"S"</span><span class="p">,</span> <span class="s2">"W"</span><span class="p">],</span>

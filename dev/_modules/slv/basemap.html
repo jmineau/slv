@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -650,6 +650,15 @@
 
 <span class="sd">    Fetched from tiles.stadiamaps.com when the map is drawn. Their terms ask for</span>
 <span class="sd">    :data:`STADIA_ATTRIBUTION` on the map, which :class:`SaltLake` adds by default.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    style : str</span>
+<span class="sd">        The Stadia Maps style.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    cartopy.io.img_tiles.StadiaMapsTiles</span>
 <span class="sd">    """</span>
     <span class="n">key</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"STADIA_API_KEY"</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">key</span><span class="p">:</span>
@@ -786,8 +795,25 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Block-group population density (people km⁻²) with a colorbar panel.</span>
 
-<span class="sd">        ``population`` defaults to :func:`load_population`; block groups below</span>
-<span class="sd">        ``min_density`` are left unshaded.</span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        population : GeoDataFrame, optional</span>
+<span class="sd">            Block groups with their density; default :func:`load_population`.</span>
+<span class="sd">        cmap : str</span>
+<span class="sd">            The matplotlib colormap.</span>
+<span class="sd">        vmax : float</span>
+<span class="sd">            The density at the top of the color scale [people km⁻²].</span>
+<span class="sd">        min_density : float</span>
+<span class="sd">            Block groups below it are left unshaded [people km⁻²].</span>
+<span class="sd">        alpha : float</span>
+<span class="sd">            The fill's opacity.</span>
+<span class="sd">        colorbar : bool</span>
+<span class="sd">            Draw the colorbar panel.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        SaltLake</span>
+<span class="sd">            This map, so calls chain.</span>
 <span class="sd">        """</span>
         <span class="n">gdf</span> <span class="o">=</span> <span class="n">load_population</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bbox</span><span class="p">)</span> <span class="k">if</span> <span class="n">population</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">population</span>
         <span class="n">gdf</span> <span class="o">=</span> <span class="n">gdf</span><span class="p">[</span><span class="n">gdf</span><span class="p">[</span><span class="s2">"density_km2"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">min_density</span><span class="p">]</span>
@@ -824,7 +850,23 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        TRAX lines by their letters (R, G, B, S), in UTA's line colours.</span>
 
-<span class="sd">        ``trax`` defaults to :func:`slv.measurements.mobile.network.load_trax_lines`.</span>
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        lines : str</span>
+<span class="sd">            The letters of the lines to draw.</span>
+<span class="sd">        trax : GeoDataFrame, optional</span>
+<span class="sd">            The lines; default :func:`slv.measurements.mobile.network.load_trax_lines`.</span>
+<span class="sd">        colors : dict, optional</span>
+<span class="sd">            Line letter to color, over UTA's colors.</span>
+<span class="sd">        linewidth : float</span>
+<span class="sd">            The line width [points].</span>
+<span class="sd">        label : str</span>
+<span class="sd">            The legend entry.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        SaltLake</span>
+<span class="sd">            This map, so calls chain.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">trax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.mobile.network</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_trax_lines</span>
@@ -854,7 +896,29 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">add_points</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
     <span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Point markers from a GeoDataFrame or a frame with longitude / latitude columns."""</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Point markers from a GeoDataFrame or a frame with longitude / latitude columns.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        points : GeoDataFrame or pd.DataFrame</span>
+<span class="sd">            Points, or rows with ``longitude`` and ``latitude``.</span>
+<span class="sd">        marker : str</span>
+<span class="sd">            The matplotlib marker.</span>
+<span class="sd">        size : float</span>
+<span class="sd">            The marker area [points²].</span>
+<span class="sd">        color : str</span>
+<span class="sd">            The marker color.</span>
+<span class="sd">        label : str, optional</span>
+<span class="sd">            The legend entry.</span>
+<span class="sd">        **kwargs</span>
+<span class="sd">            Passed to ``Axes.scatter``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        SaltLake</span>
+<span class="sd">            This map, so calls chain.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">):</span>
             <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span> <span class="o">=</span> <span class="n">points</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">points</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">y</span>
         <span class="k">else</span><span class="p">:</span>
@@ -897,6 +961,28 @@
 <span class="sd">        ``labels=True`` writes each site's ID in capitals beside it; a dict maps IDs to</span>
 <span class="sd">        the text to write instead (e.g. ``{"wbb": "UOU"}``). ``label_offset`` is in</span>
 <span class="sd">        points from the site, one (x, y) for all or a dict of them by site.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        sites : list of str</span>
+<span class="sd">            The site IDs.</span>
+<span class="sd">        site_config : pd.DataFrame, optional</span>
+<span class="sd">            The site table; default :func:`slv.measurements.load_site_config`.</span>
+<span class="sd">        labels : bool or dict</span>
+<span class="sd">            Write each site's ID, or the text a dict maps it to.</span>
+<span class="sd">        label_offset : tuple of float or dict</span>
+<span class="sd">            Where the text goes, in points from the site.</span>
+<span class="sd">        size : float</span>
+<span class="sd">            The marker area [points²].</span>
+<span class="sd">        label : str</span>
+<span class="sd">            The legend entry.</span>
+<span class="sd">        color : str</span>
+<span class="sd">            The circle color.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        SaltLake</span>
+<span class="sd">            This map, so calls chain.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">site_config</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.sites</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_site_config</span>
@@ -954,7 +1040,21 @@
 <span class="sd">        and legend entry per kind.</span>
 
 <span class="sd">        ``kinds`` maps each kind to draw to its color; it defaults to</span>
-<span class="sd">        :data:`POINT_SOURCE_COLORS`.</span>
+<span class="sd">        :data:`POINT_SOURCE_COLORS`, which leaves the CNG and LPG filling stations</span>
+<span class="sd">        off (as on every inversion flux map). To draw them, add them to ``kinds``:</span>
+<span class="sd">        ``POINT_SOURCE_COLORS | {"cng": "gray", "lpg": "black"}``.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        kinds : dict, optional</span>
+<span class="sd">            Kind to color; default :data:`POINT_SOURCE_COLORS`.</span>
+<span class="sd">        size : float</span>
+<span class="sd">            The marker area [points²].</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        SaltLake</span>
+<span class="sd">            This map, so calls chain.</span>
 <span class="sd">        """</span>
         <span class="n">points</span> <span class="o">=</span> <span class="n">load_point_sources</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">kind</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="p">(</span><span class="n">POINT_SOURCE_COLORS</span> <span class="k">if</span> <span class="n">kinds</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">kinds</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -974,6 +1074,20 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        MesoWest stations as crosses; ``stations`` defaults to the stations slv has</span>
 <span class="sd">        hourly data for (:func:`slv.meteorology.mesowest.load_station_metadata`).</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        stations : pd.DataFrame, optional</span>
+<span class="sd">            Rows with ``longitude`` and ``latitude``.</span>
+<span class="sd">        label : str</span>
+<span class="sd">            The legend entry.</span>
+<span class="sd">        **kwargs</span>
+<span class="sd">            Passed to :meth:`add_points`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        SaltLake</span>
+<span class="sd">            This map, so calls chain.</span>
 <span class="sd">        """</span>
         <span class="n">gdf</span> <span class="o">=</span> <span class="n">load_station_metadata</span><span class="p">()</span> <span class="k">if</span> <span class="n">stations</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">stations</span>
         <span class="n">style</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"marker"</span><span class="p">:</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">:</span> <span class="mi">60</span><span class="p">,</span> <span class="s2">"linewidths"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}</span>
@@ -985,7 +1099,21 @@
 <div class="viewcode-block" id="SaltLake.add_legend">
 <a class="viewcode-back" href="../../_autosummary/slv.basemap.SaltLake.add_legend.html#slv.basemap.SaltLake.add_legend">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">add_legend</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""A legend of the layers added so far, in the order they were added."""</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        A legend of the layers added so far, in the order they were added.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        loc : str</span>
+<span class="sd">            Where the legend goes, as matplotlib's ``loc``.</span>
+<span class="sd">        **kwargs</span>
+<span class="sd">            Passed to ``Axes.legend``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        SaltLake</span>
+<span class="sd">            This map, so calls chain.</span>
+<span class="sd">        """</span>
         <span class="n">handles</span> <span class="o">=</span> <span class="p">[</span><span class="n">h</span> <span class="k">for</span> <span class="n">h</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_legend</span><span class="p">]</span>
         <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="n">label</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_legend</span><span class="p">]</span>
         <span class="c1"># Keyword arguments of mixed types. Left to inference, the dict's values are one</span>
@@ -1042,7 +1170,21 @@
 <div class="viewcode-block" id="SaltLake.add_north_arrow">
 <a class="viewcode-back" href="../../_autosummary/slv.basemap.SaltLake.add_north_arrow.html#slv.basemap.SaltLake.add_north_arrow">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">add_north_arrow</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">xy</span><span class="o">=</span><span class="p">(</span><span class="mf">0.95</span><span class="p">,</span> <span class="mf">0.07</span><span class="p">),</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">16</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""A north arrow (▲ N) in axes coordinates."""</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        A north arrow (▲ N) in axes coordinates.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        xy : tuple of float</span>
+<span class="sd">            Where the arrow goes, in axes coordinates.</span>
+<span class="sd">        fontsize : float</span>
+<span class="sd">            The text size.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        SaltLake</span>
+<span class="sd">            This map, so calls chain.</span>
+<span class="sd">        """</span>
         <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">xy</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
             <span class="n">x</span><span class="p">,</span>

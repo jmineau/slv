@@ -15,7 +15,6 @@ slv.meteorology.mesowest
 
    load_station_metadata
    mesowest_dir
-   nearest_station
    station_hourly
    wind_sector
 

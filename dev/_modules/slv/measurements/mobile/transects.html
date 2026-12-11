@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../../../../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -543,8 +543,7 @@
 <span class="sd">by a mid-route reversal. Each transit's ``coverage`` coordinate is its span over that line's</span>
 <span class="sd">full known extent; a persistence metric that baselines a transit against its own low</span>
 <span class="sd">percentile (``lair.transects.enhancement``) should filter on ``coverage`` first; a short</span>
-<span class="sd">loop that sits in a plume the whole way reads as background against itself. See</span>
-<span class="sd">``sources/persistence/`` for the filter in use.</span>
+<span class="sd">loop that sits in a plume the whole way reads as background against itself.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
@@ -576,8 +575,21 @@
 
 <span class="sd">    Files: ``$SLV_USER_DATA_DIR/trax/transects/trx01_CH4_&lt;line&gt;_YYYY-MM.nc`` (dims</span>
 <span class="sd">    ``transect`` x ``point``; variables ``obs`` [ppm], ``time`` [POSIX s], ``n``; point</span>
-<span class="sd">    coords ``lat``/``lon``). ``months`` is an optional iterable of ``"YYYY-MM"`` strings.</span>
-<span class="sd">    Returns the Dataset with a ``month`` coordinate on the transect dimension.</span>
+<span class="sd">    coords ``lat``/``lon``).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    line : str</span>
+<span class="sd">        The TRAX line, as in the file names.</span>
+<span class="sd">    months : list of str, optional</span>
+<span class="sd">        ``"YYYY-MM"`` months to read; default every month on disk.</span>
+<span class="sd">    transects_dir : str or Path, optional</span>
+<span class="sd">        The folder of the files; default ``$SLV_USER_DATA_DIR/trax/transects``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    xarray.Dataset</span>
+<span class="sd">        The matrices with a ``month`` coordinate on the transect dimension.</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
@@ -709,13 +721,17 @@
 <span class="sd">    max_point_dist</span>
 <span class="sd">        Snap radius to a network point [m]; farther samples are off-network.</span>
 <span class="sd">    max_gap</span>
-<span class="sd">        A transit (and a run for the line assignment and lag) ends at a longer gap.</span>
+<span class="sd">        A transit ends at a longer gap between samples, and the lagged position is not</span>
+<span class="sd">        interpolated across one. The line assignment (:func:`assign_lines`) takes no gap:</span>
+<span class="sd">        a sample after a 20-minute gap still gets votes from the samples before it.</span>
 <span class="sd">    reversal_m, min_span_m</span>
 <span class="sd">        ``lair.transects.split_transits``: turning-point prominence that ends a transit,</span>
 <span class="sd">        and the shortest along-route span kept.</span>
 <span class="sd">    max_dwell_s</span>
 <span class="sd">        ``lair.transects.transect_matrix``: samples at a point later than this after</span>
 <span class="sd">        the transit first reached it are dropped (terminus dwells).</span>
+<span class="sd">    species</span>
+<span class="sd">        The column of ``obs`` that fills the matrix (``CH4_ppm``).</span>
 <span class="sd">    return_samples</span>
 <span class="sd">        Also return the per-sample assignment (``Time_UTC``, ``x``, ``y`` lagged UTM</span>
 <span class="sd">        position, ``point`` (-1 off-network), ``line`` (``""`` unresolved), ``transit``</span>
@@ -931,6 +947,10 @@
 
 
 
+<span class="c1"># Longer than any one-way transit (an end-to-end run takes under an hour).</span>
+<span class="n">_YEAR_PAD</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="s2">"2h"</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="build_trax_transects">
 <a class="viewcode-back" href="../../../../_autosummary/slv.measurements.mobile.transects.build_trax_transects.html#slv.measurements.mobile.transects.build_trax_transects">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">build_trax_transects</span><span class="p">(</span>
@@ -950,6 +970,34 @@
 <span class="sd">    :func:`~.build_network_transects` (``lag`` and ``build_kwargs`` forwarded) and written to</span>
 <span class="sd">    ``&lt;transects_dir&gt;/network/&lt;site&gt;_CH4_&lt;year&gt;.nc``. Returns the files written; a year with</span>
 <span class="sd">    no transits is skipped.</span>
+
+<span class="sd">    A year is read with two hours of padding on each side and keeps the transits whose</span>
+<span class="sd">    ``t_start`` falls in it, so a transit through 00:00 UTC on 1 January (17:00 local on</span>
+<span class="sd">    31 December) is whole, in the year it starts. The padding is longer than any one-way</span>
+<span class="sd">    transit; the ``n_*`` sample counts in the attributes include it.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    years : list of int</span>
+<span class="sd">        The calendar years to build.</span>
+<span class="sd">    lag : float, DataFrame or None, optional</span>
+<span class="sd">        Inlet lag, passed to :func:`~.build_network_transects`.</span>
+<span class="sd">    transects_dir : str or Path, optional</span>
+<span class="sd">        The transects folder; the files go in its ``network/``. Default</span>
+<span class="sd">        ``$SLV_USER_DATA_DIR/trax/transects``.</span>
+<span class="sd">    points : GeoDataFrame, optional</span>
+<span class="sd">        The network points; default :func:`~.load_trax_network_points`.</span>
+<span class="sd">    site : str</span>
+<span class="sd">        The TRAX site whose record is read (its name is in the file names).</span>
+<span class="sd">    load_kwargs : dict, optional</span>
+<span class="sd">        Passed to :func:`~.load_trax_obs`.</span>
+<span class="sd">    **build_kwargs</span>
+<span class="sd">        Passed to :func:`~.build_network_transects`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    list of Path</span>
+<span class="sd">        The files written.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.mobile.obs</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_trax_obs</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.mobile.receptors</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_trax_network_points</span>
@@ -962,7 +1010,8 @@
     <span class="n">written</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">year</span> <span class="ow">in</span> <span class="n">years</span><span class="p">:</span>
         <span class="n">year</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">year</span><span class="p">)</span>
-        <span class="n">obs</span> <span class="o">=</span> <span class="n">load_trax_obs</span><span class="p">(</span><span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year</span><span class="si">}</span><span class="s2">-01-01"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">-01-01"</span><span class="p">),</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year</span><span class="si">}</span><span class="s2">-01-01"</span><span class="p">),</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">-01-01"</span><span class="p">)</span>
+        <span class="n">obs</span> <span class="o">=</span> <span class="n">load_trax_obs</span><span class="p">(</span><span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="n">start</span> <span class="o">-</span> <span class="n">_YEAR_PAD</span><span class="p">,</span> <span class="n">end</span> <span class="o">+</span> <span class="n">_YEAR_PAD</span><span class="p">),</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
         <span class="n">obs</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">obs</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"geometry"</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">obs</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year</span><span class="si">}</span><span class="s2">: no observations"</span><span class="p">)</span>
@@ -970,6 +1019,7 @@
         <span class="n">built</span> <span class="o">=</span> <span class="n">build_network_transects</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">pts</span><span class="p">,</span> <span class="n">lag</span><span class="o">=</span><span class="n">lag</span><span class="p">,</span> <span class="o">**</span><span class="n">build_kwargs</span><span class="p">)</span>
         <span class="c1"># With `return_samples` in `build_kwargs` it also returns the samples.</span>
         <span class="n">ds</span> <span class="o">=</span> <span class="n">built</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">built</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="k">else</span> <span class="n">built</span>
+        <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">transect</span><span class="o">=</span><span class="p">((</span><span class="n">ds</span><span class="o">.</span><span class="n">t_start</span> <span class="o">&gt;=</span> <span class="n">start</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">t_start</span> <span class="o">&lt;</span> <span class="n">end</span><span class="p">))</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">ds</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="s2">"transect"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year</span><span class="si">}</span><span class="s2">: no transits"</span><span class="p">)</span>
             <span class="k">continue</span>
@@ -1001,6 +1051,20 @@
 <span class="sd">    The network transect matrices of ``years`` (all on disk by default), concatenated</span>
 <span class="sd">    along ``transect`` with a fresh 0..N-1 index. See :func:`~.build_network_transects` for</span>
 <span class="sd">    the layout.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    years : list of int, optional</span>
+<span class="sd">        The calendar years to read; default every year on disk.</span>
+<span class="sd">    transects_dir : str or Path, optional</span>
+<span class="sd">        The transects folder whose ``network/`` :func:`build_trax_transects` wrote to;</span>
+<span class="sd">        default ``$SLV_USER_DATA_DIR/trax/transects``.</span>
+<span class="sd">    site : str</span>
+<span class="sd">        The TRAX site.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    xarray.Dataset</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 

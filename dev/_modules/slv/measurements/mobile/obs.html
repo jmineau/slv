@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../../../../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -844,6 +844,42 @@
 <span class="sd">    The archive is processed in ``chunk``-sized pieces (pandas offset alias, default one</span>
 <span class="sd">    year) so that only one chunk of full-width pipeline files is in memory at a time (the</span>
 <span class="sd">    whole-archive read peaked at 250 GB). Still heavy — run on a compute node.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    site : str</span>
+<span class="sd">        The TRAX site.</span>
+<span class="sd">    time_range : tuple, optional</span>
+<span class="sd">        The span to build; default 2014-12-01 to the end of today (UTC).</span>
+<span class="sd">    workers : int</span>
+<span class="sd">        Processes for the file reads and the distance step.</span>
+<span class="sd">    windows : pd.DataFrame, optional</span>
+<span class="sd">        The uncalibrated windows; default :func:`~.load_trax_uncalibrated_windows`.</span>
+<span class="sd">    classify : bool</span>
+<span class="sd">        Label every row's location (:func:`~.label_trax_location`).</span>
+<span class="sd">    low_pressure : tuple of float or None</span>
+<span class="sd">        The cavity-pressure band [torr] of the low-pressure rule</span>
+<span class="sd">        (:func:`~.apply_low_pressure_rule`); ``None`` drops every −63 row and tags none.</span>
+<span class="sd">    slope_tol : float or None</span>
+<span class="sd">        The slope guard's tolerance (:func:`~.apply_slope_guard`); ``None`` turns it off.</span>
+<span class="sd">    pressure_band : tuple of float or None</span>
+<span class="sd">        Pipeline and uncalibrated rows whose cavity pressure [torr] is outside it are</span>
+<span class="sd">        dropped (:func:`~.apply_pressure_rule`); ``None`` keeps them.</span>
+<span class="sd">    dropout_window : int or None</span>
+<span class="sd">        Minutes either side of a laser dropout that are dropped</span>
+<span class="sd">        (:func:`~.apply_dropout_rule`); ``None`` keeps them.</span>
+<span class="sd">    recover_hot : bool</span>
+<span class="sd">        Calibrate the hot-cavity rows the pipeline blanked (:func:`~.recover_hot_rows`).</span>
+<span class="sd">    chunk : str</span>
+<span class="sd">        The pandas offset alias of the pieces built one at a time.</span>
+<span class="sd">    **gps_kwargs</span>
+<span class="sd">        Passed to :func:`~.merge_with_gps`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    GeoDataFrame</span>
+<span class="sd">        One row per CH4 reading, with its position, ``cal_source``, ``low_pressure`` and,</span>
+<span class="sd">        with ``classify``, the location columns.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">windows</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">windows</span> <span class="o">=</span> <span class="n">load_trax_uncalibrated_windows</span><span class="p">()</span>
@@ -948,6 +984,30 @@
 <span class="sd">    the cache with them. ``site`` and ``workers`` are not such settings (``site``</span>
 <span class="sd">    names the record the cache holds, ``workers`` changes no value) and are accepted</span>
 <span class="sd">    either way.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    cache : str or Path, optional</span>
+<span class="sd">        The record's file; default ``$SLV_USER_DATA_DIR/trax/obs.parquet``.</span>
+<span class="sd">    include_uncalibrated : bool</span>
+<span class="sd">        Keep the rows of the uncalibrated windows.</span>
+<span class="sd">    include_low_pressure : bool</span>
+<span class="sd">        Keep the manual-cal rows tagged ``low_pressure``.</span>
+<span class="sd">    epoch_offset : bool</span>
+<span class="sd">        Correct ``CH4_ppm`` by the analyzer-epoch offset.</span>
+<span class="sd">    location : str, tuple of str or None</span>
+<span class="sd">        A key of ``LOCATION_SETS``, the ``state`` values to keep, or ``None`` for all.</span>
+<span class="sd">    rebuild : bool</span>
+<span class="sd">        Build the record and overwrite the cache even when it exists.</span>
+<span class="sd">    time_range : tuple, optional</span>
+<span class="sd">        Keep ``start &lt;= Time_UTC &lt; end``.</span>
+<span class="sd">    **build_kwargs</span>
+<span class="sd">        Passed to :func:`~.build_trax_obs`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    GeoDataFrame</span>
+<span class="sd">        The rows kept, with a point geometry in lon/lat.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">site</span> <span class="o">=</span> <span class="n">build_kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"trx01"</span><span class="p">)</span>
@@ -1015,6 +1075,17 @@
 
 <span class="sd">    Reads only those columns (pyarrow, filtered on ``state``) — the full parquet with CH4 is</span>
 <span class="sd">    ~6 GB in memory, the fixes alone ~1 GB.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    cache : str or Path, optional</span>
+<span class="sd">        The record's file; default ``$SLV_USER_DATA_DIR/trax/obs.parquet``.</span>
+<span class="sd">    location : str, tuple of str or None</span>
+<span class="sd">        A key of ``LOCATION_SETS``, the ``state`` values to keep, or ``None`` for all.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.DataFrame</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">pyarrow.parquet</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pq</span>
 

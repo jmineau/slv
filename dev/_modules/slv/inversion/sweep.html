@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../../../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -775,6 +775,7 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">cache</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
         <span class="n">base_config</span><span class="p">:</span> <span class="n">InversionConfig</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">grid_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">sweep_kwargs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
@@ -1201,6 +1202,13 @@
 <span class="sd">    ``$SLURM_ARRAY_TASK_ID``. Writes one row to ``{results_dir}/sweep_results.csv``. The</span>
 <span class="sd">    Sweeps guide (:doc:`/guides/sweeps`) has the job script.</span>
 
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    results_dir : str or pathlib.Path</span>
+<span class="sd">        The sweep's folder, holding the grid :meth:`Sweep.run` wrote.</span>
+<span class="sd">    index : int, optional</span>
+<span class="sd">        The config's row in the grid; default ``$SLURM_ARRAY_TASK_ID``.</span>
+
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
@@ -1401,10 +1409,19 @@
 <span class="sd">        the lowest when there is no target. A value of None (an empty cell in the</span>
 <span class="sd">        CSV) is a group of its own; its ``best_value`` reads NaN.</span>
 
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        metric : str</span>
+<span class="sd">            A results column of :data:`~slv.inversion.report.METRIC_NAMES`.</span>
+<span class="sd">        target : float, optional</span>
+<span class="sd">            The value of *metric* that is best; default 1 for ``reduced_chi2``, else</span>
+<span class="sd">            the lowest is best.</span>
+
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        DataFrame sorted by sensitivity (most influential first); empty when no run</span>
-<span class="sd">        has *metric*.</span>
+<span class="sd">        pd.DataFrame</span>
+<span class="sd">            Sorted by sensitivity (most influential first); empty when no run has</span>
+<span class="sd">            *metric*.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>

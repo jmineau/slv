@@ -238,9 +238,11 @@ What a result records
 ``run`` records the versions of slv, fips, pystilt, lair and uataq that solved the
 inversion, and the whole config, in ``post.attrs``: a dict of strings, with the keys
 ``slv_version``, ``fips_version``, ``pystilt_version``, ``lair_version``,
-``uataq_version`` and ``config`` (the config as JSON, every field). The versions are those of the installed packages; for an editable install
-(``uv sync``, ``pip install -e``) that is the version at the last install, so reinstall
-after a new tag. :func:`slv.inversion.provenance.record` makes the same dict from a
+``uataq_version`` and ``config`` (the config as JSON, every field). A package installed from a git checkout (editable: ``uv sync``,
+``pip install -e``) records ``git describe`` of the checkout (``v2026.11.2-106-gbf35bd45``,
+with ``-dirty`` for uncommitted edits), so the record names the code that ran even when
+the checkout was pulled after its last install; any other install records its version
+as a tag (``v2026.11.2``). :func:`slv.inversion.provenance.record` makes the same dict from a
 config:
 
 .. ipython:: python

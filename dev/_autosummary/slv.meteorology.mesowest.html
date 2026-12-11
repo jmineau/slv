@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -512,7 +512,6 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.station_hourly.html">slv.meteorology.mesowest.station_hourly</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.load_station_metadata.html">slv.meteorology.mesowest.load_station_metadata</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.nearest_station.html">slv.meteorology.mesowest.nearest_station</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.mesowest.wind_sector.html">slv.meteorology.mesowest.wind_sector</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.pcaps.get_pcap_events.html">slv.meteorology.pcaps.get_pcap_events</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slv.meteorology.pcaps.filter_pcap_events.html">slv.meteorology.pcaps.filter_pcap_events</a></li>
@@ -785,7 +784,6 @@
 <li class="toctree-l3 current active has-children"><a aria-current="page" class="current reference internal" href="#">slv.meteorology.mesowest</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.load_station_metadata.html">slv.meteorology.mesowest.load_station_metadata</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.mesowest_dir.html">slv.meteorology.mesowest.mesowest_dir</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.nearest_station.html">slv.meteorology.mesowest.nearest_station</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.station_hourly.html">slv.meteorology.mesowest.station_hourly</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.meteorology.mesowest.wind_sector.html">slv.meteorology.mesowest.wind_sector</a></li>
 </ul>
@@ -869,13 +867,17 @@
   <section id="module-slv.meteorology.mesowest">
 <span id="slv-meteorology-mesowest"></span><h1>slv.meteorology.mesowest<a class="headerlink" href="#module-slv.meteorology.mesowest" title="Link to this heading">#</a></h1>
 <p>MesoWest surface observations for the SLV sites.</p>
-<p>Reads the hourly station archives staged under <code class="docutils literal notranslate"><span class="pre">$SLV_USER_DATA_DIR/mesowest</span></code>:</p>
+<p>Reads the hourly station archives staged under <code class="docutils literal notranslate"><span class="pre">$SLV_USER_DATA_DIR/mesowest</span></code>; either
+one is enough:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">synoptic/</span></code>: our own Synoptic API pull (<code class="docutils literal notranslate"><span class="pre">lair.synoptic</span></code>; stations near the TRAX
-sources, Dec 2014 -&gt; present; <code class="docutils literal notranslate"><span class="pre">meteorology/data/mesowest/synoptic_pull</span></code>), with
-<code class="docutils literal notranslate"><span class="pre">hourly/</span></code> files and a <code class="docutils literal notranslate"><span class="pre">stations.csv</span></code>. Used whenever it has the station.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">hourly/</span></code>: the fixed <code class="docutils literal notranslate"><span class="pre">john_data</span></code> pull (96 stations, 2015-01 -&gt; 2025-09-30), with
-<code class="docutils literal notranslate"><span class="pre">stations_metadata.csv</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">synoptic/</span></code>: a pull from the Synoptic API with <code class="docutils literal notranslate"><span class="pre">lair.synoptic</span></code>.
+<code class="docutils literal notranslate"><span class="pre">hourly/&lt;STID&gt;_hourly.parquet</span></code> is <code class="docutils literal notranslate"><span class="pre">lair.synoptic.hourly_mean</span></code> of the station’s
+<code class="docutils literal notranslate"><span class="pre">lair.synoptic.timeseries</span></code>, and <code class="docutils literal notranslate"><span class="pre">stations.csv</span></code> is <code class="docutils literal notranslate"><span class="pre">lair.synoptic.metadata</span></code> for
+the stations pulled (<code class="docutils literal notranslate"><span class="pre">stid</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">latitude</span></code>, <code class="docutils literal notranslate"><span class="pre">longitude</span></code>, <code class="docutils literal notranslate"><span class="pre">elevation_ft</span></code>,
+<code class="docutils literal notranslate"><span class="pre">network</span></code>). Used whenever it has the station.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hourly/</span></code>: an older fixed pull of MesoWest hourly files (2015-01 -&gt; 2025-09-30), with
+<code class="docutils literal notranslate"><span class="pre">stations_metadata.csv</span></code> (<code class="docutils literal notranslate"><span class="pre">station_code</span></code>, <code class="docutils literal notranslate"><span class="pre">station_name</span></code>, <code class="docutils literal notranslate"><span class="pre">LAT</span></code>, <code class="docutils literal notranslate"><span class="pre">LON</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ELEVATION.ft</span></code>).</p></li>
 </ul>
 <p>Each station is one parquet file of hourly values with a <code class="docutils literal notranslate"><span class="pre">Time</span></code> column in UTC; the
 columns vary by station, but wind speed, wind direction and air temperature are
@@ -891,13 +893,10 @@ mean of degrees, which is wrong whenever an hour straddles north.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="slv.meteorology.mesowest.mesowest_dir.html#slv.meteorology.mesowest.mesowest_dir" title="slv.meteorology.mesowest.mesowest_dir"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mesowest_dir</span></code></a></p></td>
 <td><p>The staged MesoWest directory, <code class="docutils literal notranslate"><span class="pre">$SLV_USER_DATA_DIR/mesowest</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="slv.meteorology.mesowest.nearest_station.html#slv.meteorology.mesowest.nearest_station" title="slv.meteorology.mesowest.nearest_station"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nearest_station</span></code></a></p></td>
-<td><p>The archived station closest to a point, as <code class="docutils literal notranslate"><span class="pre">(station_code,</span> <span class="pre">distance_km)</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="slv.meteorology.mesowest.station_hourly.html#slv.meteorology.mesowest.station_hourly" title="slv.meteorology.mesowest.station_hourly"><code class="xref py py-obj docutils literal notranslate"><span class="pre">station_hourly</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="slv.meteorology.mesowest.station_hourly.html#slv.meteorology.mesowest.station_hourly" title="slv.meteorology.mesowest.station_hourly"><code class="xref py py-obj docutils literal notranslate"><span class="pre">station_hourly</span></code></a></p></td>
 <td><p>Hourly observations for one station, indexed by <code class="docutils literal notranslate"><span class="pre">Time_UTC</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="slv.meteorology.mesowest.wind_sector.html#slv.meteorology.mesowest.wind_sector" title="slv.meteorology.mesowest.wind_sector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wind_sector</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="slv.meteorology.mesowest.wind_sector.html#slv.meteorology.mesowest.wind_sector" title="slv.meteorology.mesowest.wind_sector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wind_sector</span></code></a></p></td>
 <td><p>Compass sector label (N, NNE, ...) for a wind direction in degrees.</p></td>
 </tr>
 </tbody>

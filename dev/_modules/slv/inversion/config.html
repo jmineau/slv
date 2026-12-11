@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../../../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -628,10 +628,13 @@
 
 <div class="viewcode-block" id="InversionConfig">
 <a class="viewcode-back" href="../../../_autosummary/slv.inversion.config.InversionConfig.html#slv.inversion.config.InversionConfig">[docs]</a>
-<span class="nd">@dataclass</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">InversionConfig</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Settings for one inversion (:func:`~slv.inversion.pipelines.run`).</span>
+
+<span class="sd">    Every field is passed by keyword (``InversionConfig(tstart="2020-01-01", ...)``), so</span>
+<span class="sd">    a call keeps its meaning when fields are added or reordered.</span>
 
 <span class="sd">    Invalid choices (``flux_freq``, ``background``, ``prior``, ``bias_grouping``,</span>
 <span class="sd">    ``bias_freq``, a negative or non-finite ``bias_std``, MDM component names, an empty</span>
@@ -765,7 +768,6 @@
     <span class="n">flux_freq</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"MS"</span>
     <span class="n">utc_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">UTC_OFFSET</span>
 
-    <span class="c1"># Hours of day (local time) to subset obs for inversion (e.g., afternoon hours when boundary layer is typically more developed).</span>
     <span class="n">subset_hours</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">[</span>
             <span class="mi">12</span><span class="p">,</span>
@@ -773,10 +775,9 @@
             <span class="mi">14</span><span class="p">,</span>
             <span class="mi">15</span><span class="p">,</span>
             <span class="mi">16</span><span class="p">,</span>
-        <span class="p">]</span>  <span class="c1"># Local afternoon hours (12 PM to 4 PM)</span>
+        <span class="p">]</span>
     <span class="p">)</span>
 
-    <span class="c1"># Grid boundaries and resolution</span>
     <span class="n">xmin</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">XMIN</span>
     <span class="n">xmax</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">XMAX</span>
     <span class="n">ymin</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">YMIN</span>
@@ -786,28 +787,17 @@
 
     <span class="c1"># --- Obs &amp; Background ---</span>
     <span class="n">sites</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">[</span><span class="s2">"wbb"</span><span class="p">])</span>
-    <span class="c1"># Prebuilt receptor-paired observations for the mobile sites (a parquet indexed</span>
-    <span class="c1"># (obs_location, obs_time) with a CH4 column, from</span>
-    <span class="c1"># slv.measurements.mobile.trax_receptor_observations). When set, mobile sites take</span>
-    <span class="c1"># their obs from here instead of the hourly point aggregation, so each obs is keyed</span>
-    <span class="c1"># exactly like the TRAX receptor it pairs with. A mobile site needs it.</span>
     <span class="n">mobile_obs</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">filter_pcaps</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
 
-    <span class="c1"># Drop days with anomalously high within-hour CH4 variance: passing plumes /</span>
-    <span class="c1"># non-steady conditions that a footprint (which convolves the period mean)</span>
-    <span class="c1"># cannot faithfully represent. Off by default; in the WBB inversion it takes</span>
-    <span class="c1"># reduced chi^2 from ~2 to ~1.2.</span>
     <span class="n">filter_spikes</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-    <span class="n">spike_quantile</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.90</span>  <span class="c1"># within-hour-std quantile flagged as spiky</span>
+    <span class="n">spike_quantile</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.90</span>
 
     <span class="n">background</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"rolling"</span>
     <span class="n">background_kwargs</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
 
     <span class="n">aggregate_obs</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"1D"</span>
 
-    <span class="c1"># Maps STILT simulation IDs (format: "lon_lat_height") to site names.</span>
-    <span class="c1"># If empty (default), auto-generated from site_config and simulation paths.</span>
     <span class="n">location_site_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
 
     <span class="c1"># --- Prior ---</span>
@@ -815,16 +805,9 @@
     <span class="n">prior_kwargs</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
 
     <span class="c1"># --- Jacobian ---</span>
-    <span class="c1"># PYSTILT project(s) holding the footprints. Default: $SLV_STILT_DIR, else None</span>
-    <span class="c1"># (stilt_projects raises; the config itself builds without it). A list combines projects --</span>
-    <span class="c1"># e.g. the project with the UOU and DAQ footprints and the TRAX project -- into one</span>
-    <span class="c1"># Jacobian: each project contributes the rows for the obs it has footprints for (see ``stilt_projects``).</span>
     <span class="n">stilt_project</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
         <span class="n">default_factory</span><span class="o">=</span><span class="n">_stilt_project_setting</span>
     <span class="p">)</span>
-    <span class="c1"># PYSTILT variant whose footprints make the Jacobian; None = the project's one variant</span>
-    <span class="c1"># with a footprint. The cache key sees only this value, not what None resolved to: set</span>
-    <span class="c1"># it explicitly if a project may gain a second variant with a footprint.</span>
     <span class="n">variant</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="c1"># --- Prior Error Covariance (S_0) ---</span>
@@ -905,40 +888,20 @@
 
 
     <span class="c1"># --- Bias ---</span>
-    <span class="c1"># Set bias_std to enable the bias block: one std for every bias state, or a Series</span>
-    <span class="c1"># of std by bias interval start (None = disabled).</span>
     <span class="n">bias_std</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="c1"># Bias grouping strategy:</span>
-    <span class="c1">#   None or "time": one bias per time interval, shared by every site</span>
-    <span class="c1">#   "site": one bias per (time, obs_location)</span>
-    <span class="c1">#   "site_group": one bias per (time, organization)</span>
     <span class="n">bias_grouping</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="c1"># Bias interval; None = flux_freq. "D" gives one offset a day.</span>
     <span class="n">bias_freq</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="c1"># --- Jacobian Coverage Filter ---</span>
-    <span class="c1"># Percentile threshold for Jacobian coverage filtering.  Per-cell coverage</span>
-    <span class="c1"># is the mean absolute Jacobian sensitivity per observation location.</span>
-    <span class="c1"># Cells below this percentile are removed from the state vector across all</span>
-    <span class="c1"># time steps and held fixed at the prior.</span>
-    <span class="c1"># E.g., 10 removes the least-sensitive 10% of cells.</span>
-    <span class="c1"># None = no filtering (default).</span>
     <span class="n">jacobian_coverage_percentile</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="c1"># --- Inversion Solver Settings ---</span>
     <span class="n">min_obs_per_interval</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
 
-    <span class="c1"># Regularization parameter: divides the obs error covariance by gamma (the std by sqrt(gamma)).</span>
-    <span class="c1"># gamma &gt; 1: reduces obs error weight, forces solution toward data</span>
-    <span class="c1"># gamma &lt; 1: increases obs error weight, stays closer to prior</span>
-    <span class="c1"># gamma = 1: no scaling (default)</span>
     <span class="n">gamma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="c1"># --- Cache ---</span>
-    <span class="c1"># False/None = no caching, True = cache in cwd, str/Path = cache in that directory</span>
     <span class="n">cache</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">=</span> <span class="kc">False</span>
-    <span class="c1"># Recompute cached outputs by stem (e.g. ["obs", "prior_error"]).</span>
-    <span class="c1"># Set to "all" to recompute every cached output.</span>
     <span class="n">cache_overwrite</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
 
     <span class="c1"># --- Compute ---</span>

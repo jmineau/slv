@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=3d092f16"></script>
+    <script src="../../../../_static/documentation_options.js?v=e1446d37"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev111+g933ad4eaa" />
+  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -718,6 +718,22 @@
 
 <span class="sd">    ``workers`` is the number of processes that read the GPS files</span>
 <span class="sd">    (:func:`read_lin_gps`, :func:`~.read_horel_cr1000`); the frame is the same for any number.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    time_range : tuple</span>
+<span class="sd">        The span to read.</span>
+<span class="sd">    site : str</span>
+<span class="sd">        The TRAX site.</span>
+<span class="sd">    fill_gaps : bool</span>
+<span class="sd">        Fill the minutes the horel logger did not record from the lin GPS.</span>
+<span class="sd">    workers : int or "max"</span>
+<span class="sd">        Processes that read the files; ``"max"`` is every CPU the job was given.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.DataFrame</span>
+<span class="sd">        The fixes, indexed by time.</span>
 <span class="sd">    """</span>
     <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">time_range</span><span class="p">)</span>
     <span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
