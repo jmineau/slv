@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=30a06389"></script>
+    <script src="../../../../_static/documentation_options.js?v=8ef7b223"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev132+g8bbc93a73" />
+  <meta name="docsearch:version" content="2026.11.3.dev134+gf6f248238" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -714,7 +714,8 @@
 <span class="sd">    08-02; the logger was offline around 2025-09-02) and without this the classifier calls every</span>
 <span class="sd">    such minute ``unknown`` — ~235 on-track hours of a normally running train, mostly Jul 2024,</span>
 <span class="sd">    Jan 2025, Sep 2025 and Jul 2026. Filled rows carry no ``Battery_Voltage_V``, so the</span>
-<span class="sd">    depot/yard rules fall back to their GPS-only form.</span>
+<span class="sd">    depot/yard rules fall back to their GPS-only form. A horel row with no position, on a</span>
+<span class="sd">    second the lin GPS also has, keeps its logger columns and takes the lin position.</span>
 
 <span class="sd">    ``workers`` is the number of processes that read the GPS files</span>
 <span class="sd">    (:func:`read_lin_gps`, :func:`~.read_horel_cr1000`); the frame is the same for any number.</span>
@@ -748,7 +749,6 @@
     <span class="k">if</span> <span class="n">end</span> <span class="o">&gt;=</span> <span class="n">HOREL_POST_PILOT</span><span class="p">:</span>
         <span class="n">post</span> <span class="o">=</span> <span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">HOREL_POST_PILOT</span><span class="p">),</span> <span class="n">end</span><span class="p">)</span>
         <span class="n">horel</span> <span class="o">=</span> <span class="n">read_horel_cr1000</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
-        <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">horel</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">fill_gaps</span><span class="p">:</span>
             <span class="n">lin</span> <span class="o">=</span> <span class="n">read_lin_gps</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
             <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">lin</span><span class="p">):</span>
@@ -761,13 +761,22 @@
                 <span class="p">)</span>
                 <span class="n">covered</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">located</span><span class="p">)</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"min"</span><span class="p">)</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span>
                 <span class="n">gap</span> <span class="o">=</span> <span class="n">lin</span><span class="p">[</span><span class="o">~</span><span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">lin</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"min"</span><span class="p">)</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">covered</span><span class="p">)]</span>
+                <span class="c1"># a second both loggers have: the horel row keeps its voltage and T/RH and</span>
+                <span class="c1"># takes the lin fix's position (and the other columns lin has)</span>
+                <span class="n">shared</span> <span class="o">=</span> <span class="n">gap</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">horel</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+                <span class="n">fix</span> <span class="o">=</span> <span class="n">gap</span><span class="p">[</span><span class="n">shared</span><span class="p">]</span>
+                <span class="n">fix</span> <span class="o">=</span> <span class="n">fix</span><span class="p">[</span><span class="o">~</span><span class="n">fix</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">duplicated</span><span class="p">()]</span>
+                <span class="n">cols</span> <span class="o">=</span> <span class="n">fix</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">horel</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+                <span class="n">horel</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">fix</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">cols</span><span class="p">]</span> <span class="o">=</span> <span class="n">fix</span><span class="p">[</span><span class="n">cols</span><span class="p">]</span>
+                <span class="n">gap</span> <span class="o">=</span> <span class="n">gap</span><span class="p">[</span><span class="o">~</span><span class="n">shared</span><span class="p">]</span>
                 <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">gap</span><span class="p">):</span>
                     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Filling </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">gap</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> lin-GPS rows into horel gaps"</span><span class="p">)</span>
                     <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">gap</span><span class="p">)</span>
+        <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">horel</span><span class="p">)</span>
     <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parts</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">parts</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">out</span><span class="p">[</span><span class="o">~</span><span class="n">out</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">duplicated</span><span class="p">(</span><span class="n">keep</span><span class="o">=</span><span class="s2">"first"</span><span class="p">)]</span></div>
 
 
