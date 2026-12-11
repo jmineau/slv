@@ -3,6 +3,7 @@
 import pandas as pd
 from lair.background import rolling_baseline
 
+from slv._time import local_time
 from slv.domain import UTC_OFFSET
 from slv.inversion.covariances import normalize_duration
 from slv.inversion.data import _load_tower_ch4, split_sites
@@ -49,7 +50,9 @@ def get_slv_background(
     elif background == "gml":
         return get_gml_background(obs_times=obs_times, **kwargs)
     elif background == "ct_stilt":
-        return get_ct_stilt_background(obs_times=obs_times, **kwargs)
+        return get_ct_stilt_background(
+            obs_times=obs_times, utc_offset=utc_offset, **kwargs
+        )
     else:
         raise ValueError(f"Unsupported background: {background}")
 
@@ -139,23 +142,26 @@ def get_ct_stilt_background(
     obs_times,
     csv_path,
     value_col: str = "ct_ch4_ppm",
+    utc_offset: int = UTC_OFFSET,
 ) -> pd.Series:
     """
-    CarbonTracker-STILT endpoint background [ppm], joined to obs by UTC date.
+    CarbonTracker-STILT endpoint background [ppm], joined to obs by local date.
 
     Reads the daily CT-STILT background product (built by sampling the
     CarbonTracker-CH4 field at STILT trajectory endpoints -- see
     ``lair.noaa.CarbonTracker.background`` + PYSTILT's ``particles.stilt.endpoints()``) and
-    aligns it to ``obs_times`` by date. ``csv_path`` is passed explicitly (e.g. via
-    ``background_kwargs``) so the package stays decoupled from any workspace layout.
-    Obs whose date is absent from the product get NaN.
+    aligns it to ``obs_times`` (naive UTC) by their local date, ``utc_offset`` hours from
+    UTC: the product's ``obs_time`` is the local date, so every obs of one local day gets
+    that day's background, as the inversion's daily grouping expects. ``csv_path`` is
+    passed explicitly (e.g. via ``background_kwargs``) so the package stays decoupled from
+    any workspace layout. Obs whose date is absent from the product get NaN.
     """
     ct = pd.read_csv(csv_path)
     day = pd.to_datetime(ct["obs_time"], utc=True).dt.tz_localize(None).dt.normalize()
     daily = pd.Series(ct[value_col].to_numpy(), index=day)
     obs_times = pd.DatetimeIndex(obs_times)
     background = pd.Series(
-        daily.reindex(obs_times.normalize()).to_numpy(),
+        daily.reindex(local_time(obs_times, utc_offset).normalize()).to_numpy(),
         index=obs_times,
         name="concentration",
     )

@@ -80,7 +80,7 @@ class TestBackgroundAtObsTimes:
         assert out.index.name == "obs_time"
 
 
-def test_ct_stilt_background_is_joined_by_utc_date(tmp_path):
+def test_ct_stilt_background_is_joined_by_local_date(tmp_path):
     csv = tmp_path / "ct.csv"
     pd.DataFrame(
         {
@@ -102,6 +102,17 @@ def test_ct_stilt_background_is_joined_by_utc_date(tmp_path):
     assert out.index.name == "obs_time" and out.name == "concentration"
     np.testing.assert_allclose(out.iloc[:3], [1.95, 1.95, 1.97])
     assert np.isnan(out.iloc[3])  # a date outside the product
+
+
+def test_ct_stilt_background_keeps_one_local_day_together_across_00_utc(tmp_path):
+    csv = tmp_path / "ct.csv"
+    pd.DataFrame(
+        {"obs_time": ["2020-01-05", "2020-01-06"], "ct_ch4_ppm": [1.95, 1.99]}
+    ).to_csv(csv, index=False)
+    # 15:00 and 16:00 local on 2020-01-05 at UTC-8: one local day, one background
+    obs_times = pd.DatetimeIndex(["2020-01-05 23:00", "2020-01-06 00:00"])
+    out = bg.get_ct_stilt_background(obs_times, csv, utc_offset=-8)
+    np.testing.assert_allclose(out, [1.95, 1.95])
 
 
 def test_ct_stilt_background_refuses_an_unknown_keyword(tmp_path):
