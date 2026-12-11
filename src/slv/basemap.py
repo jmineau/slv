@@ -377,7 +377,7 @@ class SaltLake:
 
         Parameters
         ----------
-        points : GeoDataFrame or DataFrame
+        points : GeoDataFrame or pd.DataFrame
             Points, or rows with ``longitude`` and ``latitude``.
         marker : str
             The matplotlib marker.
