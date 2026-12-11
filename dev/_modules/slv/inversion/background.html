@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=e1446d37"></script>
+    <script src="../../../_static/documentation_options.js?v=b926f66c"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
+  <meta name="docsearch:version" content="2026.11.3.dev130+gd41ff5ed8" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -508,6 +508,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.background</span><span class="w"> </span><span class="kn">import</span> <span class="n">rolling_baseline</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv._time</span><span class="w"> </span><span class="kn">import</span> <span class="n">local_time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC_OFFSET</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.covariances</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalize_duration</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">_load_tower_ch4</span><span class="p">,</span> <span class="n">split_sites</span>
@@ -534,6 +535,33 @@
 <span class="sd">    Returns Series with obs_time index and background concentration. The hourly rolling</span>
 <span class="sd">    baseline is looked up for the hour each obs time falls in, so a mobile receptor released</span>
 <span class="sd">    at 20:13 gets the 20:00 background (an exact-time join would leave it NaN and drop it).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    background : str</span>
+<span class="sd">        ``"rolling"``, ``"gml"`` or ``"ct_stilt"``.</span>
+<span class="sd">    obs_times : pd.DatetimeIndex</span>
+<span class="sd">        The obs times (naive UTC).</span>
+<span class="sd">    sites : list of str</span>
+<span class="sd">        The config's sites (for ``"rolling"``).</span>
+<span class="sd">    site_config : pd.DataFrame</span>
+<span class="sd">        The site table (for ``"rolling"``).</span>
+<span class="sd">    time_range : tuple</span>
+<span class="sd">        The span to read the tower record for (for ``"rolling"``).</span>
+<span class="sd">    workers : int</span>
+<span class="sd">        Processes that read the tower record (for ``"rolling"``).</span>
+<span class="sd">    filter_pcaps : bool</span>
+<span class="sd">        Drop the tower hours in a PCAP event (for ``"rolling"``).</span>
+<span class="sd">    utc_offset : int</span>
+<span class="sd">        Hours from UTC of the local time (fixed, no DST); the config's.</span>
+<span class="sd">    **kwargs</span>
+<span class="sd">        Passed to :func:`get_rolling_background`, :func:`get_gml_background` or</span>
+<span class="sd">        :func:`get_ct_stilt_background`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.Series</span>
+<span class="sd">        The background [ppm] at each obs time.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">background</span> <span class="o">==</span> <span class="s2">"rolling"</span><span class="p">:</span>
         <span class="n">hourly</span> <span class="o">=</span> <span class="n">get_rolling_background</span><span class="p">(</span>
@@ -556,7 +584,9 @@
     <span class="k">elif</span> <span class="n">background</span> <span class="o">==</span> <span class="s2">"gml"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">get_gml_background</span><span class="p">(</span><span class="n">obs_times</span><span class="o">=</span><span class="n">obs_times</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
     <span class="k">elif</span> <span class="n">background</span> <span class="o">==</span> <span class="s2">"ct_stilt"</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">get_ct_stilt_background</span><span class="p">(</span><span class="n">obs_times</span><span class="o">=</span><span class="n">obs_times</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">get_ct_stilt_background</span><span class="p">(</span>
+            <span class="n">obs_times</span><span class="o">=</span><span class="n">obs_times</span><span class="p">,</span> <span class="n">utc_offset</span><span class="o">=</span><span class="n">utc_offset</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unsupported background: </span><span class="si">{</span><span class="n">background</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
 
@@ -584,6 +614,32 @@
 <span class="sd">    towers for a TRAX-only inversion (``background_kwargs={"background_sites": [...]}``).</span>
 <span class="sd">    ``utc_offset`` is the config's: the baseline uses every hour and does not depend on it,</span>
 <span class="sd">    but a run reads the tower record once only when the background and the obs agree on it.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    sites : list of str</span>
+<span class="sd">        The config's sites; the stationary ones give the baseline.</span>
+<span class="sd">    site_config : pd.DataFrame</span>
+<span class="sd">        The site table.</span>
+<span class="sd">    time_range : tuple</span>
+<span class="sd">        The span to read.</span>
+<span class="sd">    workers : int</span>
+<span class="sd">        Processes that read the tower record.</span>
+<span class="sd">    filter_pcaps : bool</span>
+<span class="sd">        Drop the hours in a PCAP event before the baseline.</span>
+<span class="sd">    baseline_window : str</span>
+<span class="sd">        The rolling window, e.g. ``"14d"``.</span>
+<span class="sd">    min_periods : int</span>
+<span class="sd">        The fewest hours in a window that give a baseline.</span>
+<span class="sd">    background_sites : list of str, optional</span>
+<span class="sd">        The baseline sites; default the stationary sites of ``sites``.</span>
+<span class="sd">    utc_offset : int</span>
+<span class="sd">        Hours from UTC of the local time (fixed, no DST); the config's.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.Series</span>
+<span class="sd">        Hourly background [ppm], indexed by ``obs_time``.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">background_sites</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">background_sites</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">split_sites</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">)</span>
@@ -630,7 +686,26 @@
     <span class="n">site</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mbo"</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Thoning curve fit to GML discrete sample data."""</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Thoning curve fit to GML discrete sample data.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    obs_times : pd.DatetimeIndex</span>
+<span class="sd">        The times to evaluate the curve at.</span>
+<span class="sd">    specie : str</span>
+<span class="sd">        The GML species.</span>
+<span class="sd">    site : str</span>
+<span class="sd">        ``"mbo"`` (PFP samples by default) or ``"uta"`` (flasks by default).</span>
+<span class="sd">    **kwargs</span>
+<span class="sd">        ``sample_type`` to choose the samples, the rest passed to</span>
+<span class="sd">        :meth:`~slv.measurements.background.GMLDiscrete.thoning_curve`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.Series</span>
+<span class="sd">        The background [ppm] at each obs time.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="s2">"sample_type"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">site</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"mbo"</span><span class="p">:</span>
             <span class="n">sample_type</span> <span class="o">=</span> <span class="s2">"pfp"</span>
@@ -655,23 +730,42 @@
     <span class="n">obs_times</span><span class="p">,</span>
     <span class="n">csv_path</span><span class="p">,</span>
     <span class="n">value_col</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"ct_ch4_ppm"</span><span class="p">,</span>
+    <span class="n">utc_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">UTC_OFFSET</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    CarbonTracker-STILT endpoint background [ppm], joined to obs by UTC date.</span>
+<span class="sd">    CarbonTracker-STILT endpoint background [ppm], joined to obs by local date.</span>
 
 <span class="sd">    Reads the daily CT-STILT background product (built by sampling the</span>
 <span class="sd">    CarbonTracker-CH4 field at STILT trajectory endpoints -- see</span>
 <span class="sd">    ``lair.noaa.CarbonTracker.background`` + PYSTILT's ``particles.stilt.endpoints()``) and</span>
-<span class="sd">    aligns it to ``obs_times`` by date. ``csv_path`` is passed explicitly (e.g. via</span>
-<span class="sd">    ``background_kwargs``) so the package stays decoupled from any workspace layout.</span>
-<span class="sd">    Obs whose date is absent from the product get NaN.</span>
+<span class="sd">    aligns it to ``obs_times`` (naive UTC) by their local date, ``utc_offset`` hours from</span>
+<span class="sd">    UTC: the product's ``obs_time`` is the local date, so every obs of one local day gets</span>
+<span class="sd">    that day's background, as the inversion's daily grouping expects. ``csv_path`` is</span>
+<span class="sd">    passed explicitly (e.g. via ``background_kwargs``) so the package stays decoupled from</span>
+<span class="sd">    any workspace layout. Obs whose date is absent from the product get NaN.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    obs_times : pd.DatetimeIndex</span>
+<span class="sd">        The obs times (naive UTC).</span>
+<span class="sd">    csv_path : str or pathlib.Path</span>
+<span class="sd">        The product, with ``obs_time`` and ``value_col`` columns.</span>
+<span class="sd">    value_col : str</span>
+<span class="sd">        The column of the background [ppm].</span>
+<span class="sd">    utc_offset : int</span>
+<span class="sd">        Hours from UTC of the local time (fixed, no DST); the config's.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.Series</span>
+<span class="sd">        The background [ppm] at each obs time.</span>
 <span class="sd">    """</span>
     <span class="n">ct</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">csv_path</span><span class="p">)</span>
     <span class="n">day</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">ct</span><span class="p">[</span><span class="s2">"obs_time"</span><span class="p">],</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">normalize</span><span class="p">()</span>
     <span class="n">daily</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">ct</span><span class="p">[</span><span class="n">value_col</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">index</span><span class="o">=</span><span class="n">day</span><span class="p">)</span>
     <span class="n">obs_times</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">obs_times</span><span class="p">)</span>
     <span class="n">background</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
-        <span class="n">daily</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">obs_times</span><span class="o">.</span><span class="n">normalize</span><span class="p">())</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+        <span class="n">daily</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">local_time</span><span class="p">(</span><span class="n">obs_times</span><span class="p">,</span> <span class="n">utc_offset</span><span class="p">)</span><span class="o">.</span><span class="n">normalize</span><span class="p">())</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
         <span class="n">index</span><span class="o">=</span><span class="n">obs_times</span><span class="p">,</span>
         <span class="n">name</span><span class="o">=</span><span class="s2">"concentration"</span><span class="p">,</span>
     <span class="p">)</span>

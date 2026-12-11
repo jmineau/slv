@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e1446d37"></script>
+    <script src="../_static/documentation_options.js?v=b926f66c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
+  <meta name="docsearch:version" content="2026.11.3.dev130+gd41ff5ed8" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -871,15 +871,28 @@
 <h1>slv.inversion.background.get_ct_stilt_background<a class="headerlink" href="#slv-inversion-background-get-ct-stilt-background" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="slv.inversion.background.get_ct_stilt_background">
-<span class="sig-prename descclassname"><span class="pre">slv.inversion.background.</span></span><span class="sig-name descname"><span class="pre">get_ct_stilt_background</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obs_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">csv_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ct_ch4_ppm'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/background.html#get_ct_stilt_background"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.background.get_ct_stilt_background" title="Link to this definition">#</a></dt>
-<dd><p>CarbonTracker-STILT endpoint background [ppm], joined to obs by UTC date.</p>
+<span class="sig-prename descclassname"><span class="pre">slv.inversion.background.</span></span><span class="sig-name descname"><span class="pre">get_ct_stilt_background</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obs_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">csv_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ct_ch4_ppm'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">utc_offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-7</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/background.html#get_ct_stilt_background"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.background.get_ct_stilt_background" title="Link to this definition">#</a></dt>
+<dd><p>CarbonTracker-STILT endpoint background [ppm], joined to obs by local date.</p>
 <p>Reads the daily CT-STILT background product (built by sampling the
 CarbonTracker-CH4 field at STILT trajectory endpoints – see
 <code class="docutils literal notranslate"><span class="pre">lair.noaa.CarbonTracker.background</span></code> + PYSTILT’s <code class="docutils literal notranslate"><span class="pre">particles.stilt.endpoints()</span></code>) and
-aligns it to <code class="docutils literal notranslate"><span class="pre">obs_times</span></code> by date. <code class="docutils literal notranslate"><span class="pre">csv_path</span></code> is passed explicitly (e.g. via
-<code class="docutils literal notranslate"><span class="pre">background_kwargs</span></code>) so the package stays decoupled from any workspace layout.
-Obs whose date is absent from the product get NaN.</p>
+aligns it to <code class="docutils literal notranslate"><span class="pre">obs_times</span></code> (naive UTC) by their local date, <code class="docutils literal notranslate"><span class="pre">utc_offset</span></code> hours from
+UTC: the product’s <code class="docutils literal notranslate"><span class="pre">obs_time</span></code> is the local date, so every obs of one local day gets
+that day’s background, as the inversion’s daily grouping expects. <code class="docutils literal notranslate"><span class="pre">csv_path</span></code> is
+passed explicitly (e.g. via <code class="docutils literal notranslate"><span class="pre">background_kwargs</span></code>) so the package stays decoupled from
+any workspace layout. Obs whose date is absent from the product get NaN.</p>
 <dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>obs_times</strong> (<em>pd.DatetimeIndex</em>) – The obs times (naive UTC).</p></li>
+<li><p><strong>csv_path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>pathlib.Path</em></a>) – The product, with <code class="docutils literal notranslate"><span class="pre">obs_time</span></code> and <code class="docutils literal notranslate"><span class="pre">value_col</span></code> columns.</p></li>
+<li><p><strong>value_col</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – The column of the background [ppm].</p></li>
+<li><p><strong>utc_offset</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Hours from UTC of the local time (fixed, no DST); the config’s.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The background [ppm] at each obs time.</p>
+</dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Series.html#pandas.Series" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Series</span></code></a></span></p>
 </dd>

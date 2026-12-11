@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e1446d37"></script>
+    <script src="../_static/documentation_options.js?v=b926f66c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev128+g5c2e65e2b" />
+  <meta name="docsearch:version" content="2026.11.3.dev130+gd41ff5ed8" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -874,6 +874,18 @@
 <span class="sig-prename descclassname"><span class="pre">slv.inversion.background.</span></span><span class="sig-name descname"><span class="pre">get_gml_background</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obs_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">specie</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ch4'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mbo'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/slv/inversion/background.html#get_gml_background"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.background.get_gml_background" title="Link to this definition">#</a></dt>
 <dd><p>Thoning curve fit to GML discrete sample data.</p>
 <dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>obs_times</strong> (<em>pd.DatetimeIndex</em>) – The times to evaluate the curve at.</p></li>
+<li><p><strong>specie</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – The GML species.</p></li>
+<li><p><strong>site</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;mbo&quot;</span></code> (PFP samples by default) or <code class="docutils literal notranslate"><span class="pre">&quot;uta&quot;</span></code> (flasks by default).</p></li>
+<li><p><strong>**kwargs</strong> – <code class="docutils literal notranslate"><span class="pre">sample_type</span></code> to choose the samples, the rest passed to
+<a class="reference internal" href="slv.measurements.background.GMLDiscrete.thoning_curve.html#slv.measurements.background.GMLDiscrete.thoning_curve" title="slv.measurements.background.GMLDiscrete.thoning_curve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">thoning_curve()</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The background [ppm] at each obs time.</p>
+</dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Series.html#pandas.Series" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Series</span></code></a></span></p>
 </dd>
