@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=7b444238"></script>
+    <script src="../../../_static/documentation_options.js?v=52a14b14"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev109+gb1e116950" />
+  <meta name="docsearch:version" content="2026.11.3.dev110+g45e44d10c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -503,15 +503,12 @@
                 <article class="bd-article">
                   
   <h1>Source code for slv.measurements.aggregate</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Aggregate observations in time (and space, for mobile platforms)."""</span>
+<span></span><span class="sd">"""Aggregate observations in time."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial</span><span class="w"> </span><span class="kn">import</span> <span class="n">KDTree</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements</span><span class="w"> </span><span class="kn">import</span> <span class="n">instruments</span>
 
@@ -555,29 +552,25 @@
     <span class="n">by</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">freq</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">func</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mean"</span><span class="p">,</span>
-    <span class="n">mobile_points</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">mobile_grid_res</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">stationary_min_fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">mobile_min_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Flexible aggregation for both stationary and mobile sites.</span>
-<span class="sd">    - Stationary: group by site, time, and location columns (constant per site)</span>
-<span class="sd">    - Mobile: group by spatial point/grid and time (or user grouping)</span>
+<span class="sd">    Aggregate observations in time per site, or by group keys of your own.</span>
+
 <span class="sd">    Returns grouped DataFrame with original column names. ``obs`` is not modified.</span>
 
 <span class="sd">    Give ``by`` (your own group keys) or ``freq`` (time bins), not both: a call with</span>
-<span class="sd">    both raises. With neither, stationary rows pass through unchanged, and so do</span>
-<span class="sd">    mobile rows unless ``mobile_points`` or ``mobile_grid_res`` bins them in space.</span>
+<span class="sd">    both raises. With neither, the rows pass through unchanged.</span>
 
 <span class="sd">    ``freq`` may be a fixed frequency ("15min", "1h", "1D") or a calendar one</span>
-<span class="sd">    ("W", "M"); ``stationary_min_fraction`` needs a fixed one. Mobile rows without</span>
-<span class="sd">    a position are left out of the ``mobile_points`` match.</span>
+<span class="sd">    ("W", "M"); ``stationary_min_fraction`` needs a fixed one. ``freq`` bins stationary</span>
+<span class="sd">    sites only: a mobile row (``is_mobile``) moves within a bin, so it raises (TRAX obs</span>
+<span class="sd">    are averaged per receptor by</span>
+<span class="sd">    :func:`~slv.measurements.mobile.release_obs.trax_receptor_observations`).</span>
 
 <span class="sd">    ``stationary_min_fraction`` is the smallest share of the samples an instrument</span>
-<span class="sd">    gives in a ``freq`` bin that a stationary bin must hold, as a fraction in (0, 1]:</span>
-<span class="sd">    0.75 for 75 %. ``mobile_grid_res`` is the size of the mobile grid cells in</span>
-<span class="sd">    degrees of latitude and longitude (0.01 is about 1 km), not meters.</span>
+<span class="sd">    gives in a ``freq`` bin that a bin must hold, as a fraction in (0, 1]:</span>
+<span class="sd">    0.75 for 75 %.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -590,14 +583,8 @@
 <span class="sd">    func : str</span>
 <span class="sd">        How each numeric column is combined within a group (``"mean"``, ``"median"``,</span>
 <span class="sd">        ...: any name ``pandas.core.groupby.DataFrameGroupBy.agg`` takes).</span>
-<span class="sd">    mobile_points : geopandas.GeoDataFrame, optional</span>
-<span class="sd">        Points that each mobile row is assigned to, the nearest one.</span>
-<span class="sd">    mobile_grid_res : float, optional</span>
-<span class="sd">        Size of the mobile grid cells, in degrees.</span>
 <span class="sd">    stationary_min_fraction : float, optional</span>
-<span class="sd">        Smallest share of an instrument's samples that a stationary ``freq`` bin must hold.</span>
-<span class="sd">    mobile_min_count : int, optional</span>
-<span class="sd">        Mobile groups with fewer rows than this are dropped before they are combined.</span>
+<span class="sd">        Smallest share of an instrument's samples that a ``freq`` bin must hold.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">by</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">freq</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -609,158 +596,62 @@
             <span class="sa">f</span><span class="s2">"stationary_min_fraction is a fraction in (0, 1] (0.75 for 75 %), "</span>
             <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="n">stationary_min_fraction</span><span class="si">!r}</span><span class="s2">."</span>
         <span class="p">)</span>
-    <span class="n">obs</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Time_UTC</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">obs</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">]))</span>
-
-    <span class="k">if</span> <span class="s2">"is_mobile"</span> <span class="ow">in</span> <span class="n">obs</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-        <span class="n">stationary</span> <span class="o">=</span> <span class="n">obs</span><span class="p">[</span><span class="o">~</span><span class="n">obs</span><span class="p">[</span><span class="s2">"is_mobile"</span><span class="p">]]</span>
-        <span class="n">mobile</span> <span class="o">=</span> <span class="n">obs</span><span class="p">[</span><span class="n">obs</span><span class="p">[</span><span class="s2">"is_mobile"</span><span class="p">]]</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">stationary</span> <span class="o">=</span> <span class="n">obs</span>
-        <span class="n">mobile</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
-
-    <span class="n">agg_frames</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-
-    <span class="c1"># --- Stationary ---</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">stationary</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">by</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">freq</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">by</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">group_keys</span> <span class="o">=</span> <span class="n">_as_keys</span><span class="p">(</span><span class="n">by</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">assert</span> <span class="n">freq</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>  <span class="c1"># `by` is None, so the test above held for it</span>
-                <span class="n">stationary</span> <span class="o">=</span> <span class="n">stationary</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-                <span class="n">stationary</span><span class="p">[</span><span class="s2">"agg_time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_bin_start</span><span class="p">(</span><span class="n">stationary</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">],</span> <span class="n">freq</span><span class="p">)</span>
-                <span class="n">group_keys</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"agg_time"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span>
-                    <span class="n">c</span>
-                    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">[</span>
-                        <span class="s2">"latitude"</span><span class="p">,</span>
-                        <span class="s2">"longitude"</span><span class="p">,</span>
-                        <span class="s2">"height"</span><span class="p">,</span>
-                        <span class="s2">"altitude_msl"</span><span class="p">,</span>
-                        <span class="s2">"is_mobile"</span><span class="p">,</span>
-                    <span class="p">]</span>
-                    <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">stationary</span><span class="o">.</span><span class="n">columns</span> <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="n">stationary</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">())</span>
-                <span class="p">]</span>
-
-                <span class="k">if</span> <span class="n">stationary_min_fraction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_fixed_freq</span><span class="p">(</span><span class="n">freq</span><span class="p">):</span>
-                        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                            <span class="s2">"stationary_min_fraction needs a fixed-length freq "</span>
-                            <span class="sa">f</span><span class="s2">"(e.g. '1h', '1D'), got </span><span class="si">{</span><span class="n">freq</span><span class="si">!r}</span><span class="s2">."</span>
-                        <span class="p">)</span>
-                    <span class="n">freq_hours</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">tseries</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">to_offset</span><span class="p">(</span><span class="n">freq</span><span class="p">)</span><span class="o">.</span><span class="n">nanos</span> <span class="o">/</span> <span class="mf">3.6e12</span>
-                    <span class="n">inst_expected</span> <span class="o">=</span> <span class="p">{}</span>
-                    <span class="k">for</span> <span class="n">inst_name</span> <span class="ow">in</span> <span class="n">stationary</span><span class="p">[</span><span class="s2">"instrument"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">():</span>
-                        <span class="n">inst_cls</span> <span class="o">=</span> <span class="n">instruments</span><span class="o">.</span><span class="n">REGISTRY</span><span class="p">[</span><span class="n">inst_name</span><span class="p">]</span>
-                        <span class="k">if</span> <span class="n">inst_cls</span><span class="o">.</span><span class="n">samples_per_hour</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                            <span class="n">inst_expected</span><span class="p">[</span><span class="n">inst_name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-                                <span class="n">inst_cls</span><span class="o">.</span><span class="n">samples_per_hour</span> <span class="o">*</span> <span class="n">freq_hours</span>
-                            <span class="p">)</span>
-                        <span class="k">else</span><span class="p">:</span>
-                            <span class="n">inst_expected</span><span class="p">[</span><span class="n">inst_name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-                                <span class="n">freq_hours</span>
-                                <span class="o">*</span> <span class="mi">3600</span>
-                                <span class="o">/</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_timedelta</span><span class="p">(</span><span class="n">inst_cls</span><span class="o">.</span><span class="n">sample_rate</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
-                            <span class="p">)</span>
-                    <span class="n">stationary</span><span class="p">[</span><span class="s2">"_expected"</span><span class="p">]</span> <span class="o">=</span> <span class="n">stationary</span><span class="p">[</span><span class="s2">"instrument"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span>
-                        <span class="n">inst_expected</span>
-                    <span class="p">)</span>
-                    <span class="n">stationary</span> <span class="o">=</span> <span class="n">stationary</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">group_keys</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
-                        <span class="k">lambda</span> <span class="n">g</span><span class="p">:</span> <span class="p">(</span>
-                            <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="o">/</span> <span class="n">g</span><span class="p">[</span><span class="s2">"_expected"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">stationary_min_fraction</span>
-                        <span class="p">)</span>
-                    <span class="p">)</span>
-                    <span class="n">stationary</span> <span class="o">=</span> <span class="n">stationary</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"_expected"</span><span class="p">)</span>
-
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">stationary</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-                <span class="n">numeric_cols</span> <span class="o">=</span> <span class="n">stationary</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="s2">"number"</span><span class="p">)</span><span class="o">.</span><span class="n">columns</span>
-                <span class="n">agg_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-                    <span class="n">col</span><span class="p">:</span> <span class="n">func</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">numeric_cols</span> <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">group_keys</span>
-                <span class="p">}</span>
-                <span class="n">agg_dict</span><span class="p">[</span><span class="s2">"instrument"</span><span class="p">]</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">unique</span><span class="p">()))</span>
-                <span class="n">grouped</span> <span class="o">=</span> <span class="n">stationary</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">group_keys</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">agg_dict</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-                <span class="n">agg_frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">grouped</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"agg_time"</span><span class="p">:</span> <span class="s2">"Time_UTC"</span><span class="p">}))</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">agg_frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">stationary</span><span class="p">)</span>
-
-    <span class="k">if</span> <span class="n">mobile_points</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">mobile</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="c1"># Rows without a position can't be matched to a point</span>
-        <span class="n">mobile</span> <span class="o">=</span> <span class="n">mobile</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">])</span>
-
-    <span class="c1"># --- Mobile ---</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">mobile</span><span class="o">.</span><span class="n">empty</span> <span class="ow">and</span> <span class="p">(</span>
-        <span class="n">by</span> <span class="ow">is</span> <span class="kc">None</span>
-        <span class="ow">and</span> <span class="n">freq</span> <span class="ow">is</span> <span class="kc">None</span>
-        <span class="ow">and</span> <span class="n">mobile_points</span> <span class="ow">is</span> <span class="kc">None</span>
-        <span class="ow">and</span> <span class="n">mobile_grid_res</span> <span class="ow">is</span> <span class="kc">None</span>
-    <span class="p">):</span>
-        <span class="c1"># nothing to group on: pass through, as stationary does</span>
-        <span class="n">agg_frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mobile</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="ow">not</span> <span class="n">mobile</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="n">group_keys</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"is_mobile"</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">]</span>
-
-        <span class="k">if</span> <span class="n">mobile_points</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">obs_pts</span> <span class="o">=</span> <span class="n">mobile</span><span class="p">[[</span><span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-            <span class="n">agg_pts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span>
-                <span class="p">[</span><span class="n">mobile_points</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">mobile_points</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">y</span><span class="p">]</span>
-            <span class="p">)</span>
-            <span class="c1"># a degree of longitude is shorter than one of latitude (84 vs 111 km at</span>
-            <span class="c1"># 40.7 N): scale it so the nearest point is the nearest on the ground</span>
-            <span class="n">scale</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">agg_pts</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())),</span> <span class="mf">1.0</span><span class="p">])</span>
-            <span class="n">_</span><span class="p">,</span> <span class="n">idx</span> <span class="o">=</span> <span class="n">KDTree</span><span class="p">(</span><span class="n">agg_pts</span> <span class="o">*</span> <span class="n">scale</span><span class="p">)</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">obs_pts</span> <span class="o">*</span> <span class="n">scale</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-            <span class="n">mobile</span><span class="p">[</span><span class="s2">"agg_lat"</span><span class="p">]</span> <span class="o">=</span> <span class="n">mobile_points</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">y</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
-            <span class="n">mobile</span><span class="p">[</span><span class="s2">"agg_lon"</span><span class="p">]</span> <span class="o">=</span> <span class="n">mobile_points</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
-            <span class="n">group_keys</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"agg_lat"</span><span class="p">,</span> <span class="s2">"agg_lon"</span><span class="p">])</span>
-        <span class="k">elif</span> <span class="n">mobile_grid_res</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">mobile</span><span class="p">[</span><span class="s2">"grid_lat"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="n">mobile</span><span class="p">[</span><span class="s2">"latitude"</span><span class="p">]</span> <span class="o">/</span> <span class="n">mobile_grid_res</span>
-            <span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">()</span> <span class="o">*</span> <span class="n">mobile_grid_res</span>
-            <span class="n">mobile</span><span class="p">[</span><span class="s2">"grid_lon"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="n">mobile</span><span class="p">[</span><span class="s2">"longitude"</span><span class="p">]</span> <span class="o">/</span> <span class="n">mobile_grid_res</span>
-            <span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">()</span> <span class="o">*</span> <span class="n">mobile_grid_res</span>
-            <span class="n">group_keys</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"grid_lat"</span><span class="p">,</span> <span class="s2">"grid_lon"</span><span class="p">])</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># No spatial binning — group on exact lat/lon</span>
-            <span class="n">group_keys</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"altitude_msl"</span><span class="p">])</span>
-
-        <span class="k">if</span> <span class="n">by</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">freq</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">by</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">group_keys</span> <span class="o">=</span> <span class="n">_as_keys</span><span class="p">(</span><span class="n">by</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">assert</span> <span class="n">freq</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>  <span class="c1"># `by` is None, so the test above held for it</span>
-                <span class="n">mobile</span><span class="p">[</span><span class="s2">"agg_time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_bin_start</span><span class="p">(</span><span class="n">mobile</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">],</span> <span class="n">freq</span><span class="p">)</span>
-                <span class="n">group_keys</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"agg_time"</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">mobile_min_count</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">mobile</span> <span class="o">=</span> <span class="n">mobile</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">group_keys</span><span class="p">,</span> <span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
-                <span class="k">lambda</span> <span class="n">g</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">mobile_min_count</span>
-            <span class="p">)</span>
-
-        <span class="n">numeric_cols</span> <span class="o">=</span> <span class="n">mobile</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="s2">"number"</span><span class="p">)</span><span class="o">.</span><span class="n">columns</span>
-        <span class="c1"># When spatial binning is active, lat/lon come from renamed bin columns</span>
-        <span class="n">spatial_active</span> <span class="o">=</span> <span class="n">mobile_points</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">mobile_grid_res</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="n">exclude</span> <span class="o">=</span> <span class="n">group_keys</span> <span class="o">+</span> <span class="p">([</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">]</span> <span class="k">if</span> <span class="n">spatial_active</span> <span class="k">else</span> <span class="p">[])</span>
-        <span class="n">agg_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="n">col</span><span class="p">:</span> <span class="n">func</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">numeric_cols</span> <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">exclude</span>
-        <span class="p">}</span>
-        <span class="n">agg_dict</span><span class="p">[</span><span class="s2">"instrument"</span><span class="p">]</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">unique</span><span class="p">()))</span>
-
-        <span class="c1"># dropna=False: a fix with no altitude is kept (merge_with_gps keeps them)</span>
-        <span class="n">grouped</span> <span class="o">=</span> <span class="n">mobile</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">group_keys</span><span class="p">,</span> <span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">agg_dict</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-        <span class="n">agg_frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="n">grouped</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
-                <span class="n">columns</span><span class="o">=</span><span class="p">{</span>
-                    <span class="s2">"agg_time"</span><span class="p">:</span> <span class="s2">"Time_UTC"</span><span class="p">,</span>
-                    <span class="s2">"agg_lat"</span><span class="p">:</span> <span class="s2">"latitude"</span><span class="p">,</span>
-                    <span class="s2">"agg_lon"</span><span class="p">:</span> <span class="s2">"longitude"</span><span class="p">,</span>
-                    <span class="s2">"grid_lat"</span><span class="p">:</span> <span class="s2">"latitude"</span><span class="p">,</span>
-                    <span class="s2">"grid_lon"</span><span class="p">:</span> <span class="s2">"longitude"</span><span class="p">,</span>
-                <span class="p">}</span>
-            <span class="p">)</span>
-        <span class="p">)</span>
-
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">agg_frames</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">obs</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No data to aggregate — all observations were filtered out."</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">agg_frames</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+    <span class="n">obs</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Time_UTC</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">obs</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">]))</span>
+    <span class="k">if</span> <span class="n">by</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">freq</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">obs</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">by</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">group_keys</span> <span class="o">=</span> <span class="n">_as_keys</span><span class="p">(</span><span class="n">by</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">freq</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>  <span class="c1"># `by` is None, so the test above held for it</span>
+        <span class="k">if</span> <span class="s2">"is_mobile"</span> <span class="ow">in</span> <span class="n">obs</span><span class="o">.</span><span class="n">columns</span> <span class="ow">and</span> <span class="n">obs</span><span class="p">[</span><span class="s2">"is_mobile"</span><span class="p">]</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"freq bins stationary sites only, and obs has mobile rows (is_mobile): "</span>
+                <span class="s2">"drop them, or average TRAX obs per receptor with "</span>
+                <span class="s2">"trax_receptor_observations."</span>
+            <span class="p">)</span>
+        <span class="n">obs</span><span class="p">[</span><span class="s2">"agg_time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_bin_start</span><span class="p">(</span><span class="n">obs</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">],</span> <span class="n">freq</span><span class="p">)</span>
+        <span class="n">group_keys</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"agg_time"</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span>
+            <span class="n">c</span>
+            <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">,</span> <span class="s2">"altitude_msl"</span><span class="p">,</span> <span class="s2">"is_mobile"</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">obs</span><span class="o">.</span><span class="n">columns</span> <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="n">obs</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">())</span>
+        <span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">stationary_min_fraction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_fixed_freq</span><span class="p">(</span><span class="n">freq</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="s2">"stationary_min_fraction needs a fixed-length freq "</span>
+                    <span class="sa">f</span><span class="s2">"(e.g. '1h', '1D'), got </span><span class="si">{</span><span class="n">freq</span><span class="si">!r}</span><span class="s2">."</span>
+                <span class="p">)</span>
+            <span class="n">freq_hours</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">tseries</span><span class="o">.</span><span class="n">frequencies</span><span class="o">.</span><span class="n">to_offset</span><span class="p">(</span><span class="n">freq</span><span class="p">)</span><span class="o">.</span><span class="n">nanos</span> <span class="o">/</span> <span class="mf">3.6e12</span>
+            <span class="n">inst_expected</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="k">for</span> <span class="n">inst_name</span> <span class="ow">in</span> <span class="n">obs</span><span class="p">[</span><span class="s2">"instrument"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">():</span>
+                <span class="n">inst_cls</span> <span class="o">=</span> <span class="n">instruments</span><span class="o">.</span><span class="n">REGISTRY</span><span class="p">[</span><span class="n">inst_name</span><span class="p">]</span>
+                <span class="k">if</span> <span class="n">inst_cls</span><span class="o">.</span><span class="n">samples_per_hour</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">inst_expected</span><span class="p">[</span><span class="n">inst_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">inst_cls</span><span class="o">.</span><span class="n">samples_per_hour</span> <span class="o">*</span> <span class="n">freq_hours</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">inst_expected</span><span class="p">[</span><span class="n">inst_name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="n">freq_hours</span>
+                        <span class="o">*</span> <span class="mi">3600</span>
+                        <span class="o">/</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_timedelta</span><span class="p">(</span><span class="n">inst_cls</span><span class="o">.</span><span class="n">sample_rate</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
+                    <span class="p">)</span>
+            <span class="n">obs</span><span class="p">[</span><span class="s2">"_expected"</span><span class="p">]</span> <span class="o">=</span> <span class="n">obs</span><span class="p">[</span><span class="s2">"instrument"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">inst_expected</span><span class="p">)</span>
+            <span class="n">obs</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">group_keys</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+                <span class="k">lambda</span> <span class="n">g</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="o">/</span> <span class="n">g</span><span class="p">[</span><span class="s2">"_expected"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">stationary_min_fraction</span>
+            <span class="p">)</span>
+            <span class="n">obs</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"_expected"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">obs</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No data to aggregate — all observations were filtered out."</span><span class="p">)</span>
+    <span class="n">numeric_cols</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="s2">"number"</span><span class="p">)</span><span class="o">.</span><span class="n">columns</span>
+    <span class="n">agg_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">col</span><span class="p">:</span> <span class="n">func</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">numeric_cols</span> <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">group_keys</span>
+    <span class="p">}</span>
+    <span class="n">agg_dict</span><span class="p">[</span><span class="s2">"instrument"</span><span class="p">]</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">unique</span><span class="p">()))</span>
+    <span class="n">grouped</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">group_keys</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">agg_dict</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">grouped</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"agg_time"</span><span class="p">:</span> <span class="s2">"Time_UTC"</span><span class="p">})</span></div>
 
 </pre></div>
 
