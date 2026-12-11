@@ -580,7 +580,9 @@ def plot_desroziers(
     ax3.set_title("Desroziers Ratio Over Time", fontweight="bold")
     ax3.legend(title="Site")
     ax3.grid(True, alpha=0.3)
-    fig.autofmt_xdate()
+    # Rotate only the time axis: autofmt_xdate hides the site names on panels 1 and 2
+    ax3.tick_params(axis="x", labelrotation=30)
+    plt.setp(ax3.get_xticklabels(), ha="right")
 
     plt.tight_layout()
 

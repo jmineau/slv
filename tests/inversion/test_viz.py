@@ -225,6 +225,23 @@ def test_plot_desroziers_three_panels():
     assert sites == ["hdp", "wbb"]
 
 
+def test_plot_desroziers_shows_site_names_on_first_two_panels():
+    by_site = pd.DataFrame(
+        {"diagnosed": [2.0, 1.0], "specified": [1.0, 2.0], "ratio": [2.0, 0.5]},
+        index=pd.Index(["wbb", "hdp"], name="obs_location"),
+    )
+    per_obs = pd.DataFrame(
+        {"ratio": [1.0, 3.0, 0.5, 0.5]},
+        index=obs_series({"wbb": [0, 0], "hdp": [0, 0]}, TIMES[:2]).index,
+    )
+    fig, (ax1, ax2, _) = viz.plot_desroziers(by_site, per_obs, per_obs)
+    fig.canvas.draw()  # autofmt_xdate hides labels only once the figure is drawn
+    for ax in (ax1, ax2):
+        shown = [t for t in ax.get_xticklabels() if t.get_text()]
+        assert [t.get_text() for t in shown] == ["wbb", "hdp"]
+        assert all(t.get_visible() for t in shown)
+
+
 def test_plot_residuals_breaks_the_smoothed_line_at_gaps():
     times = pd.DatetimeIndex(
         ["2020-01-01", "2020-01-02", "2020-01-03", "2020-02-01", "2020-02-02"]
