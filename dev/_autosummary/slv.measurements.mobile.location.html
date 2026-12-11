@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=20541391"></script>
+    <script src="../_static/documentation_options.js?v=255f546a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev107+gcffa25766" />
+  <meta name="docsearch:version" content="2026.11.3.dev108+gfdc7140cf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -905,7 +905,8 @@ from the line geojson), or within <a class="reference internal" href="slv.measur
 neither on a track nor inside the yard buffer, with a clean fix or moving.</p></li>
 </ul>
 <p>A minute is <strong>moving</strong> when its median position moves: <code class="docutils literal notranslate"><span class="pre">speed_est</span></code>, the displacement
-between the minute medians one minute before and after over 120 s, is at least
+between the minute medians one minute before and after over 120 s (over 60 s from the
+minute itself when a neighbor has no fixes), is at least
 <a class="reference internal" href="slv.measurements.mobile.location.MOVING_SPEED_EST.html#slv.measurements.mobile.location.MOVING_SPEED_EST" title="slv.measurements.mobile.location.MOVING_SPEED_EST"><code class="xref py py-data docutils literal notranslate"><span class="pre">MOVING_SPEED_EST</span></code></a>, and where the receiver gave a speed its maximum in the minute
 is at least <a class="reference internal" href="slv.measurements.mobile.location.MOVING_SPEED.html#slv.measurements.mobile.location.MOVING_SPEED" title="slv.measurements.mobile.location.MOVING_SPEED"><code class="xref py py-data docutils literal notranslate"><span class="pre">MOVING_SPEED</span></code></a> too. A speed alone is not enough: inside the sheds the
 multipath gives a standing train speeds of 2–15 m/s while its median position stays put

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=20541391"></script>
+    <script src="../../../../_static/documentation_options.js?v=255f546a"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev107+gcffa25766" />
+  <meta name="docsearch:version" content="2026.11.3.dev108+gfdc7140cf" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -539,7 +539,8 @@
 <span class="sd">  neither on a track nor inside the yard buffer, with a clean fix or moving.</span>
 
 <span class="sd">A minute is **moving** when its median position moves: ``speed_est``, the displacement</span>
-<span class="sd">between the minute medians one minute before and after over 120 s, is at least</span>
+<span class="sd">between the minute medians one minute before and after over 120 s (over 60 s from the</span>
+<span class="sd">minute itself when a neighbor has no fixes), is at least</span>
 <span class="sd">:data:`MOVING_SPEED_EST`, and where the receiver gave a speed its maximum in the minute</span>
 <span class="sd">is at least :data:`MOVING_SPEED` too. A speed alone is not enough: inside the sheds the</span>
 <span class="sd">multipath gives a standing train speeds of 2–15 m/s while its median position stays put</span>
@@ -595,7 +596,8 @@
 <span class="c1">#: Not enough on its own: shed multipath gives standing trains 2–15 m/s.</span>
 <span class="n">MOVING_SPEED</span> <span class="o">=</span> <span class="mf">2.0</span>
 <span class="c1">#: Position-derived speed (m/s) at or above which a minute is moving. It is the displacement</span>
-<span class="c1">#: between the minute medians one minute before and after, over 120 s. Standing shed</span>
+<span class="c1">#: between the minute medians one minute before and after, over 120 s (one-sided over 60 s</span>
+<span class="c1">#: beside a minute with no fixes). Standing shed</span>
 <span class="c1">#: minutes with multipath speeds have a median of 0.2 m/s (99 % below 1.5); 98 % of</span>
 <span class="c1">#: moving minutes more than 2 km from a yard are above it (all cars, 2018-11..2026-09).</span>
 <span class="n">MOVING_SPEED_EST</span> <span class="o">=</span> <span class="mf">1.5</span>
@@ -710,11 +712,15 @@
             <span class="s2">"in_yard"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">in_yard</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
         <span class="p">}</span>
     <span class="p">)</span>
+
     <span class="c1"># position-derived speed for minutes/eras without a recorded speed:</span>
-    <span class="c1"># displacement between the minute medians one minute before and after, over 120 s</span>
-    <span class="n">f</span><span class="p">[</span><span class="s2">"speed_est"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">f</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">f</span><span class="o">.</span><span class="n">y</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">f</span><span class="o">.</span><span class="n">y</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span> <span class="o">/</span> <span class="mi">120</span>
-    <span class="p">)</span>
+    <span class="c1"># displacement between the minute medians one minute before and after, over 120 s;</span>
+    <span class="c1"># beside a minute with no fixes (or at the ends), the one-sided displacement over 60 s</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_step</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">seconds</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+        <span class="n">dx</span><span class="p">,</span> <span class="n">dy</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">-</span> <span class="n">f</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">b</span><span class="p">),</span> <span class="n">f</span><span class="o">.</span><span class="n">y</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">-</span> <span class="n">f</span><span class="o">.</span><span class="n">y</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">dx</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">dy</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mf">0.5</span> <span class="o">/</span> <span class="n">seconds</span>
+
+    <span class="n">f</span><span class="p">[</span><span class="s2">"speed_est"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_step</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">_step</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">60</span><span class="p">))</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">_step</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">60</span><span class="p">))</span>
     <span class="k">if</span> <span class="s2">"N_Sat"</span> <span class="ow">in</span> <span class="n">g</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="n">f</span><span class="p">[</span><span class="s2">"nsat"</span><span class="p">]</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">N_Sat</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
 
