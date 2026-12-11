@@ -185,6 +185,7 @@ def find_segment_crossings(
     points: gpd.GeoDataFrame | None = None,
     max_gap: str | pd.Timedelta = "10min",
     max_point_dist: float = 60.0,
+    dwells: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
     Split the GPS record into crossings of the 2-km segments.
@@ -223,6 +224,9 @@ def find_segment_crossings(
         A crossing ends at a longer gap between fixes.
     max_point_dist : float
         Snap radius to a network point [m].
+    dwells : pd.DataFrame, optional
+        :func:`find_dwells`: the fixes inside a dwell, ``t_start <= Time_UTC < t_end``,
+        are left out, so a parked train is a dwell receptor and not also a pass.
 
     Returns
     -------
@@ -238,6 +242,14 @@ def find_segment_crossings(
             "load_trax_network_points(rebuild=True)."
         )
     fixes = sort_by_time(fixes)
+    if dwells is not None and len(dwells):
+        # find_dwells' dwells are disjoint and in time order: the last one starting at or
+        # before a fix is the only one it can be inside
+        t = naive_utc(fixes["Time_UTC"]).values.astype("datetime64[ns]")
+        start = dwells["t_start"].to_numpy().astype("datetime64[ns]")
+        end = dwells["t_end"].to_numpy().astype("datetime64[ns]")
+        i = np.searchsorted(start, t, side="right") - 1
+        fixes = fixes[~((i >= 0) & (t < end[np.maximum(i, 0)]))]
     x, y = _TO_UTM.transform(fixes.Longitude_deg.values, fixes.Latitude_deg.values)
     d, ip = KDTree(np.c_[points.geometry.x, points.geometry.y]).query(np.c_[x, y])
     ok = d <= max_point_dist
