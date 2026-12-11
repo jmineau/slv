@@ -118,10 +118,13 @@ def _as_bias_std(value):
     return std
 
 
-@dataclass
+@dataclass(kw_only=True)
 class InversionConfig:
     """
     Settings for one inversion (:func:`~slv.inversion.pipelines.run`).
+
+    Every field is passed by keyword (``InversionConfig(tstart="2020-01-01", ...)``), so
+    a call keeps its meaning when fields are added or reordered.
 
     Invalid choices (``flux_freq``, ``background``, ``prior``, ``bias_grouping``,
     ``bias_freq``, a negative or non-finite ``bias_std``, MDM component names, an empty

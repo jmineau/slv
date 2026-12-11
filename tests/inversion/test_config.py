@@ -6,7 +6,7 @@ import pytest
 
 from slv.inversion.config import InversionConfig, _as_time
 from slv.inversion.mdm import DEFAULT_MDM_CONFIG
-from slv.inversion.sweep import config_id
+from slv.inversion.sweep import Sweep, config_id
 
 # ---------------------------------------------------------------------------
 # InversionConfig — basic defaults
@@ -431,3 +431,11 @@ def test_defaults_are_the_setup_the_mdm_was_calibrated_on():
     cfg = InversionConfig()
     assert cfg.aggregate_obs == "1D"
     assert cfg.min_obs_per_interval == 1
+
+
+def test_config_and_sweep_take_their_fields_by_keyword(tmp_path):
+    # #288: a positional call binds to other fields once fields move
+    with pytest.raises(TypeError):
+        InversionConfig("2020-01-01")
+    with pytest.raises(TypeError):
+        Sweep(tmp_path, InversionConfig())

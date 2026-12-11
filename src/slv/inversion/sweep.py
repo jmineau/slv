@@ -265,6 +265,7 @@ class Sweep:
     def __init__(
         self,
         cache: str | Path,
+        *,
         base_config: InversionConfig | None = None,
         grid_path: str | Path | None = None,
         **sweep_kwargs: list[Any],
