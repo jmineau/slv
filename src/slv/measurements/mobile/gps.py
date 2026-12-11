@@ -235,7 +235,6 @@ def read_trax_gps(
     if end >= HOREL_POST_PILOT:
         post = (max(start, HOREL_POST_PILOT), end)
         horel = read_horel_cr1000(post, site, workers=workers)
-        parts.append(horel)
         if fill_gaps:
             lin = read_lin_gps(post, site, workers=workers)
             if len(lin):
@@ -251,10 +250,12 @@ def read_trax_gps(
                 if len(gap):
                     print(f"Filling {len(gap):,} lin-GPS rows into horel gaps")
                     parts.append(gap)
+        # after the fill: on a second both share, the lin fix beats a horel row with no position
+        parts.append(horel)
     parts = [p for p in parts if len(p)]
     if not parts:
         return pd.DataFrame()
-    out = pd.concat(parts).sort_index()
+    out = pd.concat(parts).sort_index(kind="stable")
     return out[~out.index.duplicated(keep="first")]
 
 
