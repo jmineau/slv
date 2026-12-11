@@ -177,9 +177,16 @@ def _write_row(csv_path: Path, new: pd.DataFrame) -> None:
 
 
 def _config_from_fields(fields: dict[str, Any]) -> InversionConfig:
-    """An :class:`~.InversionConfig` from a grid entry's ``fields`` (unknown names are left out)."""
-    valid = {f.name for f in dataclasses.fields(InversionConfig)}
-    return InversionConfig(**{k: v for k, v in fields.items() if k in valid})
+    """An :class:`~.InversionConfig` from a grid entry's ``fields``; a name it lacks raises."""
+    unknown = sorted(
+        set(fields) - {f.name for f in dataclasses.fields(InversionConfig)}
+    )
+    if unknown:
+        raise ValueError(
+            f"The sweep grid has fields InversionConfig no longer has ({', '.join(unknown)}): "
+            "it was written by an older slv. Write a new grid."
+        )
+    return InversionConfig(**fields)
 
 
 def _solve(config: InversionConfig) -> tuple[Posterior, Problem]:
@@ -1043,7 +1050,8 @@ class SweepResults:
         FileNotFoundError
             If there is no ``sweep_grid.json`` next to the results CSV.
         ValueError
-            If the grid has no config with the row's ``config_id``.
+            If the grid has no config with the row's ``config_id``, or the config has
+            a field :class:`~.InversionConfig` no longer has.
         """
         grid_path = self.path.with_name("sweep_grid.json")
         if not grid_path.exists():
@@ -1058,11 +1066,6 @@ class SweepResults:
         if entry is None:
             raise ValueError(f"Config {cid} is not in {grid_path}.")
         cfg = _config_from_fields(entry["fields"])
-        if config_id(cfg) != cid:
-            raise ValueError(
-                f"The grid's config {cid} rebuilds as {config_id(cfg)}: the grid was "
-                "written by a version of slv whose config ids differ."
-            )
         if cache is not None:
             cfg.cache = str(cache)
         return cfg

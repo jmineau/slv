@@ -1027,3 +1027,14 @@ def test_a_metric_that_fails_is_a_warning_not_an_error(monkeypatch, caplog):
     assert row["posterior_total_Gg_per_yr"] is None
     assert "flux totals failed" in row["warning"]
     assert "flux totals failed" in caplog.text
+
+
+def test_a_grid_with_a_field_slv_no_longer_has_raises(tmp_path):
+    # #275: an old grid's renamed fields ran at their defaults, with no error
+    fields = provenance.recorded_fields(InversionConfig()) | {"spike_percentile": 0.5}
+    grid = [{"index": 0, "config_id": "old", "fields": to_json(fields)}]
+    (tmp_path / "sweep_grid.json").write_text(json.dumps(grid))
+    with pytest.raises(ValueError, match="spike_percentile.*older slv"):
+        run_sweep_job(tmp_path, index=0)
+    with pytest.raises(ValueError, match="spike_percentile"):
+        Sweep(cache=str(tmp_path / "cache"), grid_path=tmp_path / "sweep_grid.json")
