@@ -368,3 +368,78 @@ def test_location_features_keep_voltage_where_lin_fills_the_position(monkeypatch
     assert f.n_gps.tolist() == [60] * 3
     assert f.volt.tolist() == [13.4] * 3 and f.volt_min.tolist() == [13.4] * 3
     assert f.amb_T.tolist() == [2.0] * 3 and f.amb_RH.tolist() == [60.0] * 3
+
+
+def test_filter_location_sets():
+    from slv.measurements.mobile.location import LOCATION_SETS, filter_location
+
+    df = pd.DataFrame(
+        {
+            "state": ["route", "line", "stopped", "yard", "depot", "unknown"],
+            "CH4": range(6),
+        }
+    )
+    assert filter_location(df).state.tolist() == ["route", "line", "stopped"]
+    assert filter_location(df, "outdoor").state.tolist() == [
+        "route",
+        "line",
+        "stopped",
+        "yard",
+    ]
+    assert len(filter_location(df, "all")) == 6 and len(filter_location(df, None)) == 6
+    assert filter_location(df, ("depot",)).state.tolist() == ["depot"]
+    assert set(LOCATION_SETS) == {"on_track", "outdoor", "all"}
+    # frames without a state column pass through untouched
+    assert len(filter_location(df.drop(columns="state"))) == 6
+
+
+def test_label_trax_location_with_given_states():
+    from slv.measurements.mobile.location import label_trax_location
+
+    idx = pd.date_range("2025-03-01", periods=3, freq="1min")
+    states = pd.DataFrame(
+        {
+            "state": pd.Categorical(["yard", "depot", "line"]),
+            "indoor": pd.array([False, True, False], dtype="boolean"),
+            "yard_name": ["JRRSC", "JRRSC", None],
+        },
+        index=idx,
+    )
+    obs = pd.DataFrame(
+        {
+            "Time_UTC": [
+                idx[0] + pd.Timedelta("10s"),
+                idx[1] + pd.Timedelta("59s"),
+                idx[2],
+                idx[2] + pd.Timedelta("5min"),
+            ],
+            "CH4_ppm": [2.0, 2.5, 2.1, 2.2],
+        }
+    )
+    out = label_trax_location(obs, states=states)
+    assert out.state.tolist() == ["yard", "depot", "line", "unknown"]
+    assert out.indoor.tolist()[:3] == [False, True, False] and pd.isna(
+        out.indoor.iloc[3]
+    )
+    assert out.yard_name.tolist()[:2] == ["JRRSC", "JRRSC"]
+
+
+@pytest.mark.parametrize(("kwargs", "expected"), [({}, 1), ({"workers": 3}, 3)])
+def test_label_trax_location_reads_the_gps_on_workers(monkeypatch, kwargs, expected):
+    """The location step reads the GPS files on the same processes as its distances."""
+    from slv.measurements.mobile import gps
+    from slv.measurements.mobile.location import label_trax_location
+
+    seen = {}
+
+    def fake_read_trax_gps(time_range, site="trx01", **kw):
+        seen.update(time_range=time_range, site=site, **kw)
+        return pd.DataFrame()  # no GPS: every minute comes back unknown
+
+    monkeypatch.setattr(gps, "read_trax_gps", fake_read_trax_gps)
+    obs = pd.DataFrame(
+        {"Time_UTC": pd.to_datetime(["2025-03-01 00:00:10"]), "CH4_ppm": [2.0]}
+    )
+    out = label_trax_location(obs, site="trx02", **kwargs)
+    assert seen["workers"] == expected and seen["site"] == "trx02"
+    assert out.state.tolist() == ["unknown"]

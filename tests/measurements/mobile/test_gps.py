@@ -586,3 +586,116 @@ def test_trax_gps_fills_minutes_where_horel_logged_without_a_position(monkeypatc
     out = gps.read_trax_gps(("2025-01-01", "2025-01-02"))
     # the first minute is horel's; the second, which horel logged without a fix, is lin's
     assert out.Latitude_deg.dropna().tolist() == [40.7, 40.8]
+
+
+def test_gps_numeric_coercion_handles_all_na_string_columns():
+    from slv.measurements.mobile.gps import _coerce_numeric
+
+    df = pd.DataFrame(
+        {
+            "Latitude_deg": [40.7, 40.8],
+            "Speed_m_s": pd.array([None, None], dtype="string[pyarrow]"),
+            "Status": ["A", "A"],
+        }
+    )
+    out = _coerce_numeric(df)
+    assert out["Speed_m_s"].dtype == np.float64 and out["Speed_m_s"].isna().all()
+    assert out["Latitude_deg"].dtype == np.float64
+    assert out["Latitude_deg"].tolist() == [40.7, 40.8]
+    assert out["Status"].tolist() == ["A", "A"]  # non-GPS columns untouched
+    # a plain float column takes a numeric reduction (the Arrow string one raised)
+    assert np.isnan(out["Speed_m_s"].median())
+
+
+def test_gps_numeric_coercion_converts_any_dtype_as_going_through_object_did():
+    from slv.measurements.mobile.gps import _coerce_numeric
+
+    columns = {
+        "float64": pd.Series([1.5, np.nan, -0.0, 3.0, 1e300]),
+        "float32": pd.Series(np.array([1.5, np.nan, 0.1, 2.25, 3.0], dtype="float32")),
+        "int64": pd.Series([1, 2, 3, 2**62 + 1, -5]),
+        "uint8": pd.Series(np.array([1, 2, 3, 4, 255], dtype="uint8")),
+        "bool": pd.Series([True, False, True, True, False]),
+        "Float64": pd.Series([1.5, None, 3.0, 4.0, 5.0], dtype="Float64"),
+        "Int64": pd.Series([1, None, 3, 4, 5], dtype="Int64"),
+        "float64[pyarrow]": pd.Series(
+            [1.5, None, 3.0, 4.0, 5.0], dtype="float64[pyarrow]"
+        ),
+        "int64[pyarrow]": pd.Series([1, None, 3, 4, 5], dtype="int64[pyarrow]"),
+        "string": pd.Series(["1.5", "x", None, "-2", " 3"]),
+        "string[pyarrow]": pd.Series(
+            ["1.5", "x", None, "-2", "3e2"], dtype="string[pyarrow]"
+        ),
+        "object": pd.Series([1.5, "x", None, 2, True], dtype=object),
+        "all-NA string[pyarrow]": pd.Series([None] * 5, dtype="string[pyarrow]"),
+    }
+    names = list(columns)
+    df = pd.DataFrame(columns, index=pd.date_range("2024-01-01", periods=5, freq="s"))
+    out = _coerce_numeric(df.copy(), cols=names)
+    for c in names:
+        was = pd.to_numeric(df[c].astype(object), errors="coerce").to_numpy(
+            dtype=float, na_value=np.nan
+        )
+        assert out[c].dtype == np.float64, c
+        assert np.array_equal(out[c].to_numpy(), was, equal_nan=True), c
+        assert out.index.equals(df.index)
+
+
+def test_merge_with_gps_reads_the_requested_site(monkeypatch):
+    import numpy as np
+    import pytest
+    import uataq
+
+    from slv.measurements.mobile.gps import merge_with_gps
+
+    t = pd.date_range("2024-06-01", periods=100, freq="s")
+    gps = pd.DataFrame(
+        {
+            "Pi_Time": t,
+            "Latitude_deg": 40.7,
+            "Longitude_deg": np.linspace(-111.95, -111.90, 100),
+            "Altitude_msl": np.linspace(1280.0, 1300.0, 100),
+        },
+        index=pd.Index(t, name="Time_UTC"),
+    )
+    seen = []
+
+    def fake_read(SID, **kwargs):
+        seen.append(SID)
+        return {"gps": gps}
+
+    monkeypatch.setattr(uataq, "read_data", fake_read)
+    obs = pd.DataFrame({"Time_UTC": t, "CH4": 2.0})
+    out = merge_with_gps("trx02", "UATAQ", obs, routes=False, storage_polygon=False)
+    assert seen == ["trx02"] and len(out) and "Latitude_deg" in out
+    with pytest.raises(ValueError, match="not supported"):
+        merge_with_gps("trx02", "horel", obs, routes=False, storage_polygon=False)
+
+
+def test_clock_checked_days_uses_neighbours_for_a_day_without_lin_gps():
+    from slv.measurements.mobile.gps import clock_checked_days
+
+    offsets = pd.Series([0.3, 0.3], index=pd.to_datetime(["2019-06-12", "2019-06-14"]))
+    days = pd.to_datetime(["2019-06-13", "2019-07-20"])
+    ok = clock_checked_days(offsets, days)
+    assert pd.Timestamp("2019-06-13") in ok  # bracketed by good days
+    assert pd.Timestamp("2019-07-20") not in ok  # no nearby lin GPS at all
+
+
+def test_clock_checked_days_rejects_a_drifting_clock():
+    from slv.measurements.mobile.gps import clock_checked_days
+
+    offsets = pd.Series([3600.0], index=pd.to_datetime(["2018-08-14"]))
+    assert clock_checked_days(offsets, pd.to_datetime(["2018-08-14"])) == set()
+
+
+def test_no_lin_gps_means_no_day_with_a_checked_clock():
+    # #70: an empty offsets Series used to carry a RangeIndex that cannot be compared
+    # with a day, so the neighbour test raised TypeError
+    from slv.measurements.mobile.gps import clock_checked_days, lin_clock_offset_by_day
+
+    days = pd.DatetimeIndex(["2024-01-01", "2024-01-02"])
+    for no_gps in (pd.DataFrame(), pd.DataFrame({"Time_UTC": pd.to_datetime([])})):
+        offsets = lin_clock_offset_by_day(no_gps)
+        assert isinstance(offsets.index, pd.DatetimeIndex) and offsets.empty
+        assert clock_checked_days(offsets, days) == set()

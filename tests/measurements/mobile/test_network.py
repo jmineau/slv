@@ -217,3 +217,29 @@ def test_load_trax_fixes_keeps_one_fix_per_second_whatever_the_file_order(tmp_pa
     pd.testing.assert_frame_equal(kept[0], kept[1])
     # the first in sort_by_time's order: the lower latitude
     assert kept[0].Latitude_deg.tolist() == [40.0, 40.05]
+
+
+def test_filter_near_routes_does_not_duplicate_on_shared_track():
+    import geopandas as gpd
+    from shapely.geometry import LineString
+
+    from slv.measurements.mobile.network import filter_near_routes
+
+    # two lines sharing a trunk (x 0..100), then diverging
+    routes = gpd.GeoDataFrame(
+        {"line": ["R", "B"]},
+        geometry=[
+            LineString([(0, 0), (100, 0), (200, 50)]),
+            LineString([(0, 0), (100, 0), (200, -50)]),
+        ],
+        crs="EPSG:32612",
+    )
+    pts = gpd.GeoDataFrame(
+        {"id": [1, 2, 3]},
+        geometry=gpd.points_from_xy(
+            [50, 190, 150], [5, 45, 300]
+        ),  # trunk, R branch, far away
+        crs="EPSG:32612",
+    ).to_crs("EPSG:4326")
+    out = filter_near_routes(pts, routes, 20)
+    assert out.id.tolist() == [1, 2]  # point 1 once, not twice
