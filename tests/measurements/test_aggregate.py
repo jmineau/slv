@@ -1,10 +1,8 @@
 """Tests for aggregate_obs."""
 
-import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pytest
-from shapely.geometry import Point
 
 from slv.measurements.aggregate import aggregate_obs
 
@@ -174,103 +172,18 @@ class TestStationaryMinFraction:
 
 
 # ---------------------------------------------------------------------------
-# Mobile: spatial aggregation
-# ---------------------------------------------------------------------------
-
-
-class TestMobileAggregation:
-    def test_grid_aggregation_reduces_rows(self):
-        obs = make_mobile(n_per_bin=10, n_bins=3)
-        result = aggregate_obs(obs.copy(), mobile_grid_res=0.1)
-        assert len(result) < len(obs)
-        assert "latitude" in result.columns
-        assert "longitude" in result.columns
-
-    def test_nearest_point_aggregation(self):
-        obs = make_mobile(n_per_bin=5, n_bins=3)
-        points = gpd.GeoDataFrame(
-            geometry=[Point(-111.9, 40.7), Point(-111.85, 40.8), Point(-111.8, 40.9)],
-            crs="EPSG:4326",
-        )
-        result = aggregate_obs(obs.copy(), mobile_points=points)
-        assert len(result) == 3
-        assert "latitude" in result.columns
-        assert "longitude" in result.columns
-
-    def test_grid_plus_freq(self):
-        obs = make_mobile(n_per_bin=5, n_bins=3)
-        result = aggregate_obs(obs.copy(), mobile_grid_res=0.1, freq="h")
-        assert "Time_UTC" in result.columns
-
-
-# ---------------------------------------------------------------------------
-# Mobile: min_count filtering
-# ---------------------------------------------------------------------------
-
-
-class TestMobileMinCount:
-    def test_bins_below_min_count_removed(self):
-        # bin 0: 10 samples, bins 1-2: 2 samples each
-        rows = []
-        base = pd.Timestamp("2024-01-01")
-        for i in range(10):
-            rows.append(
-                {
-                    "Time_UTC": base + pd.Timedelta(seconds=i),
-                    "site": "m",
-                    "instrument": "lgr_ugga",
-                    "is_mobile": True,
-                    "latitude": 40.70,
-                    "longitude": -111.90,
-                    "altitude_msl": 0.0,
-                    "height": 2.0,
-                    "CH4": 2.0,
-                }
-            )
-        for b, (lat, lon) in enumerate([(40.80, -111.85), (40.90, -111.80)]):
-            for i in range(2):
-                rows.append(
-                    {
-                        "Time_UTC": base + pd.Timedelta(seconds=100 + b * 10 + i),
-                        "site": "m",
-                        "instrument": "lgr_ugga",
-                        "is_mobile": True,
-                        "latitude": lat,
-                        "longitude": lon,
-                        "altitude_msl": 0.0,
-                        "height": 2.0,
-                        "CH4": 2.0,
-                    }
-                )
-        obs = pd.DataFrame(rows)
-        result = aggregate_obs(obs, mobile_grid_res=0.1, mobile_min_count=5)
-        assert len(result) == 1
-        assert result["latitude"].iloc[0] == pytest.approx(40.7, abs=0.05)
-
-    def test_no_min_count_keeps_all_bins(self):
-        obs = make_mobile(n_per_bin=1, n_bins=3)
-        result = aggregate_obs(obs.copy(), mobile_grid_res=0.1)
-        assert len(result) == 3
-
-    def test_all_bins_pass_min_count(self):
-        obs = make_mobile(n_per_bin=10, n_bins=3)
-        result = aggregate_obs(obs.copy(), mobile_grid_res=0.1, mobile_min_count=5)
-        assert len(result) == 3
-
-
-# ---------------------------------------------------------------------------
 # Mixed stationary + mobile
 # ---------------------------------------------------------------------------
 
 
 class TestMixed:
-    def test_stationary_and_mobile_both_returned(self):
+    def test_freq_with_mobile_rows_raises(self):
+        # #282: mobile rows were grouped on each row's exact position, not averaged
         stationary = make_stationary(n_per_hour=10, hours=1, sites=("A",))
         mobile = make_mobile(n_per_bin=5, n_bins=2)
         obs = pd.concat([stationary, mobile], ignore_index=True)
-        result = aggregate_obs(obs, freq="h", mobile_grid_res=0.1)
-        assert not result.empty
-        assert "CH4" in result.columns
+        with pytest.raises(ValueError, match="stationary sites only"):
+            aggregate_obs(obs, freq="h")
 
     def test_empty_obs_raises(self):
         obs = pd.DataFrame(columns=["Time_UTC", "site", "is_mobile", "CH4"])
@@ -353,14 +266,6 @@ class TestTimeBinning:
         with pytest.raises(ValueError, match="fixed-length freq"):
             aggregate_obs(obs, freq="W", stationary_min_fraction=0.5)
 
-    def test_mobile_multi_minute_freq_bins(self):
-        obs = make_mobile(n_per_bin=5, n_bins=3)  # 0 to 2.7 minutes
-        result = aggregate_obs(obs, freq="2min", mobile_grid_res=10.0)
-        assert list(result["Time_UTC"]) == [
-            pd.Timestamp("2024-01-01 00:00"),
-            pd.Timestamp("2024-01-01 00:02"),
-        ]
-
 
 # ---------------------------------------------------------------------------
 # Input handling
@@ -380,37 +285,8 @@ class TestInputs:
         stationary = make_stationary(n_per_hour=10, hours=1, sites=("A", "B"))
         mobile = make_mobile(n_per_bin=5, n_bins=2)
         obs = pd.concat([stationary, mobile], ignore_index=True)
-        result = aggregate_obs(obs, by=by, mobile_grid_res=0.1)
+        result = aggregate_obs(obs, by=by)
         assert sorted(result["site"]) == ["A", "B", "mobile"]
-
-    def test_mobile_points_skip_rows_without_position(self):
-        obs = make_mobile(n_per_bin=5, n_bins=3)
-        obs.loc[[0, 1], ["latitude", "longitude"]] = np.nan
-        points = gpd.GeoDataFrame(
-            geometry=[Point(-111.9, 40.7), Point(-111.85, 40.8), Point(-111.8, 40.9)],
-            crs="EPSG:4326",
-        )
-        result = aggregate_obs(obs, mobile_points=points)
-        assert len(result) == 3
-        assert result["latitude"].notna().all()
-
-
-def test_mobile_points_match_by_distance_on_the_ground():
-    # A is 0.010 deg north (1.11 km), B 0.0125 deg east (1.05 km at 40.7 N): B is
-    # nearer on the ground, though A is nearer in raw degrees
-    obs = make_mobile(n_per_bin=1, n_bins=1).assign(longitude=-111.9, latitude=40.7)
-    a, b = Point(-111.9, 40.71), Point(-111.8875, 40.7)
-    points = gpd.GeoDataFrame(geometry=[a, b], crs="EPSG:4326")
-    result = aggregate_obs(obs, mobile_points=points)
-    assert result[["longitude", "latitude"]].to_numpy().tolist() == [[b.x, b.y]]
-
-
-def test_mobile_rows_without_an_altitude_are_kept():
-    obs = make_mobile(n_per_bin=2, n_bins=2)
-    obs.loc[:1, "altitude_msl"] = np.nan  # merge_with_gps keeps fixes with no altitude
-    # every row has its own position, so each is its own group: none may go
-    assert len(aggregate_obs(obs)) == len(obs)
-    assert len(aggregate_obs(obs, freq="1h")) == len(obs)
 
 
 # ---------------------------------------------------------------------------
