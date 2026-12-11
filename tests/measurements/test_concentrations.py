@@ -177,3 +177,30 @@ def test_mobile_site_is_merged_with_its_gps_and_gets_its_location(monkeypatch):
     station = obs[obs.site == "wbb"]
     assert not station.is_mobile.any()
     assert (station.latitude == 40.766189).all()  # from site_config
+
+
+def test_lgr_h2o_is_blank_where_id_co2_marks_the_period_bad(monkeypatch):
+    # #291: the qaqc files have ID_CO2 and ID_CH4 but no ID_H2O
+    def fake_qaqc_lgr(site, instruments, **kwargs):
+        df = pd.DataFrame(  # CO2 is a reference tank in the second row only
+            {
+                "Time_UTC": pd.date_range("2024-01-01", periods=2, freq="10s"),
+                "CH4d_ppm": [2.05, 2.06],
+                "CO2d_ppm": [420.0, 380.0],
+                "H2O_ppm": [13770.0, 35.0],
+                "ID_CH4": [-10.0, -10.0],
+                "ID_CO2": [-10.0, 380.0],
+                "QAQC_Flag": 0,
+            }
+        ).set_index("Time_UTC")
+        return {instruments: df}
+
+    monkeypatch.setattr(concentrations.uataq, "read_data", fake_qaqc_lgr)
+    site_config = load_site_config()
+    site_config.loc["wbb", "instruments"] = "lgr_ugga_manual_cal"
+    obs = load_concentrations(["CH4", "H2O"], sites="wbb", site_config=site_config)
+    assert obs["CH4"].tolist() == [2.05, 2.06]
+    assert obs["H2O"].isna().tolist() == [False, True]
+    assert obs["H2O"].iloc[0] == 13770.0
+    h2o = load_concentrations("H2O", sites="wbb", site_config=site_config)
+    assert h2o["H2O"].tolist() == [13770.0]
