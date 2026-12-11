@@ -1,13 +1,17 @@
 """
 MesoWest surface observations for the SLV sites.
 
-Reads the hourly station archives staged under ``$SLV_USER_DATA_DIR/mesowest``:
+Reads the hourly station archives staged under ``$SLV_USER_DATA_DIR/mesowest``; either
+one is enough:
 
-- ``synoptic/``: our own Synoptic API pull (``lair.synoptic``; stations near the TRAX
-  sources, Dec 2014 -> present; ``meteorology/data/mesowest/synoptic_pull``), with
-  ``hourly/`` files and a ``stations.csv``. Used whenever it has the station.
-- ``hourly/``: the fixed ``john_data`` pull (96 stations, 2015-01 -> 2025-09-30), with
-  ``stations_metadata.csv``.
+- ``synoptic/``: a pull from the Synoptic API with ``lair.synoptic``.
+  ``hourly/<STID>_hourly.parquet`` is ``lair.synoptic.hourly_mean`` of the station's
+  ``lair.synoptic.timeseries``, and ``stations.csv`` is ``lair.synoptic.metadata`` for
+  the stations pulled (``stid``, ``name``, ``latitude``, ``longitude``, ``elevation_ft``,
+  ``network``). Used whenever it has the station.
+- ``hourly/``: an older fixed pull of MesoWest hourly files (2015-01 -> 2025-09-30), with
+  ``stations_metadata.csv`` (``station_code``, ``station_name``, ``LAT``, ``LON``,
+  ``ELEVATION.ft``).
 
 Each station is one parquet file of hourly values with a ``Time`` column in UTC; the
 columns vary by station, but wind speed, wind direction and air temperature are
@@ -73,16 +77,9 @@ def load_station_metadata() -> pd.DataFrame:
         meta = load_station_metadata()
         SaltLake().add_mesowest(meta[meta.network == "UTAH DOT"])
     """
-    meta = pd.read_csv(mesowest_dir() / "stations_metadata.csv")
-    meta = meta.rename(
-        columns={
-            "LAT": "latitude",
-            "LON": "longitude",
-            "ELEVATION.ft": "elevation_ft",
-        }
-    ).assign(network=np.nan)  # the fixed pull names no network
+    tables = []
     ours = mesowest_dir() / "synoptic" / "stations.csv"
-    if ours.exists():  # stations the fixed pull never had; ours wins where both do
+    if ours.exists():  # ours first: it wins where both pulls have a station
         extra = pd.read_csv(ours).rename(
             columns={"stid": "station_code", "name": "station_name"}
         )[
@@ -95,7 +92,20 @@ def load_station_metadata() -> pd.DataFrame:
                 "network",
             ]
         ]
-        meta = pd.concat([extra, meta]).drop_duplicates("station_code")
+        tables.append(extra)
+    fixed = mesowest_dir() / "stations_metadata.csv"
+    if fixed.exists():
+        meta = pd.read_csv(fixed).rename(
+            columns={
+                "LAT": "latitude",
+                "LON": "longitude",
+                "ELEVATION.ft": "elevation_ft",
+            }
+        )
+        tables.append(meta.assign(network=np.nan))  # the fixed pull names no network
+    if not tables:
+        raise FileNotFoundError(f"No {ours} or {fixed}: see slv.meteorology.mesowest")
+    meta = pd.concat(tables).drop_duplicates("station_code")
     available = {
         p.name.replace("_hourly.parquet", "")
         for sub in _ARCHIVES
