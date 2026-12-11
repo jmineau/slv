@@ -17,6 +17,11 @@ from slv.measurements.sites import load_site_config
 from slv.meteorology.pcaps import filter_pcap_events
 
 
+def _daq_month(path: Path) -> pd.Period:
+    """The month of a DAQ file, from its name (``YYYY_MM_<lvl>.dat``)."""
+    return pd.Period(path.name[:7].replace("_", "-"), freq="M")
+
+
 def _filter_times(
     obs: pd.DataFrame, subset_hours: list[int] | None, filter_pcaps: bool
 ) -> pd.DataFrame:
@@ -215,7 +220,14 @@ def load_concentrations(
                     Path(get_data_dir("SLV_DAQ_DIR")) / "formaldehyde_methane/data"
                 )
                 pattern = f"{site}/picarro_g2307/{lvl}/*.dat"
-                files = list(data_dir.rglob(pattern))
+                # one file a month, named YYYY_MM_<lvl>.dat: parse only the months in range
+                start, stop = time_range.start, time_range.stop
+                files = [
+                    f
+                    for f in data_dir.rglob(pattern)
+                    if (start is None or _daq_month(f) >= pd.Period(start, "M"))
+                    and (stop is None or _daq_month(f) <= pd.Period(stop, "M"))
+                ]
                 if not files:
                     warnings.warn(
                         f"No DAQ files found for {site}. Skipping instrument "
