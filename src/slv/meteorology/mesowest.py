@@ -132,6 +132,19 @@ def station_hourly(
     hour (U = V = 0) NaN. Callers that bin by direction should still drop light winds.
     ``time_range`` is a ``(start, stop)`` pair, either end None for no bound: a naive
     time is UTC, a time zone-aware one is converted to UTC.
+
+    Parameters
+    ----------
+    station_code : str
+        The MesoWest station ID, e.g. ``"WBB"``.
+    columns : list of str, optional
+        The columns to keep, by their renamed names; default all.
+    time_range : tuple, optional
+        ``(start, stop)``, both included.
+
+    Returns
+    -------
+    pd.DataFrame
     """
     df = pd.read_parquet(_hourly_path(station_code)).rename(columns=_RENAME)
     if {"Uwind", "Vwind"}.issubset(df.columns):
@@ -157,8 +170,20 @@ def wind_sector(direction: pd.Series, n_sectors: int = 16) -> pd.Series:
     """
     Compass sector label (N, NNE, ...) for a wind direction in degrees.
 
-    ``n_sectors`` must be 4, 8 or 16. Directions are binned centred on each
-    label, so N covers 348.75-11.25 degrees for 16 sectors.
+    Directions are binned centred on each label, so N covers 348.75-11.25 degrees for
+    16 sectors.
+
+    Parameters
+    ----------
+    direction : pd.Series
+        Wind direction [degrees from north]; NaN gives no sector.
+    n_sectors : int
+        4, 8 or 16.
+
+    Returns
+    -------
+    pd.Series
+        The sector label of each direction.
     """
     labels = {
         4: ["N", "E", "S", "W"],
