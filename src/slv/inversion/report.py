@@ -121,6 +121,22 @@ def domain_totals(
 
     With the coverage filter on, the cells left out of ``post.problem`` are at their
     prior in the posterior.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The config of the solve.
+    post : fips.Posterior
+        The solved problem.
+    problem : fips.Problem
+        The problem whose cells are totaled.
+    units : str, optional
+        Flux units to convert to before integrating; default ``config.output_units``.
+
+    Returns
+    -------
+    prior, posterior : pd.Series
+        The totals per flux interval.
     """
     estimate = post.estimate.combine_first(problem.prior)
     prior = problem.prior.to_series("flux").rename("prior")
@@ -449,6 +465,15 @@ def summarize(
     default): with the coverage filter on, the cells left out of the solve are at their
     prior, so both totals cover the full domain. With more than two intervals a linear
     trend of the posterior is printed.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The config of the solve.
+    post : fips.Posterior
+        The solved problem.
+    problem : fips.Problem, optional
+        The problem whose cells are totaled; default ``post.problem``.
     """
     problem = post.problem if problem is None else problem
     _print_fit(post)

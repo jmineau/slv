@@ -205,6 +205,22 @@ def read_trax_gps(
 
     ``workers`` is the number of processes that read the GPS files
     (:func:`read_lin_gps`, :func:`~.read_horel_cr1000`); the frame is the same for any number.
+
+    Parameters
+    ----------
+    time_range : tuple
+        The span to read.
+    site : str
+        The TRAX site.
+    fill_gaps : bool
+        Fill the minutes the horel logger did not record from the lin GPS.
+    workers : int or "max"
+        Processes that read the files; ``"max"`` is every CPU the job was given.
+
+    Returns
+    -------
+    pd.DataFrame
+        The fixes, indexed by time.
     """
     start, end = (pd.Timestamp(t) for t in time_range)
     parts = []

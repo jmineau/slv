@@ -187,8 +187,19 @@ def filter_pcap_events(data: pd.Series | pd.DataFrame, level=None):
     """
     Drop the rows of ``data`` that fall within a PCAP event.
 
-    ``data`` must have a datetime index; for a MultiIndex, ``level`` names the
-    time level. The events are those of :func:`get_pcap_events` for the span of ``data``.
+    The events are those of :func:`get_pcap_events` for the span of ``data``.
+
+    Parameters
+    ----------
+    data : pd.Series or pd.DataFrame
+        Indexed by time.
+    level : str or int, optional
+        For a MultiIndex, the time level.
+
+    Returns
+    -------
+    pd.Series or pd.DataFrame
+        ``data`` without the rows in an event.
     """
     times = data.index.get_level_values(level) if level is not None else data.index
     time_range = (times.min(), times.max())

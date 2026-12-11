@@ -46,7 +46,7 @@ def inlet_lag_seconds(
     Inlet lag in seconds at each of ``times``, and where it came from.
 
     ``lag`` is ``None`` (no shift), a number (one lag throughout) or a table with ``start``,
-    ``end`` and ``lag_s`` columns -- the curated per-epoch table from the inlet-lag workflow.
+    ``end`` and ``lag_s`` columns, one lag per analyzer epoch.
     An epoch is ``[start, end)`` like every window table here, so a date ``end`` stops at
     that midnight: to cover the whole of 2024-05-31, write ``2024-06-01``.
     A time inside an epoch gets that epoch's lag (source ``"epoch"``); a time in a gap
@@ -173,6 +173,13 @@ def trax_receptor_observations(
         Inlet lag: ``None``, seconds, or the per-epoch table (:func:`inlet_lag_seconds`).
     min_samples
         Receptors with fewer usable samples in their window get no observation.
+    include_uncalibrated
+        Keep the samples taken while the calibration tank was out (``cal_source``
+        ``"uncalibrated"``); ``False`` drops them. ``frac_uncalibrated`` says how much of
+        each window they are.
+    include_low_pressure
+        Keep the manual-cal samples measured at low cavity pressure (the ``low_pressure``
+        tag, see :func:`~.build_trax_obs`); ``False`` drops them.
     crossing_states, dwell_states
         The ``state`` values whose CH4 counts for each receptor type. A crossing is a
         traverse, so on-track only; a dwell may be parked on a yard track

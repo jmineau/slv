@@ -337,6 +337,42 @@ def build_trax_obs(
     The archive is processed in ``chunk``-sized pieces (pandas offset alias, default one
     year) so that only one chunk of full-width pipeline files is in memory at a time (the
     whole-archive read peaked at 250 GB). Still heavy — run on a compute node.
+
+    Parameters
+    ----------
+    site : str
+        The TRAX site.
+    time_range : tuple, optional
+        The span to build; default 2014-12-01 to the end of today (UTC).
+    workers : int
+        Processes for the file reads and the distance step.
+    windows : pd.DataFrame, optional
+        The uncalibrated windows; default :func:`~.load_trax_uncalibrated_windows`.
+    classify : bool
+        Label every row's location (:func:`~.label_trax_location`).
+    low_pressure : tuple of float or None
+        The cavity-pressure band [torr] of the low-pressure rule
+        (:func:`~.apply_low_pressure_rule`); ``None`` drops every −63 row and tags none.
+    slope_tol : float or None
+        The slope guard's tolerance (:func:`~.apply_slope_guard`); ``None`` turns it off.
+    pressure_band : tuple of float or None
+        Pipeline and uncalibrated rows whose cavity pressure [torr] is outside it are
+        dropped (:func:`~.apply_pressure_rule`); ``None`` keeps them.
+    dropout_window : int or None
+        Minutes either side of a laser dropout that are dropped
+        (:func:`~.apply_dropout_rule`); ``None`` keeps them.
+    recover_hot : bool
+        Calibrate the hot-cavity rows the pipeline blanked (:func:`~.recover_hot_rows`).
+    chunk : str
+        The pandas offset alias of the pieces built one at a time.
+    **gps_kwargs
+        Passed to :func:`~.merge_with_gps`.
+
+    Returns
+    -------
+    GeoDataFrame
+        One row per CH4 reading, with its position, ``cal_source``, ``low_pressure`` and,
+        with ``classify``, the location columns.
     """
     if windows is None:
         windows = load_trax_uncalibrated_windows()
@@ -438,6 +474,30 @@ def load_trax_obs(
     the cache with them. ``site`` and ``workers`` are not such settings (``site``
     names the record the cache holds, ``workers`` changes no value) and are accepted
     either way.
+
+    Parameters
+    ----------
+    cache : str or Path, optional
+        The record's file; default ``$SLV_USER_DATA_DIR/trax/obs.parquet``.
+    include_uncalibrated : bool
+        Keep the rows of the uncalibrated windows.
+    include_low_pressure : bool
+        Keep the manual-cal rows tagged ``low_pressure``.
+    epoch_offset : bool
+        Correct ``CH4_ppm`` by the analyzer-epoch offset.
+    location : str, tuple of str or None
+        A key of ``LOCATION_SETS``, the ``state`` values to keep, or ``None`` for all.
+    rebuild : bool
+        Build the record and overwrite the cache even when it exists.
+    time_range : tuple, optional
+        Keep ``start <= Time_UTC < end``.
+    **build_kwargs
+        Passed to :func:`~.build_trax_obs`.
+
+    Returns
+    -------
+    GeoDataFrame
+        The rows kept, with a point geometry in lon/lat.
     """
     if cache is None:
         site = build_kwargs.get("site", "trx01")
@@ -502,6 +562,17 @@ def load_trax_fixes(
 
     Reads only those columns (pyarrow, filtered on ``state``) — the full parquet with CH4 is
     ~6 GB in memory, the fixes alone ~1 GB.
+
+    Parameters
+    ----------
+    cache : str or Path, optional
+        The record's file; default ``$SLV_USER_DATA_DIR/trax/obs.parquet``.
+    location : str, tuple of str or None
+        A key of ``LOCATION_SETS``, the ``state`` values to keep, or ``None`` for all.
+
+    Returns
+    -------
+    pd.DataFrame
     """
     import pyarrow.parquet as pq
 

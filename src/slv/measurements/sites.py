@@ -22,6 +22,16 @@ def get_site_coordinates(site_id: str) -> tuple[float, float]:
     ``(longitude, latitude)`` of ``site_id`` from ``site_config.csv``.
 
     Longitude first, as everywhere else in slv.
+
+    Parameters
+    ----------
+    site_id : str
+        A site of ``site_config.csv``.
+
+    Returns
+    -------
+    (float, float)
+        Longitude and latitude in degrees.
     """
     df = load_site_config()
 
