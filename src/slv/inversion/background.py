@@ -232,7 +232,7 @@ def get_ct_stilt_background(
     ----------
     obs_times : pd.DatetimeIndex
         The obs times (naive UTC).
-    csv_path : str or Path
+    csv_path : str or pathlib.Path
         The product, with ``obs_time`` and ``value_col`` columns.
     value_col : str
         The column of the background [ppm].
