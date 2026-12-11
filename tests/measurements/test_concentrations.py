@@ -45,21 +45,53 @@ def test_site_without_instruments_skipped(fake_uataq):
     assert set(obs["site"]) == {"wbb"}
 
 
-def test_missing_pollutant_column_skipped(fake_uataq):
-    # Calibrated lgr_ugga files have no H2O; CH4 should still load
-    with pytest.warns(UserWarning, match="No H2O column"):
-        obs = load_concentrations(["CH4", "H2O"], sites="wbb")
+@pytest.fixture
+def fake_uataq_without_co2(monkeypatch):
+    def read_data(site, instruments, **kwargs):
+        data = fake_calibrated_lgr(site, instruments, **kwargs)
+        return {k: v.drop(columns=["CO2d_ppm_cal", "ID_CO2"]) for k, v in data.items()}
+
+    monkeypatch.setattr(concentrations.uataq, "read_data", read_data)
+
+
+def test_missing_pollutant_column_skipped(fake_uataq_without_co2):
+    # A file without the CO2 column: CH4 should still load
+    with pytest.warns(UserWarning, match="No CO2 column"):
+        obs = load_concentrations(["CH4", "CO2"], sites="wbb")
     assert "CH4" in obs.columns
-    assert "H2O" not in obs.columns
+    assert "CO2" not in obs.columns
     assert len(obs) == 4
 
 
-def test_only_missing_pollutant_raises_no_data(fake_uataq):
+def test_lgr_h2o_is_not_loaded_from_qaqc_rows_with_a_reference_tank(monkeypatch):
+    """The qaqc files have no ID_H2O to blank the tank rows by, so H2O is not offered."""
+
+    def fake_qaqc_lgr(site, instruments, **kwargs):
+        df = pd.DataFrame(  # one ambient row, one reference-tank row
+            {
+                "Time_UTC": pd.date_range("2024-01-01", periods=2, freq="10s"),
+                "CH4d_ppm": [2.05, 1.82],
+                "ID_CH4": [-10.0, 1.82],
+                "H2O_ppm": [13770.0, 35.0],
+                "QAQC_Flag": 0,
+            }
+        ).set_index("Time_UTC")
+        return {instruments: df}
+
+    monkeypatch.setattr(concentrations.uataq, "read_data", fake_qaqc_lgr)
+    site_config = load_site_config()
+    site_config.loc["wbb", "instruments"] = "lgr_ugga_manual_cal"
+    obs = load_concentrations(["CH4", "H2O"], sites="wbb", site_config=site_config)
+    assert "H2O" not in obs.columns
+    assert obs["CH4"].tolist() == [2.05]
+
+
+def test_only_missing_pollutant_raises_no_data(fake_uataq_without_co2):
     with (
-        pytest.warns(UserWarning, match="No H2O column"),
+        pytest.warns(UserWarning, match="No CO2 column"),
         pytest.raises(ValueError, match="No data loaded"),
     ):
-        load_concentrations("H2O", sites="wbb")
+        load_concentrations("CO2", sites="wbb")
 
 
 def test_time_local_uses_domain_offset(fake_uataq):
