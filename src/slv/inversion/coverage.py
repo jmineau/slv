@@ -75,7 +75,7 @@ def covered_state(problem: Problem, percentile: float) -> Space:
         The state to keep.
     """
     flux = problem.prior.space.select("flux")
-    H = problem.forward["concentration", "flux"]
+    H = problem.forward.jacobian(problem.prior)["concentration", "flux"]
     column_sums = np.asarray(abs(H.sparse()).sum(axis=0)).ravel()
     cells = pd.MultiIndex.from_arrays(
         [flux.get_level_values("lat"), flux.get_level_values("lon")]

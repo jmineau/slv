@@ -109,7 +109,10 @@ def desroziers_diagnostic(
         groupers.extend([groupby] if isinstance(groupby, str | pd.Series) else groupby)
     if freq is not None:
         groupers.append(pd.Grouper(level="obs_time", freq=freq))
-    return post.desroziers(by=groupers or None)
+    if not groupers:
+        return post.desroziers()
+    # one observation block, so fips's ``block`` level says nothing
+    return post.desroziers(by=groupers).droplevel("block")
 
 
 def domain_totals(

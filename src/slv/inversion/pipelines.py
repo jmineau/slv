@@ -249,7 +249,7 @@ def get_bias(config: InversionConfig, obs_space: Space) -> tuple[Vector, Operato
             f"Unknown bias_grouping: {grouping}. "
             f"Expected None, 'time', 'site', or 'site_group'"
         )
-    return fips.offset_block(obs_space, by=by, block="bias")
+    return fips.bias_block(obs_space, by=by, block="bias")
 
 
 def get_bias_std(config: InversionConfig, bias: Vector) -> float | pd.Series | None:

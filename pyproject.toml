@@ -41,7 +41,7 @@ dependencies = [
 
 [project.optional-dependencies]
 inversion = [
-    "fips[viz]>=0.2.0b2,<0.2.0b3",  # b3 renames offset_block to bias_block; lift the cap with the rename
+    "fips[viz]>=0.2.0b3",
     "pystilt>=0.1.0a32,<0.1.0a33",  # a33 takes runtraj's height/height_ref; lift the cap with the rename
     "joblib>=1.5.3",
     "tqdm",

@@ -375,9 +375,9 @@ def test_an_existing_bias_config_builds_the_same_problem(synthetic, grouping):
     np.testing.assert_array_equal(
         problem.prior_cov["bias", "bias"].variances.values, 0.25
     )
-    # the forward block is fips's offset block on the flux intervals in local time
+    # the forward block is fips's bias block on the flux intervals in local time
     if grouping in (None, "time"):
-        _, expected = fips.offset_block(
+        _, expected = fips.bias_block(
             problem.obs.space, by=[cfg.bias_time_bins.rename("obs_time")], block="bias"
         )
         np.testing.assert_array_equal(
