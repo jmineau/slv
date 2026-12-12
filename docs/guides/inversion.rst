@@ -27,9 +27,12 @@ all. These are the ones a run is about:
   needs ``mobile_obs``, the receptor observations made in the :doc:`TRAX guide <trax>`.
 * ``stilt_project`` (default ``$SLV_STILT_DIR``) and ``variant``: the PYSTILT project
   that holds the footprints, and which of its variants. Set ``variant`` explicitly.
-* ``background`` and ``prior``: ``"rolling"``, ``"gml"`` or ``"ct_stilt"``, and
-  ``"epa"``, ``"edgar"`` or ``"constant"``; ``background_kwargs`` and ``prior_kwargs``
-  go to their loaders.
+* ``background`` and ``prior``: the inversion fits the enhancement over a background,
+  ``"rolling"`` (the hourly rolling 1st-percentile baseline of each stationary site,
+  averaged over them), ``"gml"`` (a curve fitted to NOAA GML discrete samples, read from
+  ``$LAIR_GML_DIR`` or downloaded into ``$SLV_USER_DATA_DIR/gml``) or ``"ct_stilt"`` (a
+  CT-STILT CSV given in ``background_kwargs``); the prior is ``"epa"``, ``"edgar"`` or
+  ``"constant"``. ``background_kwargs`` and ``prior_kwargs`` go to their loaders.
 * ``subset_hours``, ``filter_pcaps`` and ``aggregate_obs``: which obs are kept and how
   they are averaged (local afternoon hours, outside PCAP events, daily means by
   default). A day is a local day, in standard time from ``utc_offset``, wherever the
@@ -68,38 +71,6 @@ An obs the model cannot simulate is dropped before the solve, and the run prints
 many: one with no background, and one whose receptor has no footprint (its STILT
 simulation was not run, or failed). A receptor whose footprint is empty, because its
 particles left the domain, keeps its obs: it saw no emissions.
-
-Running it
-----------
-
-This needs the footprints, so it is not run when the docs build.
-
-.. code-block:: python
-
-   from slv.inversion import run
-
-   post = run(config)  # a fips Posterior
-
-   post.estimate["flux"].to_series()  # the posterior flux by time and cell
-   post.problem.prior["flux"]  # the prior, a fips Vector
-
-   # W is a fips Operator with one row per aggregate and one column per state element;
-   # this one is the mean flux over every cell and month
-   import fips
-   import numpy as np
-   import pandas as pd
-
-   prior = post.problem.prior
-   W = fips.Operator(
-       np.full((1, len(prior)), 1 / len(prior)),
-       fips.Space({"mean": pd.Index(["all"], name="region")}),
-       prior.space,
-   )
-   post.cov(W)  # the posterior covariance of the aggregates in W, here 1 x 1
-
-``build_problem(config)`` stops before the solve and returns the problem, and the
-``plot_inputs``, ``plot_results`` and ``plot_diagnostics`` settings choose which
-figures :func:`~slv.inversion.pipelines.run` draws.
 
 Errors
 ------
@@ -202,21 +173,43 @@ Entries for intervals without obs are ignored. The intervals are whole ``bias_fr
 periods of local standard time from ``tstart`` to ``tend``, which must be on its
 boundaries as for ``flux_freq`` (any day for ``"D"``); ``config.bias_time_bins`` lists
 them in UTC (a local day is 07:00 to 07:00 UTC at UTC-7), and each offset is labeled by
-its interval's start in UTC. The posterior offsets are
-``post.estimate.to_series("bias")``.
+its interval's start in UTC.
 
-Reading the result
-------------------
+Running it
+----------
 
-``run`` returns a fips :class:`~fips.Posterior`. The parts used most:
+This needs the footprints, so it is not run when the docs build. ``run`` returns a fips
+:class:`~fips.Posterior`. The parts used most:
 
 .. code-block:: python
+
+   from slv.inversion import run
+
+   post = run(config)
 
    post.estimate.to_series("flux")  # the posterior flux, by time and cell
    post.estimate.to_series("bias")  # the offsets, when bias_std is set
    post.problem.prior  # the prior, a fips Vector
    post.modeled_obs.to_series("concentration")  # H x plus the background, at the obs
    post.reduced_chi2, post.dofs  # the fit and the information the obs hold
+
+   # W is a fips Operator with one row per aggregate and one column per state element;
+   # this one is the mean flux over every cell and month
+   import fips
+   import numpy as np
+   import pandas as pd
+
+   prior = post.problem.prior
+   W = fips.Operator(
+       np.full((1, len(prior)), 1 / len(prior)),
+       fips.Space({"mean": pd.Index(["all"], name="region")}),
+       prior.space,
+   )
+   post.cov(W)  # the posterior covariance of the aggregates in W, here 1 x 1
+
+``build_problem(config)`` stops before the solve and returns the problem, and the
+``plot_inputs``, ``plot_results`` and ``plot_diagnostics`` settings choose which
+figures :func:`~slv.inversion.pipelines.run` draws.
 
 With the coverage filter on, ``post.problem`` holds only the cells that were solved for;
 the problem ``build_problem`` returned holds all of them.

@@ -13,14 +13,9 @@ Salt Lake Valley python modules
 
 ## Installation
 
-```bash
-git clone https://github.com/jmineau/slv.git
-cd slv
-uv sync  # or: pip install -e ".[inversion]"
-```
-
-The [installation guide](https://jmineau.github.io/slv/stable/getting_started/installation.html) covers
-the pixi environment (needed for the EPA and EDGAR priors) and the data locations.
+slv is installed from GitHub with uv, pip or pixi (pixi for the EPA and EDGAR priors);
+the [installation guide](https://jmineau.github.io/slv/stable/getting_started/installation.html)
+has the steps and the data locations.
 
 ## Usage
 

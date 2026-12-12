@@ -9,11 +9,6 @@ contributors and coding agents: the rules the code keeps, the commands, and the 
 This page holds the longer notes it points to: the module layout, the inversion package
 and its component cache, how the docs are written and generated, and a note on the tests.
 
-This project is developed with the help of AI coding agents, directed and
-reviewed by the maintainer, who owns the design and the science. If you
-contribute with an agent, ``AGENTS.md`` at the repository root is the
-orientation file it should read.
-
 Module layout
 -------------
 
@@ -45,10 +40,6 @@ metadata). The subpackages are the API surface:
    from slv.basemap import SaltLake
    from slv.measurements import aggregate_obs, load_concentrations, get_site_coordinates
    from slv.emissions import load_point_sources
-
-The base install is enough for ``domain``, ``basemap``, ``measurements`` and
-``emissions``; the ``inversion`` extra unlocks ``slv.inversion`` (it depends on
-``fips[viz]`` and ``pystilt``).
 
 The inversion package
 ---------------------
@@ -148,9 +139,8 @@ Notes on the pipeline
   its configs again.
 - ``InversionConfig.mdm_config`` keys must be names in ``DEFAULT_MDM_CONFIG`` (part,
   instr, aggr, subhour, bg, transport); ``get_mdm_comp_configs`` raises on anything
-  else. Retired keys (``transport_pbl``, ``transport_wind``) used to be ignored
-  silently, leaving the MDM cache hash unchanged. A component's parameters are checked
-  too: a misspelled one (``fracton``) raises instead of running the default.
+  else. A component's parameters are checked too: a misspelled one (``fracton``)
+  raises instead of running the default.
 - A mobile site's obs come only from ``config.mobile_obs`` (``load_mobile_obs``);
   ``get_slv_observations`` raises without it. Tower-only runs need no TRAX data.
 - ``build_problem`` runs inside ``_once.one_run``, and ``once(key, make)`` makes what two
