@@ -19,6 +19,11 @@ def read_aeris(file):
     """
     Read an Aeris analyzer CSV: ``CH4_ppb`` (converted from ppm), ``C2H6_ppb``,
     the analyzer's ``R`` and ``C2/C1``, indexed by ``Time_UTC``.
+
+    Parameters
+    ----------
+    file : str or pathlib.Path
+        The Aeris CSV.
     """
     aeris = pd.read_csv(file)
     aeris["Time_UTC"] = pd.to_datetime(
@@ -35,6 +40,11 @@ def read_met(file):
     Read a vehicle met-station file: position (``latitude``, ``longitude``,
     ``Altitude (m)``), temperature, humidity, pressure, GPS-corrected wind and vehicle
     speed, indexed by ``Time_UTC``, plus the source ``filename``.
+
+    Parameters
+    ----------
+    file : str or pathlib.Path
+        The vehicle met-station file.
     """
     # last column is vehicle speed (not sure of units per Zak)
     cols = [
@@ -186,6 +196,14 @@ def calculate_enhancements(data, window="1h"):
     ``window`` is the baseline window: anything ``pd.Timedelta`` takes, or a number of hours
     (rolling_baseline's old integer-hours convention; a bare number would otherwise be read
     as nanoseconds and make every enhancement zero).
+
+    Parameters
+    ----------
+    data : pd.DataFrame
+        Aeris data with ``CH4_ppb`` and ``C2H6_ppb`` (:func:`read_aeris`), indexed by time;
+        the columns are added to it in place.
+    window : str, pd.Timedelta or float
+        The baseline window; a number is hours.
     """
     if isinstance(window, (int, float)):
         window = pd.Timedelta(hours=window)
@@ -202,6 +220,13 @@ def enhanced_R_and_ratio(data, window="30s"):
     Add the rolling ``window`` correlation ``R`` of the CH4 and C2H6 enhancements and
     their ratio ``C2/C1`` (after :func:`calculate_enhancements`); the analyzer's own
     columns are kept as ``R_aeris`` and ``C2C1_aeris``. Modifies ``data`` in place.
+
+    Parameters
+    ----------
+    data : pd.DataFrame
+        Aeris data with the enhancements (:func:`calculate_enhancements`), indexed by time.
+    window : str
+        The rolling window of the correlation, as a pandas offset.
     """
     names = {"R": "R_aeris", "C2/C1": "C2C1_aeris"}
     data.columns = [names.get(c, c) for c in data.columns]
@@ -216,6 +241,20 @@ def plot_windbarbs(data, ws, wd, ax=None, x="longitude", y="latitude"):
     """
     Draw wind barbs from the speed column ``ws`` and direction column ``wd`` at each
     ``(x, y)``; makes a PlateCarree axes when ``ax`` is not given.
+
+    Parameters
+    ----------
+    data : pd.DataFrame
+        The drive, with the speed, direction and position columns; ``u`` and ``v`` are
+        added to it.
+    ws : str
+        The wind speed column [knots].
+    wd : str
+        The wind direction column [degrees].
+    ax : matplotlib.axes.Axes, optional
+        The map axes to draw on.
+    x, y : str
+        The longitude and latitude columns.
     """
     if ax is None:
         fig, ax = plt.subplots(subplot_kw={"projection": PC})
@@ -244,6 +283,33 @@ def wyoming_map(
     Map a drive coloured by ``param`` (a column of the merged GeoDataFrame from
     :func:`merge_aeris_met`), with every ``windskip``-th wind barb and optional map
     tiles. ``**kwargs`` go to ``GeoDataFrame.plot``.
+
+    Parameters
+    ----------
+    data : geopandas.GeoDataFrame
+        The drive from :func:`merge_aeris_met`.
+    param : str
+        The column to color by.
+    ax : matplotlib.axes.Axes, optional
+        The map axes to draw on; a new figure by default.
+    extent : tuple, optional
+        Map extent ``(west, east, south, north)`` in degrees.
+    tiler : cartopy tile source, optional
+        Background tiles; the map is plain by default.
+    tiler_zoom : int
+        The tiles' zoom level.
+    cmap : str
+        Colormap of ``param``.
+    figsize : tuple
+        Size of the new figure; unused with ``ax``.
+    plot_winds : bool
+        Draw wind barbs.
+    windskip : int
+        Draw a barb for every ``windskip``-th row.
+    title : str, optional
+        The map's title.
+    **kwargs
+        Passed to ``GeoDataFrame.plot``.
     """
     crs = tiler.crs if tiler else PC
     if ax is None:
