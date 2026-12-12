@@ -24,7 +24,7 @@ from slv.measurements.mobile.calibration import (
 )
 from slv.measurements.mobile.gps import merge_with_gps, sort_by_time
 from slv.measurements.mobile.location import (
-    LOCATION_SETS,
+    _location_states,
     filter_location,
     label_trax_location,
 )
@@ -581,7 +581,7 @@ def load_trax_fixes(
         if cache is None
         else Path(cache)
     )
-    states = LOCATION_SETS[location] if isinstance(location, str) else location
+    states = _location_states(location)
     filters = None if states is None else [("state", "in", list(states))]
     t = pq.read_table(
         cache,
