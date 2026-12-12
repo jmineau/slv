@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=2846ec90"></script>
+    <script src="../_static/documentation_options.js?v=618f72e0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev136+g8f4986a7a" />
+  <meta name="docsearch:version" content="2026.11.3.dev138+g7f1e5936e" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -570,6 +570,28 @@ pass <code class="docutils literal notranslate"><span class="pre">lag</span></co
 <code class="docutils literal notranslate"><span class="pre">InversionConfig(sites=[&quot;wbb&quot;,</span> <span class="pre">&quot;trx01&quot;],</span> <span class="pre">mobile_obs=&quot;mobile_obs.parquet&quot;,</span> <span class="pre">...)</span></code>. See
 <a class="reference internal" href="inversion.html"><span class="doc">Running an inversion</span></a>.</p>
 </section>
+<section id="transects">
+<h2>Transects<a class="headerlink" href="#transects" title="Link to this heading">#</a></h2>
+<p>Apart from the receptors, the record can be laid out as transect matrices: one row per
+one-way transit of a line, one column per 50-m network point, each cell the mean CH4 of
+the samples there (Mitchell et al., 2018).
+<a class="reference internal" href="../reference/api/slv.measurements.mobile.transects.build_trax_transects.html#slv.measurements.mobile.transects.build_trax_transects" title="slv.measurements.mobile.transects.build_trax_transects"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_trax_transects()</span></code></a> builds them from the cache with
+<a class="reference internal" href="../reference/api/slv.measurements.mobile.transects.build_network_transects.html#slv.measurements.mobile.transects.build_network_transects" title="slv.measurements.mobile.transects.build_network_transects"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_network_transects()</span></code></a> and writes one NetCDF a year under
+<code class="docutils literal notranslate"><span class="pre">$SLV_USER_DATA_DIR/trax/transects/network/</span></code>; <a class="reference internal" href="../reference/api/slv.measurements.mobile.transects.load_network_transects.html#slv.measurements.mobile.transects.load_network_transects" title="slv.measurements.mobile.transects.load_network_transects"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_network_transects()</span></code></a> reads
+years back as one <code class="docutils literal notranslate"><span class="pre">xarray.Dataset</span></code>, whose <code class="docutils literal notranslate"><span class="pre">coverage</span></code> coordinate tells a full
+end-to-end run from a short turn. <a class="reference internal" href="../reference/api/slv.measurements.mobile.transects.load_transects.html#slv.measurements.mobile.transects.load_transects" title="slv.measurements.mobile.transects.load_transects"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_transects()</span></code></a> reads the older per-line
+matrices (December 2014 to April 2023), kept for comparison.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.mobile.transects</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">build_trax_transects</span><span class="p">,</span>
+    <span class="n">load_network_transects</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">build_trax_transects</span><span class="p">([</span><span class="mi">2024</span><span class="p">],</span> <span class="n">lag</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>  <span class="c1"># inlet lag in seconds, or a per-epoch table</span>
+<span class="n">ds</span> <span class="o">=</span> <span class="n">load_network_transects</span><span class="p">([</span><span class="mi">2024</span><span class="p">])</span>
+<span class="n">full</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">coverage</span> <span class="o">&gt;</span> <span class="mf">0.9</span><span class="p">,</span> <span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
 </section>
 
 
@@ -627,6 +649,7 @@ pass <code class="docutils literal notranslate"><span class="pre">lag</span></co
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stilt">3. STILT</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#observations">4. Observations</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-inversion">5. The inversion</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#transects">Transects</a></li>
 </ul>
   </nav></div>
 

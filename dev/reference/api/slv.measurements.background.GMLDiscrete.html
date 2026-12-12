@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=2846ec90"></script>
+    <script src="../../_static/documentation_options.js?v=618f72e0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev136+g8f4986a7a" />
+  <meta name="docsearch:version" content="2026.11.3.dev138+g7f1e5936e" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -622,7 +622,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="slv.measurements.background.GMLDiscrete">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">slv.measurements.background.</span></span><span class="sig-name descname"><span class="pre">GMLDiscrete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">specie</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'value'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_preliminary</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gml_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refresh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/slv/measurements/background.html#GMLDiscrete"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.measurements.background.GMLDiscrete" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://jmineau.github.io/lair/stable/_autosummary/lair.noaa.GMLData.html#lair.noaa.GMLData" title="(in LAIR v2026.12.12)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GMLData</span></code></a></p>
+<dd><p>Bases: <a class="reference external" href="https://jmineau.github.io/lair/stable/reference/api/lair.noaa.GMLData.html#lair.noaa.GMLData" title="(in LAIR v2026.12.13)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GMLData</span></code></a></p>
 <p>NOAA GML discrete sample data with QC filtering and Thoning curve support.</p>
 <p>The file is read from <a class="reference internal" href="slv.measurements.background.user_gml_dir.html#slv.measurements.background.user_gml_dir" title="slv.measurements.background.user_gml_dir"><code class="xref py py-func docutils literal notranslate"><span class="pre">user_gml_dir()</span></code></a> if it is there, else from lair’s group copy
 (<a class="reference internal" href="slv.measurements.background.lair_gml_dir.html#slv.measurements.background.lair_gml_dir" title="slv.measurements.background.lair_gml_dir"><code class="xref py py-func docutils literal notranslate"><span class="pre">lair_gml_dir()</span></code></a>); if neither has it (or <code class="docutils literal notranslate"><span class="pre">refresh</span></code>) it is downloaded over FTP

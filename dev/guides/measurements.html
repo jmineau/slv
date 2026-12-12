@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=2846ec90"></script>
+    <script src="../_static/documentation_options.js?v=618f72e0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev136+g8f4986a7a" />
+  <meta name="docsearch:version" content="2026.11.3.dev138+g7f1e5936e" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -466,9 +466,11 @@
 <section id="tower-concentrations">
 <h2>Tower concentrations<a class="headerlink" href="#tower-concentrations" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../reference/api/slv.measurements.load_concentrations.html#slv.measurements.load_concentrations" title="slv.measurements.load_concentrations"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_concentrations()</span></code></a> returns one long table for the sites you
-ask for: each site’s instruments are read at the calibrated level through <code class="docutils literal notranslate"><span class="pre">uataq</span></code>
-(Utah DAQ Picarro files from <code class="docutils literal notranslate"><span class="pre">$SLV_DAQ_DIR</span></code>), and the concentration columns are
-renamed to the pollutant. The site names and their coordinates are those of
+ask for: each site’s instruments are read through <code class="docutils literal notranslate"><span class="pre">uataq</span></code> (Utah DAQ Picarro files from
+<code class="docutils literal notranslate"><span class="pre">$SLV_DAQ_DIR</span></code>), and the concentration columns are renamed to the pollutant. An
+instrument is read at the calibrated level, or at qaqc when its class in
+<a class="reference internal" href="../reference/api/slv.measurements.instruments.html#module-slv.measurements.instruments" title="slv.measurements.instruments"><code class="xref py py-mod docutils literal notranslate"><span class="pre">slv.measurements.instruments</span></code></a> sets <code class="docutils literal notranslate"><span class="pre">calibrated</span> <span class="pre">=</span> <span class="pre">False</span></code> (an LGR UGGA with no
+calibrated product, <code class="docutils literal notranslate"><span class="pre">lgr_ugga_manual_cal</span></code>, which then gives uncalibrated values). The site names and their coordinates are those of
 <a class="reference internal" href="../reference/api/slv.measurements.load_site_config.html#slv.measurements.load_site_config" title="slv.measurements.load_site_config"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_site_config()</span></code></a> and
 <a class="reference internal" href="../reference/api/slv.measurements.get_site_coordinates.html#slv.measurements.get_site_coordinates" title="slv.measurements.get_site_coordinates"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_site_coordinates()</span></code></a>. The data must be reachable (see
 <a class="reference internal" href="../getting_started/installation.html"><span class="doc">Installation</span></a>), so this block is not run when the docs build.</p>
@@ -518,15 +520,6 @@ UTC start. Mobile rows (TRAX) are not binned: <code class="docutils literal notr
 </pre></div>
 </div>
 </section>
-<section id="background">
-<h2>Background<a class="headerlink" href="#background" title="Link to this heading">#</a></h2>
-<p>An inversion fits the enhancement over a background, chosen by the
-<a class="reference internal" href="../reference/api/slv.inversion.config.InversionConfig.html#slv.inversion.config.InversionConfig" title="slv.inversion.config.InversionConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">InversionConfig</span></code></a> field <code class="docutils literal notranslate"><span class="pre">background</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;rolling&quot;</span></code> (the
-hourly rolling 1st-percentile baseline of each stationary site, averaged over them),
-<code class="docutils literal notranslate"><span class="pre">&quot;gml&quot;</span></code> (a curve fitted to NOAA GML discrete samples, read from <code class="docutils literal notranslate"><span class="pre">$LAIR_GML_DIR</span></code> or
-downloaded into <code class="docutils literal notranslate"><span class="pre">$SLV_USER_DATA_DIR/gml</span></code>) or <code class="docutils literal notranslate"><span class="pre">&quot;ct_stilt&quot;</span></code> (a CT-STILT CSV given in
-<code class="docutils literal notranslate"><span class="pre">background_kwargs</span></code>). The <a class="reference internal" href="inversion.html"><span class="doc">inversion guide</span></a> shows where to set it.</p>
-</section>
 <section id="pcap-filtering">
 <h2>PCAP filtering<a class="headerlink" href="#pcap-filtering" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../reference/api/slv.meteorology.pcaps.html#module-slv.meteorology.pcaps" title="slv.meteorology.pcaps"><code class="xref py py-mod docutils literal notranslate"><span class="pre">slv.meteorology.pcaps</span></code></a> finds persistent cold-air pool (PCAP) events from the valley
@@ -535,6 +528,24 @@ m⁻²) for at least <code class="docutils literal notranslate"><span class="pre
 <code class="docutils literal notranslate"><span class="pre">$SLV_SOUNDINGS_DIR</span></code>, and the events are cached in <code class="docutils literal notranslate"><span class="pre">$SLV_USER_DATA_DIR</span></code>.
 <a class="reference internal" href="../reference/api/slv.measurements.load_concentrations.html#slv.measurements.load_concentrations" title="slv.measurements.load_concentrations"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_concentrations()</span></code></a> drops the obs inside an event with
 <code class="docutils literal notranslate"><span class="pre">filter_pcaps=True</span></code>; the inversion’s config has the same switch, on by default.</p>
+</section>
+<section id="surface-weather">
+<h2>Surface weather<a class="headerlink" href="#surface-weather" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../reference/api/slv.meteorology.mesowest.station_hourly.html#slv.meteorology.mesowest.station_hourly" title="slv.meteorology.mesowest.station_hourly"><code class="xref py py-func docutils literal notranslate"><span class="pre">station_hourly()</span></code></a> reads the hourly record of one MesoWest
+station, indexed by <code class="docutils literal notranslate"><span class="pre">Time_UTC</span></code>, from the archives staged under
+<code class="docutils literal notranslate"><span class="pre">$SLV_USER_DATA_DIR/mesowest</span></code>. The common columns get plain names (<code class="docutils literal notranslate"><span class="pre">wind_speed</span></code>,
+<code class="docutils literal notranslate"><span class="pre">wind_direction</span></code>, <code class="docutils literal notranslate"><span class="pre">air_temp</span></code>, …), and the wind direction is that of the hourly
+vector-mean wind. <a class="reference internal" href="../reference/api/slv.meteorology.mesowest.load_station_metadata.html#slv.meteorology.mesowest.load_station_metadata" title="slv.meteorology.mesowest.load_station_metadata"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_station_metadata()</span></code></a> lists the
+stations there, and <a class="reference internal" href="../reference/api/slv.meteorology.mesowest.wind_sector.html#slv.meteorology.mesowest.wind_sector" title="slv.meteorology.mesowest.wind_sector"><code class="xref py py-func docutils literal notranslate"><span class="pre">wind_sector()</span></code></a> labels directions by
+compass sector. The block needs the staged files, so it is not run when the docs build.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">slv.meteorology.mesowest</span><span class="w"> </span><span class="kn">import</span> <span class="n">station_hourly</span><span class="p">,</span> <span class="n">wind_sector</span>
+
+<span class="n">wbb</span> <span class="o">=</span> <span class="n">station_hourly</span><span class="p">(</span>
+    <span class="s2">"WBB"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"wind_speed"</span><span class="p">,</span> <span class="s2">"wind_direction"</span><span class="p">],</span> <span class="n">time_range</span><span class="o">=</span><span class="p">(</span><span class="s2">"2024-01-01"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">wbb</span><span class="p">[</span><span class="s2">"sector"</span><span class="p">]</span> <span class="o">=</span> <span class="n">wind_sector</span><span class="p">(</span><span class="n">wbb</span><span class="p">[</span><span class="s2">"wind_direction"</span><span class="p">],</span> <span class="n">n_sectors</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+</pre></div>
+</div>
 </section>
 </section>
 
@@ -587,8 +598,8 @@ m⁻²) for at least <code class="docutils literal notranslate"><span class="pre
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tower-concentrations">Tower concentrations</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#aggregation">Aggregation</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#background">Background</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pcap-filtering">PCAP filtering</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface-weather">Surface weather</a></li>
 </ul>
   </nav></div>
 

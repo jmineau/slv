@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=2846ec90"></script>
+    <script src="../_static/documentation_options.js?v=618f72e0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev136+g8f4986a7a" />
+  <meta name="docsearch:version" content="2026.11.3.dev138+g7f1e5936e" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -487,9 +487,12 @@ flux to fit.</p></li>
 needs <code class="docutils literal notranslate"><span class="pre">mobile_obs</span></code>, the receptor observations made in the <a class="reference internal" href="trax.html"><span class="doc">TRAX guide</span></a>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">stilt_project</span></code> (default <code class="docutils literal notranslate"><span class="pre">$SLV_STILT_DIR</span></code>) and <code class="docutils literal notranslate"><span class="pre">variant</span></code>: the PYSTILT project
 that holds the footprints, and which of its variants. Set <code class="docutils literal notranslate"><span class="pre">variant</span></code> explicitly.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">background</span></code> and <code class="docutils literal notranslate"><span class="pre">prior</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;rolling&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;gml&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;ct_stilt&quot;</span></code>, and
-<code class="docutils literal notranslate"><span class="pre">&quot;epa&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;edgar&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;constant&quot;</span></code>; <code class="docutils literal notranslate"><span class="pre">background_kwargs</span></code> and <code class="docutils literal notranslate"><span class="pre">prior_kwargs</span></code>
-go to their loaders.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">background</span></code> and <code class="docutils literal notranslate"><span class="pre">prior</span></code>: the inversion fits the enhancement over a background,
+<code class="docutils literal notranslate"><span class="pre">&quot;rolling&quot;</span></code> (the hourly rolling 1st-percentile baseline of each stationary site,
+averaged over them), <code class="docutils literal notranslate"><span class="pre">&quot;gml&quot;</span></code> (a curve fitted to NOAA GML discrete samples, read from
+<code class="docutils literal notranslate"><span class="pre">$LAIR_GML_DIR</span></code> or downloaded into <code class="docutils literal notranslate"><span class="pre">$SLV_USER_DATA_DIR/gml</span></code>) or <code class="docutils literal notranslate"><span class="pre">&quot;ct_stilt&quot;</span></code> (a
+CT-STILT CSV given in <code class="docutils literal notranslate"><span class="pre">background_kwargs</span></code>); the prior is <code class="docutils literal notranslate"><span class="pre">&quot;epa&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;edgar&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">&quot;constant&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">background_kwargs</span></code> and <code class="docutils literal notranslate"><span class="pre">prior_kwargs</span></code> go to their loaders.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">subset_hours</span></code>, <code class="docutils literal notranslate"><span class="pre">filter_pcaps</span></code> and <code class="docutils literal notranslate"><span class="pre">aggregate_obs</span></code>: which obs are kept and how
 they are averaged (local afternoon hours, outside PCAP events, daily means by
 default). A day is a local day, in standard time from <code class="docutils literal notranslate"><span class="pre">utc_offset</span></code>, wherever the
@@ -528,35 +531,6 @@ model that sees only part of its footprint.</p>
 many: one with no background, and one whose receptor has no footprint (its STILT
 simulation was not run, or failed). A receptor whose footprint is empty, because its
 particles left the domain, keeps its obs: it saw no emissions.</p>
-</section>
-<section id="running-it">
-<h2>Running it<a class="headerlink" href="#running-it" title="Link to this heading">#</a></h2>
-<p>This needs the footprints, so it is not run when the docs build.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion</span><span class="w"> </span><span class="kn">import</span> <span class="n">run</span>
-
-<span class="n">post</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>  <span class="c1"># a fips Posterior</span>
-
-<span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="p">[</span><span class="s2">"flux"</span><span class="p">]</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span>  <span class="c1"># the posterior flux by time and cell</span>
-<span class="n">post</span><span class="o">.</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="p">[</span><span class="s2">"flux"</span><span class="p">]</span>  <span class="c1"># the prior, a fips Vector</span>
-
-<span class="c1"># W is a fips Operator with one row per aggregate and one column per state element;</span>
-<span class="c1"># this one is the mean flux over every cell and month</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">fips</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-
-<span class="n">prior</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span>
-<span class="n">W</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="p">(</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">prior</span><span class="p">)),</span> <span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">prior</span><span class="p">)),</span>
-    <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"mean"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"all"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"region"</span><span class="p">)}),</span>
-    <span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="n">post</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">W</span><span class="p">)</span>  <span class="c1"># the posterior covariance of the aggregates in W, here 1 x 1</span>
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">build_problem(config)</span></code> stops before the solve and returns the problem, and the
-<code class="docutils literal notranslate"><span class="pre">plot_inputs</span></code>, <code class="docutils literal notranslate"><span class="pre">plot_results</span></code> and <code class="docutils literal notranslate"><span class="pre">plot_diagnostics</span></code> settings choose which
-figures <a class="reference internal" href="../reference/api/slv.inversion.pipelines.run.html#slv.inversion.pipelines.run" title="slv.inversion.pipelines.run"><code class="xref py py-func docutils literal notranslate"><span class="pre">run()</span></code></a> draws.</p>
 </section>
 <section id="errors">
 <h2>Errors<a class="headerlink" href="#errors" title="Link to this heading">#</a></h2>
@@ -667,19 +641,40 @@ Entries for intervals without obs are ignored. The intervals are whole <code cla
 periods of local standard time from <code class="docutils literal notranslate"><span class="pre">tstart</span></code> to <code class="docutils literal notranslate"><span class="pre">tend</span></code>, which must be on its
 boundaries as for <code class="docutils literal notranslate"><span class="pre">flux_freq</span></code> (any day for <code class="docutils literal notranslate"><span class="pre">&quot;D&quot;</span></code>); <code class="docutils literal notranslate"><span class="pre">config.bias_time_bins</span></code> lists
 them in UTC (a local day is 07:00 to 07:00 UTC at UTC-7), and each offset is labeled by
-its interval’s start in UTC. The posterior offsets are
-<code class="docutils literal notranslate"><span class="pre">post.estimate.to_series(&quot;bias&quot;)</span></code>.</p>
+its interval’s start in UTC.</p>
 </section>
-<section id="reading-the-result">
-<h2>Reading the result<a class="headerlink" href="#reading-the-result" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">run</span></code> returns a fips <a class="reference external" href="https://jmineau.github.io/fips/stable/reference/api/fips.Posterior.html#fips.Posterior" title="(in fips v0.2)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Posterior</span></code></a>. The parts used most:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)</span>  <span class="c1"># the posterior flux, by time and cell</span>
+<section id="running-it">
+<h2>Running it<a class="headerlink" href="#running-it" title="Link to this heading">#</a></h2>
+<p>This needs the footprints, so it is not run when the docs build. <code class="docutils literal notranslate"><span class="pre">run</span></code> returns a fips
+<a class="reference external" href="https://jmineau.github.io/fips/stable/reference/api/fips.Posterior.html#fips.Posterior" title="(in fips v0.2)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Posterior</span></code></a>. The parts used most:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion</span><span class="w"> </span><span class="kn">import</span> <span class="n">run</span>
+
+<span class="n">post</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+
+<span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)</span>  <span class="c1"># the posterior flux, by time and cell</span>
 <span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"bias"</span><span class="p">)</span>  <span class="c1"># the offsets, when bias_std is set</span>
 <span class="n">post</span><span class="o">.</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span>  <span class="c1"># the prior, a fips Vector</span>
 <span class="n">post</span><span class="o">.</span><span class="n">modeled_obs</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"concentration"</span><span class="p">)</span>  <span class="c1"># H x plus the background, at the obs</span>
 <span class="n">post</span><span class="o">.</span><span class="n">reduced_chi2</span><span class="p">,</span> <span class="n">post</span><span class="o">.</span><span class="n">dofs</span>  <span class="c1"># the fit and the information the obs hold</span>
+
+<span class="c1"># W is a fips Operator with one row per aggregate and one column per state element;</span>
+<span class="c1"># this one is the mean flux over every cell and month</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">fips</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">prior</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span>
+<span class="n">W</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="p">(</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">prior</span><span class="p">)),</span> <span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">prior</span><span class="p">)),</span>
+    <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"mean"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"all"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"region"</span><span class="p">)}),</span>
+    <span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">post</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">W</span><span class="p">)</span>  <span class="c1"># the posterior covariance of the aggregates in W, here 1 x 1</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">build_problem(config)</span></code> stops before the solve and returns the problem, and the
+<code class="docutils literal notranslate"><span class="pre">plot_inputs</span></code>, <code class="docutils literal notranslate"><span class="pre">plot_results</span></code> and <code class="docutils literal notranslate"><span class="pre">plot_diagnostics</span></code> settings choose which
+figures <a class="reference internal" href="../reference/api/slv.inversion.pipelines.run.html#slv.inversion.pipelines.run" title="slv.inversion.pipelines.run"><code class="xref py py-func docutils literal notranslate"><span class="pre">run()</span></code></a> draws.</p>
 <p>With the coverage filter on, <code class="docutils literal notranslate"><span class="pre">post.problem</span></code> holds only the cells that were solved for;
 the problem <code class="docutils literal notranslate"><span class="pre">build_problem</span></code> returned holds all of them.</p>
 <p><strong>Totals and units.</strong> The flux is in umol/m2/s. <a class="reference internal" href="../reference/api/slv.inversion.report.summarize.html#slv.inversion.report.summarize" title="slv.inversion.report.summarize"><code class="xref py py-func docutils literal notranslate"><span class="pre">slv.inversion.report.summarize()</span></code></a>
@@ -797,10 +792,9 @@ file holds the estimate only: the prior, the obs and the covariances are rebuilt
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-to-set">What to set</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-it">Running it</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#errors">Errors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bias-offsets">Bias offsets</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-the-result">Reading the result</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-it">Running it</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-a-result-records">What a result records</a></li>
 </ul>
 </li>

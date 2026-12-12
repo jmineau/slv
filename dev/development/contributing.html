@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=2846ec90"></script>
+    <script src="../_static/documentation_options.js?v=618f72e0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev136+g8f4986a7a" />
+  <meta name="docsearch:version" content="2026.11.3.dev138+g7f1e5936e" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -466,10 +466,6 @@ does, and how a pull request and a release go.
 contributors and coding agents: the rules the code keeps, the commands, and the gotchas.
 This page holds the longer notes it points to: the module layout, the inversion package
 and its component cache, how the docs are written and generated, and a note on the tests.</p>
-<p>This project is developed with the help of AI coding agents, directed and
-reviewed by the maintainer, who owns the design and the science. If you
-contribute with an agent, <code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> at the repository root is the
-orientation file it should read.</p>
 <section id="module-layout">
 <h2>Module layout<a class="headerlink" href="#module-layout" title="Link to this heading">#</a></h2>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">src</span><span class="o">/</span><span class="n">slv</span><span class="o">/</span>
@@ -497,9 +493,6 @@ metadata). The subpackages are the API surface:</p>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.emissions</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_point_sources</span>
 </pre></div>
 </div>
-<p>The base install is enough for <code class="docutils literal notranslate"><span class="pre">domain</span></code>, <code class="docutils literal notranslate"><span class="pre">basemap</span></code>, <code class="docutils literal notranslate"><span class="pre">measurements</span></code> and
-<code class="docutils literal notranslate"><span class="pre">emissions</span></code>; the <code class="docutils literal notranslate"><span class="pre">inversion</span></code> extra unlocks <code class="docutils literal notranslate"><span class="pre">slv.inversion</span></code> (it depends on
-<code class="docutils literal notranslate"><span class="pre">fips[viz]</span></code> and <code class="docutils literal notranslate"><span class="pre">pystilt</span></code>).</p>
 </section>
 <section id="the-inversion-package">
 <h2>The inversion package<a class="headerlink" href="#the-inversion-package" title="Link to this heading">#</a></h2>
@@ -589,9 +582,8 @@ removing a config field changes every id: a sweep resumed after such a change ru
 its configs again.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">InversionConfig.mdm_config</span></code> keys must be names in <code class="docutils literal notranslate"><span class="pre">DEFAULT_MDM_CONFIG</span></code> (part,
 instr, aggr, subhour, bg, transport); <code class="docutils literal notranslate"><span class="pre">get_mdm_comp_configs</span></code> raises on anything
-else. Retired keys (<code class="docutils literal notranslate"><span class="pre">transport_pbl</span></code>, <code class="docutils literal notranslate"><span class="pre">transport_wind</span></code>) used to be ignored
-silently, leaving the MDM cache hash unchanged. A component’s parameters are checked
-too: a misspelled one (<code class="docutils literal notranslate"><span class="pre">fracton</span></code>) raises instead of running the default.</p></li>
+else. A component’s parameters are checked too: a misspelled one (<code class="docutils literal notranslate"><span class="pre">fracton</span></code>)
+raises instead of running the default.</p></li>
 <li><p>A mobile site’s obs come only from <code class="docutils literal notranslate"><span class="pre">config.mobile_obs</span></code> (<code class="docutils literal notranslate"><span class="pre">load_mobile_obs</span></code>);
 <code class="docutils literal notranslate"><span class="pre">get_slv_observations</span></code> raises without it. Tower-only runs need no TRAX data.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">build_problem</span></code> runs inside <code class="docutils literal notranslate"><span class="pre">_once.one_run</span></code>, and <code class="docutils literal notranslate"><span class="pre">once(key,</span> <span class="pre">make)</span></code> makes what two
@@ -664,6 +656,12 @@ no docstring shows an empty row.</p>
 <li><p>The pixi env pins the no-MPI ESMF build (<code class="docutils literal notranslate"><span class="pre">build</span> <span class="pre">=</span> <span class="pre">&quot;nompi*&quot;</span></code>): with the MPICH build,
 the MPI start-up on <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">xesmf</span></code> sometimes killed the whole pytest process (exit
 143, no traceback), in about half the runs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">test_the_numbers_stay_the_same</span></code> (<code class="docutils literal notranslate"><span class="pre">tests/inversion/test_run.py</span></code>) solves the made-up
+inversion of <code class="docutils literal notranslate"><span class="pre">tests/inversion/conftest.py</span></code> in a few configs and compares the posterior
+estimate, its std and the reduced chi-square with <code class="docutils literal notranslate"><span class="pre">tests/inversion/run_regression.json</span></code>.
+A change meant to move them rewrites the file with
+<code class="docutils literal notranslate"><span class="pre">SLV_UPDATE_REGRESSION=1</span> <span class="pre">pytest</span> <span class="pre">tests/inversion/test_run.py</span> <span class="pre">-k</span> <span class="pre">numbers</span></code>; its diff
+shows what moved.</p></li>
 </ul>
 </section>
 </section>
