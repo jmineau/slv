@@ -118,3 +118,27 @@ pass ``lag`` (seconds, or a per-epoch table); the default ``lag=None`` applies n
 Give the file to the config, with the TRAX site in ``sites``:
 ``InversionConfig(sites=["wbb", "trx01"], mobile_obs="mobile_obs.parquet", ...)``. See
 :doc:`inversion`.
+
+Transects
+---------
+
+Apart from the receptors, the record can be laid out as transect matrices: one row per
+one-way transit of a line, one column per 50-m network point, each cell the mean CH4 of
+the samples there (Mitchell et al., 2018).
+:func:`~.build_trax_transects` builds them from the cache with
+:func:`~.build_network_transects` and writes one NetCDF a year under
+``$SLV_USER_DATA_DIR/trax/transects/network/``; :func:`~.load_network_transects` reads
+years back as one ``xarray.Dataset``, whose ``coverage`` coordinate tells a full
+end-to-end run from a short turn. :func:`~.load_transects` reads the older per-line
+matrices (December 2014 to April 2023), kept for comparison.
+
+.. code-block:: python
+
+   from slv.measurements.mobile.transects import (
+       build_trax_transects,
+       load_network_transects,
+   )
+
+   build_trax_transects([2024], lag=9)  # inlet lag in seconds, or a per-epoch table
+   ds = load_network_transects([2024])
+   full = ds.where(ds.coverage > 0.9, drop=True)

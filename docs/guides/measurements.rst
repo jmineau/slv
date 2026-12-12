@@ -5,9 +5,11 @@ Tower concentrations
 --------------------
 
 :func:`~slv.measurements.load_concentrations` returns one long table for the sites you
-ask for: each site's instruments are read at the calibrated level through ``uataq``
-(Utah DAQ Picarro files from ``$SLV_DAQ_DIR``), and the concentration columns are
-renamed to the pollutant. The site names and their coordinates are those of
+ask for: each site's instruments are read through ``uataq`` (Utah DAQ Picarro files from
+``$SLV_DAQ_DIR``), and the concentration columns are renamed to the pollutant. An
+instrument is read at the calibrated level, or at qaqc when its class in
+:mod:`slv.measurements.instruments` sets ``calibrated = False`` (an LGR UGGA with no
+calibrated product, ``lgr_ugga_manual_cal``, which then gives uncalibrated values). The site names and their coordinates are those of
 :func:`~slv.measurements.load_site_config` and
 :func:`~slv.measurements.get_site_coordinates`. The data must be reachable (see
 :doc:`/getting_started/installation`), so this block is not run when the docs build.
@@ -52,16 +54,6 @@ UTC start. Mobile rows (TRAX) are not binned: ``freq`` raises for them.
    )
    aggregate_obs(obs, freq="1D")
 
-Background
-----------
-
-An inversion fits the enhancement over a background, chosen by the
-:class:`~slv.inversion.config.InversionConfig` field ``background``: ``"rolling"`` (the
-hourly rolling 1st-percentile baseline of each stationary site, averaged over them),
-``"gml"`` (a curve fitted to NOAA GML discrete samples, read from ``$LAIR_GML_DIR`` or
-downloaded into ``$SLV_USER_DATA_DIR/gml``) or ``"ct_stilt"`` (a CT-STILT CSV given in
-``background_kwargs``). The :doc:`inversion guide <inversion>` shows where to set it.
-
 PCAP filtering
 --------------
 
@@ -71,3 +63,23 @@ m⁻²) for at least ``DEFAULT_MIN_PERIODS`` sounding periods. The soundings are
 ``$SLV_SOUNDINGS_DIR``, and the events are cached in ``$SLV_USER_DATA_DIR``.
 :func:`~slv.measurements.load_concentrations` drops the obs inside an event with
 ``filter_pcaps=True``; the inversion's config has the same switch, on by default.
+
+Surface weather
+---------------
+
+:func:`~slv.meteorology.mesowest.station_hourly` reads the hourly record of one MesoWest
+station, indexed by ``Time_UTC``, from the archives staged under
+``$SLV_USER_DATA_DIR/mesowest``. The common columns get plain names (``wind_speed``,
+``wind_direction``, ``air_temp``, ...), and the wind direction is that of the hourly
+vector-mean wind. :func:`~slv.meteorology.mesowest.load_station_metadata` lists the
+stations there, and :func:`~slv.meteorology.mesowest.wind_sector` labels directions by
+compass sector. The block needs the staged files, so it is not run when the docs build.
+
+.. code-block:: python
+
+   from slv.meteorology.mesowest import station_hourly, wind_sector
+
+   wbb = station_hourly(
+       "WBB", columns=["wind_speed", "wind_direction"], time_range=("2024-01-01", None)
+   )
+   wbb["sector"] = wind_sector(wbb["wind_direction"], n_sectors=8)

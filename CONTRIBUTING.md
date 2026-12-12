@@ -2,10 +2,8 @@
 
 Thank you for considering contributing to Salt Lake Valley py! We welcome contributions from the community.
 
-This project is developed with the help of AI coding agents, directed and
-reviewed by the maintainer, who owns the design and the science. If you
-contribute with an agent, [AGENTS.md](AGENTS.md) at the repository root is
-the orientation file it should read.
+If you contribute with a coding agent, [AGENTS.md](AGENTS.md) at the repository
+root is the file it should read.
 
 ## Getting Started
 
@@ -24,11 +22,9 @@ the orientation file it should read.
    pixi install
    ```
 
-   `uv sync --no-dev` installs slv alone (add `--extra inversion` for `fips[viz]`
-   and `pystilt`); `pixi run pytest` runs the tests in the pixi environment
-   (`.pixi/envs/default`). The base install is enough for `domain`, `basemap`,
-   `measurements` and `emissions`; the `inversion` extra is what unlocks
-   `slv.inversion`.
+   `pixi run pytest` runs the tests in the pixi environment (`.pixi/envs/default`).
+   The [installation guide](https://jmineau.github.io/slv/stable/getting_started/installation.html)
+   covers the extras and the data locations.
 
 4. Install pre-commit hooks:
    ```bash
@@ -104,12 +100,20 @@ CI (`.github/workflows/`) runs the same `just` recipes:
 - `publish.yml` makes the GitHub Release from a tag (Zenodo archives it).
 - `lock-upgrade.yml` and `pixi-update.yml` are described under Dependency updates.
 
-No CHPC data roots are set in CI, so tests must not read group data. A docstring
-example that needs data CI lacks gets `# doctest: +SKIP` on its `>>>` line. Warnings are
-errors in the tests: a test that expects one asserts it with `pytest.warns`, and a
-third-party one is ignored by message in `[tool.pytest]`. pyrefly fails on any
-error; there is no baseline, so fix it or silence a library stub's error in the code
-with `# pyrefly: ignore[<code>]` and the reason.
+### What keeps CI green
+
+- No CHPC data roots are set in CI, so tests must not read group data. A docstring
+  example that needs data CI lacks gets `# doctest: +SKIP` on its `>>>` line.
+- Warnings are errors in the tests: a test that expects one asserts it with
+  `pytest.warns`, and a third-party one is ignored by message in `[tool.pytest]`.
+- pyrefly fails on any error; there is no baseline, so fix it or silence a library
+  stub's error with `# pyrefly: ignore[<code>]` on the line above, after a comment
+  saying why.
+- After changing a dependency, run `pixi lock` as well as `uv lock` (see Dependency
+  updates). The `inversion` extra keeps `# "xesmf"` commented out on purpose: xesmf is
+  conda-forge only.
+- A pull request leaves `CHANGELOG.md` alone (see Releasing), and a tooling change
+  belongs in the template (see Template).
 
 ## Releasing
 

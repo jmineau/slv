@@ -34,8 +34,7 @@ Contributing page, [docs/development/contributing.rst](docs/development/contribu
 ## Module layout
 
 Subpackages: `domain`, `basemap`, `measurements` (`mobile/` holds the TRAX code),
-`emissions`, `meteorology`, `inversion`. `slv.__init__` is intentionally small (just
-`get_data_dir` and version metadata); the subpackages are the API surface. The
+`emissions`, `meteorology`, `inversion`; the subpackages are the API surface. The
 module-by-module tour is in `docs/development/contributing.rst` ("Module layout", "The inversion
 package"). Packaged data files (CSVs, GeoJSON) ship via
 `[tool.setuptools.package-data]` in `pyproject.toml`: don't move them without updating
@@ -58,28 +57,11 @@ Driven by `just` + `uv`; CI runs the same recipes (`just` lists them all).
 | `just changelog` / `just release X` | at release: draft CHANGELOG entries / tag and push a release |
 | `just clean` | wipe build artifacts, caches, coverage, docs |
 
-What each CI workflow does, the pixi job and the monthly `pixi update` are in
-[CONTRIBUTING.md](CONTRIBUTING.md) ("Continuous integration"). What keeps CI green:
+What each CI workflow does and what keeps it green (data roots, warnings as errors,
+no pyrefly baseline, `# doctest: +SKIP`, `pixi lock` beside `uv lock`, the lock
+workflows, CHANGELOG, the template) are in [CONTRIBUTING.md](CONTRIBUTING.md)
+("Continuous integration", "Dependency updates"). Also:
 
-- **After changing a dependency, run `pixi lock` as well as `uv lock`**: the pixi job
-  fails on a `pixi.lock` that is out of date. xesmf is not in `uv.lock` (conda-forge
-  only): no test needs it, and the `inversion` extra keeps `# "xesmf"` commented out on
-  purpose.
-- **No CHPC data roots are set in CI**: tests must not read group data.
-- **Warnings are errors in the tests**; a test that expects one asserts it with
-  `pytest.warns`, and a third-party one is ignored by message in `[tool.pytest]`.
-- **pyrefly fails on any error**: there is no baseline. Fix it, or for a library stub's
-  error put `# pyrefly: ignore[<code>]` on the line above, with the reason.
-- **`uv.lock` is upgraded by the Upgrade lock workflow alone**
-  (`lock-upgrade.yml`, monthly `uv lock --upgrade`); Dependabot keeps the Actions and
-  pre-commit hooks. `pixi-update.yml` does `pixi.lock`, separately.
-- **A pull request leaves `CHANGELOG.md` alone**: at release, `just changelog` drafts
-  the entries from the commit messages, so write each one as the line a user would read.
-- **A docstring example that needs data CI lacks gets `# doctest: +SKIP`** on its `>>>`
-  line (`--doctest-modules` runs the rest as tests).
-- **The tooling comes from**
-  [jmineau/python-template](https://github.com/jmineau/python-template)
-  (`.copier-answers.yml`); `copier update` pulls in its changes.
 - **Numpy docstring sections must be ones napoleon knows**: an unknown header such as
   "Cache layout" is read as more parameters.
 - **Give each public class attribute and property a docstring that says what it is**
@@ -124,15 +106,11 @@ What each CI workflow does, the pixi job and the monthly `pixi update` are in
   downstream notebooks.
 - **Inversion cache keying** (`inversion/cache.py`; how the folder, version tag,
   release hashes and input-file keys work: `docs/development/contributing.rst`, "The component
-  cache"). Input files are keyed by more than their path (path, size, mtime). Caveats:
-  (1) slv's *own* rev is deliberately
-  not in the key, so when you change slv component-building logic
-  (obs/prior/mdm/constant) force a rebuild via `config.cache_overwrite`; a change to
-  what a component holds for the same config (a reader of old files would misread
-  them) bumps its number in `DEFAULT_COMPONENT_REVISIONS` instead, which re-keys it;
-  (2) reinstall editable packages (`uv sync` / `pip install -e`) when you cut a
-  version so `importlib.metadata` matches the source — this does not affect the
-  cache key but keeps `pip show` and other version consumers honest.
+  cache"). Input files are keyed by more than their path (path, size, mtime). slv's
+  *own* rev is deliberately not in the key, so when you change slv component-building
+  logic (obs/prior/mdm/constant) force a rebuild via `config.cache_overwrite`; a change
+  to what a component holds for the same config (a reader of old files would misread
+  them) bumps its number in `DEFAULT_COMPONENT_REVISIONS` instead, which re-keys it.
 
 ## Examples in the docs
 
@@ -159,9 +137,7 @@ first line. `just build-docs` runs everything, as CI does.
 - **Linting and docstrings**: ruff, with the NumPy convention and the summary on the
   line after the opening quotes (D213); the rules, and why D401 and D205 are off,
   are in `pyproject.toml`.
-- **Types**: pyrefly (default preset) on `src/`; an error fails. Suppress one only with
-  `# pyrefly: ignore[<code>]` on the line above, after a comment saying why.
-  `py.typed` shipped.
+- **Types**: pyrefly (default preset) on `src/`; `py.typed` shipped.
 
 ## Gotchas
 
