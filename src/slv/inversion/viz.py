@@ -45,6 +45,23 @@ def plot_grid(
     """
     Map the state grid's cells over tiles, with the sites and CH4 point sources.
     Returns ``(fig, ax)``.
+
+    Parameters
+    ----------
+    grid : xr.DataArray
+        The state grid.
+    extent : tuple
+        Map extent ``(west, east, south, north)`` in degrees.
+    tiler : cartopy tile source
+        Background tiles.
+    zoom : int
+        The tiles' zoom level.
+    add_sites : bool
+        Mark ``sites`` on the map.
+    sites : list of str, optional
+        The sites to mark.
+    site_config : pd.DataFrame, optional
+        The site table, indexed by site.
     """
     fig, ax = _map_axes(tiler)
 
@@ -78,6 +95,11 @@ def plot_concentrations(obs):
     """
     Time series of the obs (a Series indexed by ``obs_location`` and ``obs_time``),
     one line per location. Returns ``(fig, ax)``.
+
+    Parameters
+    ----------
+    obs : pd.Series
+        The obs, indexed by ``(obs_location, obs_time)``.
     """
     fig, ax = plt.subplots()
 
@@ -102,6 +124,17 @@ def plot_inventory(
     """
     Map the time-mean of a flux field (umol/m2/s, with a ``time`` dim) over tiles.
     Returns ``(fig, ax)``.
+
+    Parameters
+    ----------
+    inventory : xr.DataArray
+        Flux in umol/m2/s with a ``time`` dimension.
+    extent : tuple
+        Map extent ``(west, east, south, north)`` in degrees.
+    tiler : cartopy tile source
+        Background tiles.
+    zoom : int
+        The tiles' zoom level.
     """
     fig, ax = _map_axes(tiler)
 
@@ -125,7 +158,20 @@ def plot_inventory(
 
 
 def shade_removed_cells(ax, retained_cells, all_cells, dx, dy):
-    """Shade removed (unconstrained) cells with cross-hatching."""
+    """
+    Shade removed (unconstrained) cells with cross-hatching.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        The map axes.
+    retained_cells : set of tuple
+        ``(lat, lon)`` cell centers in the state.
+    all_cells : set of tuple
+        ``(lat, lon)`` cell centers of the whole domain.
+    dx, dy : float
+        Cell size in degrees.
+    """
     from matplotlib.patches import Rectangle
 
     removed_cells = all_cells - retained_cells
@@ -166,6 +212,33 @@ def plot_flux_with_coverage(
     in ``retained_cells`` are hatched (:func:`shade_removed_cells`). ``report`` draws
     the full prior (``"Reds"``) and the posterior filled in with the prior where the
     state was filtered (``"coolwarm"``).
+
+    Parameters
+    ----------
+    flux_xr : xr.DataArray
+        Flux in umol/m2/s with a ``time`` dimension.
+    retained_cells : set of tuple
+        ``(lat, lon)`` cell centers in the state.
+    all_cells : set of tuple
+        ``(lat, lon)`` cell centers of the whole domain.
+    dx, dy : float
+        Cell size in degrees.
+    extent : tuple
+        Map extent ``(west, east, south, north)`` in degrees.
+    tiler : cartopy tile source
+        Background tiles.
+    zoom : int
+        The tiles' zoom level.
+    title : str
+        The map's title.
+    cmap : str
+        Colormap of the flux.
+    add_sites : bool
+        Mark ``sites`` on the map.
+    sites : list of str, optional
+        The sites to mark.
+    site_config : pd.DataFrame, optional
+        The site table, indexed by site.
     """
     fig, ax = _map_axes(tiler)
 
@@ -331,6 +404,21 @@ def plot_fluxes(
     """
     The prior / posterior flux maps (:func:`plot_flux_maps`), with sites and point
     sources added to every panel.
+
+    Parameters
+    ----------
+    post : Posterior
+        The solved inversion.
+    tiler : cartopy tile source
+        Background tiles.
+    zoom : int
+        The tiles' zoom level.
+    add_sites : bool
+        Mark ``sites`` on every panel.
+    sites : list of str, optional
+        The sites to mark.
+    site_config : pd.DataFrame, optional
+        The site table, indexed by site.
     """
     fig, axes = plot_flux_maps(post, tiler=tiler, tiler_zoom=zoom)
 
@@ -350,6 +438,23 @@ def plot_fluxes_by_timestep(
     """
     One posterior flux map per flux time (8 per row), with sites and point sources.
     Returns the xarray ``FacetGrid``.
+
+    Parameters
+    ----------
+    post : Posterior
+        The solved inversion.
+    extent : tuple
+        Map extent ``(west, east, south, north)`` in degrees.
+    tiler : cartopy tile source
+        Background tiles.
+    zoom : int
+        The tiles' zoom level.
+    add_sites : bool
+        Mark ``sites`` on every panel.
+    sites : list of str, optional
+        The sites to mark.
+    site_config : pd.DataFrame, optional
+        The site table, indexed by site.
     """
     facet = (
         post.estimate.to_series("flux")
@@ -373,7 +478,16 @@ def plot_fluxes_by_timestep(
 
 
 def plot_removed_contribution(removed_contribution, background):
-    """Plot the concentration contribution from unconstrained cells vs background."""
+    """
+    Plot the concentration contribution from unconstrained cells vs background.
+
+    Parameters
+    ----------
+    removed_contribution : pd.Series
+        The concentration the unconstrained cells add to each obs [ppm].
+    background : pd.Series
+        The background of each obs [ppm], indexed by ``(obs_location, obs_time)``.
+    """
     fig, axes = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
 
     times = background.index.get_level_values("obs_time")
@@ -398,6 +512,13 @@ def plot_total_fluxes_over_time(*total_fluxes: pd.Series, units: str | None = No
     """
     Domain-total emissions over time; ``units`` labels the y axis (e.g. "Gg per MS
     interval", as from :func:`~slv.inversion.report.calculate_total_flux`).
+
+    Parameters
+    ----------
+    *total_fluxes : pd.Series
+        One domain-total series per line, labeled by its ``name``.
+    units : str, optional
+        The y axis unit.
     """
     fig, ax = plt.subplots()
 

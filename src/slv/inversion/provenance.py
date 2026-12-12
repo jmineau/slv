@@ -39,6 +39,12 @@ def to_json(v: Any) -> Any:
     A Series (a per-interval ``bias_std``) becomes a dict of its values by label, so
     the id sees every value and a grid or results CSV gives it back. Numpy scalars and
     arrays become Python numbers and lists, so a grid gives them back as numbers.
+
+    Parameters
+    ----------
+    v
+        The value: a number, string, bool, ``None``, numpy scalar or array, ``pd.Series``,
+        or a list, tuple or dict of these. Any other object becomes its ``str``.
     """
     if isinstance(v, np.generic):  # np.int64(30) must not become "30" in a grid
         return v.item()
@@ -97,7 +103,14 @@ def version_columns() -> dict[str, str]:
 
 
 def recorded_fields(config: InversionConfig) -> dict[str, Any]:
-    """Every field of ``config`` by name (see :func:`config_json`)."""
+    """
+    Every field of ``config`` by name (see :func:`config_json`).
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion.
+    """
     return {f.name: getattr(config, f.name) for f in dataclasses.fields(config)}
 
 

@@ -25,7 +25,16 @@ from slv.inversion.data import obs_sites
 def fluxes_as_inventory(
     config: InversionConfig, fluxes: pd.Series
 ) -> inventories.Inventory:
-    """Converts a flux vector to an inventory format for easier analysis."""
+    """
+    Converts a flux vector to an inventory format for easier analysis.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion; its ``flux_freq`` gives the inventory's time step.
+    fluxes : pd.Series
+        Flux in umol/m2/s, indexed by ``time``, ``lat`` and ``lon``.
+    """
     ds = fluxes.to_xarray().to_dataset()
 
     from slv.inversion.config import FLUX_FREQ_TIME_STEPS
@@ -41,6 +50,11 @@ def total_units(config: InversionConfig) -> str:
     """
     Unit of :func:`calculate_total_flux`: it integrates each flux interval over its
     cells and its duration, so the mass part of ``output_units`` per interval.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion; its ``output_units`` and ``flux_freq`` are read.
     """
     units = config.output_units or "umol/m2/s"
     return f"{units.split('/')[0]} per flux interval ({config.flux_freq})"
@@ -540,6 +554,19 @@ def plot_inputs(
     filter on, its restriction to the covered cells (the others are shaded). ``tiler``
     is a cartopy tile source for the maps (satellite tiles by default) and ``zoom`` its
     zoom level.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion.
+    problem : Problem
+        The inversion problem.
+    solved : Problem
+        The problem the solve gets.
+    tiler : cartopy tile source, optional
+        Background tiles for the maps; satellite tiles by default.
+    zoom : int
+        The tiles' zoom level.
     """
     tiler = _default_tiler() if tiler is None else tiler
     viz.plot_grid(
@@ -589,6 +616,19 @@ def plot_results(
     domain totals over time, modelled vs observed concentrations, residuals, and
     background and bias. ``tiler`` and ``zoom`` are the maps' tiles, as in
     :func:`plot_inputs`.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion.
+    post : Posterior
+        The solved inversion.
+    problem : Problem
+        The full-domain problem, before the coverage filter.
+    tiler : cartopy tile source, optional
+        Background tiles for the maps; satellite tiles by default.
+    zoom : int
+        The tiles' zoom level.
     """
     tiler = _default_tiler() if tiler is None else tiler
     viz.plot_fluxes(
@@ -639,6 +679,19 @@ def plot_diagnostics(
     Plot fluxes per time step, the Desroziers diagnostics and, with the coverage
     filter on, the left-out cells' contribution to the obs. ``tiler`` and ``zoom`` are
     the maps' tiles, as in :func:`plot_inputs`.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion.
+    post : Posterior
+        The solved inversion.
+    problem : Problem
+        The full-domain problem, before the coverage filter.
+    tiler : cartopy tile source, optional
+        Background tiles for the maps; satellite tiles by default.
+    zoom : int
+        The tiles' zoom level.
     """
     tiler = _default_tiler() if tiler is None else tiler
     viz.plot_fluxes_by_timestep(
