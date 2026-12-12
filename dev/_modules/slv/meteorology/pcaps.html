@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=344e756b"></script>
+    <script src="../../../_static/documentation_options.js?v=14ce169d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev139+g8e8444725" />
+  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -441,6 +441,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeVar</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lair.pcaps</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lair.soundings</span>
@@ -481,6 +482,8 @@
     <span class="p">)</span></div>
 
 
+
+<span class="n">_Data</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"_Data"</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span>
 
 <span class="n">DEFAULT_THRESHOLD</span> <span class="o">=</span> <span class="mf">4.04</span>  <span class="c1"># MJ m^-2 (valley heat deficit), Whiteman et al. (2014)</span>
 <span class="n">DEFAULT_MIN_PERIODS</span> <span class="o">=</span> <span class="mi">3</span>
@@ -630,7 +633,7 @@
 
 <div class="viewcode-block" id="filter_pcap_events">
 <a class="viewcode-back" href="../../../reference/api/slv.meteorology.pcaps.filter_pcap_events.html#slv.meteorology.pcaps.filter_pcap_events">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">filter_pcap_events</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">filter_pcap_events</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">_Data</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_Data</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Drop the rows of ``data`` that fall within a PCAP event.</span>
 
@@ -651,8 +654,6 @@
     <span class="n">times</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="n">level</span><span class="p">)</span> <span class="k">if</span> <span class="n">level</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">data</span><span class="o">.</span><span class="n">index</span>
     <span class="n">time_range</span> <span class="o">=</span> <span class="p">(</span><span class="n">times</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">times</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
     <span class="n">events</span> <span class="o">=</span> <span class="n">get_pcap_events</span><span class="p">(</span><span class="n">time_range</span><span class="p">)</span>
-    <span class="c1"># lair types `data` as a DataFrame; it takes a Series as well.</span>
-    <span class="c1"># pyrefly: ignore[bad-argument-type]</span>
     <span class="k">return</span> <span class="n">lair</span><span class="o">.</span><span class="n">pcaps</span><span class="o">.</span><span class="n">filter_pcap_events</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">events</span><span class="o">=</span><span class="n">events</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">)</span></div>
 
 </pre></div>

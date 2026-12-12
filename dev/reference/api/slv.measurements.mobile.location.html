@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=344e756b"></script>
+    <script src="../../_static/documentation_options.js?v=14ce169d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev139+g8e8444725" />
+  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -678,7 +678,7 @@ not depot from yard, so it is returned as a separate <code class="docutils liter
 Dec 2015 – 19 Jan 2018; horel pilot logger Nov 2014 – Nov 2018) the receiver gave no
 speed: uataq estimates <code class="docutils literal notranslate"><span class="pre">Speed_m_s</span></code> from consecutive fixes there, and a minute with no
 speed at all is moving on <code class="docutils literal notranslate"><span class="pre">speed_est</span></code> alone. Either the lin-group GPS
-(<code class="docutils literal notranslate"><span class="pre">uataq.read_data('trx01',</span> <span class="pre">'gps',</span> <span class="pre">lvl='qaqc')</span></code>) or the horel-group logger GPS
+(<code class="docutils literal notranslate"><span class="pre">uataq.read_data('trx01',</span> <span class="pre">'gps',</span> <span class="pre">level='qaqc')</span></code>) or the horel-group logger GPS
 (<a class="reference internal" href="slv.measurements.mobile.gps.read_horel_cr1000.html#slv.measurements.mobile.gps.read_horel_cr1000" title="slv.measurements.mobile.gps.read_horel_cr1000"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_horel_cr1000()</span></code></a>) works; <a class="reference internal" href="slv.measurements.mobile.gps.read_trax_gps.html#slv.measurements.mobile.gps.read_trax_gps" title="slv.measurements.mobile.gps.read_trax_gps"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_trax_gps()</span></code></a> picks by era (lin GPS for the
 pilot years, horel logger from 19 Nov 2018, which runs on its own battery and keeps
 recording when train power is off). trx03 has no lin-group GPS; its horel record starts Nov 2019.</p>

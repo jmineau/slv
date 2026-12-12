@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=344e756b"></script>
+    <script src="../../../_static/documentation_options.js?v=14ce169d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev139+g8e8444725" />
+  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -519,7 +519,7 @@
 <span class="sd">        The state to keep.</span>
 <span class="sd">    """</span>
     <span class="n">flux</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)</span>
-    <span class="n">H</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">forward</span><span class="p">[</span><span class="s2">"concentration"</span><span class="p">,</span> <span class="s2">"flux"</span><span class="p">]</span>
+    <span class="n">H</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">forward</span><span class="o">.</span><span class="n">jacobian</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="p">)[</span><span class="s2">"concentration"</span><span class="p">,</span> <span class="s2">"flux"</span><span class="p">]</span>
     <span class="n">column_sums</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">H</span><span class="o">.</span><span class="n">sparse</span><span class="p">())</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
     <span class="n">cells</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="o">.</span><span class="n">from_arrays</span><span class="p">(</span>
         <span class="p">[</span><span class="n">flux</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"lat"</span><span class="p">),</span> <span class="n">flux</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"lon"</span><span class="p">)]</span>

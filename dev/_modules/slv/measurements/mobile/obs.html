@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=344e756b"></script>
+    <script src="../../../../_static/documentation_options.js?v=14ce169d"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev139+g8e8444725" />
+  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -493,9 +493,9 @@
         <span class="n">df</span> <span class="o">=</span> <span class="n">uataq</span><span class="o">.</span><span class="n">read_data</span><span class="p">(</span>
             <span class="n">site</span><span class="p">,</span>
             <span class="n">instruments</span><span class="o">=</span><span class="n">instrument</span><span class="p">,</span>
-            <span class="n">lvl</span><span class="o">=</span><span class="s2">"qaqc"</span><span class="p">,</span>
+            <span class="n">level</span><span class="o">=</span><span class="s2">"qaqc"</span><span class="p">,</span>
             <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
-            <span class="n">num_processes</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
+            <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
         <span class="p">)[</span><span class="n">instrument</span><span class="p">]</span>
     <span class="k">except</span> <span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="n">uataq</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">ReaderError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  no </span><span class="si">{</span><span class="n">instrument</span><span class="si">}</span><span class="s2"> qaqc support: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -549,9 +549,9 @@
     <span class="n">df</span> <span class="o">=</span> <span class="n">uataq</span><span class="o">.</span><span class="n">read_data</span><span class="p">(</span>
         <span class="n">site</span><span class="p">,</span>
         <span class="n">instruments</span><span class="o">=</span><span class="n">instrument</span><span class="p">,</span>
-        <span class="n">lvl</span><span class="o">=</span><span class="n">lvl</span><span class="p">,</span>
+        <span class="n">level</span><span class="o">=</span><span class="n">lvl</span><span class="p">,</span>
         <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
-        <span class="n">num_processes</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
+        <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
     <span class="p">)[</span><span class="n">instrument</span><span class="p">]</span>
     <span class="k">if</span> <span class="s2">"Time_UTC"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>

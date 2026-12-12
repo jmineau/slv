@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=344e756b"></script>
+    <script src="../../../_static/documentation_options.js?v=14ce169d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev139+g8e8444725" />
+  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -559,7 +559,10 @@
         <span class="n">groupers</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="n">groupby</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">groupby</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="k">else</span> <span class="n">groupby</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">freq</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">groupers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Grouper</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"obs_time"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="n">freq</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">post</span><span class="o">.</span><span class="n">desroziers</span><span class="p">(</span><span class="n">by</span><span class="o">=</span><span class="n">groupers</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">)</span></div>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">groupers</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">post</span><span class="o">.</span><span class="n">desroziers</span><span class="p">()</span>
+    <span class="c1"># one observation block, so fips's ``block`` level says nothing</span>
+    <span class="k">return</span> <span class="n">post</span><span class="o">.</span><span class="n">desroziers</span><span class="p">(</span><span class="n">by</span><span class="o">=</span><span class="n">groupers</span><span class="p">)</span><span class="o">.</span><span class="n">droplevel</span><span class="p">(</span><span class="s2">"block"</span><span class="p">)</span></div>
 
 
 
