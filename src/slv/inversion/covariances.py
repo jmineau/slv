@@ -12,6 +12,12 @@ def normalize_duration(value):
     ``"14d"`` -> ``"14D"``. pandas deprecates the lowercase day unit (Pandas4Warning).
     Config strings keep their spelling -- they are hashed into cache keys and sweep IDs --
     and are converted only where they are parsed.
+
+    Parameters
+    ----------
+    value
+        A pandas offset alias, such as ``"14d"``. Anything but a string ending in ``"d"``
+        (``"1h"``, a ``Timedelta``) comes back unchanged.
     """
     if isinstance(value, str) and value.endswith("d"):
         return value[:-1] + "D"

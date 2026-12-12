@@ -95,6 +95,12 @@ def get_mdm_comp_configs(config: dict) -> list[dict]:
     ``fraction`` and ``scale_on`` (a ``multiplicative`` component) or ``per_obs`` and
     ``fraction`` (a ``per_obs`` one), as
     :func:`~slv.inversion.mdm.get_modeldata_mismatch` reads them.
+
+    Parameters
+    ----------
+    config : dict
+        Component name to the parameters that replace that component's defaults
+        (``DEFAULT_MDM_CONFIG``); a component left out keeps them.
     """
     unknown = set(config) - set(DEFAULT_MDM_CONFIG)
     if unknown:
@@ -220,6 +226,16 @@ def per_obs_std(config: InversionConfig, obs: pd.Series, src: str) -> np.ndarray
     ``src="subhour"`` -> each obs's within-hour CH4 std (temporal representativeness error:
     the sub-hour variability an hour-mean footprint cannot represent). Obs with no
     multi-point hour (std undefined) get 0 -- no representativeness penalty.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion; its sites, flux window, hour filters and ``workers`` pick the record
+        read.
+    obs : pd.Series
+        The obs, indexed by ``(obs_location, obs_time)``.
+    src : str
+        What the std is of; only ``"subhour"``, the within-hour CH4 std, is known.
     """
     if src != "subhour":
         raise ValueError(f"unknown per_obs MDM source {src!r}")
@@ -270,6 +286,21 @@ def mdm_components(
     ``scale_on``); a ``per_obs`` component's is ``fraction`` times a per-obs std (e.g.
     the within-hour std for ``subhour``, :func:`per_obs_std`). The arguments are those
     of :func:`get_modeldata_mismatch`.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion; its ``mdm_components`` are built.
+    obs : pd.Series
+        The obs, indexed by ``(obs_location, obs_time)``.
+    prior : pd.Series
+        The flux prior, as :func:`~slv.inversion.pipelines.get_prior` gives it.
+    jacobian : Operator
+        The flux Jacobian, as :func:`~slv.inversion.pipelines.get_flux_jacobian` gives it.
+    constant : pd.Series
+        The background of each obs, as :func:`~slv.inversion.pipelines.get_constant` gives it.
+    obs_sites : pd.Index
+        The site of each obs (:func:`~slv.inversion.data.obs_sites`).
     """
     local = _local_obs_space(config, obs).select("concentration")
     components = {}
