@@ -20,7 +20,7 @@ from matplotlib.lines import Line2D
 from shapely.geometry import LineString, box
 
 from slv import basemap
-from slv.basemap import PC, SaltLake
+from slv.basemap import PC, POINT_SOURCES, SaltLake
 from slv.emissions.point_sources import _load_points
 
 BBOX = (-112.2, 40.5, -111.7, 40.9)
@@ -205,13 +205,24 @@ def test_sites_without_a_position_are_not_drawn():
 
 
 def test_point_sources_one_marker_and_legend_entry_per_kind():
-    m = SaltLake(BBOX).add_point_sources({"landfill": "orange", "refinery": "cyan"})
+    m = SaltLake(BBOX).add_point_sources(["landfill", "refinery"])
     n = {k: (_load_points()["category"] == k).sum() for k in ("landfill", "refinery")}
     assert [len(c.get_offsets()) for c in m.ax.collections] == [
         n["landfill"],
         n["refinery"],
     ]
     assert [label for _, label in m._legend] == ["Landfill", "Refinery"]
+
+
+def test_point_sources_default_leaves_the_filling_stations_off():
+    m = SaltLake(BBOX).add_point_sources()
+    assert [label for _, label in m._legend] == [
+        k.title() for k in POINT_SOURCES if k not in ("cng", "lpg")
+    ]
+    m = SaltLake(BBOX).add_point_sources(list(POINT_SOURCES))
+    assert [label for _, label in m._legend] == [k.title() for k in POINT_SOURCES]
+    with pytest.raises(ValueError, match="Unknown point-source kinds \\['coal'\\]"):
+        SaltLake(BBOX).add_point_sources(["coal"])
 
 
 def test_unknown_site_and_trax_line_raise():
