@@ -28,6 +28,18 @@ def normalize_pollutant(
     Looks for column named {pollutant}d_ppm_cal or {pollutant}_ppm.
     Applies ID check, QAQC_Flag check, and valid range filtering.
     Returns Series with NaN for invalid values.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        The record, with the ``pollutant`` column and, if present, ``ID_<pollutant>`` and
+        ``QAQC_Flag``.
+    pollutant : str
+        The column to filter, such as ``"CH4"``.
+    valid_range : tuple of float, optional
+        ``(min, max)`` values kept; the pollutant's default range by default.
+    valid_flags : set, optional
+        The ``QAQC_Flag`` values kept; 0, 1 and 2 plus the pollutant's own by default.
     """
     if valid_flags is None:
         base_flags = {0, 1, 2}
