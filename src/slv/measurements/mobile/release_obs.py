@@ -52,6 +52,13 @@ def inlet_lag_seconds(
     A time inside an epoch gets that epoch's lag (source ``"epoch"``); a time in a gap
     between epochs gets the nearest epoch's lag (source ``"nearest"``), so data are kept but
     the assumption stays visible and can be filtered on.
+
+    Parameters
+    ----------
+    times : array-like
+        The times to look up.
+    lag : float or pd.DataFrame, optional
+        ``None`` for no shift, seconds for one lag throughout, or the per-epoch table.
     """
     t = to_naive_utc(times)
     n = len(t)

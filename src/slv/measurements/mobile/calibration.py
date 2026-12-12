@@ -61,6 +61,13 @@ def load_trax_uncalibrated_windows(
     are ISO dates or date-times, e.g. ``2015-10-11T16:00``). A window is ``[start, end)``:
     ``end`` is the first instant outside it.
     Set ``enabled`` to false to drop a window without deleting the row.
+
+    Parameters
+    ----------
+    path : str or pathlib.Path, optional
+        A CSV with the same columns to read instead of the packaged one.
+    enabled_only : bool
+        Drop the windows whose ``enabled`` is false.
     """
     return _read_windows("trax_uncalibrated_windows.csv", path, enabled_only)
 
@@ -80,6 +87,13 @@ def load_trax_epoch_offsets(
     -0.002 to -0.024 ppm; :func:`~.apply_epoch_offset` subtracts them.
 
     Recompute the table after an analyzer swap or a rebuild of ``obs.parquet``.
+
+    Parameters
+    ----------
+    path : str or pathlib.Path, optional
+        A CSV with the same columns to read instead of the packaged one.
+    enabled_only : bool
+        Drop the epochs whose ``enabled`` is false.
     """
     return _read_windows("trax_epoch_offsets.csv", path, enabled_only)
 
@@ -90,6 +104,14 @@ def epoch_offset_column(times, offsets: pd.DataFrame | None = None) -> pd.Series
 
     Stored in ``obs.parquet`` as ``epoch_offset_ppm`` so the correction can be applied or
     removed at load time without rebuilding (:func:`~.apply_epoch_offset`).
+
+    Parameters
+    ----------
+    times : array-like
+        The times to look up.
+    offsets : pd.DataFrame, optional
+        The epoch table (``start``, ``end``, ``offset_ppm``); the packaged one
+        (:func:`load_trax_epoch_offsets`) by default.
     """
     if offsets is None:
         offsets = load_trax_epoch_offsets()
@@ -116,6 +138,13 @@ def apply_epoch_offset(df: pd.DataFrame, apply: bool = True) -> pd.DataFrame:
     ``CH4_ppm + epoch_offset_applied_ppm`` on a corrected frame (``CH4_ppm +
     epoch_offset_ppm`` on a raw one), and ``load_trax_obs(epoch_offset=False)`` and ``True``
     differ only by this step.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        TRAX obs with ``Time_UTC`` and ``CH4_ppm``.
+    apply : bool
+        Subtract the offset; ``False`` returns ``df`` as it is.
     """
     if not apply or "epoch_offset_applied_ppm" in df.columns:
         return df
@@ -141,6 +170,15 @@ def select_uncalibrated(
     has already passed :func:`~.normalize_pollutant`. Rows whose
     time is in ``exclude_times`` (e.g. times that do have a pipeline calibration) are dropped.
     Returns ``Time_UTC``, ``CH4`` and ``cal_source == "uncalibrated"``.
+
+    Parameters
+    ----------
+    qaqc : pd.DataFrame
+        A qaqc-level LGR frame, with ``Time_UTC`` as a column or the index and ``CH4``.
+    windows : pd.DataFrame
+        The uncalibrated windows (:func:`load_trax_uncalibrated_windows`).
+    exclude_times : pd.Index or pd.Series, optional
+        Times to drop from the result.
     """
     df = qaqc if "Time_UTC" in qaqc.columns else qaqc.reset_index()
     t = pd.to_datetime(df["Time_UTC"])
@@ -162,6 +200,13 @@ def filter_cal_source(
 
     ``manual_cal`` rows are always kept: after the last pipeline calibration (2024-08-20)
     they are the only data.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        TRAX obs with a ``cal_source`` column; a frame without one is returned as it is.
+    include_uncalibrated : bool
+        Keep the ``uncalibrated`` rows.
     """
     if include_uncalibrated or "cal_source" not in df.columns:
         return df

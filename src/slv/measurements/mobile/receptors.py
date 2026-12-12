@@ -353,6 +353,15 @@ def release_points(points: gpd.GeoDataFrame, segment: int, lines: str) -> pd.Ind
     segment 21 has 92 points on three arms); a train on one line only samples that line's
     arms, so a receptor releases from the segment points whose ``lines`` contain every
     letter the crossing's fixes had in common — the shared trunk plus that line's arm.
+
+    Parameters
+    ----------
+    points : gpd.GeoDataFrame
+        The network points, with ``segment`` and ``lines``.
+    segment : int
+        The segment the crossing is on.
+    lines : str
+        The line letters the crossing's fixes had in common.
     """
     sel = points["segment"].values == segment
     for c in lines:
@@ -477,6 +486,17 @@ def label_dwell_site(
 
     ``points`` may be in any CRS (see :func:`find_segment_crossings`); one with no CRS
     raises ``ValueError``.
+
+    Parameters
+    ----------
+    dwells : pd.DataFrame
+        The dwells (:func:`find_dwells`), with ``latitude`` and ``longitude``.
+    points : gpd.GeoDataFrame, optional
+        The network points, with ``segment``; all of them by default.
+    max_dist : float
+        The farthest a dwell may be from a point to get its ``segment`` [m].
+    yard_buffer : float, optional
+        How far from a yard's polygon a dwell is still in it [m].
     """
     points = load_trax_network_points(meters=True) if points is None else points
     points = _in_utm12(points)
@@ -614,6 +634,15 @@ def filter_release_hours(
     ``utc_offset`` is a fixed offset, by default ``slv.domain.UTC_OFFSET`` (MST, no DST), so
     the window is the same standard-time hours all year; in summer the wall clock (MDT)
     reads one hour later.
+
+    Parameters
+    ----------
+    rec : pd.DataFrame
+        The releases, with a ``time`` column in UTC.
+    hours : sequence of int, optional
+        Local standard hours to keep, each 0 to 23.
+    utc_offset : int
+        Hours from UTC to local standard time.
     """
     if hours is None:
         return rec
