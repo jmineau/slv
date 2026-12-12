@@ -4474,7 +4474,7 @@ requires-dist = [
     { name = "shapely", specifier = ">=2.0" },
     { name = "siphon", specifier = ">=0.11" },
     { name = "tqdm", marker = "extra == 'inversion'" },
-    { name = "uataq", git = "https://github.com/jmineau/uataq?rev=v2026.11.1" },
+    { name = "uataq", git = "https://github.com/jmineau/uataq?rev=v2026.12.0" },
     { name = "xarray" },
 ]
 provides-extras = ["inversion"]
@@ -5005,8 +5005,8 @@ wheels = [
 
 [[package]]
 name = "uataq"
-version = "2026.11.1"
-source = { git = "https://github.com/jmineau/uataq?rev=v2026.11.1#61e820fe1657ff2f2da7d2bd80dfda63c26599af" }
+version = "2026.12.0"
+source = { git = "https://github.com/jmineau/uataq?rev=v2026.12.0#f90c34c348c3deb3a7372ad2bb6711b260c31e28" }
 dependencies = [
     { name = "geopandas" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },

@@ -62,7 +62,7 @@ Typical use::
 Dec 2015 – 19 Jan 2018; horel pilot logger Nov 2014 – Nov 2018) the receiver gave no
 speed: uataq estimates ``Speed_m_s`` from consecutive fixes there, and a minute with no
 speed at all is moving on ``speed_est`` alone. Either the lin-group GPS
-(``uataq.read_data('trx01', 'gps', lvl='qaqc')``) or the horel-group logger GPS
+(``uataq.read_data('trx01', 'gps', level='qaqc')``) or the horel-group logger GPS
 (:func:`~.read_horel_cr1000`) works; :func:`~.read_trax_gps` picks by era (lin GPS for the
 pilot years, horel logger from 19 Nov 2018, which runs on its own battery and keeps
 recording when train power is off). trx03 has no lin-group GPS; its horel record starts Nov 2019.
@@ -71,7 +71,6 @@ recording when train power is off). trx03 has no lin-group GPS; its horel record
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
-from typing import Literal
 
 import geopandas as gpd
 import numpy as np
@@ -127,18 +126,16 @@ def _prep_gps(gps: pd.DataFrame) -> gpd.GeoDataFrame:
     return gpd.GeoDataFrame(g, geometry=pts.values, crs=UTM12)
 
 
-def _distance(
-    points: gpd.GeoSeries, geom, workers: int | Literal["max"] = 1
-) -> np.ndarray:
+def _distance(points: gpd.GeoSeries, geom, workers: int = 1) -> np.ndarray:
     """
     Distance (m) from each point to ``geom``, split over ``workers`` threads.
 
     The same numbers as ``points.distance(geom)``. shapely releases the GIL, so the
     threads share ``geom`` without copying it (a year of GPS fixes is 16 M points, and
     on one core the distances to the track took 148 s of a 510 s build).
-    ``"max"`` is every CPU the job was given.
+    ``-1`` is every CPU the job was given.
     """
-    workers = cpu_count() if workers == "max" else int(workers)
+    workers = cpu_count() if workers == -1 else int(workers)
     # compute and cache the envelopes of geom's parts here, before threads share them
     shapely.bounds(geom)
     chunks = np.array_split(points.to_numpy(), 4 * workers)
@@ -152,7 +149,7 @@ def location_features(
     gps: pd.DataFrame,
     cr1000: pd.DataFrame | None = None,
     storage_polygons: gpd.GeoDataFrame | None = None,
-    workers: int | Literal["max"] = 1,
+    workers: int = 1,
 ) -> pd.DataFrame:
     """
     Per-minute GPS features that the classifier needs (plus power, if available).
@@ -170,7 +167,7 @@ def location_features(
     ``storage_polygons`` defaults to :func:`~.load_storage_polygons` (all yards); pass a
     frame with a ``name`` column to restrict or replace them. ``workers`` threads
     measure the distance of every fix to the track and to the yards (the slow part of
-    a year of fixes; the result is the same for any number; ``"max"`` is every CPU the
+    a year of fixes; the result is the same for any number; ``-1`` is every CPU the
     job was given).
     """
     g = _prep_gps(gps)
@@ -443,7 +440,7 @@ def label_trax_location(
     site: str = "trx01",
     time_range=None,
     states: pd.DataFrame | None = None,
-    workers: int | Literal["max"] = 1,
+    workers: int = 1,
 ) -> pd.DataFrame:
     """
     Add ``state``, ``indoor`` and ``yard_name`` to a georeferenced TRAX obs frame.

@@ -17,8 +17,6 @@ observation frame (the pipeline's ``final`` GPS on the Pi clock).
 
 from __future__ import annotations
 
-from typing import Literal
-
 import geopandas as gpd
 import numpy as np
 import pandas as pd
@@ -73,7 +71,7 @@ LIN_GPS_DROP_FLAGS = (-21, -22, -23, -200)
 
 
 def read_horel_cr1000(
-    time_range, site: str = "trx01", workers: int | Literal["max"] = 1
+    time_range, site: str = "trx01", workers: int = 1
 ) -> pd.DataFrame:
     """
     Horel-group CR1000 logger record (5 s): GPS + battery voltage + roof T/RH.
@@ -101,9 +99,9 @@ def read_horel_cr1000(
             site,
             instruments=["gps", "cr1000"],
             group="horel",
-            lvl="raw",
+            level="raw",
             time_range=time_range,
-            num_processes=workers,
+            workers=workers,
         )
     except uataq.errors.ReaderError:
         return pd.DataFrame()
@@ -156,7 +154,7 @@ def read_lin_gps(
     time_range,
     site: str = "trx01",
     lvl: str = "qaqc",
-    workers: int | Literal["max"] = 1,
+    workers: int = 1,
 ) -> pd.DataFrame:
     """
     Lin-group (air-trend) GPS at 1 s from the pipeline ``qaqc`` level, Dec 2014 on.
@@ -173,9 +171,9 @@ def read_lin_gps(
         df = uataq.read_data(
             site,
             instruments="gps",
-            lvl=lvl,
+            level=lvl,
             time_range=time_range,
-            num_processes=workers,
+            workers=workers,
         )["gps"]
     except uataq.errors.ReaderError:
         return pd.DataFrame()
@@ -190,7 +188,7 @@ def read_trax_gps(
     time_range,
     site: str = "trx01",
     fill_gaps: bool = True,
-    workers: int | Literal["max"] = 1,
+    workers: int = 1,
 ) -> pd.DataFrame:
     """
     Best GPS source for classifying, by era: lin-group GPS before
@@ -215,8 +213,8 @@ def read_trax_gps(
         The TRAX site.
     fill_gaps : bool
         Fill the minutes the horel logger did not record from the lin GPS.
-    workers : int or "max"
-        Processes that read the files; ``"max"`` is every CPU the job was given.
+    workers : int
+        Processes that read the files; ``-1`` is every CPU the job was given.
 
     Returns
     -------
@@ -564,9 +562,9 @@ def merge_with_gps(
         lin = uataq.read_data(
             site,
             instruments="gps",
-            lvl="final",
+            level="final",
             time_range=time_range,
-            num_processes=workers,
+            workers=workers,
         )["gps"]
     else:
         raise ValueError(f"Organization {org} not supported for GPS loading.")

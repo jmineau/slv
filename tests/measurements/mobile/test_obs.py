@@ -126,6 +126,100 @@ def test_load_trax_obs_keeps_the_filtered_rows_with_their_offset_and_point(tmp_p
     assert "geometry" in none.columns
 
 
+def _fake_uataq(monkeypatch, frame):
+    """
+    Stand-in for ``uataq.read_data`` with its keywords, so a renamed one raises
+    ``TypeError`` as the real function does; records what it was called with.
+    """
+    import uataq
+
+    seen = {}
+
+    def read_data(
+        SID,
+        instruments="all",
+        group=None,
+        level=None,
+        time_range=None,
+        workers=1,
+        file_pattern=None,
+    ):
+        seen.update(site=SID, instrument=instruments, level=level, workers=workers)
+        return {instruments: frame}
+
+    monkeypatch.setattr(uataq, "read_data", read_data)
+    return seen
+
+
+def test_read_support_reads_the_qaqc_level_and_renames_uataq_s_columns(monkeypatch):
+    from slv.measurements.mobile.obs import _read_support
+
+    t = pd.date_range("2024-01-01", periods=2, freq="10s", name="Time_UTC")
+    frame = pd.DataFrame(
+        {
+            "CH4d_ppm": [1.5, 2.0],
+            "QAQC_Flag": [0, -63],
+            "Internal_P_torr": [140.0, 120.0],
+            "ID_CH4": [-10.0, -10.0],
+        },
+        index=t,
+    )
+    seen = _fake_uataq(monkeypatch, frame)
+    out = _read_support("trx01", "lgr_ugga", (t[0], t[-1]), workers=4)
+    assert seen == {
+        "site": "trx01",
+        "instrument": "lgr_ugga",
+        "level": "qaqc",
+        "workers": 4,
+    }
+    assert out.columns.tolist() == [
+        "Time_UTC",
+        "CH4_raw",
+        "QAQC_Flag",
+        "Cavity_P_torr",
+        "ID_CH4",
+    ]
+    assert out.CH4_raw.tolist() == [
+        1.5,
+        2.0,
+    ]  # not validated: the dropout rule sees 1.5
+    assert out.Cavity_P_torr.tolist() == [140.0, 120.0]
+
+
+def test_read_lgr_reads_its_level_and_renames_uataq_s_columns(monkeypatch):
+    from slv.measurements.mobile.obs import _read_lgr
+
+    t = pd.date_range("2024-01-01", periods=2, freq="10s", name="Time_UTC")
+    frame = pd.DataFrame(
+        {
+            "CH4d_ppm_cal": [2.0, 2.1],
+            "QAQC_Flag": [0, 0],
+            "ID_CH4": [-10.0, -99.0],
+            "Internal_P_torr": [140.0, 139.0],
+        },
+        index=t,
+    )
+    seen = _fake_uataq(monkeypatch, frame)
+    out = _read_lgr(
+        "trx01",
+        "lgr_ugga",
+        "calibrated",
+        "CH4d_ppm_cal",
+        (t[0], t[-1]),
+        workers=2,
+        keep=("Cavity_P_torr",),
+    )
+    assert seen == {
+        "site": "trx01",
+        "instrument": "lgr_ugga",
+        "level": "calibrated",
+        "workers": 2,
+    }
+    assert out.columns.tolist() == ["Time_UTC", "CH4", "Cavity_P_torr"]
+    assert out.CH4.iloc[0] == 2.0 and np.isnan(out.CH4.iloc[1])  # ID -99 is not ambient
+    assert out.Cavity_P_torr.tolist() == [140.0, 139.0]
+
+
 def _fake_read_lgr(tables):
     """
     Stand-in for ``obs._read_lgr``: ``tables[(instrument, lvl)]`` is a ``Time_UTC``/``CH4``

@@ -40,7 +40,7 @@ def test_read_lin_gps_renames_drops_flags_and_sorts(monkeypatch):
     monkeypatch.setattr(uataq, "read_data", fake_read)
     out = gps.read_lin_gps(("2016-01-01", "2016-01-02"), site="trx02")
 
-    assert seen["site"] == "trx02" and seen["lvl"] == "qaqc"
+    assert seen["site"] == "trx02" and seen["level"] == "qaqc"
     assert out.index.name == "Time_UTC" and out.index.is_monotonic_increasing
     assert out.Latitude_deg.tolist() == [40.0, 40.2]
     assert "N_Satellites" not in out and out.N_Sat.tolist() == [7.0, 9.0]
@@ -51,14 +51,14 @@ def test_read_lin_gps_passes_workers_to_uataq(monkeypatch):
     seen = []
 
     def fake_read(site, **kwargs):
-        seen.append(kwargs["num_processes"])
+        seen.append(kwargs["workers"])
         return {"gps": _frame(["2016-01-01 00:00:00"], Latitude_deg=[40.0])}
 
     monkeypatch.setattr(uataq, "read_data", fake_read)
     gps.read_lin_gps(("2016-01-01", "2016-01-02"))
     gps.read_lin_gps(("2016-01-01", "2016-01-02"), workers=4)
-    gps.read_lin_gps(("2016-01-01", "2016-01-02"), workers="max")
-    assert seen == [1, 4, "max"]
+    gps.read_lin_gps(("2016-01-01", "2016-01-02"), workers=-1)
+    assert seen == [1, 4, -1]
 
 
 def test_read_lin_gps_without_files_is_empty(monkeypatch):
@@ -119,7 +119,7 @@ def test_read_horel_cr1000_joins_gps_and_logger(monkeypatch):
     monkeypatch.setattr(uataq, "read_data", fake_read)
     out = gps.read_horel_cr1000(("2020-01-01", "2020-01-02"))
 
-    assert seen["group"] == "horel" and seen["lvl"] == "raw"
+    assert seen["group"] == "horel" and seen["level"] == "raw"
     assert len(out) == 2 and out.index.is_monotonic_increasing  # duplicate dropped
     assert "Instrument_Time" not in out and out.N_Sat.tolist() == [8.0, 9.0]
     assert out.Battery_Voltage_V.iloc[0] == 12.6 and np.isnan(
@@ -132,14 +132,14 @@ def test_read_horel_cr1000_passes_workers_to_uataq(monkeypatch):
     seen = []
 
     def fake_read(site, **kwargs):
-        seen.append(kwargs["num_processes"])
+        seen.append(kwargs["workers"])
         return {"gps": _frame(["2020-01-01 00:00:00"], Latitude_deg=[40.0])}
 
     monkeypatch.setattr(uataq, "read_data", fake_read)
     gps.read_horel_cr1000(("2020-01-01", "2020-01-02"))
     gps.read_horel_cr1000(("2020-01-01", "2020-01-02"), workers=4)
-    gps.read_horel_cr1000(("2020-01-01", "2020-01-02"), workers="max")
-    assert seen == [1, 4, "max"]
+    gps.read_horel_cr1000(("2020-01-01", "2020-01-02"), workers=-1)
+    assert seen == [1, 4, -1]
 
 
 def test_read_horel_cr1000_moves_rows_onto_gps_time(monkeypatch):
@@ -249,7 +249,7 @@ def test_trax_gps_fills_horel_gaps_from_lin(monkeypatch):
     ]
 
 
-@pytest.mark.parametrize("workers", [1, 3, "max"])
+@pytest.mark.parametrize("workers", [1, 3, -1])
 def test_trax_gps_passes_workers_to_every_read(monkeypatch, workers):
     """The pilot-era lin read, the horel read and the lin gap-fill all get the same count."""
     seen = []
