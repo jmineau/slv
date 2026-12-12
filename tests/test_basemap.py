@@ -186,6 +186,14 @@ def test_site_labels_use_the_given_names():
     assert sorted(t.get_text() for t in m.ax.texts) == ["HDP", "UOU"]
 
 
+def test_add_sites_takes_one_name_in_any_case_like_load_concentrations():
+    m = SaltLake(BBOX).add_sites("WBB", labels=True)
+    assert len(m.ax.collections[0].get_offsets()) == 1
+    assert [t.get_text() for t in m.ax.texts] == ["WBB"]
+    m = SaltLake(BBOX).add_sites(["WBB", "Hdp"])
+    assert len(m.ax.collections[0].get_offsets()) == 2
+
+
 def test_sites_without_a_position_are_not_drawn():
     config = pd.DataFrame(
         {"longitude": [-111.85, np.nan], "latitude": [40.76, np.nan]},

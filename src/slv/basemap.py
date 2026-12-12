@@ -442,8 +442,8 @@ class SaltLake:
 
         Parameters
         ----------
-        sites : list of str
-            The site IDs.
+        sites : str or list of str
+            The site IDs, in any case, like :func:`slv.measurements.load_concentrations`.
         site_config : pd.DataFrame, optional
             The site table; default :func:`slv.measurements.load_site_config`.
         labels : bool or dict
@@ -466,10 +466,11 @@ class SaltLake:
             from slv.measurements.sites import load_site_config
 
             site_config = load_site_config()
+        sites = [s.lower() for s in ([sites] if isinstance(sites, str) else sites)]
         missing = [s for s in sites if s not in site_config.index]
         if missing:
             raise ValueError(f"Unknown sites {missing}")
-        rows = site_config.loc[list(sites)]
+        rows = site_config.loc[sites]
         rows = rows[["longitude", "latitude"]].astype(float).dropna()
         self.ax.scatter(
             rows["longitude"],

@@ -196,6 +196,8 @@ def test_load_trax_fixes_filters_dedups_and_sorts(tmp_path):
     assert fixes.Latitude_deg.tolist() == [40.0, 40.05, 40.1]
     assert len(obs.load_trax_fixes(path, location="all")) == 4
     assert len(obs.load_trax_fixes(path, location=("depot",))) == 1
+    with pytest.raises(ValueError, match="Unknown location 'outdoors'"):
+        obs.load_trax_fixes(path, location="outdoors")
 
 
 def test_load_trax_fixes_keeps_one_fix_per_second_whatever_the_file_order(tmp_path):
