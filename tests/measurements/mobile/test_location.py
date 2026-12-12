@@ -255,7 +255,7 @@ def test_distance_over_threads_is_the_serial_distance():
     box = shapely.box(20, 20, 40, 40)
     for geom in (line, box):
         want = pts.distance(geom).to_numpy()
-        for n in (1, 2, 7, "max"):
+        for n in (1, 2, 7, -1):
             assert np.array_equal(_distance(pts, geom, n), want)
     # fewer points than threads, and none
     assert np.array_equal(

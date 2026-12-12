@@ -54,9 +54,9 @@ def _read_support(site, instrument, time_range, workers) -> pd.DataFrame:
         df = uataq.read_data(
             site,
             instruments=instrument,
-            lvl="qaqc",
+            level="qaqc",
             time_range=time_range,
-            num_processes=workers,
+            workers=workers,
         )[instrument]
     except (FileNotFoundError, KeyError, ValueError, uataq.errors.ReaderError) as exc:
         print(f"  no {instrument} qaqc support: {exc!r}", flush=True)
@@ -110,9 +110,9 @@ def _read_lgr(
     df = uataq.read_data(
         site,
         instruments=instrument,
-        lvl=lvl,
+        level=lvl,
         time_range=time_range,
-        num_processes=workers,
+        workers=workers,
     )[instrument]
     if "Time_UTC" not in df.columns:
         df = df.reset_index()

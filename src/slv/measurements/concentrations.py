@@ -89,7 +89,7 @@ def load_concentrations(
     filter_pcaps : bool
         Drop obs during persistent cold-air pool events.
     workers : int
-        Processes for the uataq reads (uataq calls its keyword ``num_processes``).
+        Processes for the uataq reads; ``-1`` is every CPU.
     mobile_kwargs : dict, optional
         Passed to :func:`~.merge_with_gps`.
     utc_offset : int
@@ -199,9 +199,9 @@ def load_concentrations(
                     df = uataq.read_data(
                         site,
                         instruments=instr_name,
-                        lvl=lvl,
+                        level=lvl,
                         time_range=time_range,
-                        num_processes=workers,
+                        workers=workers,
                     )[instr_name].reset_index()
                 except (
                     FileNotFoundError,
@@ -224,7 +224,7 @@ def load_concentrations(
                 )
                 pattern = f"{site}/picarro_g2307/{lvl}/*.dat"
                 # one file a month, named YYYY_MM_<lvl>.dat: parse only the months in range
-                start, stop = time_range.start, time_range.stop
+                start, stop = time_range.start, time_range.end
                 files = [
                     f
                     for f in data_dir.rglob(pattern)
@@ -243,7 +243,7 @@ def load_concentrations(
                 )
                 if time_range is not None:
                     df = df.set_index("Time_UTC").sort_index()
-                    df = df.loc[time_range.start : time_range.stop].reset_index()
+                    df = df.loc[time_range.start : time_range.end].reset_index()
 
                 # ID column is built from CH4
                 df = df.rename(
