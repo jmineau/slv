@@ -230,3 +230,9 @@ Notes on the tests
 - The pixi env pins the no-MPI ESMF build (``build = "nompi*"``): with the MPICH build,
   the MPI start-up on ``import xesmf`` sometimes killed the whole pytest process (exit
   143, no traceback), in about half the runs.
+- ``test_the_numbers_stay_the_same`` (``tests/inversion/test_run.py``) solves the made-up
+  inversion of ``tests/inversion/conftest.py`` in a few configs and compares the posterior
+  estimate, its std and the reduced chi-square with ``tests/inversion/run_regression.json``.
+  A change meant to move them rewrites the file with
+  ``SLV_UPDATE_REGRESSION=1 pytest tests/inversion/test_run.py -k numbers``; its diff
+  shows what moved.

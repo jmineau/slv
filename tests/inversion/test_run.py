@@ -1,6 +1,8 @@
 """Tests for run and the plot hooks, on the made-up inversion of conftest.py."""
 
 import json
+import os
+from pathlib import Path
 
 import fips
 import numpy as np
@@ -54,6 +56,34 @@ def test_the_record_writes_to_netcdf_and_back(synthetic, steps, tmp_path):
         assert dict(back["flux"].attrs) == post.attrs
         stored = json.loads(back["flux"].attrs["config"])
     assert InversionConfig(**stored).prior_base_std == 0.02
+
+
+#: The numbers of the made-up inversion in a few configs. A change meant to move them
+#: rewrites the file: ``SLV_UPDATE_REGRESSION=1 pytest tests/inversion/test_run.py -k numbers``.
+REGRESSION_FILE = Path(__file__).with_name("run_regression.json")
+REGRESSION_CONFIGS = {
+    "default": {},
+    "scale_on_obs": {"mdm_config": {"transport": {"scale_on": "obs"}}},
+    "scale_on_prior": {"mdm_config": {"transport": {"scale_on": "prior"}}},
+    "bias": {"bias_std": 0.01},
+    "daily": {"aggregate_obs": "1D"},
+}
+
+
+@pytest.mark.parametrize("case", list(REGRESSION_CONFIGS))
+def test_the_numbers_stay_the_same(synthetic, steps, case):
+    post = pipelines.run(synthetic(**REGRESSION_CONFIGS[case]))
+    got = {
+        "estimate": post.estimate.values.tolist(),
+        "std": np.sqrt(post.variances.values).tolist(),
+        "reduced_chi2": float(post.reduced_chi2),
+    }
+    stored = json.loads(REGRESSION_FILE.read_text())
+    if os.environ.get("SLV_UPDATE_REGRESSION"):
+        stored[case] = got
+        REGRESSION_FILE.write_text(json.dumps(stored, indent=1, sort_keys=True) + "\n")
+    for key, value in got.items():
+        np.testing.assert_allclose(value, stored[case][key], rtol=1e-10, err_msg=key)
 
 
 def test_run_solves_the_problem_it_is_given(synthetic, steps):
