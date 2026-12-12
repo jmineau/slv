@@ -16,7 +16,7 @@ one is enough:
 Each station is one parquet file of hourly values with a ``Time`` column in UTC; the
 columns vary by station, but wind speed, wind direction and air temperature are
 near-universal. Wind direction is always returned as the direction of the hourly
-vector-mean wind (from ``Uwind``/``Vwind``): the ``john_data`` files store an arithmetic
+vector-mean wind (from ``Uwind``/``Vwind``): the files in ``hourly/`` store an arithmetic
 mean of degrees, which is wrong whenever an hour straddles north.
 """
 
