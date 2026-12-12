@@ -1168,7 +1168,7 @@ wheels = [
 
 [[package]]
 name = "fips"
-version = "0.2.0b2"
+version = "0.2.0b3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -1176,11 +1176,10 @@ dependencies = [
     { name = "pandas" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "xarray" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/33/7f/3010c3f05259637985a8c09876b56223b3b923282d6272719aa72dd95e0c/fips-0.2.0b2.tar.gz", hash = "sha256:9361f6d5d9d7054bd8588a73ed4bef4f0200e054f9e2c81ef4a5bec4c3aa6097", size = 1203996, upload-time = "2026-11-03T19:03:23.546Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8a/50/63f5068639bcfb160eec97cc688a70f3b2a40d97171fdb43c7a2d1cf577f/fips-0.2.0b3.tar.gz", hash = "sha256:f925ef9d89b89ef5d705d26459c77a2412aca10d50be0613cdcc0cf58e58c574", size = 1824130, upload-time = "2026-12-12T01:05:37.864Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d3/5d/569ff513b83cccbccca435c543e550cf1295563130c475013ae4b01b5bc6/fips-0.2.0b2-py3-none-any.whl", hash = "sha256:0cbd6d09230dd36ae566e550b808f28ebdc1ab91e8f862d78e12ea9d53165467", size = 128913, upload-time = "2026-11-03T19:03:21.57Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/20/a1e8072a916ca31a59ded5a22b65e59ea904a26dcf8a42dc053a1abebe89/fips-0.2.0b3-py3-none-any.whl", hash = "sha256:9bdb9989c940fe2c5305406dc994ce9153b614165b628ab8e924ceb4b466bea4", size = 300675, upload-time = "2026-12-12T01:05:36.339Z" },
 ]
 
 [package.optional-dependencies]
@@ -4461,7 +4460,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "cartopy" },
-    { name = "fips", extras = ["viz"], marker = "extra == 'inversion'", specifier = ">=0.2.0b2,<0.2.0b3" },
+    { name = "fips", extras = ["viz"], marker = "extra == 'inversion'", specifier = ">=0.2.0b3" },
     { name = "geopandas" },
     { name = "joblib", marker = "extra == 'inversion'", specifier = ">=1.5.3" },
     { name = "lair", extras = ["geo", "science"], git = "https://github.com/jmineau/lair?rev=v2026.12.12" },
