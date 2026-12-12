@@ -58,6 +58,12 @@ def get_geodf(
     """
     Resolve a geometry argument: a GeoDataFrame, a path or packaged file to read, or
     ``False`` / ``None`` for no geometry (returns ``None``). ``True`` raises.
+
+    Parameters
+    ----------
+    obj : str, pathlib.Path, gpd.GeoDataFrame, bool or None
+        The geometry: a GeoDataFrame, a path or a packaged file (anything with ``open``) to
+        read, or ``False`` or ``None`` for none. ``True`` raises ``ValueError``.
     """
     if isinstance(obj, gpd.GeoDataFrame):
         return obj
@@ -80,6 +86,11 @@ def load_trax_lines(meters=False) -> gpd.GeoDataFrame:
     """
     The TRAX lines (``UTA_TRAX.geojson`` under ``$LINGROUP_DATA_DIR``), one row per
     line with its letter in ``line``. ``meters=True`` returns them in UTM 12N.
+
+    Parameters
+    ----------
+    meters : bool
+        Return UTM 12N coordinates instead of lon/lat.
     """
     lines = gpd.read_file(
         group_dir() / "spatial/transportation/light_rail/UTA_TRAX.geojson"
@@ -102,6 +113,15 @@ def load_trax_points(
     ``lines`` holds the sorted letters of every line within ``spacing / 2``
     (e.g. ``"BGR"``). Coordinates are whole metres in UTM 12N with ``meters=True``,
     else lon/lat rounded to 5 decimals.
+
+    Parameters
+    ----------
+    spacing : int
+        Distance between the points [m].
+    meters : bool
+        Return UTM 12N coordinates instead of lon/lat.
+    resolution_factor : int, optional
+        Passed to :func:`lair.geo.points_along_line`; each value has its own cache file.
     """
     rf = "" if resolution_factor is None else f"_rf{resolution_factor}"
     points_geojson = (
@@ -158,6 +178,15 @@ def filter_near_routes(
     The per-line buffers are dissolved into one geometry first: where lines share
     track (the red/blue/green downtown trunk) a point falls inside several buffers and
     a plain ``sjoin`` duplicated it — the old builder more than doubled rows there.
+
+    Parameters
+    ----------
+    gps : gpd.GeoDataFrame
+        The GPS points.
+    routes : gpd.GeoDataFrame
+        The route lines.
+    buffer : float
+        The distance a point may be from a route, in the units of ``routes``' CRS.
     """
     routes_buff = gpd.GeoDataFrame(
         geometry=[routes.buffer(buffer).union_all()], crs=routes.crs
@@ -178,6 +207,11 @@ def load_depot_footprint(meters: bool = False) -> gpd.GeoDataFrame:
     One feature per yard (``name``: JRRSC, MRSC). Data-derived: the 5–95 % box of the
     per-minute median positions of degraded fixes (trx01 at JRRSC, trx03 at MRSC,
     Jan–Aug 2025), padded 15 m. Roughly 120 × 180 m and 220 × 230 m.
+
+    Parameters
+    ----------
+    meters : bool
+        Return UTM 12N coordinates instead of lon/lat.
     """
     with (
         files("slv.measurements.mobile").joinpath("trax_depots.geojson").open("r") as f
@@ -187,7 +221,14 @@ def load_depot_footprint(meters: bool = False) -> gpd.GeoDataFrame:
 
 
 def load_storage_polygons(meters: bool = False) -> gpd.GeoDataFrame:
-    """All storage yards in :data:`storage_locations`, one row each with a ``name``."""
+    """
+    All storage yards in :data:`storage_locations`, one row each with a ``name``.
+
+    Parameters
+    ----------
+    meters : bool
+        Return UTM 12N coordinates instead of lon/lat.
+    """
     rows = []
     for name, src in storage_locations.items():
         polygons = get_geodf(src)
