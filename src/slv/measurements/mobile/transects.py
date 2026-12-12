@@ -50,11 +50,11 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 from lair import transects as tr
+from lair.clock import to_naive_utc
 from pyproj import Transformer
 
 from slv import get_data_dir
 from slv._files import replacing
-from slv._time import naive_utc
 
 TRANSECT_LINES = {"r": "Red", "g": "Green", "b": "Blue"}
 
@@ -249,7 +249,7 @@ def build_network_transects(
     n_points = len(pts)
 
     obs = sort_by_time(obs).reset_index(drop=True)
-    t = naive_utc(obs["Time_UTC"])
+    t = to_naive_utc(obs["Time_UTC"])
     t_s = t.values.astype("datetime64[ns]").astype("int64") / 1e9
     gap_s = pd.Timedelta(max_gap).total_seconds()
 

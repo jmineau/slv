@@ -92,7 +92,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/xarray-2026.9.0-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/xesmf-0.9.2-pyhd8ed1ab_0.conda
       - pypi: ./
-      - pypi: git+https://github.com/jmineau/lair?rev=v2026.12.12#9701e2e0e96307753cd4bf781418d2e1280e5896
+      - pypi: git+https://github.com/jmineau/lair?rev=v2026.12.13#ae961ad18152f48862a2f5e702b96ae3213f24ac
       - pypi: git+https://github.com/jmineau/uataq?rev=v2026.12.0#f90c34c348c3deb3a7372ad2bb6711b260c31e28
       - pypi: https://files.pythonhosted.org/packages/01/f9/575c8d760eae1fc99651b7cc5efd96ad5379ca4d6b53750b0fb4fe983f34/imagesize-2.0.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/02/10/5da547df7a391dcde17f59520a231527b8571e6f46fc8efb02ccb370ab12/docutils-0.22.4-py3-none-any.whl
@@ -1582,7 +1582,7 @@ packages:
   requires_dist:
   - cartopy
   - geopandas
-  - lair[geo,science] @ git+https://github.com/jmineau/lair@v2026.12.12
+  - lair[geo,science] @ git+https://github.com/jmineau/lair@v2026.12.13
   - matplotlib
   - numpy
   - pandas
@@ -1598,9 +1598,9 @@ packages:
   - joblib>=1.5.3 ; extra == 'inversion'
   - tqdm ; extra == 'inversion'
   requires_python: '>=3.11'
-- pypi: git+https://github.com/jmineau/lair?rev=v2026.12.12#9701e2e0e96307753cd4bf781418d2e1280e5896
+- pypi: git+https://github.com/jmineau/lair?rev=v2026.12.13#ae961ad18152f48862a2f5e702b96ae3213f24ac
   name: lair
-  version: 2026.12.12
+  version: 2026.12.13
   requires_dist:
   - cf-xarray>=0.10.4
   - dask>=2024.4.2

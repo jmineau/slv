@@ -10,7 +10,7 @@ import pandas as pd
 from cartopy import crs as ccrs
 from lair.air import wind_components, wind_direction
 from lair.background import rolling_baseline
-from lair.geo import add_latlon_ticks
+from lair.ticks import add_latlon_ticks
 
 PC = ccrs.PlateCarree()
 

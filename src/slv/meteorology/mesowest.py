@@ -25,9 +25,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from lair.air import wind_direction as _uv_direction
+from lair.clock import to_naive_utc
 
 from slv import get_data_dir
-from slv._time import naive_utc
 
 #: Columns renamed on read, so callers do not carry MesoWest's ``_set_1`` suffixes.
 _RENAME = {
@@ -159,7 +159,7 @@ def station_hourly(
     df = df.set_index("Time_UTC").sort_index()
 
     if time_range is not None:
-        start, stop = (None if t is None else naive_utc([t])[0] for t in time_range)
+        start, stop = (None if t is None else to_naive_utc(t) for t in time_range)
         df = df.loc[start:stop]
     if columns is not None:
         df = df[[c for c in columns if c in df.columns]]

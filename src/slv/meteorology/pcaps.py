@@ -2,6 +2,7 @@
 
 import warnings
 from pathlib import Path
+from typing import TypeVar
 
 import lair.pcaps
 import lair.soundings
@@ -39,6 +40,8 @@ def get_soundings(
         **kwargs,
     )
 
+
+_Data = TypeVar("_Data", pd.DataFrame, pd.Series)
 
 DEFAULT_THRESHOLD = 4.04  # MJ m^-2 (valley heat deficit), Whiteman et al. (2014)
 DEFAULT_MIN_PERIODS = 3
@@ -183,7 +186,7 @@ def get_pcap_events(
     return pd.read_csv(cache, parse_dates=["start", "end"])
 
 
-def filter_pcap_events(data: pd.Series | pd.DataFrame, level=None):
+def filter_pcap_events(data: _Data, level=None) -> _Data:
     """
     Drop the rows of ``data`` that fall within a PCAP event.
 
@@ -204,6 +207,4 @@ def filter_pcap_events(data: pd.Series | pd.DataFrame, level=None):
     times = data.index.get_level_values(level) if level is not None else data.index
     time_range = (times.min(), times.max())
     events = get_pcap_events(time_range)
-    # lair types `data` as a DataFrame; it takes a Series as well.
-    # pyrefly: ignore[bad-argument-type]
     return lair.pcaps.filter_pcap_events(data, events=events, level=level)

@@ -7,8 +7,9 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
+from lair.clock import to_naive_utc
 
-from slv._time import local_time, naive_utc
+from slv._time import local_time
 from slv.domain import UTC_OFFSET
 from slv.inversion._once import once
 from slv.measurements import aggregate_obs, load_concentrations
@@ -111,8 +112,8 @@ def load_mobile_obs(
     )
     if list(df.index.names) != ["obs_location", "obs_time"]:
         df = df.set_index(["obs_location", "obs_time"])
-    t = naive_utc(df.index.get_level_values("obs_time"))
-    t0, t1 = (naive_utc([x])[0] for x in time_range)
+    t = to_naive_utc(df.index.get_level_values("obs_time"))
+    t0, t1 = (to_naive_utc(x) for x in time_range)
     keep = np.asarray((t >= t0) & (t < t1))
     if subset_hours is not None:
         keep &= np.asarray(local_time(t, utc_offset).hour.isin(subset_hours))

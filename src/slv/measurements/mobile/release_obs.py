@@ -30,8 +30,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from lair.clock import to_naive_utc
 
-from slv._time import naive_utc
 from slv.measurements.mobile.calibration import _in_window
 from slv.measurements.mobile.gps import sort_by_time
 from slv.measurements.mobile.location import ON_TRACK, OUTDOOR
@@ -53,7 +53,7 @@ def inlet_lag_seconds(
     between epochs gets the nearest epoch's lag (source ``"nearest"``), so data are kept but
     the assumption stays visible and can be filtered on.
     """
-    t = naive_utc(times)
+    t = to_naive_utc(times)
     n = len(t)
     if lag is None:
         return np.zeros(n), np.full(n, "none", dtype=object)
@@ -200,7 +200,7 @@ def trax_receptor_observations(
     lo, hi = (win.t0 + shift).to_numpy(), (win.t1 + shift).to_numpy()
 
     rec = ch4.copy()
-    t = naive_utc(rec["Time_UTC"])
+    t = to_naive_utc(rec["Time_UTC"])
     rec["Time_UTC"] = t
     rec = rec.loc[rec["CH4_ppm"].notna()]
     if not include_uncalibrated and "cal_source" in rec:

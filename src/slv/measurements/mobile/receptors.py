@@ -43,12 +43,13 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 import shapely
+from lair.clock import to_naive_utc
 from pyproj import Transformer
 from scipy.spatial import KDTree
 
 from slv import get_data_dir
 from slv._files import replacing
-from slv._time import local_time, naive_utc
+from slv._time import local_time
 from slv.domain import UTC_OFFSET
 from slv.measurements.mobile.gps import sort_by_time
 from slv.measurements.mobile.network import (
@@ -176,7 +177,7 @@ def _line_geometries() -> dict[str, shapely.Geometry]:
 
 
 def _posix_seconds(times) -> np.ndarray:
-    t = naive_utc(times)
+    t = to_naive_utc(times)
     return t.values.astype("datetime64[s]").astype("int64")
 
 
@@ -245,7 +246,7 @@ def find_segment_crossings(
     if dwells is not None and len(dwells):
         # find_dwells' dwells are disjoint and in time order: the last one starting at or
         # before a fix is the only one it can be inside
-        t = naive_utc(fixes["Time_UTC"]).values.astype("datetime64[ns]")
+        t = to_naive_utc(fixes["Time_UTC"]).values.astype("datetime64[ns]")
         start = dwells["t_start"].to_numpy().astype("datetime64[ns]")
         end = dwells["t_end"].to_numpy().astype("datetime64[ns]")
         i = np.searchsorted(start, t, side="right") - 1
@@ -370,8 +371,8 @@ def _minute_positions(fixes: pd.DataFrame) -> pd.DataFrame:
     for a run-detection loop and a dwell lasts tens of minutes, so nothing is lost.
     """
     x, y = _TO_UTM.transform(fixes.Longitude_deg.values, fixes.Latitude_deg.values)
-    t = naive_utc(fixes.Time_UTC)
-    m = pd.DataFrame({"minute": t.floor("min"), "x": x, "y": y})
+    t = to_naive_utc(fixes.Time_UTC)
+    m = pd.DataFrame({"minute": t.dt.floor("min"), "x": x, "y": y})
     out = m.groupby("minute").agg(x=("x", "median"), y=("y", "median"), n=("x", "size"))
     return out.sort_index()
 
@@ -563,7 +564,7 @@ def build_dwell_releases(
         )
     if dwells.empty:
         return pd.DataFrame(columns=RELEASE_COLUMNS)
-    t = naive_utc(fixes.Time_UTC)
+    t = to_naive_utc(fixes.Time_UTC)
     order = np.argsort(t.values)
     ts = t.values[order]
 

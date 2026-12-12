@@ -220,20 +220,20 @@ class TestLoadersAlignByPeriod:
 
 
 class TestBboxCropsTheInventory:
-    """The loaders crop by ``bbox`` (west, south, east, north); ``extent`` is for maps."""
+    """
+    The loaders crop by ``bbox`` (west, south, east, north) widened by one inventory
+    cell, so the edge cells of the flux grid are regridded from whole cells; ``extent``
+    is for maps.
+    """
 
-    bbox = (
-        -112.1,
-        40.7,
-        -111.9,
-        40.9,
-    )  # cells on the edge are kept: 3 by 3 of the 4 by 4 cells below
+    bbox = (-112.13, 40.67, -111.87, 40.93)  # 5 by 5 of the 7 by 7 cells below, widened
 
     @pytest.fixture
     def grid_inventory(self, monkeypatch, identity_regrid):
-        lon, lat = [-112.2, -112.1, -112.0, -111.9], [40.6, 40.7, 40.8, 40.9]
+        lon = [-112.3, -112.2, -112.1, -112.0, -111.9, -111.8, -111.7]
+        lat = [40.5, 40.6, 40.7, 40.8, 40.9, 41.0, 41.1]
         data = xr.DataArray(
-            np.arange(16.0).reshape(1, 4, 4),
+            np.arange(49.0).reshape(1, 7, 7),
             coords={"time": pd.to_datetime(["2020-01-01"]), "lat": lat, "lon": lon},
             dims=("time", "lat", "lon"),
             name="flux",
@@ -258,14 +258,18 @@ class TestBboxCropsTheInventory:
             out_grid=None, flux_times=pd.to_datetime(["2020-01-01"]), bbox=self.bbox
         )
         assert sorted(prior.index.get_level_values("lat").unique()) == [
+            40.6,
             40.7,
             40.8,
             40.9,
+            41.0,
         ]
         assert sorted(prior.index.get_level_values("lon").unique()) == [
+            -112.2,
             -112.1,
             -112.0,
             -111.9,
+            -111.8,
         ]
 
     @pytest.mark.parametrize(
