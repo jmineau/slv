@@ -1783,8 +1783,8 @@ wheels = [
 
 [[package]]
 name = "lair"
-version = "2026.12.12"
-source = { git = "https://github.com/jmineau/lair?rev=v2026.12.12#9701e2e0e96307753cd4bf781418d2e1280e5896" }
+version = "2026.12.13"
+source = { git = "https://github.com/jmineau/lair?rev=v2026.12.13#ae961ad18152f48862a2f5e702b96ae3213f24ac" }
 dependencies = [
     { name = "cf-xarray" },
     { name = "dask" },
@@ -4463,7 +4463,7 @@ requires-dist = [
     { name = "fips", extras = ["viz"], marker = "extra == 'inversion'", specifier = ">=0.2.0b3" },
     { name = "geopandas" },
     { name = "joblib", marker = "extra == 'inversion'", specifier = ">=1.5.3" },
-    { name = "lair", extras = ["geo", "science"], git = "https://github.com/jmineau/lair?rev=v2026.12.12" },
+    { name = "lair", extras = ["geo", "science"], git = "https://github.com/jmineau/lair?rev=v2026.12.13" },
     { name = "matplotlib" },
     { name = "numpy" },
     { name = "pandas" },

@@ -329,5 +329,5 @@ def test_vhd_integrates_to_the_slv_height_as_lair_did_by_default(monkeypatch):
     pcaps._determine_pcap_events((None, None), 1.0, 2)
     assert pcaps.INTEGRATION_HEIGHT == 2200
     pd.testing.assert_series_equal(
-        seen[0], pcaps.lair.pcaps.valleyheatdeficit(soundings)
+        seen[0], pcaps.lair.pcaps.valleyheatdeficit(soundings, integration_height=2200)
     )

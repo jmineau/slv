@@ -149,7 +149,11 @@ def _on_flux_grid(inv, out_grid, flux_times, flux_freq, bbox, units):
     repeats its period). Returns the Series.
     """
     if bbox:
-        inv = inv.clip(bbox=bbox)
+        # lair keeps the cells whose centers are in the box; widen it by a cell so the
+        # flux grid's edge cells are regridded from whole inventory cells
+        dx, dy = (abs(float(inv.data[c][1] - inv.data[c][0])) for c in ("lon", "lat"))
+        west, south, east, north = bbox
+        inv = inv.clip(bbox=(west - dx, south - dy, east + dx, north + dy))
     if units:
         inv = inv.convert_units(units)
     total = inventories.sum_sectors(inv.data)

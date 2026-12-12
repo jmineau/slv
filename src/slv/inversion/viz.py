@@ -11,7 +11,8 @@ import numpy as np
 import pandas as pd
 from cartopy.mpl.geoaxes import GeoAxes
 from fips import Covariance, Posterior
-from lair.geo import PC, add_latlon_ticks, extent2bbox
+from lair.geo import PC, extent2bbox
+from lair.ticks import add_latlon_ticks
 
 from slv.basemap import SaltLake
 
