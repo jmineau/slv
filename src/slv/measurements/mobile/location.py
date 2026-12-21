@@ -169,6 +169,18 @@ def location_features(
     measure the distance of every fix to the track and to the yards (the slow part of
     a year of fixes; the result is the same for any number; ``-1`` is every CPU the
     job was given).
+
+    Parameters
+    ----------
+    gps : pd.DataFrame
+        GPS fixes indexed by time, with ``Latitude_deg`` and ``Longitude_deg``; ``Speed_m_s``
+        and ``N_Sat`` are used when present.
+    cr1000 : pd.DataFrame, optional
+        The logger record, for the power and roof T/RH features.
+    storage_polygons : gpd.GeoDataFrame, optional
+        The yards, with a ``name`` column; all of them by default.
+    workers : int
+        Threads that measure the distances; ``-1`` is every CPU the job was given.
     """
     g = _prep_gps(gps)
     if "Speed_m_s" not in g.columns:
@@ -372,6 +384,14 @@ def state_intervals(
 
     ``end`` is the last minute of the run (inclusive). Runs shorter than
     ``min_minutes`` are dropped (not merged) — useful to list depot stays only.
+
+    Parameters
+    ----------
+    states : pd.Series or pd.DataFrame
+        The per-minute state, or the table (:func:`~.classify_location`) whose ``state``
+        column is used.
+    min_minutes : int
+        The shortest run kept.
     """
     s = states["state"] if isinstance(states, pd.DataFrame) else states
     s = s.astype(object)
@@ -395,6 +415,15 @@ def label_observations(
     Per-observation ``state`` from the per-minute table (time floored to the minute).
 
     Times outside the classified range come back as NaN.
+
+    Parameters
+    ----------
+    obs : pd.DataFrame
+        The observations; with no ``time_col`` column, the index is the time.
+    states : pd.DataFrame
+        The per-minute table from :func:`~.classify_location`.
+    time_col : str
+        The observations' time column.
     """
     t = (
         pd.to_datetime(obs[time_col])
@@ -426,6 +455,14 @@ def filter_location(
     """
     Keep rows whose ``state`` is in ``location`` (a ``LOCATION_SETS`` name or a
     tuple of states). ``None``/``"all"`` keeps every row.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        TRAX obs with a ``state`` column; a frame without one is returned as it is.
+    location : str or tuple of str, optional
+        A ``LOCATION_SETS`` name or the states to keep; ``None`` or ``"all"`` keeps every
+        row.
     """
     if location is None or "state" not in df.columns:
         return df
@@ -453,6 +490,20 @@ def label_trax_location(
     threads that measure the fixes' distance to the track and the yards
     (:func:`~slv.measurements.mobile.location.location_features`); the labels are the
     same for any number.
+
+    Parameters
+    ----------
+    obs : pd.DataFrame
+        TRAX obs with ``Time_UTC``.
+    site : str
+        The TRAX train, such as ``"trx01"``.
+    time_range : tuple, optional
+        ``(start, end)`` of the GPS to read; the span of ``obs`` to the whole days by
+        default.
+    states : pd.DataFrame, optional
+        A per-minute classification to use instead of building one.
+    workers : int
+        Processes that read the GPS files, and threads that measure the fixes' distances.
     """
     from slv.measurements.mobile.gps import read_trax_gps
 

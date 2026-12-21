@@ -136,6 +136,19 @@ def assign_lines(
     Samples with no eligible vote (a point with no line tag, or half an hour on shared
     track with no exclusive point either side) come back ``""`` and are left out of every
     line's transits.
+
+    Parameters
+    ----------
+    point_lines : np.ndarray
+        The ``lines`` string of each sample's network point.
+    time_s : np.ndarray
+        The sample times [POSIX s], sorted.
+    hit : np.ndarray
+        Whether each sample snapped to a point.
+    window_s : float
+        How far before and after a sample the votes are counted [s].
+    letters : str
+        The line letters that can be assigned.
     """
     n = len(point_lines)
     tags = np.asarray(point_lines, dtype=str)
@@ -421,6 +434,12 @@ def network_transects_dir(transects_dir: str | Path | None = None) -> Path:
     """
     The network transects folder: ``NETWORK_DIR`` under *transects_dir*, by default
     ``trax/transects`` in the user data directory.
+
+    Parameters
+    ----------
+    transects_dir : str or pathlib.Path, optional
+        The folder of the transects; ``trax/transects`` in the user data directory by
+        default.
     """
     base = (
         get_data_dir("SLV_USER_DATA_DIR") / "trax" / "transects"

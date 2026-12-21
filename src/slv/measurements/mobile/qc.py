@@ -53,6 +53,15 @@ def apply_slope_guard(df: pd.DataFrame, tol: float | None = SLOPE_TOL) -> pd.Dat
 
     ``df`` needs ``Time_UTC``, ``CH4`` and ``CH4d_m``; ``tol=None`` is a no-op. Days with fewer
     than 100 sloped rows are left alone (no robust median).
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        LGR rows with ``Time_UTC``, ``CH4`` and ``CH4d_m``; a frame without ``CH4d_m`` is
+        returned as it is.
+    tol : float, optional
+        The largest fraction the slope may differ from the day's median (:data:`SLOPE_TOL`);
+        ``None`` skips the guard.
     """
     if tol is None or "CH4d_m" not in df.columns:
         return df
@@ -86,6 +95,13 @@ def dropout_times(
     (:func:`apply_dropout_rule`). Atmosphere is ``ID_CH4 == -10``, as in
     :func:`~.normalize_pollutant`: a missing ID is not atmosphere
     (the pipeline leaves it blank on reference rows that read 0 ppm).
+
+    Parameters
+    ----------
+    support : pd.DataFrame
+        The unvalidated LGR record, with ``Time_UTC``, ``CH4_raw`` and ``ID_CH4``.
+    threshold : float
+        CH4 [ppm] below which an atmosphere row is a dropout (:data:`DROPOUT_CH4_PPM`).
     """
     if support.empty:
         return pd.Series(dtype="datetime64[ns]")
@@ -103,6 +119,15 @@ def apply_dropout_rule(
     The analyzer does not fail cleanly: on the way into (and out of) a dropout it reads a few
     per cent to 25 % low for minutes to hours, and everything it reports above 1.70 ppm passes
     QC. ``dropouts`` comes from :func:`dropout_times`.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        LGR rows with ``Time_UTC``.
+    dropouts : pd.Series
+        The dropout times from :func:`dropout_times`.
+    window_min : int
+        Rows this many minutes or fewer from a dropout are dropped (:data:`DROPOUT_WINDOW_MIN`).
     """
     if df.empty or dropouts is None or len(dropouts) == 0:
         return df
@@ -127,6 +152,17 @@ def apply_pressure_rule(
     ``manual_cal`` rows are left alone by default: they are governed by
     :func:`~.apply_low_pressure_rule`, which deliberately keeps 100-135 torr for the analyzers that
     ran there (validated against UOU).
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        LGR rows with ``Time_UTC`` and ``cal_source``.
+    pressure : pd.Series
+        Cavity pressure [torr], indexed by ``Time_UTC``.
+    band : tuple of float, optional
+        ``(low, high)`` pressure [torr] a row must be inside; ``None`` skips the rule.
+    sources : tuple of str
+        The ``cal_source`` values the rule applies to.
     """
     if band is None or df.empty or pressure is None or len(pressure) == 0:
         return df
@@ -160,6 +196,16 @@ def recover_hot_rows(
 
     Returns the recovered rows (``Time_UTC``, ``CH4``), indexed like ``cal``, which the
     caller writes into ``cal`` before :func:`~.apply_slope_guard`.
+
+    Parameters
+    ----------
+    cal : pd.DataFrame
+        The calibrated LGR rows, with ``Time_UTC``, ``CH4``, ``CH4d_m``, ``CH4d_b`` and
+        ``QAQC_Flag``.
+    support : pd.DataFrame
+        The unvalidated LGR record, with ``Time_UTC``, ``CH4_raw`` and ``ID_CH4``.
+    flag : int
+        The ``QAQC_Flag`` of the rows to recover.
     """
     from slv.measurements.pollutants import normalize_pollutant
 
@@ -206,6 +252,14 @@ def apply_low_pressure_rule(
     cavity) over −63, and −64 is an accepted flag, so a low-pressure row on a hot
     afternoon is kept with no −63 to show for it. ``band=None`` drops all −63 rows and
     tags none.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        LGR rows with ``CH4``, ``QAQC_Flag`` and ``Cavity_P_torr``.
+    band : tuple of float, optional
+        ``(low, high)`` cavity pressure [torr] inside which a −63 row is kept
+        (:data:`LOW_PRESSURE_BAND`); ``None`` drops them all.
     """
     out = df.copy()
     is63 = out["QAQC_Flag"] == -63

@@ -93,6 +93,15 @@ def read_horel_cr1000(
     pilot era. ``time_range`` is any pair pandas can parse. ``workers`` is the number of
     processes that read the files (passed to ``uataq.read_data``); the frame is the same for
     any number.
+
+    Parameters
+    ----------
+    time_range : tuple
+        ``(start, end)``, any pair pandas can parse.
+    site : str
+        The TRAX train, such as ``"trx01"``.
+    workers : int
+        Processes that read the files.
     """
     try:
         d = uataq.read_data(
@@ -166,6 +175,17 @@ def read_lin_gps(
     the LGR. Only records while the Pi has train power. ``workers`` is the number of
     processes that read the files (passed to ``uataq.read_data``); the frame is the same for
     any number.
+
+    Parameters
+    ----------
+    time_range : tuple
+        ``(start, end)``, any pair pandas can parse.
+    site : str
+        The TRAX train, such as ``"trx01"``.
+    lvl : str
+        The pipeline level to read.
+    workers : int
+        Processes that read the files.
     """
     try:
         df = uataq.read_data(
@@ -274,6 +294,11 @@ def lin_clock_offset_by_day(gps: pd.DataFrame) -> pd.Series:
     clocks agree, which this measures: see :func:`fill_gps_gaps_with_horel`. A frame with no
     fixes (or no ``Pi_Time``) gives an empty series, still indexed by day, so that
     :func:`clock_checked_days` finds no checked day in it.
+
+    Parameters
+    ----------
+    gps : pd.DataFrame
+        A lin GPS frame (:func:`read_lin_gps`), with ``Pi_Time``.
     """
     if not len(gps) or "Pi_Time" not in gps.columns:
         return pd.Series(dtype=float, index=pd.DatetimeIndex([]))
@@ -297,6 +322,17 @@ def clock_checked_days(
     judged on the nearest days within ``neighbour_days`` on each side (the Pi clock drifts
     over days, not minutes, so a bracketed gap is safe — and Aug-Oct 2018, when the clock was
     days off, fails this test).
+
+    Parameters
+    ----------
+    offsets : pd.Series
+        The offset [s] of each UTC day (:func:`lin_clock_offset_by_day`).
+    days : array-like
+        The days to judge.
+    max_clock_offset_s : float
+        The largest offset [s] a day may have.
+    neighbour_days : int
+        How many days on each side stand in for a day with no lin GPS.
     """
     ok = set()
     for d in pd.DatetimeIndex(days):
@@ -330,6 +366,20 @@ def fill_gps_gaps_with_horel(
     both sides are on GPS time and it can stand in wherever the Pi clock is trustworthy
     (:func:`clock_checked_days`). Adds ``gps_source`` (``"lin"`` / ``"horel"``) so the filled rows
     can be dropped or compared at load time.
+
+    Parameters
+    ----------
+    data : pd.DataFrame
+        LGR rows with ``Time_UTC`` and ``Latitude_deg`` (NaN where the lin GPS had no fix).
+    site : str
+        The TRAX train, whose horel logger is read.
+    lin_gps : pd.DataFrame
+        The lin GPS record (:func:`read_lin_gps`), which says on which days the Pi clock
+        agrees with GPS.
+    max_clock_offset_s : float
+        The largest Pi clock offset [s] at which a day's rows are filled.
+    tolerance : str
+        How far from a row the nearest horel fix may be, as a pandas timedelta.
     """
     if "gps_source" not in data.columns:
         data = data.copy()
