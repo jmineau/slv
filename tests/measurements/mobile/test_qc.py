@@ -27,7 +27,7 @@ def test_low_pressure_rule_keeps_band_and_tags():
 
 
 def test_low_pressure_rule_tags_by_measured_pressure_whatever_the_flag():
-    """The pipeline writes -64 (hot cavity) over -63, so the tag follows the pressure."""
+    """The pipeline writes -64 (hot cavity) over -63, so the drop and the tag follow the pressure."""
     from slv.measurements.mobile.qc import LOW_PRESSURE_BAND, apply_low_pressure_rule
 
     rows = [  # (flag, torr, kept, tagged)
@@ -39,11 +39,12 @@ def test_low_pressure_rule_tags_by_measured_pressure_whatever_the_flag():
         (0, 120.0, True, True),  # any flag at low pressure
         (0, 140.0, True, False),
         (-64, 100.0, True, True),  # band edges are inclusive, as Series.between
-        (-64, 99.9, True, False),
+        (-64, 99.9, False, False),  # outside the band and PRESSURE_BAND: dropped
         (0, 134.9, True, True),  # the pipeline's own bounds (135, 145) are normal
         (0, 135.0, True, False),
         (0, 145.0, True, False),
-        (-64, 60.0, True, False),  # outside the band: not tagged
+        (-64, 60.0, False, False),  # collapsed pressure: dropped, as a -63 row is
+        (0, 30.0, False, False),  # whatever the flag
     ]
     flag, torr, kept, tagged = zip(*rows, strict=True)
     df = pd.DataFrame(
@@ -57,8 +58,13 @@ def test_low_pressure_rule_tags_by_measured_pressure_whatever_the_flag():
     out = apply_low_pressure_rule(df, LOW_PRESSURE_BAND)
     assert out.CH4.notna().tolist() == list(kept)
     assert out.low_pressure.tolist() == list(tagged)
-    # band=None tags nothing
-    assert not apply_low_pressure_rule(df, None).low_pressure.any()
+    # band=None tags nothing, and drops every -63 row and every row outside 135-145 torr
+    none = apply_low_pressure_rule(df, None)
+    assert not none.low_pressure.any()
+    ok = (df.QAQC_Flag != -63) & (
+        df.Cavity_P_torr.between(135, 145) | df.Cavity_P_torr.isna()
+    )
+    assert none.CH4.notna().tolist() == ok.tolist()
 
 
 def test_slope_guard_drops_outlier_slope_rows():

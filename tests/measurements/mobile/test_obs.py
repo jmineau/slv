@@ -30,6 +30,25 @@ def test_load_without_low_pressure_drops_hot_cavity_rows_at_low_pressure(
     assert kept.Time_UTC.tolist() == [t[0], t[3]]
 
 
+def test_build_drops_manual_cal_rows_at_a_collapsed_pressure_whatever_the_flag(
+    monkeypatch,
+):
+    """The pipeline writes -64 (hot cavity) over -63, so the drop follows the pressure."""
+    t = pd.date_range("2025-07-01 20:00", periods=3, freq="10s")
+    tables = {
+        ("lgr_ugga_manual_cal", "qaqc"): pd.DataFrame(
+            {
+                "Time_UTC": t,
+                "CH4": 2.0,
+                "QAQC_Flag": [0, -63, -64],
+                "Cavity_P_torr": [140.0, 50.0, 50.0],
+            }
+        )
+    }
+    out = _build(monkeypatch, tables, (t[0], t[-1]))
+    assert out.Time_UTC.tolist() == [t[0]]
+
+
 def test_load_trax_obs_applies_the_location_filter(tmp_path):
     from slv.measurements.mobile.obs import load_trax_obs
 

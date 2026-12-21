@@ -319,9 +319,11 @@ def build_trax_obs(
     valid range). Manual-cal rows flagged −63 (cavity pressure outside 135–145 torr) are kept
     when the pressure is inside ``low_pressure`` (default :data:`~.LOW_PRESSURE_BAND`), and
     every manual-cal row whose measured pressure is inside that band and outside 135–145 torr is
-    tagged ``low_pressure=True``, whatever its flag (:func:`~.apply_low_pressure_rule`);
-    ``low_pressure=None`` drops the −63 rows and tags none. Pipeline-calibrated rows whose slope deviates more than ``slope_tol`` from the
-    day's median slope, or from 1 where that median is itself more than ``slope_tol`` from 1,
+    tagged ``low_pressure=True``, whatever its flag; a manual-cal row whose pressure is outside
+    both is dropped, whatever its flag (:func:`~.apply_low_pressure_rule`);
+    ``low_pressure=None`` drops the −63 rows and those outside 135–145 torr, and tags none.
+    Pipeline-calibrated rows whose slope deviates more than ``slope_tol`` from the day's median
+    slope, or from 1 where that median is itself more than ``slope_tol`` from 1,
     are dropped (:func:`~.apply_slope_guard`; one bad reference period
     otherwise miscalibrates the next hour by 20–100 %), the hot-cavity rows that
     :func:`~.recover_hot_rows` brings back included. Then merged with *every* GPS fix by :func:`~.merge_with_gps` (no route buffer,
@@ -352,7 +354,8 @@ def build_trax_obs(
         Label every row's location (:func:`~.label_trax_location`).
     low_pressure : tuple of float or None
         The cavity-pressure band [torr] of the low-pressure rule
-        (:func:`~.apply_low_pressure_rule`); ``None`` drops every −63 row and tags none.
+        (:func:`~.apply_low_pressure_rule`); ``None`` drops every −63 row and every
+        manual-cal row outside :data:`~.PRESSURE_BAND`, and tags none.
     slope_tol : float or None
         The slope guard's tolerance (:func:`~.apply_slope_guard`); ``None`` turns it off.
     pressure_band : tuple of float or None
