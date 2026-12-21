@@ -1,6 +1,5 @@
 """Writing a file so that a reader never sees it half-written, and one writer at a time."""
 
-import fcntl
 import os
 import uuid
 from collections.abc import Iterator
@@ -47,7 +46,8 @@ def locked(path: str | Path) -> Iterator[None]:
 
     Processes on one or several nodes that lock the same ``path`` run the block one at
     a time; the lock is released when the block ends or the process dies. The folder
-    of ``path`` must exist. The lock file is left behind, empty.
+    of ``path`` must exist. The lock file is left behind, empty. Needs Linux or macOS
+    (``fcntl``).
 
     Examples
     --------
@@ -59,6 +59,8 @@ def locked(path: str | Path) -> Iterator[None]:
     >>> target.read_text()
     'start,end'
     """
+    import fcntl  # Linux and macOS only; the readers import this module on Windows too
+
     path = Path(path)
     with open(path.with_name(path.name + ".lock"), "a") as lock:
         fcntl.lockf(lock, fcntl.LOCK_EX)
