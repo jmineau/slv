@@ -4,7 +4,8 @@ The Jacobian build against a real ``stilt.Project`` made in a temp folder.
 The other Jacobian tests use a stand-in for ``stilt.Project``, so a rename in PYSTILT
 passes them. Here the project is the installed PYSTILT's own: its transport model is
 runtraj's replay model, which runs nothing and hands back particles given to it, so the
-footprints are real and no met data or HYSPLIT is needed.
+footprints are real and no met data or HYSPLIT is needed. ``runtraj`` is not a
+dependency of slv's own: it comes with the pinned pystilt.
 """
 
 import inspect
@@ -33,6 +34,12 @@ GRID = {
 TOWER = "-111.85_40.77_5"  # a receptor's location id
 FAR = "-110_40.77_5"  # outside the grid: its footprint is empty
 ONE_HOUR = 1
+
+
+OBS_TIMES = pd.to_datetime(["2024-06-10 19:00", "2024-06-11 19:00", "2024-06-12 19:00"])
+OBS = pd.Series(
+    2.0, index=obs_index(["wbb", "wbb", "ldf"], OBS_TIMES), name="concentration"
+)
 
 
 def release(time, longitude=-111.85):
@@ -69,9 +76,9 @@ def project_dir(tmp_path_factory):
     tables = folder / "particles"
     tables.mkdir()
     ran = [
-        release("2024-06-10 19:00"),
-        release("2024-06-11 19:00"),
-        release("2024-06-12 19:00", longitude=-110.0),
+        release(OBS_TIMES[0]),
+        release(OBS_TIMES[1]),
+        release(OBS_TIMES[2], longitude=-110.0),
     ]
     for rel in ran:
         particles(rel).to_parquet(tables / f"{rel.id}.parquet")
@@ -105,14 +112,9 @@ def config(project_dir):
     )
 
 
-OBS_TIMES = pd.to_datetime(["2024-06-10 19:00", "2024-06-11 19:00", "2024-06-12 19:00"])
-OBS = pd.Series(
-    2.0, index=obs_index(["wbb", "wbb", "ldf"], OBS_TIMES), name="concentration"
-)
-
-
 def test_jacobian_takes_the_arguments_slv_passes():
     parameters = inspect.signature(stilt.Project.jacobian).parameters
+    # parameters[0] is self
     assert list(parameters)[1:4] == ["sel", "target", "time_bins"]
     assert parameters["workers"].kind is inspect.Parameter.KEYWORD_ONLY
 
@@ -150,3 +152,4 @@ def test_project_jacobian_rows_follow_the_projects_footprints(config, capsys):
 def test_get_flux_jacobian_on_a_real_project(config):
     H = pl.get_flux_jacobian(config, OBS)
     assert H.rows.select("concentration").equals(OBS.index)
+    assert H.shape == (3, 8)  # four cells in each of the two monthly bins
