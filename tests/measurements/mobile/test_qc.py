@@ -58,8 +58,13 @@ def test_low_pressure_rule_tags_by_measured_pressure_whatever_the_flag():
     out = apply_low_pressure_rule(df, LOW_PRESSURE_BAND)
     assert out.CH4.notna().tolist() == list(kept)
     assert out.low_pressure.tolist() == list(tagged)
-    # band=None tags nothing
-    assert not apply_low_pressure_rule(df, None).low_pressure.any()
+    # band=None tags nothing, and drops every -63 row and every row outside 135-145 torr
+    none = apply_low_pressure_rule(df, None)
+    assert not none.low_pressure.any()
+    ok = (df.QAQC_Flag != -63) & (
+        df.Cavity_P_torr.between(135, 145) | df.Cavity_P_torr.isna()
+    )
+    assert none.CH4.notna().tolist() == ok.tolist()
 
 
 def test_slope_guard_drops_outlier_slope_rows():

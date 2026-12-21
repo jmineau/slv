@@ -9,9 +9,10 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-#: Cavity-pressure band (torr) inside which manual-cal rows flagged −63 (pressure outside the
-#: pipeline's 135–145 window) are kept. Manual-cal rows inside it and outside 135–145 torr are
-#: tagged ``low_pressure``, whatever their flag (:func:`~.apply_low_pressure_rule`). LGR 13-0221 ran at 131–134 torr
+#: Cavity-pressure band (torr) inside which manual-cal rows outside the pipeline's 135–145 window
+#: are kept, whatever their flag (−63, or −64 written over it); outside both they are dropped.
+#: Manual-cal rows inside it and outside 135–145 torr are tagged ``low_pressure``
+#: (:func:`~.apply_low_pressure_rule`). LGR 13-0221 ran at 131–134 torr
 #: in Jan–Mar 2025 and 102–110 torr from Jul 2026 with CH4 within 0.02 ppm of its normal-pressure
 #: behaviour; the 5–30 torr pressure
 #: collapses of 2016/2017/2019 stay excluded.
@@ -241,8 +242,8 @@ def apply_low_pressure_rule(
     df: pd.DataFrame, band: tuple[float, float] | None = LOW_PRESSURE_BAND
 ) -> pd.DataFrame:
     """
-    Keep rows flagged −63 whose ``Cavity_P_torr`` lies inside ``band``, and tag every row
-    whose cavity pressure is low.
+    Drop the rows whose ``Cavity_P_torr`` is outside ``band`` and is flagged −63 or outside
+    :data:`PRESSURE_BAND`, and tag every row whose cavity pressure is low.
 
     ``df`` must carry ``CH4`` (already validated with −63 among the accepted flags),
     ``QAQC_Flag`` and ``Cavity_P_torr``. Rows flagged −63 outside the band (or with no
@@ -260,8 +261,9 @@ def apply_low_pressure_rule(
     df : pd.DataFrame
         LGR rows with ``CH4``, ``QAQC_Flag`` and ``Cavity_P_torr``.
     band : tuple of float, optional
-        ``(low, high)`` cavity pressure [torr] inside which a −63 or off-normal row is
-        kept (:data:`LOW_PRESSURE_BAND`); ``None`` drops them all.
+        ``(low, high)`` cavity pressure [torr] inside which a row flagged −63 or outside
+        :data:`PRESSURE_BAND` is kept (:data:`LOW_PRESSURE_BAND`); ``None`` drops every
+        such row.
     """
     out = df.copy()
     is63 = out["QAQC_Flag"] == -63

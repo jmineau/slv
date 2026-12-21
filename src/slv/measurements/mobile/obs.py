@@ -321,8 +321,9 @@ def build_trax_obs(
     every manual-cal row whose measured pressure is inside that band and outside 135–145 torr is
     tagged ``low_pressure=True``, whatever its flag; a manual-cal row whose pressure is outside
     both is dropped, whatever its flag (:func:`~.apply_low_pressure_rule`);
-    ``low_pressure=None`` drops the −63 rows and those outside 135–145 torr, and tags none. Pipeline-calibrated rows whose slope deviates more than ``slope_tol`` from the
-    day's median slope, or from 1 where that median is itself more than ``slope_tol`` from 1,
+    ``low_pressure=None`` drops the −63 rows and those outside 135–145 torr, and tags none.
+    Pipeline-calibrated rows whose slope deviates more than ``slope_tol`` from the day's median
+    slope, or from 1 where that median is itself more than ``slope_tol`` from 1,
     are dropped (:func:`~.apply_slope_guard`; one bad reference period
     otherwise miscalibrates the next hour by 20–100 %), the hot-cavity rows that
     :func:`~.recover_hot_rows` brings back included. Then merged with *every* GPS fix by :func:`~.merge_with_gps` (no route buffer,
