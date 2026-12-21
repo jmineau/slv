@@ -204,3 +204,81 @@ def test_lgr_h2o_is_blank_where_id_co2_marks_the_period_bad(monkeypatch):
     assert obs["H2O"].iloc[0] == 13770.0
     h2o = load_concentrations("H2O", sites="wbb", site_config=site_config)
     assert h2o["H2O"].tolist() == [13770.0]
+
+
+def qc_reader(**row1):
+    """Reader of two 05:00 and 06:00 MST rows; row 1 gets ``row1`` columns."""
+
+    def read(site, instruments, **kwargs):
+        df = pd.DataFrame(
+            {
+                "Time_UTC": pd.date_range("2024-01-01 12:00", periods=2, freq="1h"),
+                "CO2d_ppm_cal": 420.0,
+                "ID_CO2": -10.0,
+                "CH4d_ppm_cal": 2.0,
+                "ID_CH4": -10.0,
+                "QAQC_Flag": 0,
+            }
+        )
+        for col, value in row1.items():
+            df.loc[1, col] = value
+        return {instruments: df.set_index("Time_UTC")}
+
+    return read
+
+
+@pytest.mark.parametrize(
+    ("row1", "kwargs", "kept"),
+    [
+        ({}, {}, [0, 1]),
+        ({"ID_CH4": 0}, {}, [0]),
+        ({"QAQC_Flag": 7}, {}, [0]),
+        ({"QAQC_Flag": -64}, {}, [0, 1]),  # CH4's extra default flags
+        ({"CH4d_ppm_cal": -999.0}, {}, [0]),
+        ({"CH4d_ppm_cal": 301.0}, {}, [0]),
+        ({"CH4d_ppm_cal": 301.0}, {"valid_range": {"CH4": (1.7, 400)}}, [0, 1]),
+        ({"CH4d_ppm_cal": 301.0}, {"valid_range": {"CO2": (1, 2)}}, [0]),
+        ({"QAQC_Flag": 7}, {"valid_flags": {"CH4": {0, 7}}}, [0, 1]),
+        ({}, {"valid_flags": {"CH4": {7}}}, []),
+        ({}, {"subset_hours": [5]}, [0]),
+        ({}, {"subset_hours": [5, 6]}, [0, 1]),
+    ],
+    ids=[
+        "all-good",
+        "bad-id",
+        "bad-flag",
+        "ch4-default-flag",
+        "below-range",
+        "above-range",
+        "range-override",
+        "range-override-other-pollutant",
+        "flags-override",
+        "flags-override-drops-every-row",
+        "subset-hours-one",
+        "subset-hours-both",
+    ],
+)
+def test_concentration_qc(monkeypatch, row1, kwargs, kept):
+    monkeypatch.setattr(concentrations.uataq, "read_data", qc_reader(**row1))
+    times = pd.date_range("2024-01-01 12:00", periods=2, freq="1h")
+    obs = load_concentrations("CH4", sites="wbb", **kwargs)
+    assert list(obs["Time_UTC"]) == list(times[kept])
+
+
+def test_bad_value_of_one_pollutant_keeps_the_other(monkeypatch):
+    monkeypatch.setattr(
+        concentrations.uataq, "read_data", qc_reader(ID_CO2=0, CH4d_ppm_cal=2.5)
+    )
+    obs = load_concentrations(["CH4", "CO2"], sites="wbb")
+    assert list(obs["CH4"]) == [2.0, 2.5]
+    assert obs["CO2"].isna().tolist() == [False, True]
+
+
+@pytest.mark.parametrize(("filter_pcaps", "kept"), [(False, [0, 1]), (True, [1])])
+def test_filter_pcaps_drops_the_pcap_hours(monkeypatch, filter_pcaps, kept):
+    monkeypatch.setattr(concentrations.uataq, "read_data", qc_reader())
+    # stand-in for the PCAP events (no sounding data in CI): the first hour is in one
+    monkeypatch.setattr(concentrations, "filter_pcap_events", lambda df: df.iloc[1:])
+    obs = load_concentrations("CH4", sites="wbb", filter_pcaps=filter_pcaps)
+    times = pd.date_range("2024-01-01 12:00", periods=2, freq="1h")
+    assert list(obs["Time_UTC"]) == list(times[kept])
