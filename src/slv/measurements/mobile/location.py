@@ -449,6 +449,29 @@ LOCATION_SETS: dict[str, tuple[str, ...] | None] = {
 }
 
 
+def _location_states(
+    location: str | tuple[str, ...] | None,
+) -> tuple[str, ...] | None:
+    """
+    The ``state`` values a ``location`` argument keeps: ``None`` for all of them.
+
+    Parameters
+    ----------
+    location : str, tuple of str or None
+        A ``LOCATION_SETS`` name, the states to keep, or ``None`` for all.
+    """
+    if location is None:
+        return None
+    if isinstance(location, str):
+        if location not in LOCATION_SETS:
+            raise ValueError(
+                f"Unknown location {location!r}; use one of {sorted(LOCATION_SETS)}, "
+                "a tuple of states or None"
+            )
+        return LOCATION_SETS[location]
+    return tuple(location)
+
+
 def filter_location(
     df: pd.DataFrame, location: str | tuple[str, ...] | None = "on_track"
 ) -> pd.DataFrame:
@@ -464,10 +487,8 @@ def filter_location(
         A ``LOCATION_SETS`` name or the states to keep; ``None`` or ``"all"`` keeps every
         row.
     """
-    if location is None or "state" not in df.columns:
-        return df
-    states = LOCATION_SETS[location] if isinstance(location, str) else tuple(location)
-    if states is None:
+    states = _location_states(location)
+    if states is None or "state" not in df.columns:
         return df
     return df[df["state"].isin(states)]
 

@@ -64,7 +64,7 @@ def inlet_lag_seconds(
     n = len(t)
     if lag is None:
         return np.zeros(n), np.full(n, "none", dtype=object)
-    if isinstance(lag, (int, float)):
+    if not isinstance(lag, pd.DataFrame):
         return np.full(n, float(lag)), np.full(n, "constant", dtype=object)
 
     start = np.asarray(pd.to_datetime(lag["start"]), dtype="datetime64[ns]")

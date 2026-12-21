@@ -391,6 +391,8 @@ def test_filter_location_sets():
     assert set(LOCATION_SETS) == {"on_track", "outdoor", "all"}
     # frames without a state column pass through untouched
     assert len(filter_location(df.drop(columns="state"))) == 6
+    with pytest.raises(ValueError, match="Unknown location 'outdoors'.*on_track"):
+        filter_location(df, "outdoors")
 
 
 def test_label_trax_location_with_given_states():

@@ -49,6 +49,8 @@ def test_load_trax_obs_applies_the_location_filter(tmp_path):
     assert load_trax_obs(cache).state.tolist() == ["route", "line", "stopped"]
     assert load_trax_obs(cache, location="outdoor").state.tolist() == states[:4]
     assert load_trax_obs(cache, location="all").state.tolist() == states
+    with pytest.raises(ValueError, match="Unknown location 'outdoors'.*on_track"):
+        load_trax_obs(cache, location="outdoors")
 
 
 def test_load_trax_obs_keeps_the_filtered_rows_with_their_offset_and_point(tmp_path):

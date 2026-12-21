@@ -39,6 +39,8 @@ def test_lag_none_and_constant():
     assert (s == 0).all() and (src == "none").all()
     s, src = inlet_lag_seconds(t, 7)
     assert (s == 7).all() and (src == "constant").all()
+    s, src = inlet_lag_seconds(t, np.int64(9))  # a numpy number is a number too
+    assert (s == 9).all() and (src == "constant").all()
 
 
 def test_lag_table_epoch_nearest_and_exclusive_end():
