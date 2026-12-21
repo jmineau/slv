@@ -237,7 +237,7 @@ def qc_reader(**row1):
         ({"CH4d_ppm_cal": -999.0}, {}, [0]),
         ({"CH4d_ppm_cal": 301.0}, {}, [0]),
         ({"CH4d_ppm_cal": 301.0}, {"valid_range": {"CH4": (1.7, 400)}}, [0, 1]),
-        ({"CH4d_ppm_cal": 301.0}, {"valid_range": {"CO2": (1, 2)}}, [0]),
+        ({"CH4d_ppm_cal": 301.0}, {"valid_range": {"CO2": (400, 500)}}, [0]),
         ({"QAQC_Flag": 7}, {"valid_flags": {"CH4": {0, 7}}}, [0, 1]),
         ({}, {"valid_flags": {"CH4": {7}}}, []),
         ({}, {"subset_hours": [5]}, [0]),
