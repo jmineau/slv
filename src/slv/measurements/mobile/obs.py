@@ -326,9 +326,10 @@ def build_trax_obs(
     slope, or from 1 where that median is itself more than ``slope_tol`` from 1,
     are dropped (:func:`~.apply_slope_guard`; one bad reference period
     otherwise miscalibrates the next hour by 20–100 %), the hot-cavity rows that
-    :func:`~.recover_hot_rows` brings back included. Then merged with the GPS fixes by :func:`~.merge_with_gps` (every fix inside
-    ``altitude_range``, :data:`~slv.domain.ALTITUDE_RANGE_MSL` by default; no route buffer,
-    no storage-yard removal) and, with ``classify``, labelled per minute by
+    :func:`~.recover_hot_rows` brings back included. Then merged with the GPS fixes by
+    :func:`~.merge_with_gps` (a fix outside ``altitude_range``,
+    :data:`~slv.domain.ALTITUDE_RANGE_MSL` by default, is dropped, and one with no altitude
+    is kept; no route buffer, no storage-yard removal) and, with ``classify``, labelled per minute by
     :func:`~.label_trax_location` (``state``, ``indoor``, ``yard_name``) so that the location
     filter is applied at load time (:func:`~.load_trax_obs`). Pass ``routes`` /
     ``storage_polygon`` in ``gps_kwargs`` to restore the old pre-filtering.
