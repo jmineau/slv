@@ -42,6 +42,29 @@ from slv.measurements.mobile.qc import (
 )
 
 
+def _read_level(site, instrument, lvl, time_range, workers) -> pd.DataFrame | None:
+    """
+    One level as uataq reads it, or None (saying why) when it has no files to read.
+
+    Only a missing or unreadable file is "no data": whatever the caller does with the frame
+    is outside the ``try``, so an error there stops the build instead of emptying the chunk.
+    """
+    try:
+        df = uataq.read_data(
+            site,
+            instruments=instrument,
+            level=lvl,
+            time_range=time_range,
+            workers=workers,
+        ).get(instrument)
+    except (FileNotFoundError, uataq.errors.ReaderError) as exc:
+        print(f"  no {instrument} {lvl} data: {exc!r}", flush=True)
+        return None
+    if df is None:
+        print(f"  no {instrument} {lvl} data", flush=True)
+    return df
+
+
 def _read_support(site, instrument, time_range, workers) -> pd.DataFrame:
     """
     Unvalidated qaqc columns the rules need: CH4 as reported, flag, cavity pressure, ID.
@@ -50,16 +73,8 @@ def _read_support(site, instrument, time_range, workers) -> pd.DataFrame:
     has to see the sub-1.70 ppm rows that validation removes, and the pressure rule has to see
     rows whose ``-63`` was overwritten by ``-64``.
     """
-    try:
-        df = uataq.read_data(
-            site,
-            instruments=instrument,
-            level="qaqc",
-            time_range=time_range,
-            workers=workers,
-        )[instrument]
-    except (FileNotFoundError, KeyError, ValueError, uataq.errors.ReaderError) as exc:
-        print(f"  no {instrument} qaqc support: {exc!r}", flush=True)
+    df = _read_level(site, instrument, "qaqc", time_range, workers)
+    if df is None:
         return pd.DataFrame(
             {
                 "Time_UTC": pd.to_datetime([]),
@@ -98,22 +113,20 @@ def _read_lgr(
     workers,
     keep: tuple[str, ...] = (),
     valid_flags: set | None = None,
-) -> pd.DataFrame:
+) -> pd.DataFrame | None:
     """
     Read one LGR level via uataq, validate CH4, return Time_UTC + CH4 (+ ``keep`` columns).
+
+    None when the level has no files to read (:func:`_read_level`).
 
     Only the needed columns are retained, so the full-width uataq frame is released as soon
     as this returns.
     """
     from slv.measurements.pollutants import normalize_pollutant
 
-    df = uataq.read_data(
-        site,
-        instruments=instrument,
-        level=lvl,
-        time_range=time_range,
-        workers=workers,
-    )[instrument]
+    df = _read_level(site, instrument, lvl, time_range, workers)
+    if df is None:
+        return None
     if "Time_UTC" not in df.columns:
         df = df.reset_index()
     # uataq names the cavity pressure Internal_P_torr; the pipeline files say Cavity_P_torr
@@ -168,20 +181,16 @@ def _build_chunk(
     drops = dropout_times(support) if dropout_window is not None else None
 
     print(f"[{t0:%Y-%m-%d} -> {t1:%Y-%m-%d}] calibrated LGR ...", flush=True)
-    try:
-        cal = _read_lgr(
-            site,
-            "lgr_ugga",
-            "calibrated",
-            "CH4d_ppm_cal",
-            time_range,
-            workers,
-            keep=("CH4d_m", "CH4d_b", "QAQC_Flag"),
-        )
-    except (FileNotFoundError, KeyError, ValueError, uataq.errors.ReaderError) as exc:
-        # only a missing or unreadable file is "no data"; an error in the rules below
-        # must stop the build, not empty the chunk
-        print(f"  no calibrated LGR data: {exc!r}", flush=True)
+    cal = _read_lgr(
+        site,
+        "lgr_ugga",
+        "calibrated",
+        "CH4d_ppm_cal",
+        time_range,
+        workers,
+        keep=("CH4d_m", "CH4d_b", "QAQC_Flag"),
+    )
+    if cal is None:
         cal = empty.assign(cal_source="pipeline")
     else:
         hot = recover_hot_rows(cal, support) if recover_hot else empty
@@ -199,19 +208,17 @@ def _build_chunk(
     flags = {0, 1, 2, *defaults["CH4"]["valid_flags"]}
     if low_pressure is not None:
         flags.add(-63)
-    try:
-        man = _read_lgr(
-            site,
-            "lgr_ugga_manual_cal",
-            "qaqc",
-            "CH4d_ppm",
-            time_range,
-            workers,
-            keep=("QAQC_Flag", "Cavity_P_torr"),
-            valid_flags=flags,
-        )
-    except (FileNotFoundError, KeyError, ValueError, uataq.errors.ReaderError) as exc:
-        print(f"  no manual-cal LGR data: {exc!r}", flush=True)
+    man = _read_lgr(
+        site,
+        "lgr_ugga_manual_cal",
+        "qaqc",
+        "CH4d_ppm",
+        time_range,
+        workers,
+        keep=("QAQC_Flag", "Cavity_P_torr"),
+        valid_flags=flags,
+    )
+    if man is None:
         man = empty.assign(cal_source="manual_cal")
     else:
         if "QAQC_Flag" in man.columns and "Cavity_P_torr" in man.columns:
@@ -237,15 +244,8 @@ def _build_chunk(
             f"[{t0:%Y-%m-%d} -> {t1:%Y-%m-%d}] uncalibrated window {ws.date()} -> {we.date()} ...",
             flush=True,
         )
-        try:
-            q = _read_lgr(site, "lgr_ugga", "qaqc", "CH4d_ppm", (ws, we), workers)
-        except (
-            FileNotFoundError,
-            KeyError,
-            ValueError,
-            uataq.errors.ReaderError,
-        ) as exc:
-            print(f"  no qaqc LGR data for the window: {exc!r}", flush=True)
+        q = _read_lgr(site, "lgr_ugga", "qaqc", "CH4d_ppm", (ws, we), workers)
+        if q is None:
             continue
         parts.append(
             select_uncalibrated(q, windows.iloc[[i]], exclude_times=cal.Time_UTC)

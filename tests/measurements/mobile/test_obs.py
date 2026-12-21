@@ -244,14 +244,13 @@ def test_read_lgr_reads_its_level_and_renames_uataq_s_columns(monkeypatch):
 def _fake_read_lgr(tables):
     """
     Stand-in for ``obs._read_lgr``: ``tables[(instrument, lvl)]`` is a ``Time_UTC``/``CH4``
-    frame, cut to ``time_range`` including both ends as uataq does; a missing entry raises
-    ReaderError like a level with no files.
+    frame, cut to ``time_range`` including both ends as uataq does; a missing entry is None,
+    like a level with no files.
     """
-    import uataq
 
     def read(site, instrument, lvl, value_col, time_range, workers, **kwargs):
         if (instrument, lvl) not in tables:
-            raise uataq.errors.ReaderError(f"no {instrument} {lvl} files")
+            return None
         t = tables[(instrument, lvl)]
         t0, t1 = (pd.Timestamp(x) for x in time_range)
         return t[(t.Time_UTC >= t0) & (t.Time_UTC <= t1)].reset_index(drop=True)
@@ -405,11 +404,64 @@ def test_an_error_in_the_rules_stops_the_build(monkeypatch):
         _build(monkeypatch, tables, (t[0], t[-1]))
 
 
+def _fake_levels(monkeypatch, frames):
+    """
+    Stand-in for ``uataq.read_data`` that returns ``frames[(instrument, level)]`` and
+    raises ReaderError, as uataq does, for a level with no files.
+    """
+    import uataq
+
+    from slv.measurements.mobile import obs as obs_mod
+
+    def read_data(
+        SID,
+        instruments="all",
+        group=None,
+        level=None,
+        time_range=None,
+        workers=1,
+        file_pattern=None,
+    ):
+        if (instruments, level) not in frames:
+            raise uataq.errors.ReaderError(f"No {level} data found for {instruments}")
+        return {instruments: frames[(instruments, level)]}
+
+    monkeypatch.setattr(uataq, "read_data", read_data)
+    monkeypatch.setattr(obs_mod, "merge_with_gps", _fake_merge_with_gps)
+
+
 def test_a_missing_level_is_reported(monkeypatch, capsys):
-    t = pd.date_range("2016-01-10", periods=3, freq="10s")
-    tables = {("lgr_ugga", "calibrated"): pd.DataFrame({"Time_UTC": t, "CH4": 2.0})}
-    _build(monkeypatch, tables, (t[0], t[-1]))
-    assert "no manual-cal LGR data" in capsys.readouterr().out
+    from slv.measurements.mobile.obs import build_trax_obs
+
+    t = pd.date_range("2016-01-10", periods=3, freq="10s", name="Time_UTC")
+    cal = pd.DataFrame({"CH4d_ppm_cal": 2.0, "QAQC_Flag": 0, "ID_CH4": -10.0}, index=t)
+    _fake_levels(monkeypatch, {("lgr_ugga", "calibrated"): cal})
+    out = build_trax_obs(time_range=(t[0], t[-1]), classify=False)
+    assert (out.cal_source == "pipeline").all() and len(out) == 3
+    printed = capsys.readouterr().out
+    assert "no lgr_ugga_manual_cal qaqc data: ReaderError" in printed
+    assert "no lgr_ugga qaqc data: ReaderError" in printed  # the support read
+
+
+def test_an_error_after_the_read_stops_the_build(monkeypatch):
+    """A level that was read but cannot be processed is not "no data"."""
+    from slv.measurements.mobile.obs import build_trax_obs
+
+    t = pd.date_range("2022-06-01 18:00", periods=3, freq="10s", name="Time_UTC")
+    frames = {
+        # the value column under another name, as after a reader change upstream
+        ("lgr_ugga", "calibrated"): pd.DataFrame(
+            {"CH4_ppm_cal": 2.0, "QAQC_Flag": 0, "ID_CH4": -10.0}, index=t
+        ),
+        ("lgr_ugga_manual_cal", "qaqc"): pd.DataFrame(
+            {"CH4d_ppm": 2.1, "QAQC_Flag": 0, "ID_CH4": -10.0, "Cavity_P_torr": 140.0},
+            index=t,
+        ),
+    }
+    _fake_levels(monkeypatch, frames)
+    # it used to build the chunk from the manual-cal rows alone
+    with pytest.raises(ValueError, match="CH4 not found"):
+        build_trax_obs(time_range=(t[0], t[-1]), classify=False)
 
 
 def test_load_trax_obs_refuses_a_site_its_default_cache_does_not_hold(monkeypatch):
