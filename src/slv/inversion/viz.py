@@ -264,7 +264,7 @@ def plot_flux_with_coverage(
     return fig, ax
 
 
-def plot_flux_maps(post: Posterior, tiler=None, tiler_zoom=10, time="mean", **kwargs):
+def plot_flux_maps(post: Posterior, tiler=None, zoom=10, time="mean", **kwargs):
     """
     Map the prior and posterior fluxes and their difference, one panel each.
 
@@ -278,7 +278,7 @@ def plot_flux_maps(post: Posterior, tiler=None, tiler_zoom=10, time="mean", **kw
         The solved inversion (its state's ``flux`` block, by ``time``, ``lat``, ``lon``).
     tiler : cartopy tile source, optional
         Background tiles for every panel.
-    tiler_zoom : int, default 10
+    zoom : int, default 10
         The tiles' zoom level.
     time : {"mean", "std"}, int or label, default "mean"
         How the flux times are reduced or which one is shown.
@@ -323,7 +323,7 @@ def plot_flux_maps(post: Posterior, tiler=None, tiler_zoom=10, time="mean", **kw
         ]
         for ax in axes:
             ax.set_extent(extent, crs=PC)
-            ax.add_image(tiler, tiler_zoom)
+            ax.add_image(tiler, zoom)
         kwargs["transform"] = PC
 
     vmin = min(prior.min(), posterior.min())
@@ -420,7 +420,7 @@ def plot_fluxes(
     site_config : pd.DataFrame, optional
         The site table, indexed by site.
     """
-    fig, axes = plot_flux_maps(post, tiler=tiler, tiler_zoom=zoom)
+    fig, axes = plot_flux_maps(post, tiler=tiler, zoom=zoom)
 
     for ax in axes:
         _mark(ax, add_sites, sites, site_config)

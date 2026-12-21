@@ -15,7 +15,7 @@ from cartopy.mpl.geoaxes import GeoAxes
 from fips import Covariance, Space, Vector
 from lair.geo import PC
 
-from slv.basemap import POINT_SOURCE_COLORS
+from slv.basemap import POINT_SOURCES
 from slv.inversion import viz
 
 SITE_CONFIG = pd.DataFrame(
@@ -128,7 +128,7 @@ def test_plot_fluxes_by_timestep_one_panel_per_time(tiler):
 
 
 def test_plot_flux_maps_prior_posterior_and_difference(tiler):
-    fig, axes = viz.plot_flux_maps(flux_post(), tiler=tiler, tiler_zoom=10)
+    fig, axes = viz.plot_flux_maps(flux_post(), tiler=tiler, zoom=10)
     assert [ax.get_title() for ax in axes] == [
         "Prior",
         "Posterior",
@@ -144,9 +144,8 @@ def test_plot_fluxes_adds_sites_and_point_sources_to_each_panel(tiler, monkeypat
     monkeypatch.setattr(viz, "plot_flux_maps", lambda post, **k: (fig, list(axes)))
     viz.plot_fluxes(flux_post(), tiler, 10, sites=["wbb"], site_config=SITE_CONFIG)
     for ax in axes:
-        assert len(ax.collections) == 1 + len(
-            POINT_SOURCE_COLORS
-        )  # the site, each kind
+        # the site, and each kind but the two of filling station
+        assert len(ax.collections) == 1 + len(POINT_SOURCES) - 2
 
 
 # --------------------------------------------------------------------------- series

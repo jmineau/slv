@@ -45,7 +45,7 @@ from shapely import box
 
 from slv import get_data_dir
 from slv.domain import MAP_BBOX
-from slv.emissions.point_sources import load_point_sources, markers
+from slv.emissions.point_sources import load_point_sources
 from slv.meteorology.mesowest import load_station_metadata
 
 PC = ccrs.PlateCarree()
@@ -55,15 +55,18 @@ _Tiler = TypeVar("_Tiler", bound=cimgt.GoogleWTS)
 #: Colour of each TRAX line, keyed by its ``line`` letter in UTA_TRAX.geojson.
 TRAX_COLORS = {"R": "red", "G": "green", "B": "blue", "S": "gray"}
 
-#: Colour of each point-source kind (Okabe-Ito, colorblind-friendly), keyed by its
-#: ``category`` in the packaged point sources.
-POINT_SOURCE_COLORS = {
-    "landfill": "#E69F00",  # orange
-    "refinery": "#56B4E9",  # sky blue
-    "powerplant": "#009E73",  # teal green
-    "industrial": "#F0E442",  # yellow
-    "wastewater": "#0072B2",  # blue
-    "unknown": "#D55E00",  # vermillion
+#: Matplotlib marker and color (Okabe-Ito, colorblind-friendly) of each point-source
+#: kind, keyed by its ``category`` in the packaged point sources. The CNG and LPG
+#: filling stations are in the table but not on the default map.
+POINT_SOURCES = {
+    "landfill": ("s", "#E69F00"),  # orange
+    "refinery": ("^", "#56B4E9"),  # sky blue
+    "powerplant": ("D", "#009E73"),  # teal green
+    "industrial": ("X", "#F0E442"),  # yellow
+    "wastewater": ("+", "#0072B2"),  # blue
+    "unknown": ("p", "#D55E00"),  # vermillion
+    "cng": ("2", "gray"),  # tri-up
+    "lpg": ("1", "black"),  # tri-down, the pair of CNG's tri-up
 }
 
 #: Stadia Maps credit, required wherever its tiles are shown.
@@ -515,15 +518,14 @@ class SaltLake:
         CH4 point sources (:func:`slv.emissions.load_point_sources`), one marker shape
         and legend entry per kind.
 
-        ``kinds`` maps each kind to draw to its color; it defaults to
-        :data:`POINT_SOURCE_COLORS`, which leaves the CNG and LPG filling stations
-        off (as on every inversion flux map). To draw them, add them to ``kinds``:
-        ``POINT_SOURCE_COLORS | {"cng": "gray", "lpg": "black"}``.
+        ``kinds`` lists the kinds to draw; it defaults to every kind in
+        :data:`POINT_SOURCES` except the CNG and LPG filling stations, which are off
+        (as on every inversion flux map): ``kinds=list(POINT_SOURCES)`` draws them.
 
         Parameters
         ----------
-        kinds : dict, optional
-            Kind to color; default :data:`POINT_SOURCE_COLORS`.
+        kinds : list of str, optional
+            The kinds to draw, keys of :data:`POINT_SOURCES`.
         size : float
             The marker area [points²].
 
@@ -532,11 +534,19 @@ class SaltLake:
         SaltLake
             This map, so calls chain.
         """
+        if kinds is None:
+            kinds = [k for k in POINT_SOURCES if k not in ("cng", "lpg")]
+        unknown = [k for k in kinds if k not in POINT_SOURCES]
+        if unknown:
+            raise ValueError(
+                f"Unknown point-source kinds {unknown}; use {list(POINT_SOURCES)}"
+            )
         points = load_point_sources()
-        for kind, color in (POINT_SOURCE_COLORS if kinds is None else kinds).items():
+        for kind in kinds:
+            marker, color = POINT_SOURCES[kind]
             self.add_points(
                 points[points["category"] == kind],
-                marker=markers.get(kind, "o"),
+                marker=marker,
                 size=size,
                 color=color,
                 label=kind.title(),

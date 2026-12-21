@@ -207,3 +207,17 @@ def test_wyoming_map_colours_the_drive_and_thins_the_barbs():
     assert ax.get_title() == "drive"
     barbs = [c for c in ax.collections if type(c).__name__ == "Barbs"]
     assert len(barbs) == 1 and len(barbs[0].get_offsets()) == 5
+
+
+def test_wyoming_map_adds_the_tiles_at_its_zoom(monkeypatch):
+    from types import SimpleNamespace
+
+    import cartopy.crs as ccrs
+    from cartopy.mpl.geoaxes import GeoAxes
+
+    calls = []
+    monkeypatch.setattr(GeoAxes, "add_image", lambda self, *a: calls.append(a))
+    tiler = SimpleNamespace(crs=ccrs.PlateCarree())
+    wyoming_map(_drive(), "CH4_ex", tiler=tiler, plot_winds=False)
+    wyoming_map(_drive(), "CH4_ex", tiler=tiler, zoom=9, plot_winds=False)
+    assert [zoom for _, zoom in calls] == [12, 9]

@@ -271,7 +271,7 @@ def wyoming_map(
     ax=None,
     extent=None,
     tiler=None,
-    tiler_zoom=12,
+    zoom=12,
     cmap="YlOrRd",
     figsize=(16, 10),
     plot_winds=True,
@@ -296,7 +296,7 @@ def wyoming_map(
         Map extent ``(west, east, south, north)`` in degrees.
     tiler : cartopy tile source, optional
         Background tiles; the map is plain by default.
-    tiler_zoom : int
+    zoom : int
         The tiles' zoom level.
     cmap : str
         Colormap of ``param``.
@@ -321,7 +321,7 @@ def wyoming_map(
         ax.set_extent(extent)
     if tiler:
         # pyrefly: ignore[bad-argument-count]
-        ax.add_image(tiler, tiler_zoom)
+        ax.add_image(tiler, zoom)
     if title:
         ax.set_title(title)
 
