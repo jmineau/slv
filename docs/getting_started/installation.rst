@@ -4,6 +4,10 @@ Installation
 ``slv`` needs Python 3.11 or higher. It installs ``lair`` and ``uataq`` from
 pinned GitHub release tags.
 
+The inversion cache and the sweep results file are locked with ``fcntl``, so running an
+inversion or a sweep needs Linux or macOS. The rest of slv does not use ``fcntl``, but
+slv is tested only on Linux.
+
 Standard (uv or pip)
 --------------------
 

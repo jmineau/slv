@@ -1,3 +1,6 @@
+import subprocess
+import sys
+
 import pytest
 
 from slv._files import replacing
@@ -21,3 +24,12 @@ def test_a_symlink_stays_a_link_to_the_new_file(tmp_path):
     with replacing(link) as tmp:
         tmp.write_text("new")
     assert link.is_symlink() and target.read_text() == "new"
+
+
+def test_the_readers_import_without_fcntl():
+    # Windows has no fcntl; only locked() needs it, so importing must not
+    code = (
+        "import sys; sys.modules['fcntl'] = None; "
+        "import slv.measurements, slv.inversion"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True)
