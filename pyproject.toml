@@ -41,7 +41,7 @@ dependencies = [
 
 [project.optional-dependencies]
 inversion = [
-    "fips[viz]>=0.2.0b3",
+    "fips[viz]>=0.2.0b3,<0.2.0b4",  # lift the cap with the PR that takes the next fips release
     "pystilt>=0.1.0a32,<0.1.0a33",  # a33 takes runtraj's height/height_ref; lift the cap with the rename
     "joblib>=1.5.3",
     "tqdm",
