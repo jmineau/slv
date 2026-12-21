@@ -140,9 +140,10 @@ def _to_gps_time(df: pd.DataFrame) -> pd.DataFrame:
 
     The CR1000 runs 1-20 s ahead of GPS time, drifting between resets. uataq gives each fix
     the receiver's own time as ``GPS_Time_UTC``; the logger offset from those fixes is carried
-    to rows without one (logger-only rows) from the nearest fix, and every row is shifted by
-    it. ``Logger_Offset_s`` keeps the offset (logger minus GPS, NaN where none was known). A
-    frame without GPS time (pilot files, or a uataq without the column) is left on logger time.
+    to rows without one (logger-only rows) from the previous fix (rows before the first fix
+    take the first one), and every row is shifted by it. ``Logger_Offset_s`` keeps the offset
+    (logger minus GPS, NaN where none was known). A frame without GPS time (pilot files, or a
+    uataq without the column) is left on logger time.
     """
     if "GPS_Time_UTC" not in df.columns:
         return df

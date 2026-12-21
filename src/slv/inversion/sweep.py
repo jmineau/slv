@@ -13,7 +13,7 @@ Quick start — single-node sweep
 
     # Create and run a parameter sweep
     sweep = Sweep(
-        cache="/scratch/my_sweep/cache",
+        cache="./my_sweep/cache",
         prior_base_std=[0.01, 0.019, 0.03],
         prior_std_frac=[0.3, 0.5, 0.7],
         prior_time_scale=["16d", "32d", "64d"],
@@ -24,14 +24,13 @@ Quick start — single-node sweep
         ],
     )
     # 3 × 3 × 3 × 3 = 81 configs
-    results = sweep.run(results_dir="/scratch/my_sweep", workers=8)
+    results = sweep.run(results_dir="./my_sweep", workers=8)
 
     best = results.best(tol=0.1)  # chi² ∈ [0.9, 1.1]
     results.plot_chi2("cfg_prior_base_std")
     cfg = results.to_config(best.iloc[0])
 
-A job array runs one config per task: the Sweeps guide (``docs/guides/sweeps.rst``)
-has the recipe.
+A job array runs one config per task: :doc:`/guides/sweeps` has the recipe.
 """
 
 from __future__ import annotations
@@ -762,7 +761,7 @@ class SweepResults:
     --------
     .. code-block:: python
 
-        results = SweepResults("/scratch/my_sweep/sweep_results.csv")
+        results = SweepResults("./my_sweep/sweep_results.csv")
 
         # Best-fitting configs (chi² ∈ [0.9, 1.1])
         results.best(tol=0.1)

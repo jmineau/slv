@@ -73,8 +73,10 @@ workflows, CHANGELOG, the template) are in [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Invariants to respect
 
-- **A window table's `end` is exclusive** (`[start, end)`), for every table and reader:
-  use `calibration._in_window`, never a new comparison. A date `end` stops at that midnight.
+- **A window table's `end` is exclusive** (`[start, end)`), for every table and reader.
+  Use `calibration._in_window` for a mask, `np.searchsorted(starts, t, side="right") - 1`
+  on the starts for a lookup, and `searchsorted` bounds for a slice, never a comparison
+  that reads `end` as inclusive. A date `end` stops at that midnight.
 - **Domain constants live in one place** (`slv.domain`). Don't hardcode
   `XMIN`/`XMAX`/`YMIN`/`YMAX` elsewhere; import from `slv.domain`.
 - **Data paths via `get_data_dir`** (`get_data_dir("SLV_DAQ_DIR")`), not raw
