@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -493,7 +493,7 @@
 <li class="toctree-l3"><a class="reference internal" href="slv.get_data_dir.html">slv.get_data_dir</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.basemap.html">slv.basemap</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.TRAX_COLORS.html">slv.basemap.TRAX_COLORS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html">slv.basemap.POINT_SOURCE_COLORS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="slv.basemap.POINT_SOURCES.html">slv.basemap.POINT_SOURCES</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.STADIA_ATTRIBUTION.html">slv.basemap.STADIA_ATTRIBUTION</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.cached_tiler.html">slv.basemap.cached_tiler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.load_population.html">slv.basemap.load_population</a></li>
@@ -624,6 +624,19 @@
 <span class="sig-prename descclassname"><span class="pre">slv.inversion.viz.</span></span><span class="sig-name descname"><span class="pre">plot_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">grid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extent</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tiler</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zoom</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">add_sites</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sites</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/slv/inversion/viz.html#plot_grid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.inversion.viz.plot_grid" title="Link to this definition">#</a></dt>
 <dd><p>Map the state grid’s cells over tiles, with the sites and CH4 point sources.
 Returns <code class="docutils literal notranslate"><span class="pre">(fig,</span> <span class="pre">ax)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>grid</strong> (<em>xr.DataArray</em>) – The state grid.</p></li>
+<li><p><strong>extent</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>) – Map extent <code class="docutils literal notranslate"><span class="pre">(west,</span> <span class="pre">east,</span> <span class="pre">south,</span> <span class="pre">north)</span></code> in degrees.</p></li>
+<li><p><strong>tiler</strong> (<em>cartopy tile source</em>) – Background tiles.</p></li>
+<li><p><strong>zoom</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The tiles’ zoom level.</p></li>
+<li><p><strong>add_sites</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Mark <code class="docutils literal notranslate"><span class="pre">sites</span></code> on the map.</p></li>
+<li><p><strong>sites</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The sites to mark.</p></li>
+<li><p><strong>site_config</strong> (<em>pd.DataFrame</em><em>, </em><em>optional</em>) – The site table, indexed by site.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 </section>

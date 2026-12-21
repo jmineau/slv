@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -494,6 +494,15 @@
 
 <span class="sd">    ``df`` needs ``Time_UTC``, ``CH4`` and ``CH4d_m``; ``tol=None`` is a no-op. Days with fewer</span>
 <span class="sd">    than 100 sloped rows are left alone (no robust median).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    df : pd.DataFrame</span>
+<span class="sd">        LGR rows with ``Time_UTC``, ``CH4`` and ``CH4d_m``; a frame without ``CH4d_m`` is</span>
+<span class="sd">        returned as it is.</span>
+<span class="sd">    tol : float, optional</span>
+<span class="sd">        The largest fraction the slope may differ from the day's median (:data:`SLOPE_TOL`);</span>
+<span class="sd">        ``None`` skips the guard.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">tol</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="s2">"CH4d_m"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">df</span>
@@ -530,6 +539,13 @@
 <span class="sd">    (:func:`apply_dropout_rule`). Atmosphere is ``ID_CH4 == -10``, as in</span>
 <span class="sd">    :func:`~.normalize_pollutant`: a missing ID is not atmosphere</span>
 <span class="sd">    (the pipeline leaves it blank on reference rows that read 0 ppm).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    support : pd.DataFrame</span>
+<span class="sd">        The unvalidated LGR record, with ``Time_UTC``, ``CH4_raw`` and ``ID_CH4``.</span>
+<span class="sd">    threshold : float</span>
+<span class="sd">        CH4 [ppm] below which an atmosphere row is a dropout (:data:`DROPOUT_CH4_PPM`).</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">support</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="s2">"datetime64[ns]"</span><span class="p">)</span>
@@ -550,6 +566,15 @@
 <span class="sd">    The analyzer does not fail cleanly: on the way into (and out of) a dropout it reads a few</span>
 <span class="sd">    per cent to 25 % low for minutes to hours, and everything it reports above 1.70 ppm passes</span>
 <span class="sd">    QC. ``dropouts`` comes from :func:`dropout_times`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    df : pd.DataFrame</span>
+<span class="sd">        LGR rows with ``Time_UTC``.</span>
+<span class="sd">    dropouts : pd.Series</span>
+<span class="sd">        The dropout times from :func:`dropout_times`.</span>
+<span class="sd">    window_min : int</span>
+<span class="sd">        Rows this many minutes or fewer from a dropout are dropped (:data:`DROPOUT_WINDOW_MIN`).</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">df</span><span class="o">.</span><span class="n">empty</span> <span class="ow">or</span> <span class="n">dropouts</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">dropouts</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">df</span>
@@ -577,6 +602,17 @@
 <span class="sd">    ``manual_cal`` rows are left alone by default: they are governed by</span>
 <span class="sd">    :func:`~.apply_low_pressure_rule`, which deliberately keeps 100-135 torr for the analyzers that</span>
 <span class="sd">    ran there (validated against UOU).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    df : pd.DataFrame</span>
+<span class="sd">        LGR rows with ``Time_UTC`` and ``cal_source``.</span>
+<span class="sd">    pressure : pd.Series</span>
+<span class="sd">        Cavity pressure [torr], indexed by ``Time_UTC``.</span>
+<span class="sd">    band : tuple of float, optional</span>
+<span class="sd">        ``(low, high)`` pressure [torr] a row must be inside; ``None`` skips the rule.</span>
+<span class="sd">    sources : tuple of str</span>
+<span class="sd">        The ``cal_source`` values the rule applies to.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">band</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">df</span><span class="o">.</span><span class="n">empty</span> <span class="ow">or</span> <span class="n">pressure</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">pressure</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">df</span>
@@ -613,6 +649,16 @@
 
 <span class="sd">    Returns the recovered rows (``Time_UTC``, ``CH4``), indexed like ``cal``, which the</span>
 <span class="sd">    caller writes into ``cal`` before :func:`~.apply_slope_guard`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    cal : pd.DataFrame</span>
+<span class="sd">        The calibrated LGR rows, with ``Time_UTC``, ``CH4``, ``CH4d_m``, ``CH4d_b`` and</span>
+<span class="sd">        ``QAQC_Flag``.</span>
+<span class="sd">    support : pd.DataFrame</span>
+<span class="sd">        The unvalidated LGR record, with ``Time_UTC``, ``CH4_raw`` and ``ID_CH4``.</span>
+<span class="sd">    flag : int</span>
+<span class="sd">        The ``QAQC_Flag`` of the rows to recover.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.pollutants</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalize_pollutant</span>
 
@@ -662,6 +708,14 @@
 <span class="sd">    cavity) over −63, and −64 is an accepted flag, so a low-pressure row on a hot</span>
 <span class="sd">    afternoon is kept with no −63 to show for it. ``band=None`` drops all −63 rows and</span>
 <span class="sd">    tags none.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    df : pd.DataFrame</span>
+<span class="sd">        LGR rows with ``CH4``, ``QAQC_Flag`` and ``Cavity_P_torr``.</span>
+<span class="sd">    band : tuple of float, optional</span>
+<span class="sd">        ``(low, high)`` cavity pressure [torr] inside which a −63 row is kept</span>
+<span class="sd">        (:data:`LOW_PRESSURE_BAND`); ``None`` drops them all.</span>
 <span class="sd">    """</span>
     <span class="n">out</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">is63</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"QAQC_Flag"</span><span class="p">]</span> <span class="o">==</span> <span class="o">-</span><span class="mi">63</span>

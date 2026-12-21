@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -486,6 +486,23 @@
 <span class="sd">    cannot be reached, fetch a new file once on a machine that can reach it</span>
 <span class="sd">    (``GMLDiscrete("ch4", "mbo", sample_type="pfp", refresh=True)``) and copy it into</span>
 <span class="sd">    :func:`user_gml_dir`. ``gml_dir`` pins one directory instead.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    specie : str</span>
+<span class="sd">        The species, such as ``"ch4"``.</span>
+<span class="sd">    site : str</span>
+<span class="sd">        The NOAA GML site code, such as ``"mbo"``.</span>
+<span class="sd">    value_col : str</span>
+<span class="sd">        The column of the GML file used as the value.</span>
+<span class="sd">    include_preliminary : bool</span>
+<span class="sd">        Keep the data flagged preliminary.</span>
+<span class="sd">    gml_dir : str or pathlib.Path, optional</span>
+<span class="sd">        Read the file from this directory instead of looking for it.</span>
+<span class="sd">    refresh : bool</span>
+<span class="sd">        Download the file again.</span>
+<span class="sd">    **kwargs</span>
+<span class="sd">        Passed to ``lair.noaa.GMLData`` (for example ``sample_type``).</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>

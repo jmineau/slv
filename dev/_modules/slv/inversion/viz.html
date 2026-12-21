@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -486,6 +486,23 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Map the state grid's cells over tiles, with the sites and CH4 point sources.</span>
 <span class="sd">    Returns ``(fig, ax)``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    grid : xr.DataArray</span>
+<span class="sd">        The state grid.</span>
+<span class="sd">    extent : tuple</span>
+<span class="sd">        Map extent ``(west, east, south, north)`` in degrees.</span>
+<span class="sd">    tiler : cartopy tile source</span>
+<span class="sd">        Background tiles.</span>
+<span class="sd">    zoom : int</span>
+<span class="sd">        The tiles' zoom level.</span>
+<span class="sd">    add_sites : bool</span>
+<span class="sd">        Mark ``sites`` on the map.</span>
+<span class="sd">    sites : list of str, optional</span>
+<span class="sd">        The sites to mark.</span>
+<span class="sd">    site_config : pd.DataFrame, optional</span>
+<span class="sd">        The site table, indexed by site.</span>
 <span class="sd">    """</span>
     <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">_map_axes</span><span class="p">(</span><span class="n">tiler</span><span class="p">)</span>
 
@@ -522,6 +539,11 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Time series of the obs (a Series indexed by ``obs_location`` and ``obs_time``),</span>
 <span class="sd">    one line per location. Returns ``(fig, ax)``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    obs : pd.Series</span>
+<span class="sd">        The obs, indexed by ``(obs_location, obs_time)``.</span>
 <span class="sd">    """</span>
     <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
 
@@ -549,6 +571,17 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Map the time-mean of a flux field (umol/m2/s, with a ``time`` dim) over tiles.</span>
 <span class="sd">    Returns ``(fig, ax)``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    inventory : xr.DataArray</span>
+<span class="sd">        Flux in umol/m2/s with a ``time`` dimension.</span>
+<span class="sd">    extent : tuple</span>
+<span class="sd">        Map extent ``(west, east, south, north)`` in degrees.</span>
+<span class="sd">    tiler : cartopy tile source</span>
+<span class="sd">        Background tiles.</span>
+<span class="sd">    zoom : int</span>
+<span class="sd">        The tiles' zoom level.</span>
 <span class="sd">    """</span>
     <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">_map_axes</span><span class="p">(</span><span class="n">tiler</span><span class="p">)</span>
 
@@ -575,7 +608,20 @@
 <div class="viewcode-block" id="shade_removed_cells">
 <a class="viewcode-back" href="../../../reference/api/slv.inversion.viz.shade_removed_cells.html#slv.inversion.viz.shade_removed_cells">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">shade_removed_cells</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">retained_cells</span><span class="p">,</span> <span class="n">all_cells</span><span class="p">,</span> <span class="n">dx</span><span class="p">,</span> <span class="n">dy</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Shade removed (unconstrained) cells with cross-hatching."""</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Shade removed (unconstrained) cells with cross-hatching.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ax : matplotlib.axes.Axes</span>
+<span class="sd">        The map axes.</span>
+<span class="sd">    retained_cells : set of tuple</span>
+<span class="sd">        ``(lat, lon)`` cell centers in the state.</span>
+<span class="sd">    all_cells : set of tuple</span>
+<span class="sd">        ``(lat, lon)`` cell centers of the whole domain.</span>
+<span class="sd">    dx, dy : float</span>
+<span class="sd">        Cell size in degrees.</span>
+<span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.patches</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rectangle</span>
 
     <span class="n">removed_cells</span> <span class="o">=</span> <span class="n">all_cells</span> <span class="o">-</span> <span class="n">retained_cells</span>
@@ -619,6 +665,33 @@
 <span class="sd">    in ``retained_cells`` are hatched (:func:`shade_removed_cells`). ``report`` draws</span>
 <span class="sd">    the full prior (``"Reds"``) and the posterior filled in with the prior where the</span>
 <span class="sd">    state was filtered (``"coolwarm"``).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    flux_xr : xr.DataArray</span>
+<span class="sd">        Flux in umol/m2/s with a ``time`` dimension.</span>
+<span class="sd">    retained_cells : set of tuple</span>
+<span class="sd">        ``(lat, lon)`` cell centers in the state.</span>
+<span class="sd">    all_cells : set of tuple</span>
+<span class="sd">        ``(lat, lon)`` cell centers of the whole domain.</span>
+<span class="sd">    dx, dy : float</span>
+<span class="sd">        Cell size in degrees.</span>
+<span class="sd">    extent : tuple</span>
+<span class="sd">        Map extent ``(west, east, south, north)`` in degrees.</span>
+<span class="sd">    tiler : cartopy tile source</span>
+<span class="sd">        Background tiles.</span>
+<span class="sd">    zoom : int</span>
+<span class="sd">        The tiles' zoom level.</span>
+<span class="sd">    title : str</span>
+<span class="sd">        The map's title.</span>
+<span class="sd">    cmap : str</span>
+<span class="sd">        Colormap of the flux.</span>
+<span class="sd">    add_sites : bool</span>
+<span class="sd">        Mark ``sites`` on the map.</span>
+<span class="sd">    sites : list of str, optional</span>
+<span class="sd">        The sites to mark.</span>
+<span class="sd">    site_config : pd.DataFrame, optional</span>
+<span class="sd">        The site table, indexed by site.</span>
 <span class="sd">    """</span>
     <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">_map_axes</span><span class="p">(</span><span class="n">tiler</span><span class="p">)</span>
 
@@ -647,7 +720,7 @@
 
 <div class="viewcode-block" id="plot_flux_maps">
 <a class="viewcode-back" href="../../../reference/api/slv.inversion.viz.plot_flux_maps.html#slv.inversion.viz.plot_flux_maps">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">plot_flux_maps</span><span class="p">(</span><span class="n">post</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">,</span> <span class="n">tiler</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tiler_zoom</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">plot_flux_maps</span><span class="p">(</span><span class="n">post</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">,</span> <span class="n">tiler</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Map the prior and posterior fluxes and their difference, one panel each.</span>
 
@@ -661,7 +734,7 @@
 <span class="sd">        The solved inversion (its state's ``flux`` block, by ``time``, ``lat``, ``lon``).</span>
 <span class="sd">    tiler : cartopy tile source, optional</span>
 <span class="sd">        Background tiles for every panel.</span>
-<span class="sd">    tiler_zoom : int, default 10</span>
+<span class="sd">    zoom : int, default 10</span>
 <span class="sd">        The tiles' zoom level.</span>
 <span class="sd">    time : {"mean", "std"}, int or label, default "mean"</span>
 <span class="sd">        How the flux times are reduced or which one is shown.</span>
@@ -706,7 +779,7 @@
         <span class="p">]</span>
         <span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
             <span class="n">ax</span><span class="o">.</span><span class="n">set_extent</span><span class="p">(</span><span class="n">extent</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">PC</span><span class="p">)</span>
-            <span class="n">ax</span><span class="o">.</span><span class="n">add_image</span><span class="p">(</span><span class="n">tiler</span><span class="p">,</span> <span class="n">tiler_zoom</span><span class="p">)</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">add_image</span><span class="p">(</span><span class="n">tiler</span><span class="p">,</span> <span class="n">zoom</span><span class="p">)</span>
         <span class="n">kwargs</span><span class="p">[</span><span class="s2">"transform"</span><span class="p">]</span> <span class="o">=</span> <span class="n">PC</span>
 
     <span class="n">vmin</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">prior</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">posterior</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
@@ -790,8 +863,23 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The prior / posterior flux maps (:func:`plot_flux_maps`), with sites and point</span>
 <span class="sd">    sources added to every panel.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    post : Posterior</span>
+<span class="sd">        The solved inversion.</span>
+<span class="sd">    tiler : cartopy tile source</span>
+<span class="sd">        Background tiles.</span>
+<span class="sd">    zoom : int</span>
+<span class="sd">        The tiles' zoom level.</span>
+<span class="sd">    add_sites : bool</span>
+<span class="sd">        Mark ``sites`` on every panel.</span>
+<span class="sd">    sites : list of str, optional</span>
+<span class="sd">        The sites to mark.</span>
+<span class="sd">    site_config : pd.DataFrame, optional</span>
+<span class="sd">        The site table, indexed by site.</span>
 <span class="sd">    """</span>
-    <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plot_flux_maps</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">tiler</span><span class="o">=</span><span class="n">tiler</span><span class="p">,</span> <span class="n">tiler_zoom</span><span class="o">=</span><span class="n">zoom</span><span class="p">)</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plot_flux_maps</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">tiler</span><span class="o">=</span><span class="n">tiler</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="n">zoom</span><span class="p">)</span>
 
     <span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
         <span class="n">_mark</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">add_sites</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">)</span></div>
@@ -812,6 +900,23 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    One posterior flux map per flux time (8 per row), with sites and point sources.</span>
 <span class="sd">    Returns the xarray ``FacetGrid``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    post : Posterior</span>
+<span class="sd">        The solved inversion.</span>
+<span class="sd">    extent : tuple</span>
+<span class="sd">        Map extent ``(west, east, south, north)`` in degrees.</span>
+<span class="sd">    tiler : cartopy tile source</span>
+<span class="sd">        Background tiles.</span>
+<span class="sd">    zoom : int</span>
+<span class="sd">        The tiles' zoom level.</span>
+<span class="sd">    add_sites : bool</span>
+<span class="sd">        Mark ``sites`` on every panel.</span>
+<span class="sd">    sites : list of str, optional</span>
+<span class="sd">        The sites to mark.</span>
+<span class="sd">    site_config : pd.DataFrame, optional</span>
+<span class="sd">        The site table, indexed by site.</span>
 <span class="sd">    """</span>
     <span class="n">facet</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)</span>
@@ -838,7 +943,16 @@
 <div class="viewcode-block" id="plot_removed_contribution">
 <a class="viewcode-back" href="../../../reference/api/slv.inversion.viz.plot_removed_contribution.html#slv.inversion.viz.plot_removed_contribution">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">plot_removed_contribution</span><span class="p">(</span><span class="n">removed_contribution</span><span class="p">,</span> <span class="n">background</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Plot the concentration contribution from unconstrained cells vs background."""</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Plot the concentration contribution from unconstrained cells vs background.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    removed_contribution : pd.Series</span>
+<span class="sd">        The concentration the unconstrained cells add to each obs [ppm].</span>
+<span class="sd">    background : pd.Series</span>
+<span class="sd">        The background of each obs [ppm], indexed by ``(obs_location, obs_time)``.</span>
+<span class="sd">    """</span>
     <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
     <span class="n">times</span> <span class="o">=</span> <span class="n">background</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"obs_time"</span><span class="p">)</span>
@@ -866,6 +980,13 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Domain-total emissions over time; ``units`` labels the y axis (e.g. "Gg per MS</span>
 <span class="sd">    interval", as from :func:`~slv.inversion.report.calculate_total_flux`).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    *total_fluxes : pd.Series</span>
+<span class="sd">        One domain-total series per line, labeled by its ``name``.</span>
+<span class="sd">    units : str, optional</span>
+<span class="sd">        The y axis unit.</span>
 <span class="sd">    """</span>
     <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
 

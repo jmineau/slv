@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -610,6 +610,18 @@
 <span class="sd">    measure the distance of every fix to the track and to the yards (the slow part of</span>
 <span class="sd">    a year of fixes; the result is the same for any number; ``-1`` is every CPU the</span>
 <span class="sd">    job was given).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    gps : pd.DataFrame</span>
+<span class="sd">        GPS fixes indexed by time, with ``Latitude_deg`` and ``Longitude_deg``; ``Speed_m_s``</span>
+<span class="sd">        and ``N_Sat`` are used when present.</span>
+<span class="sd">    cr1000 : pd.DataFrame, optional</span>
+<span class="sd">        The logger record, for the power and roof T/RH features.</span>
+<span class="sd">    storage_polygons : gpd.GeoDataFrame, optional</span>
+<span class="sd">        The yards, with a ``name`` column; all of them by default.</span>
+<span class="sd">    workers : int</span>
+<span class="sd">        Threads that measure the distances; ``-1`` is every CPU the job was given.</span>
 <span class="sd">    """</span>
     <span class="n">g</span> <span class="o">=</span> <span class="n">_prep_gps</span><span class="p">(</span><span class="n">gps</span><span class="p">)</span>
     <span class="k">if</span> <span class="s2">"Speed_m_s"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">g</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
@@ -819,6 +831,14 @@
 
 <span class="sd">    ``end`` is the last minute of the run (inclusive). Runs shorter than</span>
 <span class="sd">    ``min_minutes`` are dropped (not merged) — useful to list depot stays only.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    states : pd.Series or pd.DataFrame</span>
+<span class="sd">        The per-minute state, or the table (:func:`~.classify_location`) whose ``state``</span>
+<span class="sd">        column is used.</span>
+<span class="sd">    min_minutes : int</span>
+<span class="sd">        The shortest run kept.</span>
 <span class="sd">    """</span>
     <span class="n">s</span> <span class="o">=</span> <span class="n">states</span><span class="p">[</span><span class="s2">"state"</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">states</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="k">else</span> <span class="n">states</span>
     <span class="n">s</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">object</span><span class="p">)</span>
@@ -845,6 +865,15 @@
 <span class="sd">    Per-observation ``state`` from the per-minute table (time floored to the minute).</span>
 
 <span class="sd">    Times outside the classified range come back as NaN.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    obs : pd.DataFrame</span>
+<span class="sd">        The observations; with no ``time_col`` column, the index is the time.</span>
+<span class="sd">    states : pd.DataFrame</span>
+<span class="sd">        The per-minute table from :func:`~.classify_location`.</span>
+<span class="sd">    time_col : str</span>
+<span class="sd">        The observations' time column.</span>
 <span class="sd">    """</span>
     <span class="n">t</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">obs</span><span class="p">[</span><span class="n">time_col</span><span class="p">])</span>
@@ -871,6 +900,29 @@
 <span class="p">}</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_location_states</span><span class="p">(</span>
+    <span class="n">location</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The ``state`` values a ``location`` argument keeps: ``None`` for all of them.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    location : str, tuple of str or None</span>
+<span class="sd">        A ``LOCATION_SETS`` name, the states to keep, or ``None`` for all.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">location</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">location</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">location</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">LOCATION_SETS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Unknown location </span><span class="si">{</span><span class="n">location</span><span class="si">!r}</span><span class="s2">; use one of </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">LOCATION_SETS</span><span class="p">)</span><span class="si">}</span><span class="s2">, "</span>
+                <span class="s2">"a tuple of states or None"</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">LOCATION_SETS</span><span class="p">[</span><span class="n">location</span><span class="p">]</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">location</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="filter_location">
 <a class="viewcode-back" href="../../../../reference/api/slv.measurements.mobile.location.filter_location.html#slv.measurements.mobile.location.filter_location">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">filter_location</span><span class="p">(</span>
@@ -879,11 +931,17 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Keep rows whose ``state`` is in ``location`` (a ``LOCATION_SETS`` name or a</span>
 <span class="sd">    tuple of states). ``None``/``"all"`` keeps every row.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    df : pd.DataFrame</span>
+<span class="sd">        TRAX obs with a ``state`` column; a frame without one is returned as it is.</span>
+<span class="sd">    location : str or tuple of str, optional</span>
+<span class="sd">        A ``LOCATION_SETS`` name or the states to keep; ``None`` or ``"all"`` keeps every</span>
+<span class="sd">        row.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">location</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="s2">"state"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">df</span>
-    <span class="n">states</span> <span class="o">=</span> <span class="n">LOCATION_SETS</span><span class="p">[</span><span class="n">location</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">location</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">location</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">states</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">states</span> <span class="o">=</span> <span class="n">_location_states</span><span class="p">(</span><span class="n">location</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">states</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="s2">"state"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">df</span>
     <span class="k">return</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"state"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">states</span><span class="p">)]</span></div>
 
@@ -909,6 +967,20 @@
 <span class="sd">    threads that measure the fixes' distance to the track and the yards</span>
 <span class="sd">    (:func:`~slv.measurements.mobile.location.location_features`); the labels are the</span>
 <span class="sd">    same for any number.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    obs : pd.DataFrame</span>
+<span class="sd">        TRAX obs with ``Time_UTC``.</span>
+<span class="sd">    site : str</span>
+<span class="sd">        The TRAX train, such as ``"trx01"``.</span>
+<span class="sd">    time_range : tuple, optional</span>
+<span class="sd">        ``(start, end)`` of the GPS to read; the span of ``obs`` to the whole days by</span>
+<span class="sd">        default.</span>
+<span class="sd">    states : pd.DataFrame, optional</span>
+<span class="sd">        A per-minute classification to use instead of building one.</span>
+<span class="sd">    workers : int</span>
+<span class="sd">        Processes that read the GPS files, and threads that measure the fixes' distances.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.mobile.gps</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_trax_gps</span>
 

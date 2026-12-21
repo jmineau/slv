@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -463,27 +463,14 @@
 <span class="sd">    The packaged SLV CH4 point sources.</span>
 
 <span class="sd">    Returns a copy of ``ch4_point_sources.csv`` with ``category``, ``name``,</span>
-<span class="sd">    ``longitude`` and ``latitude``. Categories match the keys of</span>
-<span class="sd">    ``markers``: landfill, refinery, wastewater, powerplant, industrial,</span>
-<span class="sd">    cng, lpg, unknown.</span>
+<span class="sd">    ``longitude`` and ``latitude``. The categories are landfill, refinery,</span>
+<span class="sd">    wastewater, powerplant, industrial, cng, lpg and unknown.</span>
 
 <span class="sd">    The frame is copied on every call so a caller can add columns without</span>
 <span class="sd">    disturbing the cached original.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">_load_points</span><span class="p">()</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span></div>
 
-
-
-<span class="n">markers</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"cng"</span><span class="p">:</span> <span class="s2">"2"</span><span class="p">,</span>
-    <span class="s2">"lpg"</span><span class="p">:</span> <span class="s2">"1"</span><span class="p">,</span>  <span class="c1"># tri-down, the pair of CNG's tri-up: both are filling stations</span>
-    <span class="s2">"industrial"</span><span class="p">:</span> <span class="s2">"X"</span><span class="p">,</span>
-    <span class="s2">"landfill"</span><span class="p">:</span> <span class="s2">"s"</span><span class="p">,</span>
-    <span class="s2">"powerplant"</span><span class="p">:</span> <span class="s2">"D"</span><span class="p">,</span>
-    <span class="s2">"unknown"</span><span class="p">:</span> <span class="s2">"p"</span><span class="p">,</span>
-    <span class="s2">"refinery"</span><span class="p">:</span> <span class="s2">"^"</span><span class="p">,</span>
-    <span class="s2">"wastewater"</span><span class="p">:</span> <span class="s2">"+"</span><span class="p">,</span>
-<span class="p">}</span>
 </pre></div>
 
                 </article>

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -493,7 +493,7 @@
 <li class="toctree-l3"><a class="reference internal" href="slv.get_data_dir.html">slv.get_data_dir</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.basemap.html">slv.basemap</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.TRAX_COLORS.html">slv.basemap.TRAX_COLORS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html">slv.basemap.POINT_SOURCE_COLORS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="slv.basemap.POINT_SOURCES.html">slv.basemap.POINT_SOURCES</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.STADIA_ATTRIBUTION.html">slv.basemap.STADIA_ATTRIBUTION</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.cached_tiler.html">slv.basemap.cached_tiler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.load_population.html">slv.basemap.load_population</a></li>
@@ -625,6 +625,20 @@
 <dd><p>Load upper-air soundings for <code class="docutils literal notranslate"><span class="pre">station</span></code> with <code class="docutils literal notranslate"><span class="pre">lair.soundings.get_soundings</span></code>.</p>
 <p>If <code class="docutils literal notranslate"><span class="pre">sounding_dir</span></code> is not given, soundings are read from
 <code class="docutils literal notranslate"><span class="pre">$SLV_SOUNDINGS_DIR/&lt;station&gt;</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>station</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The 3-letter station identifier.</p></li>
+<li><p><strong>start</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>pd.Timestamp</em><em>, </em><em>optional</em>) – The start and end of the period, both inclusive.</p></li>
+<li><p><strong>end</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>pd.Timestamp</em><em>, </em><em>optional</em>) – The start and end of the period, both inclusive.</p></li>
+<li><p><strong>sounding_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>pathlib.Path</em></a><em>, </em><em>optional</em>) – The folder with the station’s files; <code class="docutils literal notranslate"><span class="pre">$SLV_SOUNDINGS_DIR/&lt;station&gt;</span></code> by default.</p></li>
+<li><p><strong>months</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Only these months.</p></li>
+<li><p><strong>driver</strong> (<em>{&quot;pandas&quot;</em><em>, </em><em>&quot;xarray&quot;}</em>) – Return the merged raw soundings as a DataFrame or the interpolated profiles as a
+Dataset.</p></li>
+<li><p><strong>**kwargs</strong> – Passed to <code class="docutils literal notranslate"><span class="pre">lair.soundings.get_soundings</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 </section>

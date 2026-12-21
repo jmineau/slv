@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -493,7 +493,7 @@
 <li class="toctree-l3"><a class="reference internal" href="slv.get_data_dir.html">slv.get_data_dir</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.basemap.html">slv.basemap</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.TRAX_COLORS.html">slv.basemap.TRAX_COLORS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html">slv.basemap.POINT_SOURCE_COLORS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="slv.basemap.POINT_SOURCES.html">slv.basemap.POINT_SOURCES</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.STADIA_ATTRIBUTION.html">slv.basemap.STADIA_ATTRIBUTION</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.cached_tiler.html">slv.basemap.cached_tiler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.load_population.html">slv.basemap.load_population</a></li>
@@ -628,8 +628,17 @@ filter on, its restriction to the covered cells (the others are shaded). <code c
 is a cartopy tile source for the maps (satellite tiles by default) and <code class="docutils literal notranslate"><span class="pre">zoom</span></code> its
 zoom level.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="slv.inversion.config.InversionConfig.html#slv.inversion.config.InversionConfig" title="slv.inversion.config.InversionConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">InversionConfig</span></code></a></span>) – The inversion.</p></li>
+<li><p><strong>problem</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://jmineau.github.io/fips/stable/reference/api/fips.Problem.html#fips.Problem" title="(in fips v0.2)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Problem</span></code></a></span>) – The inversion problem.</p></li>
+<li><p><strong>solved</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://jmineau.github.io/fips/stable/reference/api/fips.Problem.html#fips.Problem" title="(in fips v0.2)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Problem</span></code></a></span>) – The problem the solve gets.</p></li>
+<li><p><strong>tiler</strong> (<em>cartopy tile source</em><em>, </em><em>optional</em>) – Background tiles for the maps; satellite tiles by default.</p></li>
+<li><p><strong>zoom</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The tiles’ zoom level.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
 </dd>
 </dl>
 </dd></dl>

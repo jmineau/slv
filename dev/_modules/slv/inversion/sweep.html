@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -654,6 +654,11 @@
 <span class="sd">    Excludes non-scientific fields (cache paths, plotting flags, etc.) so that</span>
 <span class="sd">    changing only where to write outputs does not produce a new ID. Adding or removing</span>
 <span class="sd">    a config field changes every ID.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : InversionConfig</span>
+<span class="sd">        The inversion.</span>
 <span class="sd">    """</span>
     <span class="n">fields</span> <span class="o">=</span> <span class="p">{</span>
         <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
@@ -1198,6 +1203,11 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SweepResults</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Wraps ``sweep_results.csv`` for post-sweep analysis.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    path : str or pathlib.Path</span>
+<span class="sd">        The results CSV the sweep wrote; a path that does not exist gives an empty table.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>

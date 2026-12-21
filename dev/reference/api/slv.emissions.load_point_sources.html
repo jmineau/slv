@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -493,7 +493,7 @@
 <li class="toctree-l3"><a class="reference internal" href="slv.get_data_dir.html">slv.get_data_dir</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.basemap.html">slv.basemap</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.TRAX_COLORS.html">slv.basemap.TRAX_COLORS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html">slv.basemap.POINT_SOURCE_COLORS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="slv.basemap.POINT_SOURCES.html">slv.basemap.POINT_SOURCES</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.STADIA_ATTRIBUTION.html">slv.basemap.STADIA_ATTRIBUTION</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.cached_tiler.html">slv.basemap.cached_tiler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.load_population.html">slv.basemap.load_population</a></li>
@@ -615,9 +615,8 @@
 <span class="sig-prename descclassname"><span class="pre">slv.emissions.</span></span><span class="sig-name descname"><span class="pre">load_point_sources</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/slv/emissions/point_sources.html#load_point_sources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.emissions.load_point_sources" title="Link to this definition">#</a></dt>
 <dd><p>The packaged SLV CH4 point sources.</p>
 <p>Returns a copy of <code class="docutils literal notranslate"><span class="pre">ch4_point_sources.csv</span></code> with <code class="docutils literal notranslate"><span class="pre">category</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>,
-<code class="docutils literal notranslate"><span class="pre">longitude</span></code> and <code class="docutils literal notranslate"><span class="pre">latitude</span></code>. Categories match the keys of
-<code class="docutils literal notranslate"><span class="pre">markers</span></code>: landfill, refinery, wastewater, powerplant, industrial,
-cng, lpg, unknown.</p>
+<code class="docutils literal notranslate"><span class="pre">longitude</span></code> and <code class="docutils literal notranslate"><span class="pre">latitude</span></code>. The categories are landfill, refinery,
+wastewater, powerplant, industrial, cng, lpg and unknown.</p>
 <p>The frame is copied on every call so a caller can add columns without
 disturbing the cached original.</p>
 <dl class="field-list simple">

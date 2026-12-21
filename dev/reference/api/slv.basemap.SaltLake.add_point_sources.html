@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -493,7 +493,7 @@
 <li class="toctree-l3"><a class="reference internal" href="slv.get_data_dir.html">slv.get_data_dir</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.basemap.html">slv.basemap</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.TRAX_COLORS.html">slv.basemap.TRAX_COLORS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html">slv.basemap.POINT_SOURCE_COLORS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="slv.basemap.POINT_SOURCES.html">slv.basemap.POINT_SOURCES</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.STADIA_ATTRIBUTION.html">slv.basemap.STADIA_ATTRIBUTION</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.cached_tiler.html">slv.basemap.cached_tiler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.load_population.html">slv.basemap.load_population</a></li>
@@ -618,14 +618,13 @@
 <span class="sig-prename descclassname"><span class="pre">SaltLake.</span></span><span class="sig-name descname"><span class="pre">add_point_sources</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">kinds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">80</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/slv/basemap.html#SaltLake.add_point_sources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#slv.basemap.SaltLake.add_point_sources" title="Link to this definition">#</a></dt>
 <dd><p>CH4 point sources (<a class="reference internal" href="slv.emissions.load_point_sources.html#slv.emissions.load_point_sources" title="slv.emissions.load_point_sources"><code class="xref py py-func docutils literal notranslate"><span class="pre">slv.emissions.load_point_sources()</span></code></a>), one marker shape
 and legend entry per kind.</p>
-<p><code class="docutils literal notranslate"><span class="pre">kinds</span></code> maps each kind to draw to its color; it defaults to
-<a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html#slv.basemap.POINT_SOURCE_COLORS" title="slv.basemap.POINT_SOURCE_COLORS"><code class="xref py py-data docutils literal notranslate"><span class="pre">POINT_SOURCE_COLORS</span></code></a>, which leaves the CNG and LPG filling stations
-off (as on every inversion flux map). To draw them, add them to <code class="docutils literal notranslate"><span class="pre">kinds</span></code>:
-<code class="docutils literal notranslate"><span class="pre">POINT_SOURCE_COLORS</span> <span class="pre">|</span> <span class="pre">{&quot;cng&quot;:</span> <span class="pre">&quot;gray&quot;,</span> <span class="pre">&quot;lpg&quot;:</span> <span class="pre">&quot;black&quot;}</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">kinds</span></code> lists the kinds to draw; it defaults to every kind in
+<a class="reference internal" href="slv.basemap.POINT_SOURCES.html#slv.basemap.POINT_SOURCES" title="slv.basemap.POINT_SOURCES"><code class="xref py py-data docutils literal notranslate"><span class="pre">POINT_SOURCES</span></code></a> except the CNG and LPG filling stations, which are off
+(as on every inversion flux map): <code class="docutils literal notranslate"><span class="pre">kinds=list(POINT_SOURCES)</span></code> draws them.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>kinds</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>, </em><em>optional</em>) – Kind to color; default <a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html#slv.basemap.POINT_SOURCE_COLORS" title="slv.basemap.POINT_SOURCE_COLORS"><code class="xref py py-data docutils literal notranslate"><span class="pre">POINT_SOURCE_COLORS</span></code></a>.</p></li>
+<li><p><strong>kinds</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The kinds to draw, keys of <a class="reference internal" href="slv.basemap.POINT_SOURCES.html#slv.basemap.POINT_SOURCES" title="slv.basemap.POINT_SOURCES"><code class="xref py py-data docutils literal notranslate"><span class="pre">POINT_SOURCES</span></code></a>.</p></li>
 <li><p><strong>size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – The marker area [points²].</p></li>
 </ul>
 </dd>

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -469,6 +469,18 @@
 <span class="sd">    Looks for column named {pollutant}d_ppm_cal or {pollutant}_ppm.</span>
 <span class="sd">    Applies ID check, QAQC_Flag check, and valid range filtering.</span>
 <span class="sd">    Returns Series with NaN for invalid values.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    df : pd.DataFrame</span>
+<span class="sd">        The record, with the ``pollutant`` column and, if present, ``ID_&lt;pollutant&gt;`` and</span>
+<span class="sd">        ``QAQC_Flag``.</span>
+<span class="sd">    pollutant : str</span>
+<span class="sd">        The column to filter, such as ``"CH4"``.</span>
+<span class="sd">    valid_range : tuple of float, optional</span>
+<span class="sd">        ``(min, max)`` values kept; the pollutant's default range by default.</span>
+<span class="sd">    valid_flags : set, optional</span>
+<span class="sd">        The ``QAQC_Flag`` values kept; 0, 1 and 2 plus the pollutant's own by default.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">valid_flags</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">base_flags</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">}</span>

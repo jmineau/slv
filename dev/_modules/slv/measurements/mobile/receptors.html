@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -800,6 +800,15 @@
 <span class="sd">    segment 21 has 92 points on three arms); a train on one line only samples that line's</span>
 <span class="sd">    arms, so a receptor releases from the segment points whose ``lines`` contain every</span>
 <span class="sd">    letter the crossing's fixes had in common — the shared trunk plus that line's arm.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    points : gpd.GeoDataFrame</span>
+<span class="sd">        The network points, with ``segment`` and ``lines``.</span>
+<span class="sd">    segment : int</span>
+<span class="sd">        The segment the crossing is on.</span>
+<span class="sd">    lines : str</span>
+<span class="sd">        The line letters the crossing's fixes had in common.</span>
 <span class="sd">    """</span>
     <span class="n">sel</span> <span class="o">=</span> <span class="n">points</span><span class="p">[</span><span class="s2">"segment"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">==</span> <span class="n">segment</span>
     <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
@@ -930,6 +939,17 @@
 
 <span class="sd">    ``points`` may be in any CRS (see :func:`find_segment_crossings`); one with no CRS</span>
 <span class="sd">    raises ``ValueError``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dwells : pd.DataFrame</span>
+<span class="sd">        The dwells (:func:`find_dwells`), with ``latitude`` and ``longitude``.</span>
+<span class="sd">    points : gpd.GeoDataFrame, optional</span>
+<span class="sd">        The network points, with ``segment``; all of them by default.</span>
+<span class="sd">    max_dist : float</span>
+<span class="sd">        The farthest a dwell may be from a point to get its ``segment`` [m].</span>
+<span class="sd">    yard_buffer : float, optional</span>
+<span class="sd">        How far from a yard's polygon a dwell is still in it [m].</span>
 <span class="sd">    """</span>
     <span class="n">points</span> <span class="o">=</span> <span class="n">load_trax_network_points</span><span class="p">(</span><span class="n">meters</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">points</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">points</span>
     <span class="n">points</span> <span class="o">=</span> <span class="n">_in_utm12</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
@@ -1073,6 +1093,15 @@
 <span class="sd">    ``utc_offset`` is a fixed offset, by default ``slv.domain.UTC_OFFSET`` (MST, no DST), so</span>
 <span class="sd">    the window is the same standard-time hours all year; in summer the wall clock (MDT)</span>
 <span class="sd">    reads one hour later.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    rec : pd.DataFrame</span>
+<span class="sd">        The releases, with a ``time`` column in UTC.</span>
+<span class="sd">    hours : sequence of int, optional</span>
+<span class="sd">        Local standard hours to keep, each 0 to 23.</span>
+<span class="sd">    utc_offset : int</span>
+<span class="sd">        Hours from UTC to local standard time.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">hours</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">rec</span>

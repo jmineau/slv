@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -580,6 +580,19 @@
 <span class="sd">    Samples with no eligible vote (a point with no line tag, or half an hour on shared</span>
 <span class="sd">    track with no exclusive point either side) come back ``""`` and are left out of every</span>
 <span class="sd">    line's transits.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    point_lines : np.ndarray</span>
+<span class="sd">        The ``lines`` string of each sample's network point.</span>
+<span class="sd">    time_s : np.ndarray</span>
+<span class="sd">        The sample times [POSIX s], sorted.</span>
+<span class="sd">    hit : np.ndarray</span>
+<span class="sd">        Whether each sample snapped to a point.</span>
+<span class="sd">    window_s : float</span>
+<span class="sd">        How far before and after a sample the votes are counted [s].</span>
+<span class="sd">    letters : str</span>
+<span class="sd">        The line letters that can be assigned.</span>
 <span class="sd">    """</span>
     <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">point_lines</span><span class="p">)</span>
     <span class="n">tags</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">point_lines</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span>
@@ -871,6 +884,12 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The network transects folder: ``NETWORK_DIR`` under *transects_dir*, by default</span>
 <span class="sd">    ``trax/transects`` in the user data directory.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    transects_dir : str or pathlib.Path, optional</span>
+<span class="sd">        The folder of the transects; ``trax/transects`` in the user data directory by</span>
+<span class="sd">        default.</span>
 <span class="sd">    """</span>
     <span class="n">base</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">get_data_dir</span><span class="p">(</span><span class="s2">"SLV_USER_DATA_DIR"</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"trax"</span> <span class="o">/</span> <span class="s2">"transects"</span>

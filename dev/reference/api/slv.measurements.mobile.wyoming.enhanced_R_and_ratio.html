@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -493,7 +493,7 @@
 <li class="toctree-l3"><a class="reference internal" href="slv.get_data_dir.html">slv.get_data_dir</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="slv.basemap.html">slv.basemap</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.TRAX_COLORS.html">slv.basemap.TRAX_COLORS</a></li>
-<li class="toctree-l4"><a class="reference internal" href="slv.basemap.POINT_SOURCE_COLORS.html">slv.basemap.POINT_SOURCE_COLORS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="slv.basemap.POINT_SOURCES.html">slv.basemap.POINT_SOURCES</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.STADIA_ATTRIBUTION.html">slv.basemap.STADIA_ATTRIBUTION</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.cached_tiler.html">slv.basemap.cached_tiler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="slv.basemap.load_population.html">slv.basemap.load_population</a></li>
@@ -628,6 +628,14 @@
 <dd><p>Add the rolling <code class="docutils literal notranslate"><span class="pre">window</span></code> correlation <code class="docutils literal notranslate"><span class="pre">R</span></code> of the CH4 and C2H6 enhancements and
 their ratio <code class="docutils literal notranslate"><span class="pre">C2/C1</span></code> (after <a class="reference internal" href="slv.measurements.mobile.wyoming.calculate_enhancements.html#slv.measurements.mobile.wyoming.calculate_enhancements" title="slv.measurements.mobile.wyoming.calculate_enhancements"><code class="xref py py-func docutils literal notranslate"><span class="pre">calculate_enhancements()</span></code></a>); the analyzer’s own
 columns are kept as <code class="docutils literal notranslate"><span class="pre">R_aeris</span></code> and <code class="docutils literal notranslate"><span class="pre">C2C1_aeris</span></code>. Modifies <code class="docutils literal notranslate"><span class="pre">data</span></code> in place.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>pd.DataFrame</em>) – Aeris data with the enhancements (<a class="reference internal" href="slv.measurements.mobile.wyoming.calculate_enhancements.html#slv.measurements.mobile.wyoming.calculate_enhancements" title="slv.measurements.mobile.wyoming.calculate_enhancements"><code class="xref py py-func docutils literal notranslate"><span class="pre">calculate_enhancements()</span></code></a>), indexed by time.</p></li>
+<li><p><strong>window</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The rolling window of the correlation, as a pandas offset.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 </section>

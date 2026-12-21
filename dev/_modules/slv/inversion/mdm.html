@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -536,6 +536,12 @@
 <span class="sd">    ``fraction`` and ``scale_on`` (a ``multiplicative`` component) or ``per_obs`` and</span>
 <span class="sd">    ``fraction`` (a ``per_obs`` one), as</span>
 <span class="sd">    :func:`~slv.inversion.mdm.get_modeldata_mismatch` reads them.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : dict</span>
+<span class="sd">        Component name to the parameters that replace that component's defaults</span>
+<span class="sd">        (``DEFAULT_MDM_CONFIG``); a component left out keeps them.</span>
 <span class="sd">    """</span>
     <span class="n">unknown</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">config</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">DEFAULT_MDM_CONFIG</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
@@ -667,6 +673,16 @@
 <span class="sd">    ``src="subhour"`` -&gt; each obs's within-hour CH4 std (temporal representativeness error:</span>
 <span class="sd">    the sub-hour variability an hour-mean footprint cannot represent). Obs with no</span>
 <span class="sd">    multi-point hour (std undefined) get 0 -- no representativeness penalty.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : InversionConfig</span>
+<span class="sd">        The inversion; its sites, flux window, hour filters and ``workers`` pick the record</span>
+<span class="sd">        read.</span>
+<span class="sd">    obs : pd.Series</span>
+<span class="sd">        The obs, indexed by ``(obs_location, obs_time)``.</span>
+<span class="sd">    src : str</span>
+<span class="sd">        What the std is of; only ``"subhour"``, the within-hour CH4 std, is known.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">src</span> <span class="o">!=</span> <span class="s2">"subhour"</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown per_obs MDM source </span><span class="si">{</span><span class="n">src</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
@@ -720,6 +736,21 @@
 <span class="sd">    ``scale_on``); a ``per_obs`` component's is ``fraction`` times a per-obs std (e.g.</span>
 <span class="sd">    the within-hour std for ``subhour``, :func:`per_obs_std`). The arguments are those</span>
 <span class="sd">    of :func:`get_modeldata_mismatch`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : InversionConfig</span>
+<span class="sd">        The inversion; its ``mdm_components`` are built.</span>
+<span class="sd">    obs : pd.Series</span>
+<span class="sd">        The obs, indexed by ``(obs_location, obs_time)``.</span>
+<span class="sd">    prior : pd.Series</span>
+<span class="sd">        The flux prior, as :func:`~slv.inversion.pipelines.get_prior` gives it.</span>
+<span class="sd">    jacobian : Operator</span>
+<span class="sd">        The flux Jacobian, as :func:`~slv.inversion.pipelines.get_flux_jacobian` gives it.</span>
+<span class="sd">    constant : pd.Series</span>
+<span class="sd">        The background of each obs, as :func:`~slv.inversion.pipelines.get_constant` gives it.</span>
+<span class="sd">    obs_sites : pd.Index</span>
+<span class="sd">        The site of each obs (:func:`~slv.inversion.data.obs_sites`).</span>
 <span class="sd">    """</span>
     <span class="n">local</span> <span class="o">=</span> <span class="n">_local_obs_space</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">obs</span><span class="p">)</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"concentration"</span><span class="p">)</span>
     <span class="n">components</span> <span class="o">=</span> <span class="p">{}</span>

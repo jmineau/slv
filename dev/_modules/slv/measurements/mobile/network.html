@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -502,6 +502,12 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Resolve a geometry argument: a GeoDataFrame, a path or packaged file to read, or</span>
 <span class="sd">    ``False`` / ``None`` for no geometry (returns ``None``). ``True`` raises.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    obj : str, pathlib.Path, gpd.GeoDataFrame, bool or None</span>
+<span class="sd">        The geometry: a GeoDataFrame, a path or a packaged file (anything with ``open``) to</span>
+<span class="sd">        read, or ``False`` or ``None`` for none. ``True`` raises ``ValueError``.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">obj</span>
@@ -527,6 +533,11 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The TRAX lines (``UTA_TRAX.geojson`` under ``$LINGROUP_DATA_DIR``), one row per</span>
 <span class="sd">    line with its letter in ``line``. ``meters=True`` returns them in UTM 12N.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    meters : bool</span>
+<span class="sd">        Return UTM 12N coordinates instead of lon/lat.</span>
 <span class="sd">    """</span>
     <span class="n">lines</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span>
         <span class="n">group_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"spatial/transportation/light_rail/UTA_TRAX.geojson"</span>
@@ -552,6 +563,15 @@
 <span class="sd">    ``lines`` holds the sorted letters of every line within ``spacing / 2``</span>
 <span class="sd">    (e.g. ``"BGR"``). Coordinates are whole metres in UTM 12N with ``meters=True``,</span>
 <span class="sd">    else lon/lat rounded to 5 decimals.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    spacing : int</span>
+<span class="sd">        Distance between the points [m].</span>
+<span class="sd">    meters : bool</span>
+<span class="sd">        Return UTM 12N coordinates instead of lon/lat.</span>
+<span class="sd">    resolution_factor : int, optional</span>
+<span class="sd">        Passed to :func:`lair.geo.points_along_line`; each value has its own cache file.</span>
 <span class="sd">    """</span>
     <span class="n">rf</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">resolution_factor</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"_rf</span><span class="si">{</span><span class="n">resolution_factor</span><span class="si">}</span><span class="s2">"</span>
     <span class="n">points_geojson</span> <span class="o">=</span> <span class="p">(</span>
@@ -611,6 +631,15 @@
 <span class="sd">    The per-line buffers are dissolved into one geometry first: where lines share</span>
 <span class="sd">    track (the red/blue/green downtown trunk) a point falls inside several buffers and</span>
 <span class="sd">    a plain ``sjoin`` duplicated it — the old builder more than doubled rows there.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    gps : gpd.GeoDataFrame</span>
+<span class="sd">        The GPS points.</span>
+<span class="sd">    routes : gpd.GeoDataFrame</span>
+<span class="sd">        The route lines.</span>
+<span class="sd">    buffer : float</span>
+<span class="sd">        The distance a point may be from a route, in the units of ``routes``' CRS.</span>
 <span class="sd">    """</span>
     <span class="n">routes_buff</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span>
         <span class="n">geometry</span><span class="o">=</span><span class="p">[</span><span class="n">routes</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span><span class="o">.</span><span class="n">union_all</span><span class="p">()],</span> <span class="n">crs</span><span class="o">=</span><span class="n">routes</span><span class="o">.</span><span class="n">crs</span>
@@ -634,6 +663,11 @@
 <span class="sd">    One feature per yard (``name``: JRRSC, MRSC). Data-derived: the 5–95 % box of the</span>
 <span class="sd">    per-minute median positions of degraded fixes (trx01 at JRRSC, trx03 at MRSC,</span>
 <span class="sd">    Jan–Aug 2025), padded 15 m. Roughly 120 × 180 m and 220 × 230 m.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    meters : bool</span>
+<span class="sd">        Return UTM 12N coordinates instead of lon/lat.</span>
 <span class="sd">    """</span>
     <span class="k">with</span> <span class="p">(</span>
         <span class="n">files</span><span class="p">(</span><span class="s2">"slv.measurements.mobile"</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"trax_depots.geojson"</span><span class="p">)</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span>
@@ -646,7 +680,14 @@
 <div class="viewcode-block" id="load_storage_polygons">
 <a class="viewcode-back" href="../../../../reference/api/slv.measurements.mobile.network.load_storage_polygons.html#slv.measurements.mobile.network.load_storage_polygons">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">load_storage_polygons</span><span class="p">(</span><span class="n">meters</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""All storage yards in :data:`storage_locations`, one row each with a ``name``."""</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    All storage yards in :data:`storage_locations`, one row each with a ``name``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    meters : bool</span>
+<span class="sd">        Return UTM 12N coordinates instead of lon/lat.</span>
+<span class="sd">    """</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">src</span> <span class="ow">in</span> <span class="n">storage_locations</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">polygons</span> <span class="o">=</span> <span class="n">get_geodf</span><span class="p">(</span><span class="n">src</span><span class="p">)</span>

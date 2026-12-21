@@ -1,6 +1,0 @@
-slv.basemap.POINT\_SOURCE\_COLORS
-=================================
-
-.. currentmodule:: slv.basemap
-
-.. autodata:: POINT_SOURCE_COLORS

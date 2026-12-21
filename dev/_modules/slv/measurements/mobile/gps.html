@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -534,6 +534,15 @@
 <span class="sd">    pilot era. ``time_range`` is any pair pandas can parse. ``workers`` is the number of</span>
 <span class="sd">    processes that read the files (passed to ``uataq.read_data``); the frame is the same for</span>
 <span class="sd">    any number.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    time_range : tuple</span>
+<span class="sd">        ``(start, end)``, any pair pandas can parse.</span>
+<span class="sd">    site : str</span>
+<span class="sd">        The TRAX train, such as ``"trx01"``.</span>
+<span class="sd">    workers : int</span>
+<span class="sd">        Processes that read the files.</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">d</span> <span class="o">=</span> <span class="n">uataq</span><span class="o">.</span><span class="n">read_data</span><span class="p">(</span>
@@ -610,6 +619,17 @@
 <span class="sd">    the LGR. Only records while the Pi has train power. ``workers`` is the number of</span>
 <span class="sd">    processes that read the files (passed to ``uataq.read_data``); the frame is the same for</span>
 <span class="sd">    any number.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    time_range : tuple</span>
+<span class="sd">        ``(start, end)``, any pair pandas can parse.</span>
+<span class="sd">    site : str</span>
+<span class="sd">        The TRAX train, such as ``"trx01"``.</span>
+<span class="sd">    lvl : str</span>
+<span class="sd">        The pipeline level to read.</span>
+<span class="sd">    workers : int</span>
+<span class="sd">        Processes that read the files.</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">df</span> <span class="o">=</span> <span class="n">uataq</span><span class="o">.</span><span class="n">read_data</span><span class="p">(</span>
@@ -724,6 +744,11 @@
 <span class="sd">    clocks agree, which this measures: see :func:`fill_gps_gaps_with_horel`. A frame with no</span>
 <span class="sd">    fixes (or no ``Pi_Time``) gives an empty series, still indexed by day, so that</span>
 <span class="sd">    :func:`clock_checked_days` finds no checked day in it.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    gps : pd.DataFrame</span>
+<span class="sd">        A lin GPS frame (:func:`read_lin_gps`), with ``Pi_Time``.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">gps</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"Pi_Time"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">gps</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">([]))</span>
@@ -750,6 +775,17 @@
 <span class="sd">    judged on the nearest days within ``neighbour_days`` on each side (the Pi clock drifts</span>
 <span class="sd">    over days, not minutes, so a bracketed gap is safe — and Aug-Oct 2018, when the clock was</span>
 <span class="sd">    days off, fails this test).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    offsets : pd.Series</span>
+<span class="sd">        The offset [s] of each UTC day (:func:`lin_clock_offset_by_day`).</span>
+<span class="sd">    days : array-like</span>
+<span class="sd">        The days to judge.</span>
+<span class="sd">    max_clock_offset_s : float</span>
+<span class="sd">        The largest offset [s] a day may have.</span>
+<span class="sd">    neighbour_days : int</span>
+<span class="sd">        How many days on each side stand in for a day with no lin GPS.</span>
 <span class="sd">    """</span>
     <span class="n">ok</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
     <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">days</span><span class="p">):</span>
@@ -786,6 +822,20 @@
 <span class="sd">    both sides are on GPS time and it can stand in wherever the Pi clock is trustworthy</span>
 <span class="sd">    (:func:`clock_checked_days`). Adds ``gps_source`` (``"lin"`` / ``"horel"``) so the filled rows</span>
 <span class="sd">    can be dropped or compared at load time.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : pd.DataFrame</span>
+<span class="sd">        LGR rows with ``Time_UTC`` and ``Latitude_deg`` (NaN where the lin GPS had no fix).</span>
+<span class="sd">    site : str</span>
+<span class="sd">        The TRAX train, whose horel logger is read.</span>
+<span class="sd">    lin_gps : pd.DataFrame</span>
+<span class="sd">        The lin GPS record (:func:`read_lin_gps`), which says on which days the Pi clock</span>
+<span class="sd">        agrees with GPS.</span>
+<span class="sd">    max_clock_offset_s : float</span>
+<span class="sd">        The largest Pi clock offset [s] at which a day's rows are filled.</span>
+<span class="sd">    tolerance : str</span>
+<span class="sd">        How far from a row the nearest horel fix may be, as a pandas timedelta.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="s2">"gps_source"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>

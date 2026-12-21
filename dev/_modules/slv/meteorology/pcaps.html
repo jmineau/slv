@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -468,6 +468,22 @@
 
 <span class="sd">    If ``sounding_dir`` is not given, soundings are read from</span>
 <span class="sd">    ``$SLV_SOUNDINGS_DIR/&lt;station&gt;``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    station : str</span>
+<span class="sd">        The 3-letter station identifier.</span>
+<span class="sd">    start, end : str or pd.Timestamp, optional</span>
+<span class="sd">        The start and end of the period, both inclusive.</span>
+<span class="sd">    sounding_dir : str or pathlib.Path, optional</span>
+<span class="sd">        The folder with the station's files; ``$SLV_SOUNDINGS_DIR/&lt;station&gt;`` by default.</span>
+<span class="sd">    months : list of int, optional</span>
+<span class="sd">        Only these months.</span>
+<span class="sd">    driver : {"pandas", "xarray"}</span>
+<span class="sd">        Return the merged raw soundings as a DataFrame or the interpolated profiles as a</span>
+<span class="sd">        Dataset.</span>
+<span class="sd">    **kwargs</span>
+<span class="sd">        Passed to ``lair.soundings.get_soundings``.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">sounding_dir</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">sounding_dir</span> <span class="o">=</span> <span class="n">get_data_dir</span><span class="p">(</span><span class="s2">"SLV_SOUNDINGS_DIR"</span><span class="p">)</span> <span class="o">/</span> <span class="n">station</span>

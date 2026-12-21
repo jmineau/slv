@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -470,7 +470,14 @@
 <div class="viewcode-block" id="rounded">
 <a class="viewcode-back" href="../../../reference/api/slv.inversion.jacobian.rounded.html#slv.inversion.jacobian.rounded">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">rounded</span><span class="p">(</span><span class="n">index</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""``index`` with its float levels rounded to :data:`LABEL_DECIMALS` places."""</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    ``index`` with its float levels rounded to :data:`LABEL_DECIMALS` places.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    index : pd.Index</span>
+<span class="sd">        An index, possibly a MultiIndex.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">Space</span><span class="p">({</span><span class="s2">"labels"</span><span class="p">:</span> <span class="n">index</span><span class="p">})</span><span class="o">.</span><span class="n">round_labels</span><span class="p">(</span><span class="n">LABEL_DECIMALS</span><span class="p">)</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"labels"</span><span class="p">)</span></div>
 
 
@@ -488,6 +495,11 @@
 <span class="sd">    A row -- an ``(obs_location, obs_time)`` -- appearing in two projects is an error: it</span>
 <span class="sd">    means the same receptor was simulated in both, and there is no principled way to pick</span>
 <span class="sd">    one footprint. Remove it from one project's receptors, or drop that project.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    parts : list of tuple</span>
+<span class="sd">        ``(project, jacobian)`` pairs: a STILT project's path and the Jacobian built from it.</span>
 <span class="sd">    """</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">H</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"concentration"</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">H</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">]</span>
     <span class="n">stacked</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
@@ -612,6 +624,23 @@
 <span class="sd">    emissions, which is a real observation. A receptor with no footprint (not run yet, or</span>
 <span class="sd">    failed) gets no row, and :func:`~slv.inversion.pipelines.build_problem` drops its obs. Returns None when no</span>
 <span class="sd">    receptor has a footprint.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    project : stilt.Project</span>
+<span class="sd">        The STILT project.</span>
+<span class="sd">    sel : pd.DataFrame</span>
+<span class="sd">        The rows of ``project.simulations`` to use, all of one variant.</span>
+<span class="sd">    target</span>
+<span class="sd">        Where the fluxes are: a PYSTILT geometry, such as the config's state grid.</span>
+<span class="sd">    flux_bins : pd.IntervalIndex</span>
+<span class="sd">        The flux time bins.</span>
+<span class="sd">    location_mapper : dict, optional</span>
+<span class="sd">        Renames a receptor's location id to a site name.</span>
+<span class="sd">    workers : int, optional</span>
+<span class="sd">        Threads that read the footprints; ``None`` leaves it to PYSTILT.</span>
+<span class="sd">    threshold : float, optional</span>
+<span class="sd">        Entries smaller than this in absolute value are set to zero; ``None`` keeps all.</span>
 <span class="sd">    """</span>
     <span class="n">J</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">jacobian</span><span class="p">(</span><span class="n">sel</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">flux_bins</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">J</span><span class="o">.</span><span class="n">missing</span><span class="p">:</span>
@@ -819,6 +848,11 @@
 
 <span class="sd">    Each project's variant (``_resolve_variant``) gives its run length</span>
 <span class="sd">    (``n_hours``); a forward run has none that reaches before its release.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : InversionConfig</span>
+<span class="sd">        The inversion; its ``stilt_projects`` are read.</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">stilt</span>
 

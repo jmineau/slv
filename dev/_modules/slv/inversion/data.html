@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -463,7 +463,22 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">split_sites</span><span class="p">(</span>
     <span class="n">sites</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">site_config</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">"""Split ``sites`` into (stationary, mobile) by their ``site_config`` type."""</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Split ``sites`` into (stationary, mobile) by their ``site_config`` type.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    sites : list of str</span>
+<span class="sd">        Site names.</span>
+<span class="sd">    site_config : pd.DataFrame</span>
+<span class="sd">        The site table, indexed by site, with a ``type`` column. A site not in it is</span>
+<span class="sd">        stationary.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple of list of str</span>
+<span class="sd">        The stationary sites and the mobile sites, each in the order of ``sites``.</span>
+<span class="sd">    """</span>
     <span class="n">mobile</span> <span class="o">=</span> <span class="p">[</span>
         <span class="n">s</span>
         <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sites</span>
@@ -481,6 +496,14 @@
 
 <span class="sd">    A tower obs is keyed by its site; a mobile obs by its receptor's PYSTILT location_id,</span>
 <span class="sd">    which belongs to the (single) mobile site in ``config.sites``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : InversionConfig</span>
+<span class="sd">        The inversion; its ``sites`` and ``site_config`` say which site the mobile obs</span>
+<span class="sd">        belong to.</span>
+<span class="sd">    locations : pd.Index</span>
+<span class="sd">        The ``obs_location`` of each obs.</span>
 <span class="sd">    """</span>
     <span class="n">locations</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">locations</span><span class="p">)</span>
     <span class="n">known</span> <span class="o">=</span> <span class="n">locations</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">site_config</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
@@ -551,6 +574,19 @@
 <span class="sd">    ``obs_time`` its naive-UTC release time. Applies the same time range, local-hour window</span>
 <span class="sd">    (``subset_hours`` in standard time, ``utc_offset`` from UTC) and PCAP-day exclusion the</span>
 <span class="sd">    stationary path applies, and returns just the ``CH4`` column.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    mobile_obs : str, pathlib.Path or pd.DataFrame</span>
+<span class="sd">        The receptor-paired observations, or the parquet file that holds them.</span>
+<span class="sd">    time_range : tuple</span>
+<span class="sd">        ``(start, end)`` of the obs times kept; ``end`` is excluded.</span>
+<span class="sd">    subset_hours : list of int, optional</span>
+<span class="sd">        Local standard hours to keep, each 0 to 23; ``None`` keeps every hour.</span>
+<span class="sd">    filter_pcaps : bool</span>
+<span class="sd">        Drop the obs during persistent cold-air pool events.</span>
+<span class="sd">    utc_offset : int</span>
+<span class="sd">        Hours from UTC to local standard time, for ``subset_hours``.</span>
 <span class="sd">    """</span>
     <span class="n">df</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">mobile_obs</span><span class="p">)</span>
@@ -641,6 +677,32 @@
 <span class="sd">    :func:`~slv.measurements.load_concentrations` reads has none of the QC</span>
 <span class="sd">    ``obs.parquet`` applies (slope guard, dropout and pressure rules, location classifier,</span>
 <span class="sd">    epoch offsets).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    sites : list of str</span>
+<span class="sd">        Stationary and mobile sites.</span>
+<span class="sd">    site_config : pd.DataFrame</span>
+<span class="sd">        The site table, indexed by site, with a ``type`` column.</span>
+<span class="sd">    time_range : tuple</span>
+<span class="sd">        ``(start, end)`` of the obs times.</span>
+<span class="sd">    subset_hours : list of int, optional</span>
+<span class="sd">        Local standard hours to keep, each 0 to 23; ``None`` keeps every hour.</span>
+<span class="sd">    filter_pcaps : bool</span>
+<span class="sd">        Drop the obs during persistent cold-air pool events.</span>
+<span class="sd">    filter_spikes : bool</span>
+<span class="sd">        Drop each stationary site's local days whose within-hour CH4 std is above</span>
+<span class="sd">        ``spike_quantile``.</span>
+<span class="sd">    spike_quantile : float</span>
+<span class="sd">        Quantile, from 0 to 1, of a site's daily within-hour std above which</span>
+<span class="sd">        ``filter_spikes`` drops a day.</span>
+<span class="sd">    workers : int</span>
+<span class="sd">        Processes that read the tower record.</span>
+<span class="sd">    mobile_obs : str, pathlib.Path or pd.DataFrame, optional</span>
+<span class="sd">        The receptor-paired observations of the mobile sites; required when ``sites`` has</span>
+<span class="sd">        one.</span>
+<span class="sd">    utc_offset : int</span>
+<span class="sd">        Hours from UTC to local standard time, for ``subset_hours`` and the local days.</span>
 <span class="sd">    """</span>
     <span class="n">stationary</span><span class="p">,</span> <span class="n">mobile_sites</span> <span class="o">=</span> <span class="n">split_sites</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">mobile_sites</span><span class="p">:</span>
@@ -727,6 +789,23 @@
 <span class="sd">    representativeness penalty). Stationary sites only (obs_location == site); mobile obs return</span>
 <span class="sd">    no rows and get 0 downstream, so mobile sites are not loaded at all (their record would go</span>
 <span class="sd">    through the full GPS merge only to be discarded).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    sites : list of str</span>
+<span class="sd">        Stationary and mobile sites; the mobile ones are skipped.</span>
+<span class="sd">    site_config : pd.DataFrame</span>
+<span class="sd">        The site table, indexed by site, with a ``type`` column.</span>
+<span class="sd">    time_range : tuple</span>
+<span class="sd">        ``(start, end)`` of the record to read.</span>
+<span class="sd">    subset_hours : list of int, optional</span>
+<span class="sd">        Local standard hours to keep, each 0 to 23; ``None`` keeps every hour.</span>
+<span class="sd">    filter_pcaps : bool</span>
+<span class="sd">        Drop the hours during persistent cold-air pool events.</span>
+<span class="sd">    workers : int</span>
+<span class="sd">        Processes that read the tower record.</span>
+<span class="sd">    utc_offset : int</span>
+<span class="sd">        Hours from UTC to local standard time, for ``subset_hours``.</span>
 <span class="sd">    """</span>
     <span class="n">sites</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">split_sites</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="n">site_config</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">sites</span><span class="p">:</span>

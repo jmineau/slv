@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -484,7 +484,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_data_dir</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.domain</span><span class="w"> </span><span class="kn">import</span> <span class="n">MAP_BBOX</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">slv.emissions.point_sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_point_sources</span><span class="p">,</span> <span class="n">markers</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">slv.emissions.point_sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_point_sources</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">slv.meteorology.mesowest</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_station_metadata</span>
 
 <span class="n">PC</span> <span class="o">=</span> <span class="n">ccrs</span><span class="o">.</span><span class="n">PlateCarree</span><span class="p">()</span>
@@ -494,15 +494,18 @@
 <span class="c1">#: Colour of each TRAX line, keyed by its ``line`` letter in UTA_TRAX.geojson.</span>
 <span class="n">TRAX_COLORS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"R"</span><span class="p">:</span> <span class="s2">"red"</span><span class="p">,</span> <span class="s2">"G"</span><span class="p">:</span> <span class="s2">"green"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">:</span> <span class="s2">"blue"</span><span class="p">,</span> <span class="s2">"S"</span><span class="p">:</span> <span class="s2">"gray"</span><span class="p">}</span>
 
-<span class="c1">#: Colour of each point-source kind (Okabe-Ito, colorblind-friendly), keyed by its</span>
-<span class="c1">#: ``category`` in the packaged point sources.</span>
-<span class="n">POINT_SOURCE_COLORS</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"landfill"</span><span class="p">:</span> <span class="s2">"#E69F00"</span><span class="p">,</span>  <span class="c1"># orange</span>
-    <span class="s2">"refinery"</span><span class="p">:</span> <span class="s2">"#56B4E9"</span><span class="p">,</span>  <span class="c1"># sky blue</span>
-    <span class="s2">"powerplant"</span><span class="p">:</span> <span class="s2">"#009E73"</span><span class="p">,</span>  <span class="c1"># teal green</span>
-    <span class="s2">"industrial"</span><span class="p">:</span> <span class="s2">"#F0E442"</span><span class="p">,</span>  <span class="c1"># yellow</span>
-    <span class="s2">"wastewater"</span><span class="p">:</span> <span class="s2">"#0072B2"</span><span class="p">,</span>  <span class="c1"># blue</span>
-    <span class="s2">"unknown"</span><span class="p">:</span> <span class="s2">"#D55E00"</span><span class="p">,</span>  <span class="c1"># vermillion</span>
+<span class="c1">#: Matplotlib marker and color (Okabe-Ito, colorblind-friendly) of each point-source</span>
+<span class="c1">#: kind, keyed by its ``category`` in the packaged point sources. The CNG and LPG</span>
+<span class="c1">#: filling stations are in the table but not on the default map.</span>
+<span class="n">POINT_SOURCES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"landfill"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"s"</span><span class="p">,</span> <span class="s2">"#E69F00"</span><span class="p">),</span>  <span class="c1"># orange</span>
+    <span class="s2">"refinery"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"^"</span><span class="p">,</span> <span class="s2">"#56B4E9"</span><span class="p">),</span>  <span class="c1"># sky blue</span>
+    <span class="s2">"powerplant"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"D"</span><span class="p">,</span> <span class="s2">"#009E73"</span><span class="p">),</span>  <span class="c1"># teal green</span>
+    <span class="s2">"industrial"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"X"</span><span class="p">,</span> <span class="s2">"#F0E442"</span><span class="p">),</span>  <span class="c1"># yellow</span>
+    <span class="s2">"wastewater"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"+"</span><span class="p">,</span> <span class="s2">"#0072B2"</span><span class="p">),</span>  <span class="c1"># blue</span>
+    <span class="s2">"unknown"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="s2">"#D55E00"</span><span class="p">),</span>  <span class="c1"># vermillion</span>
+    <span class="s2">"cng"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"2"</span><span class="p">,</span> <span class="s2">"gray"</span><span class="p">),</span>  <span class="c1"># tri-up</span>
+    <span class="s2">"lpg"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"1"</span><span class="p">,</span> <span class="s2">"black"</span><span class="p">),</span>  <span class="c1"># tri-down, the pair of CNG's tri-up</span>
 <span class="p">}</span>
 
 <span class="c1">#: Stadia Maps credit, required wherever its tiles are shown.</span>
@@ -524,6 +527,11 @@
 <span class="sd">    joined on GEOID to the 2022 cartographic block groups</span>
 <span class="sd">    (``$SLV_SPATIAL_DIR/census/block_groups/utah``). Block groups with no land area get a</span>
 <span class="sd">    NaN density.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    bbox : tuple of float</span>
+<span class="sd">        ``(west, south, east, north)`` of the block groups to read, in degrees.</span>
 <span class="sd">    """</span>
     <span class="n">shp</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">get_data_dir</span><span class="p">(</span><span class="s2">"SLV_SPATIAL_DIR"</span><span class="p">)</span>
@@ -898,8 +906,8 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        sites : list of str</span>
-<span class="sd">            The site IDs.</span>
+<span class="sd">        sites : str or list of str</span>
+<span class="sd">            The site IDs, in any case, like :func:`slv.measurements.load_concentrations`.</span>
 <span class="sd">        site_config : pd.DataFrame, optional</span>
 <span class="sd">            The site table; default :func:`slv.measurements.load_site_config`.</span>
 <span class="sd">        labels : bool or dict</span>
@@ -922,10 +930,11 @@
             <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.sites</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_site_config</span>
 
             <span class="n">site_config</span> <span class="o">=</span> <span class="n">load_site_config</span><span class="p">()</span>
+        <span class="n">sites</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">([</span><span class="n">sites</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">sites</span><span class="p">)]</span>
         <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sites</span> <span class="k">if</span> <span class="n">s</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">site_config</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown sites </span><span class="si">{</span><span class="n">missing</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="n">rows</span> <span class="o">=</span> <span class="n">site_config</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">sites</span><span class="p">)]</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">site_config</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">sites</span><span class="p">]</span>
         <span class="n">rows</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[[</span><span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">]]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
             <span class="n">rows</span><span class="p">[</span><span class="s2">"longitude"</span><span class="p">],</span>
@@ -973,15 +982,14 @@
 <span class="sd">        CH4 point sources (:func:`slv.emissions.load_point_sources`), one marker shape</span>
 <span class="sd">        and legend entry per kind.</span>
 
-<span class="sd">        ``kinds`` maps each kind to draw to its color; it defaults to</span>
-<span class="sd">        :data:`POINT_SOURCE_COLORS`, which leaves the CNG and LPG filling stations</span>
-<span class="sd">        off (as on every inversion flux map). To draw them, add them to ``kinds``:</span>
-<span class="sd">        ``POINT_SOURCE_COLORS | {"cng": "gray", "lpg": "black"}``.</span>
+<span class="sd">        ``kinds`` lists the kinds to draw; it defaults to every kind in</span>
+<span class="sd">        :data:`POINT_SOURCES` except the CNG and LPG filling stations, which are off</span>
+<span class="sd">        (as on every inversion flux map): ``kinds=list(POINT_SOURCES)`` draws them.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        kinds : dict, optional</span>
-<span class="sd">            Kind to color; default :data:`POINT_SOURCE_COLORS`.</span>
+<span class="sd">        kinds : list of str, optional</span>
+<span class="sd">            The kinds to draw, keys of :data:`POINT_SOURCES`.</span>
 <span class="sd">        size : float</span>
 <span class="sd">            The marker area [points²].</span>
 
@@ -990,11 +998,19 @@
 <span class="sd">        SaltLake</span>
 <span class="sd">            This map, so calls chain.</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">kinds</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">kinds</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">POINT_SOURCES</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"cng"</span><span class="p">,</span> <span class="s2">"lpg"</span><span class="p">)]</span>
+        <span class="n">unknown</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">kinds</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">POINT_SOURCES</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Unknown point-source kinds </span><span class="si">{</span><span class="n">unknown</span><span class="si">}</span><span class="s2">; use </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">POINT_SOURCES</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
         <span class="n">points</span> <span class="o">=</span> <span class="n">load_point_sources</span><span class="p">()</span>
-        <span class="k">for</span> <span class="n">kind</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="p">(</span><span class="n">POINT_SOURCE_COLORS</span> <span class="k">if</span> <span class="n">kinds</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">kinds</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="n">kinds</span><span class="p">:</span>
+            <span class="n">marker</span><span class="p">,</span> <span class="n">color</span> <span class="o">=</span> <span class="n">POINT_SOURCES</span><span class="p">[</span><span class="n">kind</span><span class="p">]</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">add_points</span><span class="p">(</span>
                 <span class="n">points</span><span class="p">[</span><span class="n">points</span><span class="p">[</span><span class="s2">"category"</span><span class="p">]</span> <span class="o">==</span> <span class="n">kind</span><span class="p">],</span>
-                <span class="n">marker</span><span class="o">=</span><span class="n">markers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="s2">"o"</span><span class="p">),</span>
+                <span class="n">marker</span><span class="o">=</span><span class="n">marker</span><span class="p">,</span>
                 <span class="n">size</span><span class="o">=</span><span class="n">size</span><span class="p">,</span>
                 <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
                 <span class="n">label</span><span class="o">=</span><span class="n">kind</span><span class="o">.</span><span class="n">title</span><span class="p">(),</span>

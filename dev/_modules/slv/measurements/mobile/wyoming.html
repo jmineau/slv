@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -460,6 +460,11 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Read an Aeris analyzer CSV: ``CH4_ppb`` (converted from ppm), ``C2H6_ppb``,</span>
 <span class="sd">    the analyzer's ``R`` and ``C2/C1``, indexed by ``Time_UTC``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    file : str or pathlib.Path</span>
+<span class="sd">        The Aeris CSV.</span>
 <span class="sd">    """</span>
     <span class="n">aeris</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
     <span class="n">aeris</span><span class="p">[</span><span class="s2">"Time_UTC"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span>
@@ -479,6 +484,11 @@
 <span class="sd">    Read a vehicle met-station file: position (``latitude``, ``longitude``,</span>
 <span class="sd">    ``Altitude (m)``), temperature, humidity, pressure, GPS-corrected wind and vehicle</span>
 <span class="sd">    speed, indexed by ``Time_UTC``, plus the source ``filename``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    file : str or pathlib.Path</span>
+<span class="sd">        The vehicle met-station file.</span>
 <span class="sd">    """</span>
     <span class="c1"># last column is vehicle speed (not sure of units per Zak)</span>
     <span class="n">cols</span> <span class="o">=</span> <span class="p">[</span>
@@ -636,6 +646,14 @@
 <span class="sd">    ``window`` is the baseline window: anything ``pd.Timedelta`` takes, or a number of hours</span>
 <span class="sd">    (rolling_baseline's old integer-hours convention; a bare number would otherwise be read</span>
 <span class="sd">    as nanoseconds and make every enhancement zero).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : pd.DataFrame</span>
+<span class="sd">        Aeris data with ``CH4_ppb`` and ``C2H6_ppb`` (:func:`read_aeris`), indexed by time;</span>
+<span class="sd">        the columns are added to it in place.</span>
+<span class="sd">    window : str, pd.Timedelta or float</span>
+<span class="sd">        The baseline window; a number is hours.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">window</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
         <span class="n">window</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="n">window</span><span class="p">)</span>
@@ -655,6 +673,13 @@
 <span class="sd">    Add the rolling ``window`` correlation ``R`` of the CH4 and C2H6 enhancements and</span>
 <span class="sd">    their ratio ``C2/C1`` (after :func:`calculate_enhancements`); the analyzer's own</span>
 <span class="sd">    columns are kept as ``R_aeris`` and ``C2C1_aeris``. Modifies ``data`` in place.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : pd.DataFrame</span>
+<span class="sd">        Aeris data with the enhancements (:func:`calculate_enhancements`), indexed by time.</span>
+<span class="sd">    window : str</span>
+<span class="sd">        The rolling window of the correlation, as a pandas offset.</span>
 <span class="sd">    """</span>
     <span class="n">names</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"R"</span><span class="p">:</span> <span class="s2">"R_aeris"</span><span class="p">,</span> <span class="s2">"C2/C1"</span><span class="p">:</span> <span class="s2">"C2C1_aeris"</span><span class="p">}</span>
     <span class="n">data</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="n">names</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">columns</span><span class="p">]</span>
@@ -672,6 +697,20 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Draw wind barbs from the speed column ``ws`` and direction column ``wd`` at each</span>
 <span class="sd">    ``(x, y)``; makes a PlateCarree axes when ``ax`` is not given.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : pd.DataFrame</span>
+<span class="sd">        The drive, with the speed, direction and position columns; ``u`` and ``v`` are</span>
+<span class="sd">        added to it.</span>
+<span class="sd">    ws : str</span>
+<span class="sd">        The wind speed column [knots].</span>
+<span class="sd">    wd : str</span>
+<span class="sd">        The wind direction column [degrees].</span>
+<span class="sd">    ax : matplotlib.axes.Axes, optional</span>
+<span class="sd">        The map axes to draw on.</span>
+<span class="sd">    x, y : str</span>
+<span class="sd">        The longitude and latitude columns.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">subplot_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"projection"</span><span class="p">:</span> <span class="n">PC</span><span class="p">})</span>
@@ -691,7 +730,7 @@
     <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">extent</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">tiler</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-    <span class="n">tiler_zoom</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>
+    <span class="n">zoom</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>
     <span class="n">cmap</span><span class="o">=</span><span class="s2">"YlOrRd"</span><span class="p">,</span>
     <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
     <span class="n">plot_winds</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
@@ -703,6 +742,33 @@
 <span class="sd">    Map a drive coloured by ``param`` (a column of the merged GeoDataFrame from</span>
 <span class="sd">    :func:`merge_aeris_met`), with every ``windskip``-th wind barb and optional map</span>
 <span class="sd">    tiles. ``**kwargs`` go to ``GeoDataFrame.plot``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : geopandas.GeoDataFrame</span>
+<span class="sd">        The drive from :func:`merge_aeris_met`.</span>
+<span class="sd">    param : str</span>
+<span class="sd">        The column to color by.</span>
+<span class="sd">    ax : matplotlib.axes.Axes, optional</span>
+<span class="sd">        The map axes to draw on; a new figure by default.</span>
+<span class="sd">    extent : tuple, optional</span>
+<span class="sd">        Map extent ``(west, east, south, north)`` in degrees.</span>
+<span class="sd">    tiler : cartopy tile source, optional</span>
+<span class="sd">        Background tiles; the map is plain by default.</span>
+<span class="sd">    zoom : int</span>
+<span class="sd">        The tiles' zoom level.</span>
+<span class="sd">    cmap : str</span>
+<span class="sd">        Colormap of ``param``.</span>
+<span class="sd">    figsize : tuple</span>
+<span class="sd">        Size of the new figure; unused with ``ax``.</span>
+<span class="sd">    plot_winds : bool</span>
+<span class="sd">        Draw wind barbs.</span>
+<span class="sd">    windskip : int</span>
+<span class="sd">        Draw a barb for every ``windskip``-th row.</span>
+<span class="sd">    title : str, optional</span>
+<span class="sd">        The map's title.</span>
+<span class="sd">    **kwargs</span>
+<span class="sd">        Passed to ``GeoDataFrame.plot``.</span>
 <span class="sd">    """</span>
     <span class="n">crs</span> <span class="o">=</span> <span class="n">tiler</span><span class="o">.</span><span class="n">crs</span> <span class="k">if</span> <span class="n">tiler</span> <span class="k">else</span> <span class="n">PC</span>
     <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -714,7 +780,7 @@
         <span class="n">ax</span><span class="o">.</span><span class="n">set_extent</span><span class="p">(</span><span class="n">extent</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">tiler</span><span class="p">:</span>
         <span class="c1"># pyrefly: ignore[bad-argument-count]</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">add_image</span><span class="p">(</span><span class="n">tiler</span><span class="p">,</span> <span class="n">tiler_zoom</span><span class="p">)</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">add_image</span><span class="p">(</span><span class="n">tiler</span><span class="p">,</span> <span class="n">zoom</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">title</span><span class="p">:</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">)</span>
 

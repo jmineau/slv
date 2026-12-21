@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=14ce169d"></script>
+    <script src="../../../_static/documentation_options.js?v=3d79cff4"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev142+gd5d0140fa" />
+  <meta name="docsearch:version" content="2026.11.3.dev147+g376ca7276" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -466,7 +466,16 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">fluxes_as_inventory</span><span class="p">(</span>
     <span class="n">config</span><span class="p">:</span> <span class="n">InversionConfig</span><span class="p">,</span> <span class="n">fluxes</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">inventories</span><span class="o">.</span><span class="n">Inventory</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Converts a flux vector to an inventory format for easier analysis."""</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Converts a flux vector to an inventory format for easier analysis.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : InversionConfig</span>
+<span class="sd">        The inversion; its ``flux_freq`` gives the inventory's time step.</span>
+<span class="sd">    fluxes : pd.Series</span>
+<span class="sd">        Flux in umol/m2/s, indexed by ``time``, ``lat`` and ``lon``.</span>
+<span class="sd">    """</span>
     <span class="n">ds</span> <span class="o">=</span> <span class="n">fluxes</span><span class="o">.</span><span class="n">to_xarray</span><span class="p">()</span><span class="o">.</span><span class="n">to_dataset</span><span class="p">()</span>
 
     <span class="kn">from</span><span class="w"> </span><span class="nn">slv.inversion.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">FLUX_FREQ_TIME_STEPS</span>
@@ -485,6 +494,11 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Unit of :func:`calculate_total_flux`: it integrates each flux interval over its</span>
 <span class="sd">    cells and its duration, so the mass part of ``output_units`` per interval.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : InversionConfig</span>
+<span class="sd">        The inversion; its ``output_units`` and ``flux_freq`` are read.</span>
 <span class="sd">    """</span>
     <span class="n">units</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">output_units</span> <span class="ow">or</span> <span class="s2">"umol/m2/s"</span>
     <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">units</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'/'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> per flux interval (</span><span class="si">{</span><span class="n">config</span><span class="o">.</span><span class="n">flux_freq</span><span class="si">}</span><span class="s2">)"</span></div>
@@ -1005,6 +1019,19 @@
 <span class="sd">    filter on, its restriction to the covered cells (the others are shaded). ``tiler``</span>
 <span class="sd">    is a cartopy tile source for the maps (satellite tiles by default) and ``zoom`` its</span>
 <span class="sd">    zoom level.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : InversionConfig</span>
+<span class="sd">        The inversion.</span>
+<span class="sd">    problem : Problem</span>
+<span class="sd">        The inversion problem.</span>
+<span class="sd">    solved : Problem</span>
+<span class="sd">        The problem the solve gets.</span>
+<span class="sd">    tiler : cartopy tile source, optional</span>
+<span class="sd">        Background tiles for the maps; satellite tiles by default.</span>
+<span class="sd">    zoom : int</span>
+<span class="sd">        The tiles' zoom level.</span>
 <span class="sd">    """</span>
     <span class="n">tiler</span> <span class="o">=</span> <span class="n">_default_tiler</span><span class="p">()</span> <span class="k">if</span> <span class="n">tiler</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">tiler</span>
     <span class="n">viz</span><span class="o">.</span><span class="n">plot_grid</span><span class="p">(</span>
@@ -1057,6 +1084,19 @@
 <span class="sd">    domain totals over time, modelled vs observed concentrations, residuals, and</span>
 <span class="sd">    background and bias. ``tiler`` and ``zoom`` are the maps' tiles, as in</span>
 <span class="sd">    :func:`plot_inputs`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : InversionConfig</span>
+<span class="sd">        The inversion.</span>
+<span class="sd">    post : Posterior</span>
+<span class="sd">        The solved inversion.</span>
+<span class="sd">    problem : Problem</span>
+<span class="sd">        The full-domain problem, before the coverage filter.</span>
+<span class="sd">    tiler : cartopy tile source, optional</span>
+<span class="sd">        Background tiles for the maps; satellite tiles by default.</span>
+<span class="sd">    zoom : int</span>
+<span class="sd">        The tiles' zoom level.</span>
 <span class="sd">    """</span>
     <span class="n">tiler</span> <span class="o">=</span> <span class="n">_default_tiler</span><span class="p">()</span> <span class="k">if</span> <span class="n">tiler</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">tiler</span>
     <span class="n">viz</span><span class="o">.</span><span class="n">plot_fluxes</span><span class="p">(</span>
@@ -1110,6 +1150,19 @@
 <span class="sd">    Plot fluxes per time step, the Desroziers diagnostics and, with the coverage</span>
 <span class="sd">    filter on, the left-out cells' contribution to the obs. ``tiler`` and ``zoom`` are</span>
 <span class="sd">    the maps' tiles, as in :func:`plot_inputs`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    config : InversionConfig</span>
+<span class="sd">        The inversion.</span>
+<span class="sd">    post : Posterior</span>
+<span class="sd">        The solved inversion.</span>
+<span class="sd">    problem : Problem</span>
+<span class="sd">        The full-domain problem, before the coverage filter.</span>
+<span class="sd">    tiler : cartopy tile source, optional</span>
+<span class="sd">        Background tiles for the maps; satellite tiles by default.</span>
+<span class="sd">    zoom : int</span>
+<span class="sd">        The tiles' zoom level.</span>
 <span class="sd">    """</span>
     <span class="n">tiler</span> <span class="o">=</span> <span class="n">_default_tiler</span><span class="p">()</span> <span class="k">if</span> <span class="n">tiler</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">tiler</span>
     <span class="n">viz</span><span class="o">.</span><span class="n">plot_fluxes_by_timestep</span><span class="p">(</span>
