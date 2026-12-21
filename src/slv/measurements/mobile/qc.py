@@ -246,11 +246,13 @@ def apply_low_pressure_rule(
 
     ``df`` must carry ``CH4`` (already validated with −63 among the accepted flags),
     ``QAQC_Flag`` and ``Cavity_P_torr``. Rows flagged −63 outside the band (or with no
-    pressure) get ``CH4 = NaN``. Every row gets a boolean ``low_pressure`` column, True
-    where the pressure is inside ``band`` and the row is flagged −63 or its pressure is
-    outside :data:`PRESSURE_BAND`, whatever its flag: the pipeline writes −64 (hot
-    cavity) over −63, and −64 is an accepted flag, so a low-pressure row on a hot
-    afternoon is kept with no −63 to show for it. ``band=None`` drops all −63 rows and
+    pressure) get ``CH4 = NaN``, and so does any row whose measured pressure is outside
+    both ``band`` and :data:`PRESSURE_BAND`, whatever its flag: the pipeline writes −64
+    (hot cavity) over −63, and −64 is an accepted flag, so a row at a collapsed pressure
+    on a hot afternoon has no −63 to show for it. Every row gets a boolean
+    ``low_pressure`` column, True where the pressure is inside ``band`` and the row is
+    flagged −63 or its pressure is outside :data:`PRESSURE_BAND`, whatever its flag.
+    ``band=None`` drops all −63 rows and every row outside :data:`PRESSURE_BAND`, and
     tags none.
 
     Parameters
@@ -258,8 +260,8 @@ def apply_low_pressure_rule(
     df : pd.DataFrame
         LGR rows with ``CH4``, ``QAQC_Flag`` and ``Cavity_P_torr``.
     band : tuple of float, optional
-        ``(low, high)`` cavity pressure [torr] inside which a −63 row is kept
-        (:data:`LOW_PRESSURE_BAND`); ``None`` drops them all.
+        ``(low, high)`` cavity pressure [torr] inside which a −63 or off-normal row is
+        kept (:data:`LOW_PRESSURE_BAND`); ``None`` drops them all.
     """
     out = df.copy()
     is63 = out["QAQC_Flag"] == -63
@@ -269,6 +271,6 @@ def apply_low_pressure_rule(
     else:
         inside = p.between(band[0], band[1])
     off_normal = p.notna() & ~p.between(PRESSURE_BAND[0], PRESSURE_BAND[1])
-    out.loc[is63 & ~inside, "CH4"] = np.nan
+    out.loc[(is63 | off_normal) & ~inside, "CH4"] = np.nan
     out["low_pressure"] = (inside & (is63 | off_normal)).to_numpy()
     return out
