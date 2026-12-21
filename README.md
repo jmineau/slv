@@ -19,22 +19,23 @@ has the steps and the data locations.
 
 ## Usage
 
-A map of the valley:
+A map of the valley with three measurement sites, which needs no data:
 
 ```python
 from slv.basemap import SaltLake
 
-m = (SaltLake(tiles="terrain")          # Stadia stamen_terrain; needs $STADIA_API_KEY
-     .add_population()
-     .add_trax(lines="RG")
-     .add_sites(["wbb", "ldf", "hdp"], labels={"wbb": "UOU"})
-     .add_mesowest()
-     .add_legend().add_locator_map().add_north_arrow())
+m = SaltLake(tiles=None).add_sites(["wbb", "ldf", "hdp"], labels={"wbb": "UOU"})
+m.add_legend().add_north_arrow()
 m.fig.savefig("slv.png", dpi=300)
 ```
 
-The [quickstart](https://jmineau.github.io/slv/stable/getting_started/quickstart.html) runs without any
-data, and the guides cover
+The terrain tiles need a Stadia key, and the population, TRAX and MesoWest layers read
+files that are not in the repository: the
+[installation guide](https://jmineau.github.io/slv/stable/getting_started/installation.html#data-locations)
+lists them.
+
+The [quickstart](https://jmineau.github.io/slv/stable/getting_started/quickstart.html) has this map and an
+hourly CH4 mean, and the guides cover
 [measurements](https://jmineau.github.io/slv/stable/guides/measurements.html),
 [TRAX receptors](https://jmineau.github.io/slv/stable/guides/trax.html),
 [running an inversion](https://jmineau.github.io/slv/stable/guides/inversion.html) and
