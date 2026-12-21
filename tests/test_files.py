@@ -32,4 +32,7 @@ def test_the_readers_import_without_fcntl():
         "import sys; sys.modules['fcntl'] = None; "
         "import slv.measurements, slv.inversion"
     )
-    subprocess.run([sys.executable, "-c", code], check=True)
+    run = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, timeout=120
+    )
+    assert run.returncode == 0, run.stderr
