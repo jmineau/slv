@@ -213,6 +213,11 @@ def config_id(config: InversionConfig) -> str:
     Excludes non-scientific fields (cache paths, plotting flags, etc.) so that
     changing only where to write outputs does not produce a new ID. Adding or removing
     a config field changes every ID.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion.
     """
     fields = {
         f.name: getattr(config, f.name)
@@ -739,6 +744,11 @@ def run_sweep_job(results_dir: str | Path, index: int | None = None) -> None:
 class SweepResults:
     """
     Wraps ``sweep_results.csv`` for post-sweep analysis.
+
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        The results CSV the sweep wrote; a path that does not exist gives an empty table.
 
     Attributes
     ----------

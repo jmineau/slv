@@ -29,6 +29,11 @@ def file_key(path: str | Path) -> str:
     Hashing the path alone would miss a file rebuilt in place and silently reuse the
     components built from the old one; the size and mtime change whenever it is
     rewritten. A file that does not exist gives ``"<path>|missing"``.
+
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        The file to fingerprint.
     """
     path = Path(path)
     if not path.exists():

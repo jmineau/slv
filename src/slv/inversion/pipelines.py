@@ -44,6 +44,11 @@ def get_obs(config: InversionConfig) -> pd.Series:
 
     Every obs the config's sites and filters give, over the config's whole time range;
     :func:`filter_state_space` trims them afterwards.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion.
     """
     data = get_slv_observations(
         sites=config.sites,
@@ -62,7 +67,14 @@ def get_obs(config: InversionConfig) -> pd.Series:
 
 @fips_cache("prior")
 def get_prior(config: InversionConfig) -> pd.Series:
-    """The prior flux (umol/m2/s) on the config's grid and flux times, named ``"prior"``."""
+    """
+    The prior flux (umol/m2/s) on the config's grid and flux times, named ``"prior"``.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion.
+    """
     from slv.inversion.priors import get_slv_prior
 
     prior = get_slv_prior(
@@ -90,6 +102,13 @@ def get_flux_jacobian(config: InversionConfig, obs: pd.Series) -> Operator:
     are aggregated onto the same state grid and flux time bins, so their columns line up.
     The cache key also sees the footprints (``jacobian._footprint_key``), so simulations run
     since a Jacobian was cached rebuild it.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion.
+    obs : pd.Series
+        The obs, indexed by ``(obs_location, obs_time)``; only the locations are read.
     """
     obs_locations = set(obs.index.get_level_values("obs_location"))
     parts: list[tuple[Path, Operator]] = []
@@ -114,6 +133,13 @@ def get_prior_error(config: InversionConfig, prior: pd.Series) -> Covariance:
 
     See :func:`~slv.inversion.covariances.build_prior_error`. A bias block is added by
     :func:`build_problem`, per run.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion.
+    prior : pd.Series
+        The flux prior, as :func:`get_prior` gives it.
     """
     return build_prior_error(
         prior,
@@ -131,6 +157,13 @@ def get_constant(config: InversionConfig, obs: pd.Series) -> pd.Series:
 
     Obs whose background is missing (outside the ct_stilt product, rolling-baseline
     gaps) are left out rather than filled; :func:`build_problem` drops those obs.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion.
+    obs : pd.Series
+        The obs, indexed by ``(obs_location, obs_time)``.
     """
     obs_times = obs.index.get_level_values("obs_time").unique()
     data = get_slv_background(
@@ -168,6 +201,13 @@ def filter_state_space(config: InversionConfig, obs: pd.Series) -> pd.Series:
     interval to a model that sees too little of the enhancement. The obs of sparse flux
     intervals (``config.min_obs_per_interval``) are dropped later, by
     :func:`build_problem`, once the obs without a background or a footprint are gone.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion.
+    obs : pd.Series
+        The obs, indexed by ``(obs_location, obs_time)``.
     """
     tstart, tend = config.flux_window
     obs_times = obs.index.get_level_values("obs_time")
@@ -225,6 +265,14 @@ def get_bias(config: InversionConfig, obs_space: Space) -> tuple[Vector, Operato
     organization (``site_group``). Built every run from the obs, which change with the
     obs filters the cache key leaves out; its prior std is :func:`get_bias_std`.
 
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion.
+    obs_space : Space
+        The obs space, with the block ``concentration`` indexed by ``(obs_location,
+        obs_time)``.
+
     Returns
     -------
     prior : Vector
@@ -262,6 +310,13 @@ def get_bias_std(config: InversionConfig, bias: Vector) -> float | pd.Series | N
     labels (the intervals' starts in UTC,
     :attr:`~slv.inversion.config.InversionConfig.bias_time_bins`). ``None`` when
     ``config.bias_std`` is ``None`` (no bias block).
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion.
+    bias : Vector
+        The bias prior from :func:`get_bias`.
 
     Raises
     ------

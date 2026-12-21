@@ -22,7 +22,22 @@ if TYPE_CHECKING:
 def split_sites(
     sites: list[str], site_config: pd.DataFrame
 ) -> tuple[list[str], list[str]]:
-    """Split ``sites`` into (stationary, mobile) by their ``site_config`` type."""
+    """
+    Split ``sites`` into (stationary, mobile) by their ``site_config`` type.
+
+    Parameters
+    ----------
+    sites : list of str
+        Site names.
+    site_config : pd.DataFrame
+        The site table, indexed by site, with a ``type`` column. A site not in it is
+        stationary.
+
+    Returns
+    -------
+    tuple of list of str
+        The stationary sites and the mobile sites, each in the order of ``sites``.
+    """
     mobile = [
         s
         for s in sites
@@ -37,6 +52,14 @@ def obs_sites(config: InversionConfig, locations: pd.Index) -> pd.Index:
 
     A tower obs is keyed by its site; a mobile obs by its receptor's PYSTILT location_id,
     which belongs to the (single) mobile site in ``config.sites``.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion; its ``sites`` and ``site_config`` say which site the mobile obs
+        belong to.
+    locations : pd.Index
+        The ``obs_location`` of each obs.
     """
     locations = pd.Index(locations)
     known = locations.isin(config.site_config.index)
@@ -104,6 +127,19 @@ def load_mobile_obs(
     ``obs_time`` its naive-UTC release time. Applies the same time range, local-hour window
     (``subset_hours`` in standard time, ``utc_offset`` from UTC) and PCAP-day exclusion the
     stationary path applies, and returns just the ``CH4`` column.
+
+    Parameters
+    ----------
+    mobile_obs : str, pathlib.Path or pd.DataFrame
+        The receptor-paired observations, or the parquet file that holds them.
+    time_range : tuple
+        ``(start, end)`` of the obs times kept; ``end`` is excluded.
+    subset_hours : list of int, optional
+        Local standard hours to keep, each 0 to 23; ``None`` keeps every hour.
+    filter_pcaps : bool
+        Drop the obs during persistent cold-air pool events.
+    utc_offset : int
+        Hours from UTC to local standard time, for ``subset_hours``.
     """
     df = (
         pd.read_parquet(mobile_obs)
@@ -191,6 +227,32 @@ def get_slv_observations(
     :func:`~slv.measurements.load_concentrations` reads has none of the QC
     ``obs.parquet`` applies (slope guard, dropout and pressure rules, location classifier,
     epoch offsets).
+
+    Parameters
+    ----------
+    sites : list of str
+        Stationary and mobile sites.
+    site_config : pd.DataFrame
+        The site table, indexed by site, with a ``type`` column.
+    time_range : tuple
+        ``(start, end)`` of the obs times.
+    subset_hours : list of int, optional
+        Local standard hours to keep, each 0 to 23; ``None`` keeps every hour.
+    filter_pcaps : bool
+        Drop the obs during persistent cold-air pool events.
+    filter_spikes : bool
+        Drop each stationary site's local days whose within-hour CH4 std is above
+        ``spike_quantile``.
+    spike_quantile : float
+        Quantile, from 0 to 1, of a site's daily within-hour std above which
+        ``filter_spikes`` drops a day.
+    workers : int
+        Processes that read the tower record.
+    mobile_obs : str, pathlib.Path or pd.DataFrame, optional
+        The receptor-paired observations of the mobile sites; required when ``sites`` has
+        one.
+    utc_offset : int
+        Hours from UTC to local standard time, for ``subset_hours`` and the local days.
     """
     stationary, mobile_sites = split_sites(sites, site_config)
     if mobile_sites:
@@ -274,6 +336,23 @@ def get_slv_subhour_std(
     representativeness penalty). Stationary sites only (obs_location == site); mobile obs return
     no rows and get 0 downstream, so mobile sites are not loaded at all (their record would go
     through the full GPS merge only to be discarded).
+
+    Parameters
+    ----------
+    sites : list of str
+        Stationary and mobile sites; the mobile ones are skipped.
+    site_config : pd.DataFrame
+        The site table, indexed by site, with a ``type`` column.
+    time_range : tuple
+        ``(start, end)`` of the record to read.
+    subset_hours : list of int, optional
+        Local standard hours to keep, each 0 to 23; ``None`` keeps every hour.
+    filter_pcaps : bool
+        Drop the hours during persistent cold-air pool events.
+    workers : int
+        Processes that read the tower record.
+    utc_offset : int
+        Hours from UTC to local standard time, for ``subset_hours``.
     """
     sites, _ = split_sites(sites, site_config)
     if not sites:

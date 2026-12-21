@@ -29,7 +29,14 @@ LABEL_DECIMALS = 6
 
 
 def rounded(index: pd.Index) -> pd.Index:
-    """``index`` with its float levels rounded to :data:`LABEL_DECIMALS` places."""
+    """
+    ``index`` with its float levels rounded to :data:`LABEL_DECIMALS` places.
+
+    Parameters
+    ----------
+    index : pd.Index
+        An index, possibly a MultiIndex.
+    """
     return Space({"labels": index}).round_labels(LABEL_DECIMALS).select("labels")
 
 
@@ -44,6 +51,11 @@ def stack_jacobians(parts: list[tuple[Path, Operator]]) -> Operator:
     A row -- an ``(obs_location, obs_time)`` -- appearing in two projects is an error: it
     means the same receptor was simulated in both, and there is no principled way to pick
     one footprint. Remove it from one project's receptors, or drop that project.
+
+    Parameters
+    ----------
+    parts : list of tuple
+        ``(project, jacobian)`` pairs: a STILT project's path and the Jacobian built from it.
     """
     rows = [H.rows.select("concentration") for _, H in parts]
     stacked = rows[0].append(rows[1:])
@@ -162,6 +174,23 @@ def project_jacobian(
     emissions, which is a real observation. A receptor with no footprint (not run yet, or
     failed) gets no row, and :func:`~slv.inversion.pipelines.build_problem` drops its obs. Returns None when no
     receptor has a footprint.
+
+    Parameters
+    ----------
+    project : stilt.Project
+        The STILT project.
+    sel : pd.DataFrame
+        The rows of ``project.simulations`` to use, all of one variant.
+    target
+        Where the fluxes are: a PYSTILT geometry, such as the config's state grid.
+    flux_bins : pd.IntervalIndex
+        The flux time bins.
+    location_mapper : dict, optional
+        Renames a receptor's location id to a site name.
+    workers : int, optional
+        Threads that read the footprints; ``None`` leaves it to PYSTILT.
+    threshold : float, optional
+        Entries smaller than this in absolute value are set to zero; ``None`` keeps all.
     """
     J = project.jacobian(sel, target, flux_bins, workers=workers)
     if J.missing:
@@ -366,6 +395,11 @@ def footprint_hours(config: InversionConfig) -> int:
 
     Each project's variant (``_resolve_variant``) gives its run length
     (``n_hours``); a forward run has none that reaches before its release.
+
+    Parameters
+    ----------
+    config : InversionConfig
+        The inversion; its ``stilt_projects`` are read.
     """
     import stilt
 

@@ -101,6 +101,13 @@ def align_to_flux_times(inventory: xr.DataArray | xr.Dataset, flux_times):
     year (EPA 2020 for 2021-2023), a monthly one repeats the same calendar month of its
     last year (March 2021 takes March 2020). A month the last year lacks (the inventory
     ends in June) holds the last period.
+
+    Parameters
+    ----------
+    inventory : xr.DataArray or xr.Dataset
+        The inventory, with a ``time`` coordinate of period starts.
+    flux_times : pd.DatetimeIndex
+        The start of each flux interval.
     """
     times = inventory.indexes["time"]
     flux_times = pd.DatetimeIndex(flux_times)
@@ -239,6 +246,21 @@ def load_edgar_prior(
     Mirrors ``load_epa_prior``'s express branch (load -> clip -> convert -> sum sectors ->
     conservative regrid -> resample/align to flux_times). EDGAR v8 annual covers 1970-2022,
     so 2023 holds 2022 (cf. EPA holding 2020 for 2021-2023).
+
+    Parameters
+    ----------
+    out_grid : xr.DataArray
+        Target lon/lat grid (``InversionConfig.grid``).
+    flux_times : pd.DatetimeIndex
+        Start of each flux interval.
+    flux_freq : str, optional
+        Flux interval (e.g. ``"MS"``); a coarser interval than the inventory's is averaged
+        to.
+    bbox : tuple, optional
+        ``(west, south, east, north)``: clip the inventory before regridding.
+    units : str, optional
+        Flux units to convert to (``"umol/m2/s"`` for the Jacobian); ``None`` keeps the
+        inventory's.
     """
     edgar = inventories.EDGARv8("CH4", time_step="annual")
 
