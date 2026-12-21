@@ -25,7 +25,8 @@ def normalize_pollutant(
 ) -> pd.Series:
     """
     Extract and filter a pollutant column by QA/QC and range criteria.
-    Looks for column named {pollutant}d_ppm_cal or {pollutant}_ppm.
+    Reads the column named ``pollutant`` (the caller renames it first) and raises
+    ``ValueError`` without it.
     Applies ID check, QAQC_Flag check, and valid range filtering.
     Returns Series with NaN for invalid values.
 

@@ -165,7 +165,7 @@ class InversionConfig:
     mobile_obs : str or Path, optional
         Receptor-paired obs for the mobile sites (parquet indexed
         ``(obs_location, obs_time)``, from
-        :func:`~.trax_receptor_observations`)). Required when
+        :func:`~.trax_receptor_observations`). Required when
         ``sites`` has a mobile site.
     filter_pcaps : bool
         Drop obs during persistent cold-air pool events.

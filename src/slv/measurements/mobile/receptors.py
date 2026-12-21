@@ -18,8 +18,8 @@ points during the crossing (i.e. the transect-matrix row averaged over the segme
 Segment membership is fixed by geometry alone: it does not depend on the inlet lag or on
 which periods pass calibration QC, so receptors can be built (and run) before those
 decisions are final; QC later selects which crossings enter the inversion. Crossings are
-found from the GPS positions of the on-track rows of ``obs.parquet``, so periods with no
-LGR data get no receptors.
+found from the GPS fixes of :func:`~.load_trax_fixes` with ``location="outdoor"`` (the
+outdoor rows of ``obs.parquet``), so periods with no LGR data get no receptors.
 
 **Dwells.** Half the record is not a traverse at all: the train sits outdoors at a line
 terminus between runs or parked on a yard track, which is 39 % of the CH4 rows at the yards
