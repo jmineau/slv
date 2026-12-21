@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=59a4a82d"></script>
+    <script src="../../../../_static/documentation_options.js?v=0338f66a"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev148+ge73c75184" />
+  <meta name="docsearch:version" content="2026.11.3.dev151+g04d377a4f" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -481,6 +481,29 @@
 <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_read_level</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">instrument</span><span class="p">,</span> <span class="n">lvl</span><span class="p">,</span> <span class="n">time_range</span><span class="p">,</span> <span class="n">workers</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    One level as uataq reads it, or None (saying why) when it has no files to read.</span>
+
+<span class="sd">    Only a missing or unreadable file is "no data": whatever the caller does with the frame</span>
+<span class="sd">    is outside the ``try``, so an error there stops the build instead of emptying the chunk.</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="n">uataq</span><span class="o">.</span><span class="n">read_data</span><span class="p">(</span>
+            <span class="n">site</span><span class="p">,</span>
+            <span class="n">instruments</span><span class="o">=</span><span class="n">instrument</span><span class="p">,</span>
+            <span class="n">level</span><span class="o">=</span><span class="n">lvl</span><span class="p">,</span>
+            <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
+            <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">instrument</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="n">uataq</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">ReaderError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  no </span><span class="si">{</span><span class="n">instrument</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">lvl</span><span class="si">}</span><span class="s2"> data: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">df</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  no </span><span class="si">{</span><span class="n">instrument</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">lvl</span><span class="si">}</span><span class="s2"> data"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">df</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_read_support</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">instrument</span><span class="p">,</span> <span class="n">time_range</span><span class="p">,</span> <span class="n">workers</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Unvalidated qaqc columns the rules need: CH4 as reported, flag, cavity pressure, ID.</span>
@@ -489,16 +512,8 @@
 <span class="sd">    has to see the sub-1.70 ppm rows that validation removes, and the pressure rule has to see</span>
 <span class="sd">    rows whose ``-63`` was overwritten by ``-64``.</span>
 <span class="sd">    """</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">uataq</span><span class="o">.</span><span class="n">read_data</span><span class="p">(</span>
-            <span class="n">site</span><span class="p">,</span>
-            <span class="n">instruments</span><span class="o">=</span><span class="n">instrument</span><span class="p">,</span>
-            <span class="n">level</span><span class="o">=</span><span class="s2">"qaqc"</span><span class="p">,</span>
-            <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
-            <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
-        <span class="p">)[</span><span class="n">instrument</span><span class="p">]</span>
-    <span class="k">except</span> <span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="n">uataq</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">ReaderError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  no </span><span class="si">{</span><span class="n">instrument</span><span class="si">}</span><span class="s2"> qaqc support: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">_read_level</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">instrument</span><span class="p">,</span> <span class="s2">"qaqc"</span><span class="p">,</span> <span class="n">time_range</span><span class="p">,</span> <span class="n">workers</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">df</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Time_UTC"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">([]),</span>
@@ -537,22 +552,20 @@
     <span class="n">workers</span><span class="p">,</span>
     <span class="n">keep</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
     <span class="n">valid_flags</span><span class="p">:</span> <span class="nb">set</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Read one LGR level via uataq, validate CH4, return Time_UTC + CH4 (+ ``keep`` columns).</span>
+
+<span class="sd">    None when the level has no files to read (:func:`_read_level`).</span>
 
 <span class="sd">    Only the needed columns are retained, so the full-width uataq frame is released as soon</span>
 <span class="sd">    as this returns.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">slv.measurements.pollutants</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalize_pollutant</span>
 
-    <span class="n">df</span> <span class="o">=</span> <span class="n">uataq</span><span class="o">.</span><span class="n">read_data</span><span class="p">(</span>
-        <span class="n">site</span><span class="p">,</span>
-        <span class="n">instruments</span><span class="o">=</span><span class="n">instrument</span><span class="p">,</span>
-        <span class="n">level</span><span class="o">=</span><span class="n">lvl</span><span class="p">,</span>
-        <span class="n">time_range</span><span class="o">=</span><span class="n">time_range</span><span class="p">,</span>
-        <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
-    <span class="p">)[</span><span class="n">instrument</span><span class="p">]</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">_read_level</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">instrument</span><span class="p">,</span> <span class="n">lvl</span><span class="p">,</span> <span class="n">time_range</span><span class="p">,</span> <span class="n">workers</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">df</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="s2">"Time_UTC"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
     <span class="c1"># uataq names the cavity pressure Internal_P_torr; the pipeline files say Cavity_P_torr</span>
@@ -607,20 +620,16 @@
     <span class="n">drops</span> <span class="o">=</span> <span class="n">dropout_times</span><span class="p">(</span><span class="n">support</span><span class="p">)</span> <span class="k">if</span> <span class="n">dropout_window</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
 
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">t0</span><span class="si">:</span><span class="s2">%Y-%m-%d</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">t1</span><span class="si">:</span><span class="s2">%Y-%m-%d</span><span class="si">}</span><span class="s2">] calibrated LGR ..."</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">cal</span> <span class="o">=</span> <span class="n">_read_lgr</span><span class="p">(</span>
-            <span class="n">site</span><span class="p">,</span>
-            <span class="s2">"lgr_ugga"</span><span class="p">,</span>
-            <span class="s2">"calibrated"</span><span class="p">,</span>
-            <span class="s2">"CH4d_ppm_cal"</span><span class="p">,</span>
-            <span class="n">time_range</span><span class="p">,</span>
-            <span class="n">workers</span><span class="p">,</span>
-            <span class="n">keep</span><span class="o">=</span><span class="p">(</span><span class="s2">"CH4d_m"</span><span class="p">,</span> <span class="s2">"CH4d_b"</span><span class="p">,</span> <span class="s2">"QAQC_Flag"</span><span class="p">),</span>
-        <span class="p">)</span>
-    <span class="k">except</span> <span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="n">uataq</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">ReaderError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-        <span class="c1"># only a missing or unreadable file is "no data"; an error in the rules below</span>
-        <span class="c1"># must stop the build, not empty the chunk</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  no calibrated LGR data: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">cal</span> <span class="o">=</span> <span class="n">_read_lgr</span><span class="p">(</span>
+        <span class="n">site</span><span class="p">,</span>
+        <span class="s2">"lgr_ugga"</span><span class="p">,</span>
+        <span class="s2">"calibrated"</span><span class="p">,</span>
+        <span class="s2">"CH4d_ppm_cal"</span><span class="p">,</span>
+        <span class="n">time_range</span><span class="p">,</span>
+        <span class="n">workers</span><span class="p">,</span>
+        <span class="n">keep</span><span class="o">=</span><span class="p">(</span><span class="s2">"CH4d_m"</span><span class="p">,</span> <span class="s2">"CH4d_b"</span><span class="p">,</span> <span class="s2">"QAQC_Flag"</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">cal</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">cal</span> <span class="o">=</span> <span class="n">empty</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">cal_source</span><span class="o">=</span><span class="s2">"pipeline"</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">hot</span> <span class="o">=</span> <span class="n">recover_hot_rows</span><span class="p">(</span><span class="n">cal</span><span class="p">,</span> <span class="n">support</span><span class="p">)</span> <span class="k">if</span> <span class="n">recover_hot</span> <span class="k">else</span> <span class="n">empty</span>
@@ -638,19 +647,17 @@
     <span class="n">flags</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="o">*</span><span class="n">defaults</span><span class="p">[</span><span class="s2">"CH4"</span><span class="p">][</span><span class="s2">"valid_flags"</span><span class="p">]}</span>
     <span class="k">if</span> <span class="n">low_pressure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">flags</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="o">-</span><span class="mi">63</span><span class="p">)</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">man</span> <span class="o">=</span> <span class="n">_read_lgr</span><span class="p">(</span>
-            <span class="n">site</span><span class="p">,</span>
-            <span class="s2">"lgr_ugga_manual_cal"</span><span class="p">,</span>
-            <span class="s2">"qaqc"</span><span class="p">,</span>
-            <span class="s2">"CH4d_ppm"</span><span class="p">,</span>
-            <span class="n">time_range</span><span class="p">,</span>
-            <span class="n">workers</span><span class="p">,</span>
-            <span class="n">keep</span><span class="o">=</span><span class="p">(</span><span class="s2">"QAQC_Flag"</span><span class="p">,</span> <span class="s2">"Cavity_P_torr"</span><span class="p">),</span>
-            <span class="n">valid_flags</span><span class="o">=</span><span class="n">flags</span><span class="p">,</span>
-        <span class="p">)</span>
-    <span class="k">except</span> <span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="n">uataq</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">ReaderError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  no manual-cal LGR data: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">man</span> <span class="o">=</span> <span class="n">_read_lgr</span><span class="p">(</span>
+        <span class="n">site</span><span class="p">,</span>
+        <span class="s2">"lgr_ugga_manual_cal"</span><span class="p">,</span>
+        <span class="s2">"qaqc"</span><span class="p">,</span>
+        <span class="s2">"CH4d_ppm"</span><span class="p">,</span>
+        <span class="n">time_range</span><span class="p">,</span>
+        <span class="n">workers</span><span class="p">,</span>
+        <span class="n">keep</span><span class="o">=</span><span class="p">(</span><span class="s2">"QAQC_Flag"</span><span class="p">,</span> <span class="s2">"Cavity_P_torr"</span><span class="p">),</span>
+        <span class="n">valid_flags</span><span class="o">=</span><span class="n">flags</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">man</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">man</span> <span class="o">=</span> <span class="n">empty</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">cal_source</span><span class="o">=</span><span class="s2">"manual_cal"</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">if</span> <span class="s2">"QAQC_Flag"</span> <span class="ow">in</span> <span class="n">man</span><span class="o">.</span><span class="n">columns</span> <span class="ow">and</span> <span class="s2">"Cavity_P_torr"</span> <span class="ow">in</span> <span class="n">man</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
@@ -676,15 +683,8 @@
             <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">t0</span><span class="si">:</span><span class="s2">%Y-%m-%d</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">t1</span><span class="si">:</span><span class="s2">%Y-%m-%d</span><span class="si">}</span><span class="s2">] uncalibrated window </span><span class="si">{</span><span class="n">ws</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">we</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="si">}</span><span class="s2"> ..."</span><span class="p">,</span>
             <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">q</span> <span class="o">=</span> <span class="n">_read_lgr</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="s2">"lgr_ugga"</span><span class="p">,</span> <span class="s2">"qaqc"</span><span class="p">,</span> <span class="s2">"CH4d_ppm"</span><span class="p">,</span> <span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">we</span><span class="p">),</span> <span class="n">workers</span><span class="p">)</span>
-        <span class="k">except</span> <span class="p">(</span>
-            <span class="ne">FileNotFoundError</span><span class="p">,</span>
-            <span class="ne">KeyError</span><span class="p">,</span>
-            <span class="ne">ValueError</span><span class="p">,</span>
-            <span class="n">uataq</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">ReaderError</span><span class="p">,</span>
-        <span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  no qaqc LGR data for the window: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="n">_read_lgr</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="s2">"lgr_ugga"</span><span class="p">,</span> <span class="s2">"qaqc"</span><span class="p">,</span> <span class="s2">"CH4d_ppm"</span><span class="p">,</span> <span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">we</span><span class="p">),</span> <span class="n">workers</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">q</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">continue</span>
         <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="n">select_uncalibrated</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">windows</span><span class="o">.</span><span class="n">iloc</span><span class="p">[[</span><span class="n">i</span><span class="p">]],</span> <span class="n">exclude_times</span><span class="o">=</span><span class="n">cal</span><span class="o">.</span><span class="n">Time_UTC</span><span class="p">)</span>
@@ -760,9 +760,11 @@
 <span class="sd">    valid range). Manual-cal rows flagged −63 (cavity pressure outside 135–145 torr) are kept</span>
 <span class="sd">    when the pressure is inside ``low_pressure`` (default :data:`~.LOW_PRESSURE_BAND`), and</span>
 <span class="sd">    every manual-cal row whose measured pressure is inside that band and outside 135–145 torr is</span>
-<span class="sd">    tagged ``low_pressure=True``, whatever its flag (:func:`~.apply_low_pressure_rule`);</span>
-<span class="sd">    ``low_pressure=None`` drops the −63 rows and tags none. Pipeline-calibrated rows whose slope deviates more than ``slope_tol`` from the</span>
-<span class="sd">    day's median slope, or from 1 where that median is itself more than ``slope_tol`` from 1,</span>
+<span class="sd">    tagged ``low_pressure=True``, whatever its flag; a manual-cal row whose pressure is outside</span>
+<span class="sd">    both is dropped, whatever its flag (:func:`~.apply_low_pressure_rule`);</span>
+<span class="sd">    ``low_pressure=None`` drops the −63 rows and those outside 135–145 torr, and tags none.</span>
+<span class="sd">    Pipeline-calibrated rows whose slope deviates more than ``slope_tol`` from the day's median</span>
+<span class="sd">    slope, or from 1 where that median is itself more than ``slope_tol`` from 1,</span>
 <span class="sd">    are dropped (:func:`~.apply_slope_guard`; one bad reference period</span>
 <span class="sd">    otherwise miscalibrates the next hour by 20–100 %), the hot-cavity rows that</span>
 <span class="sd">    :func:`~.recover_hot_rows` brings back included. Then merged with *every* GPS fix by :func:`~.merge_with_gps` (no route buffer,</span>
@@ -793,7 +795,8 @@
 <span class="sd">        Label every row's location (:func:`~.label_trax_location`).</span>
 <span class="sd">    low_pressure : tuple of float or None</span>
 <span class="sd">        The cavity-pressure band [torr] of the low-pressure rule</span>
-<span class="sd">        (:func:`~.apply_low_pressure_rule`); ``None`` drops every −63 row and tags none.</span>
+<span class="sd">        (:func:`~.apply_low_pressure_rule`); ``None`` drops every −63 row and every</span>
+<span class="sd">        manual-cal row outside :data:`~.PRESSURE_BAND`, and tags none.</span>
 <span class="sd">    slope_tol : float or None</span>
 <span class="sd">        The slope guard's tolerance (:func:`~.apply_slope_guard`); ``None`` turns it off.</span>
 <span class="sd">    pressure_band : tuple of float or None</span>

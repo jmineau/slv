@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=59a4a82d"></script>
+    <script src="../../../../_static/documentation_options.js?v=0338f66a"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev148+ge73c75184" />
+  <meta name="docsearch:version" content="2026.11.3.dev151+g04d377a4f" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -448,9 +448,10 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
-<span class="c1">#: Cavity-pressure band (torr) inside which manual-cal rows flagged −63 (pressure outside the</span>
-<span class="c1">#: pipeline's 135–145 window) are kept. Manual-cal rows inside it and outside 135–145 torr are</span>
-<span class="c1">#: tagged ``low_pressure``, whatever their flag (:func:`~.apply_low_pressure_rule`). LGR 13-0221 ran at 131–134 torr</span>
+<span class="c1">#: Cavity-pressure band (torr) inside which manual-cal rows outside the pipeline's 135–145 window</span>
+<span class="c1">#: are kept, whatever their flag (−63, or −64 written over it); outside both they are dropped.</span>
+<span class="c1">#: Manual-cal rows inside it and outside 135–145 torr are tagged ``low_pressure``</span>
+<span class="c1">#: (:func:`~.apply_low_pressure_rule`). LGR 13-0221 ran at 131–134 torr</span>
 <span class="c1">#: in Jan–Mar 2025 and 102–110 torr from Jul 2026 with CH4 within 0.02 ppm of its normal-pressure</span>
 <span class="c1">#: behaviour; the 5–30 torr pressure</span>
 <span class="c1">#: collapses of 2016/2017/2019 stay excluded.</span>
@@ -697,16 +698,18 @@
     <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">band</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">LOW_PRESSURE_BAND</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Keep rows flagged −63 whose ``Cavity_P_torr`` lies inside ``band``, and tag every row</span>
-<span class="sd">    whose cavity pressure is low.</span>
+<span class="sd">    Drop the rows whose ``Cavity_P_torr`` is outside ``band`` and is flagged −63 or outside</span>
+<span class="sd">    :data:`PRESSURE_BAND`, and tag every row whose cavity pressure is low.</span>
 
 <span class="sd">    ``df`` must carry ``CH4`` (already validated with −63 among the accepted flags),</span>
 <span class="sd">    ``QAQC_Flag`` and ``Cavity_P_torr``. Rows flagged −63 outside the band (or with no</span>
-<span class="sd">    pressure) get ``CH4 = NaN``. Every row gets a boolean ``low_pressure`` column, True</span>
-<span class="sd">    where the pressure is inside ``band`` and the row is flagged −63 or its pressure is</span>
-<span class="sd">    outside :data:`PRESSURE_BAND`, whatever its flag: the pipeline writes −64 (hot</span>
-<span class="sd">    cavity) over −63, and −64 is an accepted flag, so a low-pressure row on a hot</span>
-<span class="sd">    afternoon is kept with no −63 to show for it. ``band=None`` drops all −63 rows and</span>
+<span class="sd">    pressure) get ``CH4 = NaN``, and so does any row whose measured pressure is outside</span>
+<span class="sd">    both ``band`` and :data:`PRESSURE_BAND`, whatever its flag: the pipeline writes −64</span>
+<span class="sd">    (hot cavity) over −63, and −64 is an accepted flag, so a row at a collapsed pressure</span>
+<span class="sd">    on a hot afternoon has no −63 to show for it. Every row gets a boolean</span>
+<span class="sd">    ``low_pressure`` column, True where the pressure is inside ``band`` and the row is</span>
+<span class="sd">    flagged −63 or its pressure is outside :data:`PRESSURE_BAND`, whatever its flag.</span>
+<span class="sd">    ``band=None`` drops all −63 rows and every row outside :data:`PRESSURE_BAND`, and</span>
 <span class="sd">    tags none.</span>
 
 <span class="sd">    Parameters</span>
@@ -714,8 +717,9 @@
 <span class="sd">    df : pd.DataFrame</span>
 <span class="sd">        LGR rows with ``CH4``, ``QAQC_Flag`` and ``Cavity_P_torr``.</span>
 <span class="sd">    band : tuple of float, optional</span>
-<span class="sd">        ``(low, high)`` cavity pressure [torr] inside which a −63 row is kept</span>
-<span class="sd">        (:data:`LOW_PRESSURE_BAND`); ``None`` drops them all.</span>
+<span class="sd">        ``(low, high)`` cavity pressure [torr] inside which a row flagged −63 or outside</span>
+<span class="sd">        :data:`PRESSURE_BAND` is kept (:data:`LOW_PRESSURE_BAND`); ``None`` drops every</span>
+<span class="sd">        such row.</span>
 <span class="sd">    """</span>
     <span class="n">out</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">is63</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"QAQC_Flag"</span><span class="p">]</span> <span class="o">==</span> <span class="o">-</span><span class="mi">63</span>
@@ -725,7 +729,7 @@
     <span class="k">else</span><span class="p">:</span>
         <span class="n">inside</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">band</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">band</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
     <span class="n">off_normal</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">p</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">PRESSURE_BAND</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">PRESSURE_BAND</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-    <span class="n">out</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">is63</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">inside</span><span class="p">,</span> <span class="s2">"CH4"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">is63</span> <span class="o">|</span> <span class="n">off_normal</span><span class="p">)</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">inside</span><span class="p">,</span> <span class="s2">"CH4"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
     <span class="n">out</span><span class="p">[</span><span class="s2">"low_pressure"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">inside</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">is63</span> <span class="o">|</span> <span class="n">off_normal</span><span class="p">))</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">out</span></div>
 

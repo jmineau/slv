@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=59a4a82d"></script>
+    <script src="../../_static/documentation_options.js?v=0338f66a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.3.dev148+ge73c75184" />
+  <meta name="docsearch:version" content="2026.11.3.dev151+g04d377a4f" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -626,7 +626,7 @@ cavity rows, and their thresholds.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="slv.measurements.mobile.qc.LOW_PRESSURE_BAND.html#slv.measurements.mobile.qc.LOW_PRESSURE_BAND" title="slv.measurements.mobile.qc.LOW_PRESSURE_BAND"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LOW_PRESSURE_BAND</span></code></a></p></td>
-<td><p>Cavity-pressure band (torr) inside which manual-cal rows flagged −63 (pressure outside the pipeline's 135–145 window) are kept.</p></td>
+<td><p>Cavity-pressure band (torr) inside which manual-cal rows outside the pipeline's 135–145 window are kept, whatever their flag (−63, or −64 written over it); outside both they are dropped.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="slv.measurements.mobile.qc.PRESSURE_BAND.html#slv.measurements.mobile.qc.PRESSURE_BAND" title="slv.measurements.mobile.qc.PRESSURE_BAND"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PRESSURE_BAND</span></code></a></p></td>
 <td><p>Cavity-pressure band (torr) the LGR is specified for; the pipeline's own <code class="docutils literal notranslate"><span class="pre">-63</span></code> flag uses the same bounds.</p></td>
@@ -650,7 +650,7 @@ cavity rows, and their thresholds.</p>
 <td><p>Drop rows within <code class="docutils literal notranslate"><span class="pre">window_min</span></code> minutes of a CH4 laser dropout.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="slv.measurements.mobile.qc.apply_low_pressure_rule.html#slv.measurements.mobile.qc.apply_low_pressure_rule" title="slv.measurements.mobile.qc.apply_low_pressure_rule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">apply_low_pressure_rule</span></code></a></p></td>
-<td><p>Keep rows flagged −63 whose <code class="docutils literal notranslate"><span class="pre">Cavity_P_torr</span></code> lies inside <code class="docutils literal notranslate"><span class="pre">band</span></code>, and tag every row whose cavity pressure is low.</p></td>
+<td><p>Drop the rows whose <code class="docutils literal notranslate"><span class="pre">Cavity_P_torr</span></code> is outside <code class="docutils literal notranslate"><span class="pre">band</span></code> and is flagged −63 or outside <a class="reference internal" href="slv.measurements.mobile.qc.PRESSURE_BAND.html#slv.measurements.mobile.qc.PRESSURE_BAND" title="slv.measurements.mobile.qc.PRESSURE_BAND"><code class="xref py py-data docutils literal notranslate"><span class="pre">PRESSURE_BAND</span></code></a>, and tag every row whose cavity pressure is low.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="slv.measurements.mobile.qc.apply_pressure_rule.html#slv.measurements.mobile.qc.apply_pressure_rule" title="slv.measurements.mobile.qc.apply_pressure_rule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">apply_pressure_rule</span></code></a></p></td>
 <td><p>Drop <code class="docutils literal notranslate"><span class="pre">sources</span></code> rows whose cavity pressure is outside <code class="docutils literal notranslate"><span class="pre">band</span></code> (see <a class="reference internal" href="slv.measurements.mobile.qc.PRESSURE_BAND.html#slv.measurements.mobile.qc.PRESSURE_BAND" title="slv.measurements.mobile.qc.PRESSURE_BAND"><code class="xref py py-data docutils literal notranslate"><span class="pre">PRESSURE_BAND</span></code></a>).</p></td>
