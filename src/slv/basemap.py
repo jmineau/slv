@@ -83,6 +83,11 @@ def load_population(bbox=MAP_BBOX) -> gpd.GeoDataFrame:
     joined on GEOID to the 2022 cartographic block groups
     (``$SLV_SPATIAL_DIR/census/block_groups/utah``). Block groups with no land area get a
     NaN density.
+
+    Parameters
+    ----------
+    bbox : tuple of float
+        ``(west, south, east, north)`` of the block groups to read, in degrees.
     """
     shp = (
         get_data_dir("SLV_SPATIAL_DIR")

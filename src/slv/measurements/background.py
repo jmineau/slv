@@ -39,6 +39,23 @@ class GMLDiscrete(noaa.GMLData):
     cannot be reached, fetch a new file once on a machine that can reach it
     (``GMLDiscrete("ch4", "mbo", sample_type="pfp", refresh=True)``) and copy it into
     :func:`user_gml_dir`. ``gml_dir`` pins one directory instead.
+
+    Parameters
+    ----------
+    specie : str
+        The species, such as ``"ch4"``.
+    site : str
+        The NOAA GML site code, such as ``"mbo"``.
+    value_col : str
+        The column of the GML file used as the value.
+    include_preliminary : bool
+        Keep the data flagged preliminary.
+    gml_dir : str or pathlib.Path, optional
+        Read the file from this directory instead of looking for it.
+    refresh : bool
+        Download the file again.
+    **kwargs
+        Passed to ``lair.noaa.GMLData`` (for example ``sample_type``).
     """
 
     def __init__(

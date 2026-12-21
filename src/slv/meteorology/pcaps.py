@@ -27,6 +27,22 @@ def get_soundings(
 
     If ``sounding_dir`` is not given, soundings are read from
     ``$SLV_SOUNDINGS_DIR/<station>``.
+
+    Parameters
+    ----------
+    station : str
+        The 3-letter station identifier.
+    start, end : str or pd.Timestamp, optional
+        The start and end of the period, both inclusive.
+    sounding_dir : str or pathlib.Path, optional
+        The folder with the station's files; ``$SLV_SOUNDINGS_DIR/<station>`` by default.
+    months : list of int, optional
+        Only these months.
+    driver : {"pandas", "xarray"}
+        Return the merged raw soundings as a DataFrame or the interpolated profiles as a
+        Dataset.
+    **kwargs
+        Passed to ``lair.soundings.get_soundings``.
     """
     if sounding_dir is None:
         sounding_dir = get_data_dir("SLV_SOUNDINGS_DIR") / station
