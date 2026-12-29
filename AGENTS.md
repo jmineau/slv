@@ -141,6 +141,9 @@ first line. `just build-docs` runs everything, as CI does.
 
 ## Gotchas
 
+- The Wyoming Aeris and met readers can return different datetime resolutions.
+  Use the same unit for both time axes in `np.interp`, keeping the Aeris index
+  on the result.
 - `basemap.SaltLake` mutates a matplotlib figure with cartopy axes;
   it is not thread-safe.
 - Mobile (TRAX) obs are keyed by PYSTILT location_id, not site. Anything keyed by

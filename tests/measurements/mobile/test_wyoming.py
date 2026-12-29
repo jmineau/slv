@@ -79,6 +79,30 @@ def test_read_met_parses_time_and_renames(tmp_path):
     assert (met.filename == path).all()
 
 
+def test_merge_interpolates_times_from_both_readers(tmp_path):
+    aeris_file = tmp_path / "aeris.csv"
+    aeris_file.write_text(
+        "Time Stamp,CH4 (ppm),C2H6 (ppb),R,C2/C1\n"
+        "08/05/2024 18:00:00.050,2.0,4.0,0.8,0.04\n"
+        "08/05/2024 18:00:01.500,2.1,5.0,0.9,0.05\n"
+    )
+    met_file = tmp_path / "met.csv"
+    met_file.write_text(
+        "header\n" * 4
+        + _met_row("180000", 40.70, -111.90, 0, 90)
+        + "\n"
+        + _met_row("180002", 40.74, -111.86, 20, 90)
+        + "\n"
+    )
+
+    aeris = read_aeris(aeris_file)
+    data = merge_aeris_met(aeris, read_met(met_file))
+
+    pd.testing.assert_index_equal(data.index, aeris.index)
+    np.testing.assert_allclose(data.latitude, [40.701, 40.73])
+    np.testing.assert_allclose(data.wind_speed, [0.5, 15.0])
+
+
 def test_merge_interpolates_met_to_aeris_times():
     met_t = pd.to_datetime(["2024-08-05 18:00:00", "2024-08-05 18:00:10"])
     met = pd.DataFrame(

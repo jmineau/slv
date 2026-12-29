@@ -166,8 +166,14 @@ def merge_aeris_met(aeris, met):
     """
     data = aeris.copy(deep=True)
 
+    # The readers can give us microseconds for Aeris and nanoseconds for met.
+    # Use one unit and a nearby origin before np.interp converts times to floats.
+    start = met.index.min()
+    aeris_ns = (data.index - start).as_unit("ns").asi8
+    met_ns = (met.index - start).as_unit("ns").asi8
+
     def interp(values):
-        return np.interp(data.index, met.index, values, left=np.nan, right=np.nan)
+        return np.interp(aeris_ns, met_ns, values, left=np.nan, right=np.nan)
 
     data["latitude"] = interp(met["latitude"])
     data["longitude"] = interp(met["longitude"])
